@@ -40,6 +40,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from data import escape  # noqa: E402
+from preferences import saved_messages  # noqa: E402
 
 UI = {
     "es": {"not_found": "No existe {x}.",
@@ -126,7 +127,7 @@ class Failure(Exception):
 def language(forced: str | None) -> str:
     if forced:
         return forced
-    lang = (os.environ.get("MEOW_LANG") or os.environ.get("LANG") or "es")[:2].lower()
+    lang = (os.environ.get("MEOW_LANG") or saved_messages() or os.environ.get("LANG") or "es")[:2].lower()
     return lang if lang in UI else "es"
 
 

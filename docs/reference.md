@@ -39,6 +39,7 @@
 | `citations` | `apa` `ieee` `vancouver` `chicago` `iso690` `harvard` `numeric` | sin bibliografía |
 | `format` | `standard`, `apa` | `standard` |
 | `color` | `blue` `ocean` `gray` `green` `burgundy` `slate` `teal` `earth` `navy-gold` `blues` `greens` `wine` `plum` (ver [paletas](#paletas)) | `blue` (`ocean` en los CV) |
+| `paper` | `a4` `letter` `a5` `legal` | `a4` (`letter` con `format=apa`) |
 | `compact` | márgenes de 2 cm | no |
 | `marginnotes` | margen derecho ancho para `\margintext` | no |
 | `watermark` | texto en diagonal en todas las páginas (`BORRADOR`, `CONFIDENCIAL`…) | — |
@@ -629,6 +630,36 @@ El interno no admite HTML incrustado (lo quita y avisa) ni `.odt`/`.html`.
 \usepackage[language=es, font=heros]{meowtex-language}
 \usetheme[color=blue]{meowtex}     % opción: nodividers
 ```
+
+## `scripts/preferences.py`
+
+```
+preferences.py ask                      preguntas en la terminal
+preferences.py set CLAVE=VALOR... [--project DIR]
+preferences.py unset CLAVE... | reset [--project DIR]
+preferences.py show [--json] [--dir DIR]
+preferences.py apply ARCHIVO.tex [--dry-run]
+preferences.py path
+```
+
+| Clave | Valores | Por defecto | Dónde se usa |
+|---|---|---|---|
+| `language` | `es`, `en`, `pt`, `fr`, `de`… | `es` | `new.sh`, `chart.py`, `table.py`, `matrices.py`, `transcribe.py` |
+| `font` | `lmodern`, `termes`, `pagella`, `heros` o una fuente del sistema | `lmodern` | `new.sh` (salvo `format=apa`) |
+| `color` | cualquier [paleta](#paletas) | `blue` | `new.sh`: documentos, exámenes, cartas, pósteres, diapositivas |
+| `cv_color` | cualquier paleta | `ocean` | `new.sh`: CV y `letterhead=cv` |
+| `paper` | `a4`, `letter`, `a5`, `legal` | `a4` | `new.sh` (paquetes con `paper=`) |
+| `citations` | `apa`, `ieee`, `vancouver`, `chicago`, `iso690`, `harvard`, `numeric` | `apa` | `new.sh` en plantillas con bibliografía |
+| `messages` | `es`, `en`, `pt` | `es` | idioma de los avisos de todos los scripts |
+| `engine` | `auto`, `pdflatex`, `xelatex`, `lualatex` | `auto` | `compile.py` sin `--engine` |
+
+Orden de búsqueda: `meowtex.json` en la carpeta del documento o en una
+superior (proyecto), `$MEOWTEX_PREFERENCES` y
+`$XDG_CONFIG_HOME/meowtex/preferences.json` (`~/.config/…`). `new.sh`
+escribe las preferencias en la copia de la plantilla (con `--defaults` la
+deja tal cual) y, si existe `main.<idioma>.tex`, usa esa versión. Una
+plantilla conserva opciones con un comentario `% meowtex: keep language, paper`.
+`MEOW_LANG` y `--messages` mandan sobre `messages`.
 
 ## `scripts/compile.py`
 

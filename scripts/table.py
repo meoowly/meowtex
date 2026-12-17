@@ -37,6 +37,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from data import column_comma, is_numeric, escape, format, read, number  # noqa: E402
+from preferences import get as preference  # noqa: E402
 
 TOTAL = {"es": "Total", "en": "Total", "pt": "Total", "fr": "Total", "de": "Summe",
          "it": "Totale", "ca": "Total", "gl": "Total"}
@@ -70,10 +71,12 @@ def main(argv=None) -> int:
     ap.add_argument("--position", default="htbp", help="colocación del flotante (htbp, H...)")
     ap.add_argument("--long", action="store_true")
     ap.add_argument("--width", action="store_true")
-    ap.add_argument("--language", default="es")
+    ap.add_argument("--language", default=None)
     ap.add_argument("--document", action="store_true")
     ap.add_argument("-o", "--output")
     args = ap.parse_args(argv)
+    if args.language is None:  # saved preference (scripts/preferences.py)
+        args.language = preference("language") or "es"
 
     try:
         cab, rows = read(args.data, args.sheet)

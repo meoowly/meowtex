@@ -22,6 +22,60 @@ meowTeX. `<skill>` es la carpeta de esta skill.
 4. **Mira el resultado:** genera la vista previa y revísala antes de entregar.
 5. **Estilo:** Latin Modern por defecto, paletas sobrias, sin adornos. No
    cambies la fuente salvo que lo pida una norma o la persona.
+6. **Preferencias:** antes del primer documento, mira si la persona tiene
+   preferencias guardadas (ver [Preferencias](#preferencias)). Son la base de
+   todo lo que crees; lo que pida en el mensaje manda sobre ellas.
+
+## Preferencias
+
+La primera vez que uses la skill (o cuando la persona pida cambiar su
+configuración), comprueba si hay preferencias:
+
+```bash
+python3 <skill>/scripts/preferences.py show --json
+```
+
+Si `configured` es `false`, **antes de crear el primer documento** pregúntale
+en una sola tanda, con opciones para elegir (usa una pregunta de opción
+múltiple si la interfaz la tiene) y la recomendación marcada:
+
+| Clave | Pregunta | Opciones (recomendada primero) |
+|---|---|---|
+| `language` | Idioma de los documentos | el idioma en que te escribe; `es`, `en`, `pt`, `fr`, `de`… |
+| `color` | Paleta de color | `blue`; dos tonos: `ocean`, `slate`, `teal`, `green`, `burgundy`, `earth`, `navy-gold`, `gray`; un tono: `blues`, `greens`, `wine` (carmesí y vino), `plum` |
+| `font` | Fuente | `lmodern` (Latin Modern), `termes` (tipo Times), `pagella` (tipo Palatino), `heros` (sin serifa) |
+| `paper` | Papel | `a4`; `letter` en EE. UU., Canadá, México y Filipinas |
+| `citations` | Norma de citas por defecto | `apa`, `ieee`, `vancouver`, `chicago`, `iso690`, `harvard`, `numeric` |
+| `cv_color` | Paleta de los CV | `ocean` u otra de la lista |
+| `messages` | Idioma de los avisos de los scripts | `es`, `en`, `pt` |
+
+Puede contestar «lo de siempre» o saltarse preguntas: deja esas claves sin
+guardar. Guarda lo que conteste y confírmalo en una línea:
+
+```bash
+python3 <skill>/scripts/preferences.py set language=es color=wine paper=a4 citations=apa
+```
+
+Después:
+
+- `new.sh` escribe las preferencias en la plantilla que copia (idioma,
+  fuente, paleta, papel y norma de citas) y usa la versión de la plantilla en
+  ese idioma si existe. Las plantillas con un formato fijo lo conservan: `apa`
+  mantiene Times y carta, `cv-ats-en` el inglés de EE. UU. y el papel carta.
+- Si escribes un documento sin plantilla, toma de las preferencias las
+  opciones de `\usepackage[...]{meowtex}` que la petición no fije.
+- `chart.py` y `table.py` usan su idioma; los scripts responden en `messages`;
+  `compile.py` usa `engine` si está guardado.
+- Lo que la persona pida en un mensaje («esta vez en inglés», «en verde»)
+  vale solo para ese documento. Si dice que lo quiere **siempre** así,
+  actualiza con `preferences.py set clave=valor`.
+- Preferencias de un proyecto (por ejemplo, un equipo que siempre usa IEEE):
+  `preferences.py set citations=ieee --project <carpeta>` crea
+  `<carpeta>/meowtex.json`, que manda sobre las personales en esa carpeta.
+- Si el entorno no conserva archivos entre conversaciones, las preferencias
+  no se guardan de una vez para otra: díselo a la persona y, si tienes
+  memoria entre conversaciones, recuérdalas allí y pásalas con `set` al
+  empezar.
 
 ## Qué hacer según la petición
 
@@ -127,8 +181,9 @@ Un documento por fila de un CSV, Excel o JSON (certificados, cartas, diplomas).
    ```bash
    <skill>/scripts/new.sh <plantilla> <carpeta-de-trabajo>
    ```
-2. **Opciones.** Ajusta `language=`, `citations=` y `format=` en el `\usepackage`
-   (ver `guides/citation-styles.md`).
+2. **Opciones.** `new.sh` ya aplicó las preferencias; ajusta solo lo que
+   pida la petición: `language=`, `color=`, `citations=` y `format=` en el
+   `\usepackage` (ver `guides/citation-styles.md`).
 3. **Contenido.** Sustituye todo el texto de ejemplo. Escapa `& % $ # _ { } ~ ^ \`
    en el texto. Números con `\num{}`, unidades con `\SI{}{}`.
 4. **Compila** y **revisa** (ver [Compilar y revisar](#compilar-y-revisar)).
@@ -236,7 +291,8 @@ scripts/diagram.py          Mermaid, Graphviz y PlantUML → PDF
 scripts/chart.py            CSV/Excel/JSON → gráfico pgfplots
 scripts/check_ats.py        revisión ATS de un CV en PDF
 scripts/matrices.py           pasos de matrices con fracciones exactas
-scripts/new.sh              copia una plantilla
+scripts/new.sh              copia una plantilla con tus preferencias
+scripts/preferences.py      preferencias por defecto (idioma, paleta, fuente, papel, citas)
 ```
 
 ## Dependencias

@@ -38,6 +38,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from data import escape, read  # noqa: E402
+from preferences import saved_messages  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 COMPILE = ROOT / "scripts" / "compile.py"
@@ -79,7 +80,7 @@ UI = {
 def language(forced: str | None) -> str:
     if forced:
         return forced
-    lang = (os.environ.get("MEOW_LANG") or os.environ.get("LANG") or "es")[:2].lower()
+    lang = (os.environ.get("MEOW_LANG") or saved_messages() or os.environ.get("LANG") or "es")[:2].lower()
     return lang if lang in UI else "es"
 
 

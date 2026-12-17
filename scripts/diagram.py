@@ -36,6 +36,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from preferences import saved_messages  # noqa: E402
+
 # Primary colour of each palette in tex/meowtex-base.sty
 PALETTES = {"blue": "#1F3A5F", "ocean": "#14628F", "gray": "#2B2B2B",
             "green": "#1E4D3B", "burgundy": "#5C1A1B", "slate": "#2F3E4E",
@@ -88,7 +91,7 @@ class Failure(Exception):
 def language(forced: str | None) -> str:
     if forced:
         return forced
-    lang = (os.environ.get("MEOW_LANG") or os.environ.get("LANG") or "es")[:2].lower()
+    lang = (os.environ.get("MEOW_LANG") or saved_messages() or os.environ.get("LANG") or "es")[:2].lower()
     return lang if lang in UI else "es"
 
 

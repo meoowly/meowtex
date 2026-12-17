@@ -158,9 +158,18 @@ these previews, run `scripts/previews.sh`.
 ```bash
 git clone https://github.com/meoowly/meowtex.git && cd meowtex
 
-scripts/new.sh report ~/documents/my-report       # copy a template
+python3 scripts/preferences.py ask                 # once: language, palette, font, paper…
+scripts/new.sh report ~/documents/my-report       # copy a template with your preferences
 python3 scripts/compile.py ~/documents/my-report     # compile (folder or .tex)
 ```
+
+Your preferences are the base for every new document: language, font,
+palette, paper size, citation style, LaTeX engine and the language of the
+scripts' messages. Change one at any time
+(`scripts/preferences.py set color=wine`), or ask for something else in a
+single document. As a Claude skill, meowTeX asks for them the first time you
+use it. A `meowtex.json` in a project folder (`set … --project DIR`)
+overrides them for that project.
 
 ## The compilation engine
 

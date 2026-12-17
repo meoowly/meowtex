@@ -9,6 +9,8 @@
 %   format=standard|apa            page format; "apa" applies APA 7
 %                                   (Times 12 pt, double spacing, 2.54 cm
 %                                   margins, 1.27 cm indent, APA headings)
+%   paper=a4|letter|a5|legal       paper size (default: a4; letter with
+%                                   format=apa)
 %   compact                        2 cm margins
 %   marginnotes                          wide right margin for \margintext (notes)
 %   watermark=TEXT                diagonal watermark on every page
@@ -23,6 +25,7 @@
 \DeclareStringOption[blue]{color}
 \DeclareStringOption[]{citations}
 \DeclareStringOption[standard]{format}
+\DeclareStringOption[]{paper}
 \DeclareBoolOption{compact}
 \DeclareBoolOption{marginnotes}
 \DeclareStringOption[]{watermark}
@@ -58,6 +61,10 @@
 \fi\fi
   \RequirePackage{setspace}
   \setlength{\parskip}{0.35em}
+\fi
+% paper=letter|a5|legal changes the size and keeps the margins
+\ifx\mtx@paper\@empty\else
+  \edef\mtx@tmp{\noexpand\geometry{\mtx@paper paper}}\mtx@tmp
 \fi
 
 % ---------------------------------------------------------------

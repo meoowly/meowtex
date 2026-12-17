@@ -25,6 +25,10 @@ import argparse
 import json
 import sys
 from fractions import Fraction
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from preferences import get as preference  # noqa: E402
 
 # Row label and messages per language
 TEXTS = {
@@ -178,10 +182,12 @@ def main(argv=None) -> int:
     ap.add_argument("matrix", help='filas separadas por ";" (p. ej. "1 2; 3 4") o JSON')
     ap.add_argument("--augmented", type=int, default=0,
                     help="número de columnas tras la barra (sistemas de ecuaciones)")
-    ap.add_argument("--language", choices=sorted(TEXTS), default="es",
+    ap.add_argument("--language", choices=sorted(TEXTS), default=None,
                     help="letra de las filas: F (es), R (en), L (pt)")
     ap.add_argument("--by-line", type=int, default=2, help="pasos por línea (por defecto 2)")
     args = ap.parse_args(argv)
+    if args.language is None:  # saved preference (scripts/preferences.py)
+        args.language = preference("language") if preference("language") in TEXTS else "es"
     t = TEXTS[args.language]
     try:
         m = read(args.matrix)

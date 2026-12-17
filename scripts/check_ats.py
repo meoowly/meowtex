@@ -32,6 +32,9 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from preferences import saved_messages  # noqa: E402
+
 # ---------------------------------------------------------------------------
 # User-facing messages (es, en, pt)
 # ---------------------------------------------------------------------------
@@ -275,7 +278,7 @@ def main(argv=None) -> int:
     ap.add_argument("--minimum", type=int, default=0,
                     help="sale con código 1 si la puntuación es menor (útil en CI)")
     args = ap.parse_args(argv)
-    cand = args.messages or os.environ.get("MEOW_LANG") or os.environ.get("LANG", "es")[:2]
+    cand = args.messages or os.environ.get("MEOW_LANG") or saved_messages() or os.environ.get("LANG", "es")[:2]
     lang = cand if cand in UI else "es"
 
     if not (shutil.which("pdftotext") and shutil.which("pdffonts")):

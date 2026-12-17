@@ -35,6 +35,9 @@ import tarfile
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from preferences import saved_messages  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 
 UI = {
@@ -93,7 +96,7 @@ PREAMBLE = r"""%DIF meowTeX PREAMBLE %DIF PREAMBLE
 
 
 def language(arg: str | None) -> str:
-    cand = arg or os.environ.get("MEOW_LANG") or os.environ.get("LANG", "es")[:2]
+    cand = arg or os.environ.get("MEOW_LANG") or saved_messages() or os.environ.get("LANG", "es")[:2]
     return cand if cand in UI else ("en" if cand not in ("es", "pt", "gl", "ca") else "es")
 
 

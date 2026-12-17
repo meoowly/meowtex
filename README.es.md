@@ -158,9 +158,18 @@ estas capturas, ejecuta `scripts/previews.sh`.
 ```bash
 git clone https://github.com/meoowly/meowtex.git && cd meowtex
 
-scripts/new.sh report ~/documentos/mi-informe       # copia una plantilla
+python3 scripts/preferences.py ask                    # una vez: idioma, paleta, fuente, papel…
+scripts/new.sh report ~/documentos/mi-informe       # copia una plantilla con tus preferencias
 python3 scripts/compile.py ~/documentos/mi-informe     # compila (acepta carpeta o .tex)
 ```
+
+Tus preferencias son la base de cada documento nuevo: idioma, fuente,
+paleta, tamaño de papel, norma de citas, motor de LaTeX e idioma de los
+mensajes de los scripts. Cámbialas cuando quieras
+(`scripts/preferences.py set color=wine`) o pide otra cosa para un documento
+concreto. Como skill de Claude, meowTeX te las pregunta la primera vez que la
+usas. Un `meowtex.json` en la carpeta de un proyecto (`set … --project DIR`)
+manda sobre ellas en ese proyecto.
 
 ## El motor de compilación
 

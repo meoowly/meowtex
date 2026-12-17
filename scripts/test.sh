@@ -6,6 +6,8 @@ PY="${PYTHON:-python3}"
 C="$ROOT/scripts/compile.py"
 OUT="${MEOW_OUT:-$ROOT/build}"
 failures=0
+# Tests never read the user's saved preferences
+PREFS_DIR="$(mktemp -d)"; export MEOWTEX_PREFERENCES="$PREFS_DIR/preferences.json"
 ok()   { echo "  ✓ $1"; }
 fail() { echo "  ✗ $1"; failures=$((failures+1)); }
 
@@ -169,6 +171,29 @@ if [[ "$out" == *"lower quartile=3,"* && "$out" == *"median=5,"* && "$out" == *"
   ok "box plot quartiles and outliers"; else fail "box plot statistics"; echo "$out"; fi
 out="$("$PY" "$ROOT/scripts/chart.py" "$DT/grades.csv" --type histogram --bins 5 --y "Grupo A")"
 if [[ "$out" == *"(4,10)"* && "$out" == *"(10,3)"* ]]; then ok "histogram bins"; else fail "histogram bins"; echo "$out"; fi
+
+echo "== Preferences (scripts/preferences.py, scripts/new.sh)"
+PF="$ROOT/scripts/preferences.py"
+if [[ "$("$PY" "$PF" show --json | "$PY" -c 'import json,sys; d=json.load(sys.stdin); print(d["configured"], d["preferences"]["color"])')" == "False blue" ]]; then
+  ok "defaults without a preferences file"; else fail "defaults"; fi
+if "$PY" "$PF" set color=wine paper=letter citations=ieee font=termes >/dev/null \
+   && ! "$PY" "$PF" set color=pink >/dev/null 2>&1 && ! "$PY" "$PF" set colour=wine >/dev/null 2>&1; then
+  ok "set validates keys and palette names"; else fail "set"; fi
+NP="$PREFS_DIR/new"; rm -rf "$NP"
+"$ROOT/scripts/new.sh" report "$NP/report" >/dev/null && "$ROOT/scripts/new.sh" apa "$NP/apa" >/dev/null \
+  && "$ROOT/scripts/new.sh" cv-ats-en "$NP/cv" >/dev/null
+r="$(grep -h 'usepackage\[' "$NP/report/main.tex" | head -1)"
+a="$(grep -h 'usepackage\[' "$NP/apa/main.tex" | head -1)"
+c="$(grep -h 'usepackage\[' "$NP/cv/main.tex" | head -1)"
+if [[ "$r" == *"color=wine"* && "$r" == *"paper=letter"* && "$r" == *"font=termes"* \
+      && "$a" == *"citations=apa"* && "$a" != *"termes"* && "$c" == *"language=en-us"* ]]; then
+  ok "new.sh applies preferences and respects fixed formats"; else fail "new.sh preferences"; echo "$r"; echo "$a"; echo "$c"; fi
+if "$PY" "$C" "$NP/report/main.tex" --quiet && pdfinfo "$NP/report/main.pdf" | grep -q "612 x 792"; then
+  ok "report with preferences compiles on letter paper"; else fail "report with preferences"; fi
+"$PY" "$PF" set citations=vancouver --project "$NP" >/dev/null
+if [[ "$("$PY" "$PF" show --json --dir "$NP/report" | "$PY" -c 'import json,sys; d=json.load(sys.stdin); print(d["preferences"]["citations"], d["sources"]["citations"])')" == "vancouver project" ]]; then
+  ok "project meowtex.json overrides personal preferences"; else fail "project preferences"; fi
+"$PY" "$PF" reset >/dev/null
 
 echo "== Document review (scripts/review.py)"
 RV="$ROOT/scripts/review.py"

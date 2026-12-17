@@ -40,6 +40,9 @@ import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from preferences import saved_messages  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 
 # ---------------------------------------------------------------------------
@@ -857,7 +860,7 @@ def report(r: dict, lang: str, only_statistics: bool, level_min: str, base: Path
 
 
 def message_language(arg: str | None) -> str:
-    cand = arg or os.environ.get("MEOW_LANG") or os.environ.get("LANG", "es")[:2]
+    cand = arg or os.environ.get("MEOW_LANG") or saved_messages() or os.environ.get("LANG", "es")[:2]
     return cand if cand in UI else ("en" if cand not in ("es", "pt", "gl", "ca") else "es")
 
 

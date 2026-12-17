@@ -32,6 +32,9 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from preferences import get as preference, saved_messages  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 SHARED_TEX = ROOT / "tex"
 AUX = ".meowtex-aux"
@@ -772,7 +775,7 @@ def generate_previews(pdf: Path, target: Path, dpi: int, pages: str | None, lang
 # Entry point
 # ---------------------------------------------------------------------------
 def message_language(arg: str | None) -> str:
-    cand = arg or os.environ.get("MEOW_LANG") or os.environ.get("LANG", "es")[:2]
+    cand = arg or os.environ.get("MEOW_LANG") or saved_messages() or os.environ.get("LANG", "es")[:2]
     return cand if cand in UI else ("en" if cand not in ("es", "pt", "gl", "ca") else "es")
 
 
@@ -782,7 +785,7 @@ def main(argv=None) -> int:
         description="Compila un documento LaTeX a PDF con detección automática de motor, "
                     "bibliografía y pasadas, y explica los errores.")
     ap.add_argument("document", help="archivo .tex principal")
-    ap.add_argument("--engine", choices=["auto", "pdflatex", "xelatex", "lualatex"], default="auto")
+    ap.add_argument("--engine", choices=["auto", "pdflatex", "xelatex", "lualatex"], default=None)
     ap.add_argument("--output", help="carpeta para el PDF (por defecto, la del .tex)")
     ap.add_argument("--name", help="nombre del PDF sin extensión (por defecto, el del .tex)")
     ap.add_argument("--preview", action="store_true", help="genera imágenes PNG de las páginas")
@@ -807,6 +810,8 @@ def main(argv=None) -> int:
     tex = Path(args.document).resolve()
     if tex.is_dir():
         tex = tex / "main.tex"
+    if args.engine is None:  # saved preference (scripts/preferences.py), else automatic
+        args.engine = preference("engine", start=tex.parent, only_saved=True) or "auto"
     if not tex.exists():
         print(t(lang, "not_found", doc=args.document), file=sys.stderr)
         return 2

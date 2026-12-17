@@ -38,6 +38,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from preferences import get as preference, saved_messages  # noqa: E402
+
 PENDING = "% meowtex: pending"
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".webp", ".gif", ".bmp"}
 
@@ -129,7 +132,7 @@ PROFILES = {
 def language(forced: str | None) -> str:
     if forced:
         return forced
-    lang = (os.environ.get("MEOW_LANG") or os.environ.get("LANG") or "es")[:2].lower()
+    lang = (os.environ.get("MEOW_LANG") or saved_messages() or os.environ.get("LANG") or "es")[:2].lower()
     return lang if lang in UI else "es"
 
 
@@ -308,7 +311,7 @@ def main(argv=None) -> int:
     p.add_argument("inputs", nargs="+")
     p.add_argument("-o", "--output")
     p.add_argument("--profile", choices=sorted(PROFILES), default="general")
-    p.add_argument("--language", default="es")
+    p.add_argument("--language", default=None)
     p.add_argument("--batch", type=int)
     p.add_argument("--dpi", type=int, default=150)
     p.add_argument("--halves", action="store_true")
@@ -317,6 +320,8 @@ def main(argv=None) -> int:
     e = sub.add_parser("status", parents=[common])
     e.add_argument("folder")
     a = ap.parse_args(argv)
+    if getattr(a, "language", "") is None:  # saved preference (scripts/preferences.py)
+        a.language = preference("language") or "es"
     ui = UI[language(a.messages)]
     try:
         res = prepare(a, ui) if a.command == "prepare" else status(Path(a.folder).resolve(), ui)
