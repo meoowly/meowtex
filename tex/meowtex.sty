@@ -70,24 +70,8 @@
 \else
   \captionsetup{font=small, labelfont={bf,color=mtxPrimario}, labelsep=period}
 \fi
-\RequirePackage{listings}
-\lstset{
-  basicstyle=\ttfamily\small,
-  keywordstyle=\color{mtxPrimario}\bfseries,
-  commentstyle=\color{mtxGris}\itshape,
-  stringstyle=\color{mtxAcento},
-  numbers=left, numberstyle=\tiny\color{mtxGris},
-  frame=lines, rulecolor=\color{mtxLinea},
-  breaklines=true, showstringspaces=false, columns=fullflexible,
-  extendedchars=true, inputencoding=utf8,
-  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
-           {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
-           {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {ç}{{\c c}}1 {ã}{{\~a}}1
-           {õ}{{\~o}}1 {à}{{\`a}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {â}{{\^a}}1
-           {ô}{{\^o}}1 {ö}{{\"o}}1 {ä}{{\"a}}1 {ß}{{\ss}}1
-           {¿}{{?`}}1 {¡}{{!`}}1
-}
-\AtBeginDocument{\renewcommand{\lstlistingname}{\mtxtexto{codigo}}}
+% Code listings and pseudocode (codigo, terminal, salida, algoritmo, ...)
+\RequirePackage{meowtex-codigo}
 \setlist{itemsep=0.15em, topsep=0.3em}
 \setlist[itemize,1]{label=\textbullet}
 \setlist[itemize,2]{label=\textendash}

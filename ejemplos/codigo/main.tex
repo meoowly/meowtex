@@ -1,0 +1,137 @@
+% meowTeX · code gallery: listings with callouts, terminal sessions,
+% program output and translated pseudocode.
+\documentclass[11pt]{article}
+\usepackage[idioma=es, otros=en, compacto]{meowtex}
+
+\title{Código y pseudocódigo con meowTeX}
+\begin{document}
+
+\section{Código comentado con llamadas}
+
+Las marcas \llamada{1}, \llamada{2}, \ldots{} se colocan dentro del código y
+se explican después, sin saturar el listado de comentarios.
+
+\begin{codigo}[archivo=busqueda.py, leyenda={Búsqueda binaria iterativa.}]{python}
+def busqueda_binaria(lista, objetivo):
+    """Devuelve el índice de objetivo o -1 si no está."""
+    izq, der = 0, len(lista) - 1          (*@\llamada{1}@*)
+    while izq <= der:
+        medio = (izq + der) // 2          (*@\llamada{2}@*)
+        if lista[medio] == objetivo:
+            return medio(*@\label{lin:encontrado}@*)
+        elif lista[medio] < objetivo:
+            izq = medio + 1               (*@\llamada{3}@*)
+        else:
+            der = medio - 1
+    return -1
+\end{codigo}
+
+\begin{enumerate}[label=\protect\llamada{\arabic*}, leftmargin=2.2em]
+  \item El intervalo de búsqueda empieza cubriendo toda la lista.
+  \item Se compara con el elemento central; la división entera evita índices
+        fraccionarios.
+  \item Si el objetivo es mayor, se descarta la mitad izquierda.
+\end{enumerate}
+La función termina en la línea~\ref{lin:encontrado} cuando encuentra el valor.
+
+\section{Varios lenguajes}
+
+\begin{codigo}[archivo=suma.c]{C}
+#include <stdio.h>
+
+int main(void) {
+    int total = 0;
+    for (int i = 1; i <= 10; i++)
+        total += i;          // suma de 1 a 10
+    printf("Total: %d\n", total);
+    return 0;
+}
+\end{codigo}
+
+\begin{codigo}[archivo=consulta.sql, sinnumeros]{SQL}
+SELECT pais, COUNT(*) AS clientes
+FROM clientes
+WHERE fecha_alta >= '2026-01-01'
+GROUP BY pais
+ORDER BY clientes DESC;
+\end{codigo}
+
+\begin{codigo}[archivo=src/main.rs]{Rust}
+fn factorial(n: u64) -> u64 {
+    (1..=n).product()
+}
+
+fn main() {
+    let valores: Vec<u64> = (1..=5).map(factorial).collect();
+    println!("{:?}", valores); // [1, 2, 6, 24, 120]
+}
+\end{codigo}
+
+En el texto, el código corto se escribe con \cod{\cod{...}}, por ejemplo
+\cod{len(lista) - 1} o \cod|x = {"a": 1}|.
+
+\section{Terminal y salida}
+
+\begin{terminal}
+$ python3 busqueda.py
+$ gcc -O2 suma.c -o suma && ./suma
+# los comentarios aparecen atenuados
+\end{terminal}
+
+\begin{salida}
+Total: 55
+\end{salida}
+
+\section{Pseudocódigo}
+
+El algoritmo~\ref{alg:euclides} calcula el máximo común divisor; las palabras
+clave se escriben en el idioma del documento.
+
+\begin{algoritmo}[Algoritmo de Euclides][alg:euclides]
+  \Require enteros $a \ge b \ge 0$
+  \Ensure $\operatorname{mcd}(a, b)$
+  \Function{Euclides}{$a, b$}
+    \While{$b \neq 0$}
+      \State $r \gets a \bmod b$ \Comment{resto de la división}
+      \State $a \gets b$
+      \State $b \gets r$
+    \EndWhile
+    \State \Return $a$
+  \EndFunction
+\end{algoritmo}
+
+\begin{algoritmo}[Ordenación por inserción][alg:insercion]
+  \Require vector $A[1..n]$
+  \Ensure $A$ ordenado de menor a mayor
+  \Procedure{Insercion}{$A$}
+    \For{$j \gets 2$ \kw{a} $n$}
+      \State $clave \gets A[j]$
+      \State $i \gets j - 1$
+      \While{$i > 0$ \kw{y} $A[i] > clave$}\label{lin:desplaza}
+        \State $A[i+1] \gets A[i]$
+        \State $i \gets i - 1$
+      \EndWhile
+      \State $A[i+1] \gets clave$
+    \EndFor
+  \EndProcedure
+\end{algoritmo}
+
+El bucle de la línea~\ref{lin:desplaza} desplaza los elementos mayores que la
+clave una posición a la derecha.
+
+\begin{otherlanguage}{english}
+\subsection*{The same pseudocode in an English document}
+
+\begin{algoritmo}[Euclid's algorithm]
+  \Require integers $a \ge b \ge 0$
+  \Ensure $\gcd(a, b)$
+  \Function{Euclid}{$a, b$}
+    \While{$b \neq 0$}
+      \State $(a, b) \gets (b, a \bmod b)$
+    \EndWhile
+    \State \Return $a$
+  \EndFunction
+\end{algoritmo}
+\end{otherlanguage}
+
+\end{document}

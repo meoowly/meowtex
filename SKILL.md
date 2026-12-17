@@ -17,6 +17,7 @@ persona (o en el que te escriba, si no dice nada).
 - `scripts/compilar.py <doc.tex|carpeta>`: compila, explica errores y genera vistas previas.
 - `docs/referencia.md`: todas las opciones y comandos. Léelo antes de usar algo que no esté en la plantilla.
 - `ejemplos/idiomas/`: el mismo documento en varios idiomas, útil como modelo.
+- `ejemplos/diagramas/`, `ejemplos/matematicas/`, `ejemplos/codigo/`: galerías de modelo.
 
 ## 1. Elegir plantilla
 
@@ -82,6 +83,18 @@ python3 <skill>/scripts/matrices.py gauss|gauss-jordan|inversa|determinante "1 2
 ```
 
 y pega su salida en el documento. Modelo en `ejemplos/matematicas/main.tex`.
+
+### Código y pseudocódigo
+
+`meowtex` ya trae `meowtex-codigo` (en Beamer o IEEE: `\usepackage{meowtex-codigo}`).
+Usa `\begin{codigo}[archivo=x.py]{python}` para código, `terminal` para
+comandos, `salida` para resultados y `\cod{...}` en línea. Para explicar
+código, marca líneas con `(*@\llamada{1}@*)` y explícalas después en una lista
+`\begin{enumerate}[label=\protect\llamada{\arabic*}]`. Para pseudocódigo usa
+`\begin{algoritmo}[Título][alg:etiqueta]` con los comandos de `algpseudocode`
+(`\State`, `\If`, `\For`, `\While`, `\Function`, `\Return`, `\Comment`);
+las palabras clave se traducen solas, no las escribas a mano. Modelo en
+`ejemplos/codigo/main.tex`.
 
 ## 3. Redactar
 

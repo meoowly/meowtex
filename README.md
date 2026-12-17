@@ -157,6 +157,42 @@ python3 scripts/matrices.py determinante "0 2 3; 4 5 6; 7 8 10" --idioma en
 
 <img src="docs/img/matematicas.png" width="420" alt="Reducción de Gauss-Jordan paso a paso">
 
+## Código y pseudocódigo
+
+`meowtex-codigo` (lo carga `meowtex`) da listados de código en LaTeX puro, sin
+Pygments ni `--shell-escape`, así que compila en cualquier sitio:
+
+- `\begin{codigo}[archivo=main.py, leyenda=..., desde=10]{python}`: recuadro
+  con nombre de archivo, números de línea y leyenda numerada («Código 1»,
+  «Listing 1», «Quelltext 1»… según el idioma). `\codigoarchivo` lo lee de un archivo.
+- **Llamadas** `(*@\llamada{1}@*)` dentro del código para explicarlo después
+  sin llenarlo de comentarios, y `(*@\label{lin:x}@*)` para citar líneas con `\ref`.
+- `terminal` para sesiones de consola, `salida` para la salida de un programa
+  y `\cod{...}` para código en el texto.
+- Además de los lenguajes de `listings` (Python, C, C++, Java, SQL, bash, R,
+  MATLAB…): JavaScript, TypeScript, Go, Rust, Kotlin, Swift, JSON y YAML.
+
+<img src="docs/img/codigo.png" width="420" alt="Búsqueda binaria en Python con llamadas numeradas">
+
+El **pseudocódigo** usa la sintaxis conocida de `algpseudocode` (`\If`,
+`\For`, `\While`, `\Function`, `\Return`…), pero las palabras clave salen en
+el idioma del documento: «mientras … hacer / fin mientras», «pour tout … faire»,
+«solange … tue»…
+
+```latex
+\begin{algoritmo}[Algoritmo de Euclides][alg:euclides]
+  \Require enteros $a \ge b \ge 0$
+  \Function{Euclides}{$a, b$}
+    \While{$b \neq 0$} \State $(a, b) \gets (b, a \bmod b)$ \EndWhile
+    \State \Return $a$
+  \EndFunction
+\end{algoritmo}
+```
+
+<img src="docs/img/pseudocodigo.png" width="420" alt="Algoritmo de Euclides con palabras clave en español">
+
+Galería completa en [`ejemplos/codigo/`](ejemplos/codigo/main.tex).
+
 ## Idiomas
 
 Todas las plantillas aceptan `idioma=`: `es`, `en`, `en-gb`, `pt`, `pt-br`,
@@ -252,11 +288,13 @@ meowtex/
 │   ├── build.sh             compila todas las plantillas en build/
 │   └── probar.sh            batería de pruebas (la usa la CI)
 ├── tex/                     paquetes: meowtex, meowtex-idioma, meowtex-citas,
-│                            meowtex-cv, meowtex-diagramas, meowtex-mate, meowtex-base y el tema Beamer
+│                            meowtex-cv, meowtex-diagramas, meowtex-mate, meowtex-codigo,
+│                            meowtex-base y el tema Beamer
 ├── templates/               informe, tesis, apa, articulo-ieee, cv, cv-ats*, presentacion
 ├── ejemplos/idiomas/        el mismo documento en ocho idiomas
 ├── ejemplos/diagramas/      galería de diagramas
 ├── ejemplos/matematicas/    teoremas y matrices paso a paso
+├── ejemplos/codigo/         listados de código y pseudocódigo
 ├── pruebas/errores/         documentos rotos a propósito para probar el diagnóstico
 └── docs/                    referencia y capturas
 ```

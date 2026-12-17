@@ -8,6 +8,9 @@
 | `meowtex-idioma` | Idioma, tipografía y formato numérico. Úsalo solo en Beamer, IEEE u otras clases con formato propio. |
 | `meowtex-citas` | Normas de citación con biblatex + Biber. Lo carga `meowtex` con `citas=`. |
 | `meowtex-cv` | Componentes de currículum. |
+| `meowtex-diagramas` | Diagramas de flujo, grafos, árboles y autómatas. |
+| `meowtex-mate` | Teoremas traducidos y matrices paso a paso. |
+| `meowtex-codigo` | Código y pseudocódigo. Lo carga `meowtex`. |
 | `meowtex-base` | Paletas de color. |
 | `beamerthememeowtex` | Tema Beamer: `\usetheme[color=azul]{meowtex}`. |
 
@@ -202,6 +205,51 @@ matrices.py gauss|gauss-jordan|inversa|determinante MATRIZ [--aumentada K] [--id
 `MATRIZ`: filas separadas por `;` (admite fracciones como `1/2`) o JSON
 (`[[1,2],[3,4]]`). Devuelve un `align*` listo para pegar. Las filas se
 llaman F (es), R (en) o L (pt).
+
+## `meowtex-codigo`
+
+```latex
+\usepackage[sinnumeros, sinfin, sinpseudo]{meowtex-codigo}   % meowtex ya lo carga
+```
+
+| Opción | Efecto |
+|---|---|
+| `sinnumeros` | Sin números de línea por defecto. |
+| `sinfin` | Pseudocódigo sin líneas «fin si», «fin para» (estilo Cormen). |
+| `sinpseudo` | No carga `algorithm` ni `algpseudocode`. |
+
+| Entorno o comando | Uso |
+|---|---|
+| `\begin{codigo}[claves]{lenguaje}` | Código en recuadro. |
+| `\begin{codigotexto}[claves]` | Igual, sin resaltado. |
+| `\codigoarchivo[claves]{lenguaje}{ruta}` | Código leído de un archivo. |
+| `\begin{terminal}` | Sesión de consola (fondo oscuro). |
+| `\begin{salida}` | Salida de un programa. |
+| `\cod{...}` o `\cod\|...\|` | Código en línea (no dentro de títulos ni pies). |
+| `\llamada{n}` | Marca numerada; dentro del código, `(*@\llamada{1}@*)`. |
+
+Claves: `archivo=` (título del recuadro), `leyenda=` (leyenda numerada,
+entra en `\lstlistoflistings`), `desde=` (primer número de línea),
+`lineas=3-8` (solo esas líneas), `sinnumeros`, y cualquier clave de tcolorbox.
+`(*@\label{lin:x}@*)` en una línea permite citarla con `\ref{lin:x}`.
+
+Lenguajes añadidos a los de `listings`: JavaScript, TypeScript, Go, Rust,
+Kotlin, Swift, JSON, YAML.
+
+### Pseudocódigo
+
+`\begin{algoritmo}[Título][etiqueta][posición]` crea un flotante «Algoritmo
+n» con estilo de reglas y líneas numeradas; `pseudocodigo` es la versión sin
+flotante. Dentro, los comandos de `algpseudocode`: `\Require`/`\Entrada`,
+`\Ensure`/`\Salida`, `\State`, `\If`/`\ElsIf`/`\Else`/`\EndIf`,
+`\For`/`\ForAll`/`\EndFor`, `\While`/`\EndWhile`, `\Repeat`/`\Until`,
+`\Loop`/`\EndLoop`, `\Function`/`\EndFunction`, `\Procedure`/`\EndProcedure`,
+`\Call`, `\Return`, `\Comment`. `\kw{a}` da a otra palabra el mismo estilo.
+`\listofalgorithms` genera el índice.
+
+Las palabras clave siguen al idioma activo (es, en, pt, fr, de, it, ca, gl).
+Para otro: `\mtxdefinirpseudocodigo{idioma}{if, then, else, end, for, for all,
+do, while, repeat, until, loop, procedure, function, return, Input, Output}`.
 
 ## Tema Beamer
 
