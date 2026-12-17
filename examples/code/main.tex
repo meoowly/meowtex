@@ -18,7 +18,7 @@ def busqueda_binaria(lista, objetivo):
     while izq <= der:
         medio = (izq + der) // 2          (*@\callout{2}@*)
         if lista[medio] == objetivo:
-            return medio(*@\label{lin:encontrado}@*)
+            return medio(*@\label{lin:found}@*)
         elif lista[medio] < objetivo:
             izq = medio + 1               (*@\callout{3}@*)
         else:
@@ -32,7 +32,7 @@ def busqueda_binaria(lista, objetivo):
         fraccionarios.
   \item Si el objetivo es mayor, se descarta la mitad izquierda.
 \end{enumerate}
-La función termina en la línea~\ref{lin:encontrado} cuando encuentra el valor.
+La función termina en la línea~\ref{lin:found} cuando encuentra el valor.
 
 \section{Varios lenguajes}
 
@@ -107,7 +107,7 @@ clave se escriben en el idioma del documento.
     \For{$j \gets 2$ \kw{a} $n$}
       \State $clave \gets A[j]$
       \State $i \gets j - 1$
-      \While{$i > 0$ \kw{y} $A[i] > clave$}\label{lin:desplaza}
+      \While{$i > 0$ \kw{y} $A[i] > clave$}\label{lin:shift}
         \State $A[i+1] \gets A[i]$
         \State $i \gets i - 1$
       \EndWhile
@@ -116,7 +116,7 @@ clave se escriben en el idioma del documento.
   \EndProcedure
 \end{algo}
 
-El bucle de la línea~\ref{lin:desplaza} desplaza los elementos mayores que la
+El bucle de la línea~\ref{lin:shift} desplaza los elementos mayores que la
 clave una posición a la derecha.
 
 \begin{otherlanguage}{english}

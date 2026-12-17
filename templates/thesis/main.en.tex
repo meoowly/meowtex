@@ -1,0 +1,122 @@
+% =============================================================
+%  meowTeX · THESIS / DISSERTATION template, English version
+%  Build:     scripts/compile.py templates/thesis/main.en.tex
+%
+%  Citations: citations=apa | ieee | vancouver | chicago | iso690 | harvard | numeric
+%  Language:  language=en (main) and secondary=es (for the second abstract)
+%  Spanish version: main.tex (language=es).
+% =============================================================
+\documentclass[11pt,openany]{report}
+\usepackage[language=en, secondary=es, citations=apa, color=blue, font=lmodern]{meowtex}
+\addbibresource{references.bib}
+\onehalfspacing
+
+\title{Thesis title: one clear and specific sentence}
+\subtitle{Bachelor's Thesis}
+\author{First Middle Last}
+\institution{University of Example · Faculty of Science}
+\titlepageinfo{BSc in Computer Engineering\\
+              Supervisor: Dr. First Last}
+\date{June \the\year}
+
+\begin{document}
+
+\mtxtitlepage
+
+% ---------- Front matter ----------
+\pagenumbering{roman}
+
+\chapter*{Acknowledgements}
+Acknowledgements text.
+
+\chapter*{\abstractname}
+\addcontentsline{toc}{chapter}{\abstractname}
+An abstract of 200 to 300 words: problem, method, main results and
+conclusion.
+\keywords{typography, documentation, automation}
+
+\begin{otherlanguage}{spanish}
+\chapter*{\abstractname}
+\addcontentsline{toc}{chapter}{\abstractname}
+El mismo resumen en español.
+\keywords{tipografía, documentación, automatización}
+\end{otherlanguage}
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+% ---------- Main matter ----------
+\cleardoublepage
+\pagenumbering{arabic}
+
+\chapter{Introduction}\label{chap:intro}
+
+\section{Motivation}
+Explain why the problem matters. According to \textcite{knuth1984},
+typographic quality is part of scientific communication; other authors
+agree \parencite{lamport1994,mittelbach2004}.
+
+\section{Objectives}
+\begin{enumerate}
+  \item General objective.
+  \item Specific objectives.
+\end{enumerate}
+
+\section{Structure of the document}
+Chapter~\ref{chap:background} reviews the state of the art and
+Chapter~\ref{chap:conclusions} presents the conclusions.
+
+\chapter{State of the art}\label{chap:background}
+
+\section{Previous work}
+\begin{table}[htbp]
+  \centering
+  \caption{Comparison of approaches.}
+  \label{tab:comparison}
+  \begin{tabularx}{0.9\textwidth}{l X c}
+    \toprule
+    Approach & Description & Year \\
+    \midrule
+    Method A & Rule-based, easy to interpret. & 2018 \\
+    Method B & Supervised machine learning. & 2021 \\
+    Proposal & Combines both approaches. & \the\year \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Theoretical framework}
+\begin{equation}\label{eq:bayes}
+  P(A \mid B) = \frac{P(B \mid A)\,P(A)}{P(B)}
+\end{equation}
+Equation~\eqref{eq:bayes} is Bayes' theorem \parencite{bayes1763}.
+
+\begin{figure}[htbp]
+  \centering
+  \fbox{\parbox[c][3cm][c]{0.6\textwidth}{\centering\color{mtxGray}
+    Replace this box with \texttt{\textbackslash includegraphics\{figure\}}}}
+  \caption{Example figure.}
+  \label{fig:example}
+\end{figure}
+
+\chapter{Conclusions}\label{chap:conclusions}
+
+\section{Contributions}
+Contributions of the work.
+
+\section{Future work}
+Open lines of research.
+
+% ---------- Back matter ----------
+\printbibliography[heading=bibintoc]
+
+\appendix
+\chapter{Supplementary material}
+
+\begin{lstlisting}[language=Python, caption={Code example.}]
+def summary(values):
+    # Return the mean and the maximum
+    return sum(values) / len(values), max(values)
+\end{lstlisting}
+
+\end{document}

@@ -1,0 +1,95 @@
+% =============================================================
+%  meowTeX · PRESENTATION template (Beamer), English version
+%  Build:    scripts/compile.py templates/presentation/main.en.tex
+%
+%  Language: language=en | es | pt | fr | de | it | ca ...
+%  Palette:  \usetheme[color=blue]{meowtex}  (blue, slate, teal, wine, blues...)
+% =============================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[language=en, font=lmodern]{meowtex-language}  % Latin Modern Sans on slides
+\usepackage{booktabs}
+\usetheme[color=blue]{meowtex}
+
+\title{Results of the research project}
+\subtitle{Progress presentation}
+\author[F. Last]{First Last}
+\institute{University of Example · Research Group}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Contents}
+  \tableofcontents
+\end{frame}
+
+\section{Background}
+
+\begin{frame}{The problem}{Motivation and scope}
+  \begin{itemize}
+    \item The volume of requests grew by \SI{35}{\percent} in two years.
+    \item Current processes depend on manual reviews.
+    \item Goal: cut the response time without losing quality.
+      \begin{itemize}
+        \item Target: under 24 hours in \SI{90}{\percent} of cases.
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Key concepts}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \begin{block}{Definition}
+      The \alert{response time} is the interval between receiving a
+      request and resolving it.
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{exampleblock}{Example}
+      A request received at 9:00 and resolved at 15:00 has a response time
+      of 6 hours.
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\section{Results}
+
+\begin{frame}{Main indicators}
+  \begin{columns}[c]
+    \column{0.5\textwidth}
+    \centering
+    \begin{tabular}{lS[table-format=2.1]}
+      \toprule
+      Quarter & {Hours} \\
+      \midrule
+      Q1 & 31.4 \\
+      Q2 & 26.8 \\
+      Q3 & 19.2 \\
+      \bottomrule
+    \end{tabular}
+    \column{0.5\textwidth}
+    \[
+      \bar{t} = \frac{1}{n}\sum_{i=1}^{n} t_i
+    \]
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Next steps}
+  \begin{enumerate}
+    \item<1-> Extend the sample to every site.
+    \item<2-> Validate the model with 2027 data.
+    \item<3-> Publish the results.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}[plain]
+  \centering\vspace*{\fill}
+  {\usebeamercolor[fg]{title}\Large\bfseries Thank you\par}
+  \vspace{0.5em}
+  {\color{mtxGray}first.last@example.edu\par}
+  \vspace*{\fill}
+\end{frame}
+
+\end{document}
