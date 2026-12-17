@@ -1,0 +1,387 @@
+<div align="center">
+
+[English](README.md) · **Español**
+
+# meowTeX
+
+**Documentos LaTeX profesionales en cualquier idioma, con un motor de compilación que piensa por ti.**
+
+Plantillas sobrias para el trabajo, la universidad y la investigación, normas
+de citación (APA, IEEE, Vancouver, Chicago, ISO 690…) listas para usar y una
+*skill* para que Claude redacte y compile tus documentos.
+
+[![Compilar y probar](https://github.com/meoowly/meowtex/actions/workflows/build.yml/badge.svg?branch=Dev)](https://github.com/meoowly/meowtex/actions/workflows/build.yml)
+![LaTeX](https://img.shields.io/badge/LaTeX-pdf%20%7C%20Xe%20%7C%20Lua-1F3A5F)
+![Idiomas](https://img.shields.io/badge/idiomas-es%20en%20pt%20fr%20de%20it%20ca%20ru%20ar%20%E2%80%A6-2E6DA4)
+![Licencia](https://img.shields.io/badge/licencia-MIT-5F6368)
+
+</div>
+
+---
+
+## Plantillas
+
+| Plantilla | Para qué sirve | Base |
+|---|---|---|
+| [`informe`](templates/informe/main.tex) | Informes técnicos o de gestión: portada, índice, tablas, gráficos y recuadros. | `article` + `meowtex` |
+| [`tesis`](templates/tesis/main.tex) | TFG, TFM o tesis: preliminares, resumen bilingüe, capítulos, bibliografía y apéndices. | `report` + `meowtex` |
+| [`apa`](templates/apa/main.tex) | Trabajo académico con **formato y citas APA 7** (portada de estudiante, doble espacio, encabezados APA). | `article` + `meowtex` |
+| [`articulo-ieee`](templates/articulo-ieee/main.tex) | Artículo de congreso con la **clase oficial IEEEtran** y bibliografía IEEE. | `IEEEtran` |
+| [`cv`](templates/cv/main.tex) | Currículum de una página, limpio y fácil de leer. | `article` + `meowtex-cv` |
+| [`cv-ats`](templates/cv-ats/main.tex) | CV **apto para ATS**, cronológico inverso, para perfiles con experiencia. | `meowtex-cv` con `ats` |
+| [`cv-ats-junior`](templates/cv-ats-junior/main.tex) | CV apto para ATS para recién titulados: formación y proyectos primero. | `meowtex-cv` con `ats` |
+| [`cv-ats-en`](templates/cv-ats-en/main.tex) | *Résumé* en inglés de EE. UU., carta, híbrido (competencias primero). | `meowtex-cv` con `ats` |
+| [`presentacion`](templates/presentacion/main.tex) | Diapositivas 16:9 con un tema Beamer sobrio. | `beamer` + tema `meowtex` |
+| [`examen`](templates/examen/main.tex) | Examen con tabla de puntos y **solucionario generado del mismo archivo**. | `exam` + `meowtex-examen` |
+| [`tarea`](templates/tarea/main.tex) | Tarea o boletín de ejercicios resueltos. | `article` + `meowtex-mate` |
+| [`apuntes`](templates/apuntes/main.tex) | Apuntes de clase con margen ancho para notas, teoremas, código y pseudocódigo. | `article` + `meowtex` |
+| [`carta`](templates/carta/main.tex) | Carta formal con membrete, fecha, asunto, firma y anexos. | `article` + `meowtex-carta` |
+| [`poster`](templates/poster/main.tex) | Póster científico A0 en dos columnas. | `tikzposter` + `meowtex-poster` |
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/img/informe.png" width="180" alt="Portada del informe"><br><sub>informe</sub></td>
+    <td align="center"><img src="docs/img/informe-interior.png" width="180" alt="Página interior del informe"><br><sub>informe (interior)</sub></td>
+    <td align="center"><img src="docs/img/tesis.png" width="180" alt="Portada de la tesis"><br><sub>tesis</sub></td>
+    <td align="center"><img src="docs/img/cv.png" width="180" alt="Currículum"><br><sub>cv</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/img/apa.png" width="180" alt="Trabajo en formato APA"><br><sub>apa</sub></td>
+    <td align="center"><img src="docs/img/articulo-ieee.png" width="180" alt="Artículo IEEE"><br><sub>articulo-ieee</sub></td>
+    <td colspan="2" align="center"><img src="docs/img/presentacion.png" width="360" alt="Portada de la presentación"><br><sub>presentacion</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/img/examen.png" width="180" alt="Examen"><br><sub>examen</sub></td>
+    <td align="center"><img src="docs/img/examen-soluciones.png" width="180" alt="Solucionario del examen"><br><sub>examen (solucionario)</sub></td>
+    <td align="center"><img src="docs/img/tarea.png" width="180" alt="Tarea"><br><sub>tarea</sub></td>
+    <td align="center"><img src="docs/img/apuntes.png" width="180" alt="Apuntes"><br><sub>apuntes</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/img/carta.png" width="180" alt="Carta formal"><br><sub>carta</sub></td>
+    <td align="center"><img src="docs/img/poster.png" width="180" alt="Póster científico"><br><sub>poster</sub></td>
+    <td></td><td></td>
+  </tr>
+</table>
+
+Los PDF de todas las plantillas y ejemplos se generan en cada *push*: abre la
+última ejecución de **Compilar y probar** y descarga el artefacto `meowtex-pdf`.
+
+## Empezar
+
+```bash
+git clone https://github.com/meoowly/meowtex.git && cd meowtex
+
+scripts/nuevo.sh informe ~/documentos/mi-informe       # copia una plantilla
+python3 scripts/compilar.py ~/documentos/mi-informe     # compila (acepta carpeta o .tex)
+```
+
+## El motor de compilación
+
+`scripts/compilar.py` es un compilador propio (Python, sin dependencias) que
+sustituye a `latexmk` y añade lo que normalmente se hace a mano:
+
+| Qué hace | Cómo |
+|---|---|
+| **Elige el motor** | Lee el documento: `% !TEX program`, paquetes (`fontspec`, `polyglossia`, `luacode`…), el `idioma` y la `fuente` de meowTeX y la escritura del texto (CJK, árabe, hebreo…). Árabe y hebreo van a LuaLaTeX; otras escrituras no latinas, a XeLaTeX; el resto, a pdfLaTeX. |
+| **Bibliografía e índices** | Tras la primera pasada mira qué generó LaTeX: `.bcf` → Biber, `\bibdata` → BibTeX, `.idx` → makeindex, `.glo` → makeglossaries. |
+| **Pasadas justas** | Repite hasta que el `.aux`, el índice y la bibliografía dejan de cambiar (máximo configurable). Si no hay nada que resolver, se detiene en una pasada. |
+| **Errores explicados en tu idioma** | Traduce los errores habituales (comando desconocido, `$` que falta, llaves, entornos, `&`, paquetes que faltan, caracteres Unicode, fuentes…) a una explicación y una solución, con archivo, línea y el fragmento de código. |
+| **Avisos útiles** | Resume referencias y citas sin definir, líneas que se salen del margen, **caracteres que la fuente no tiene** y **idiomas sin patrones de separación silábica**. |
+| **Recuperación automática** | Si los auxiliares están dañados, los borra y repite; si pdfLaTeX no admite un carácter, reintenta con XeLaTeX; si la caché de Biber está rota, la limpia. Nunca modifica tus archivos. |
+| **Vistas previas** | `--vista` genera PNG de las páginas (`--vista-dpi`, `--vista-paginas 1-3`) para revisarlas sin abrir el PDF. |
+| **Salida para agentes** | `--json` devuelve motor, pasadas, páginas, errores y avisos en JSON. |
+
+```bash
+python3 scripts/compilar.py tesis/main.tex --vista          # PDF + vistas previas
+python3 scripts/compilar.py articulo.tex --mensajes en      # mensajes en inglés (es, en, pt)
+python3 scripts/compilar.py doc.tex --motor lualatex --json # forzar motor y salida JSON
+```
+
+Ejemplo de error explicado:
+
+```
+✗ La compilación falló.
+
+Error en main.tex, línea 4:
+  Missing $ inserted.
+  → El archivo mi_
+  Hay un símbolo matemático fuera de modo matemático.
+  Cómo arreglarlo: Rodea la expresión con $...$, o escapa el carácter si es texto: \_ \^{} \&.
+```
+
+## CV aptos para ATS
+
+Muchas empresas filtran los CV con un ATS (*applicant tracking system*) que
+lee el texto del PDF. La opción `ats` de `meowtex-cv` genera un diseño que
+estos sistemas leen bien: una sola columna, nombres de sección estándar, sin
+tablas ni iconos, separadores de texto, sin ligaduras ni guiones y con el
+texto mapeado a Unicode. Los mismos comandos (`\cventrada`, `\cvhabilidad`…)
+sirven para el diseño normal y para el ATS.
+
+`scripts/revisar_ats.py` comprueba el PDF como lo haría un ATS y da una
+puntuación: texto extraíble, fuentes, caracteres raros, contacto, secciones
+estándar, posibles columnas, imágenes, páginas y fechas. Con `--oferta` compara
+el CV con el texto de una oferta y lista las palabras clave que faltan.
+
+```bash
+python3 scripts/revisar_ats.py mi-cv.pdf --oferta oferta.txt
+```
+
+```
+Revisión ATS de mi-cv.pdf
+  ✓ Todas las fuentes están incrustadas y tienen mapa Unicode.
+  ✓ Sección «Experiencia Profesional» encontrada.
+  ! Palabras clave de la oferta: 11 de 14 aparecen en el CV.
+  ! Faltan: terraform, ci/cd, kafka
+Puntuación: 100/100
+```
+
+<img src="docs/img/cv-ats.png" width="260" alt="CV apto para ATS">
+
+## Diagramas
+
+`meowtex-diagramas` dibuja con comandos cortos y la paleta de meowTeX:
+
+- **Diagramas de flujo** para explicar código: `\inicio`, `\proceso`,
+  `\decision`, `\es` (entrada/salida), `\subrutina`, `\fin`. Los nodos se
+  apilan y se unen solos; `\conectasi`, `\conectano`, `\conectacodo` y
+  `\conectaretorno` resuelven ramas y bucles, con «Sí/No» en el idioma del documento.
+- **Grafos:** `\vertice`, `\arista[peso]`, `\arco` (dirigido) y
+  `\grafocircular{A,B,C}{A-B/3, B-C}`, que coloca los vértices solo.
+- **Árboles:** `\arbol{[Raíz [Hijo] [Hijo]]}` para jerarquías y `\arbolbinario` para estructuras de datos.
+- **Autómatas:** `\estado[inicial, final]`, `\transicion` y `\bucle`.
+
+<img src="docs/img/diagramas.png" width="420" alt="Diagrama de flujo de una búsqueda lineal">
+
+Galería completa en [`ejemplos/diagramas/`](ejemplos/diagramas/main.tex).
+
+## Matemáticas
+
+`meowtex-mate` añade entornos de teoremas **traducidos al idioma del
+documento** (`teorema`, `lema`, `proposicion`, `corolario`, `definicion`,
+`ejemplo`, `ejercicio`, `observacion`, `demostracion`, `solucion`), con una
+línea de color o en recuadros (`recuadros`), y notación para matrices:
+`\matriz`, `\determinante`, `\aumentada` (con barra), `\opfilas` (flecha con
+operaciones de fila) y `\pivote`.
+
+`scripts/matrices.py` hace las cuentas **con fracciones exactas** y escribe el
+LaTeX de cada paso: eliminación de Gauss, Gauss-Jordan, inversa y
+determinante. Así los pasos no tienen errores aritméticos.
+
+```bash
+python3 scripts/matrices.py gauss-jordan "2 1 -1 8; -3 -1 2 -11; -2 1 2 -3" --aumentada 1
+python3 scripts/matrices.py determinante "0 2 3; 4 5 6; 7 8 10" --idioma en
+```
+
+<img src="docs/img/matematicas.png" width="420" alt="Reducción de Gauss-Jordan paso a paso">
+
+## Código y pseudocódigo
+
+`meowtex-codigo` (lo carga `meowtex`) da listados de código en LaTeX puro, sin
+Pygments ni `--shell-escape`, así que compila en cualquier sitio:
+
+- `\begin{codigo}[archivo=main.py, leyenda=..., desde=10]{python}`: recuadro
+  con nombre de archivo, números de línea y leyenda numerada («Código 1»,
+  «Listing 1», «Quelltext 1»… según el idioma). `\codigoarchivo` lo lee de un archivo.
+- **Llamadas** `(*@\llamada{1}@*)` dentro del código para explicarlo después
+  sin llenarlo de comentarios, y `(*@\label{lin:x}@*)` para citar líneas con `\ref`.
+- `terminal` para sesiones de consola, `salida` para la salida de un programa
+  y `\cod{...}` para código en el texto.
+- Además de los lenguajes de `listings` (Python, C, C++, Java, SQL, bash, R,
+  MATLAB…): JavaScript, TypeScript, Go, Rust, Kotlin, Swift, JSON y YAML.
+
+<img src="docs/img/codigo.png" width="420" alt="Búsqueda binaria en Python con llamadas numeradas">
+
+El **pseudocódigo** usa la sintaxis conocida de `algpseudocode` (`\If`,
+`\For`, `\While`, `\Function`, `\Return`…), pero las palabras clave salen en
+el idioma del documento: «mientras … hacer / fin mientras», «pour tout … faire»,
+«solange … tue»…
+
+```latex
+\begin{algoritmo}[Algoritmo de Euclides][alg:euclides]
+  \Require enteros $a \ge b \ge 0$
+  \Function{Euclides}{$a, b$}
+    \While{$b \neq 0$} \State $(a, b) \gets (b, a \bmod b)$ \EndWhile
+    \State \Return $a$
+  \EndFunction
+\end{algoritmo}
+```
+
+<img src="docs/img/pseudocodigo.png" width="420" alt="Algoritmo de Euclides con palabras clave en español">
+
+Galería completa en [`ejemplos/codigo/`](ejemplos/codigo/main.tex).
+
+## Docencia y documentos académicos
+
+- **Examen con solucionario.** Las soluciones se escriben junto a cada pregunta
+  y solo aparecen en la versión del profesor, que sale del mismo archivo:
+
+  ```bash
+  python3 scripts/compilar.py examen.tex                                   # alumnos
+  python3 scripts/compilar.py examen.tex --definir soluciones --nombre examen-soluciones
+  ```
+
+  Admite opción múltiple, casillas, huecos para completar, apartados y
+  líneas para responder. «Pregunta», «puntos», «Solución», «Página 1 de 2» y
+  la tabla de notas salen en el idioma del documento.
+- **Tarea:** `\cabecera` (título, asignatura, alumno y fecha en un bloque) y
+  ejercicios con `ejercicio` + `solucion`, numerados 1, 2, 3 (`continua`).
+- **Apuntes:** opción `margen` de `meowtex` para un margen ancho con
+  `\notamargen{...}`.
+- **Carta formal:** membrete discreto, lugar y fecha en el idioma de la carta,
+  «Asunto», despedida, firma, anexos y copias.
+- **Póster:** tema sobrio para `tikzposter`; `escalado` permite usar
+  diagramas y tablas pensados para un artículo sin que se descuadren.
+
+## De Markdown o Word a LaTeX
+
+`scripts/convertir.py` convierte un `.md` o un `.docx` en un documento meowTeX
+completo: títulos, listas, tablas con `booktabs`, imágenes, enlaces, notas al
+pie, fórmulas, bloques de código (`codigo`, `terminal`, `salida`) y avisos.
+Las alertas de GitHub (`> [!NOTE]`, `> [!WARNING]`) y los bloques `::: nota`
+se convierten en los recuadros `nota`, `aviso` e `idea`.
+
+```bash
+python3 scripts/convertir.py apuntes.md --compilar           # apuntes.tex + PDF
+python3 scripts/convertir.py informe.docx -o salida/ --portada  # imágenes en salida/img/
+```
+
+Usa pandoc si está instalado (lee también `.odt`, `.html`, `.rtf`, `.epub` y
+las ecuaciones de Word con total fidelidad). Si no, recurre a un conversor
+propio, solo con la biblioteca estándar de Python, que cubre lo habitual de
+Markdown y Word, ecuaciones incluidas. El idioma se detecta del texto
+(`--idioma` para fijarlo).
+
+## Idiomas
+
+Todas las plantillas aceptan `idioma=`: `es`, `en`, `en-gb`, `pt`, `pt-br`,
+`fr`, `de`, `it`, `ca`, `gl`, `eu`, `nl`, `pl`, `ru`, `uk`, `el`, `ar`, `he`, o
+cualquier nombre de idioma de `babel`. meowTeX ajusta la separación silábica,
+los nombres («Tabla», «Índice», «Referencias»…), las fechas, las comillas, la
+**coma o el punto decimal** de `siunitx` y sus propios textos (recuadros,
+palabras clave). Con `otros=en/fr` puedes mezclar idiomas en un mismo
+documento, por ejemplo para el *abstract* de una tesis.
+
+<img src="docs/img/idiomas.png" alt="El mismo informe en francés, ruso y árabe">
+
+En [`ejemplos/idiomas/`](ejemplos/idiomas/) hay el mismo informe en ocho idiomas.
+Para escrituras no latinas basta con elegir una fuente que las cubra
+(`fuente={DejaVu Serif}`, `fuente={Noto Naskh Arabic}`…).
+
+## Normas de citación y formato
+
+```latex
+\usepackage[idioma=es, citas=apa]{meowtex}     % citas y bibliografía
+\addbibresource{referencias.bib}
+...
+\textcite{knuth1984} · \parencite{lamport1994}
+\printbibliography
+```
+
+| `citas=` | Norma | Uso habitual |
+|---|---|---|
+| `apa` | APA 7.ª ed. | Psicología, educación, ciencias sociales |
+| `ieee` | IEEE | Ingeniería, informática |
+| `vancouver` | Vancouver / ICMJE | Medicina y ciencias de la salud |
+| `chicago` | Chicago autor-fecha | Humanidades, historia |
+| `iso690` | ISO 690 | Normas nacionales basadas en ISO |
+| `harvard` | Autor-año genérico | Negocios, economía |
+| `numerica` | Numérica compacta | Ciencias en general |
+
+Además, `formato=apa` aplica el **formato de página APA 7** (Times 12 pt, doble
+espacio, márgenes de 2,54 cm, sangría, encabezados por niveles y portada de
+estudiante), y la plantilla `articulo-ieee` usa la clase oficial del IEEE.
+
+## Estilo
+
+- **Tipografía:** Latin Modern, la clásica de LaTeX (por defecto, también en
+  CV y diapositivas), TeX Gyre Termes (tipo Times), Pagella (tipo Palatino) o
+  Heros (sin serifa), con matemáticas a juego. Con XeLaTeX o LuaLaTeX
+  puedes usar cualquier fuente del sistema: `fuente={Source Serif 4}`.
+- **Color:** paletas discretas `azul`, `oceano` (la de los CV), `gris`, `verde` y `burdeos`
+  (`color=gris` para documentos en blanco y negro).
+- **Opciones:** `compacto` (márgenes de 2 cm), `sans` (texto sin serifa).
+
+La referencia completa de opciones y comandos está en
+[`docs/referencia.md`](docs/referencia.md).
+
+## Requisitos
+
+TeX Live 2022 o posterior y Python 3.8+. En Debian/Ubuntu:
+
+```bash
+sudo apt install texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended \
+  texlive-science texlive-xetex texlive-luatex texlive-publishers texlive-bibtex-extra biber \
+  texlive-lang-spanish texlive-lang-english texlive-lang-european texlive-lang-french \
+  texlive-lang-german texlive-lang-italian texlive-lang-portuguese texlive-lang-cyrillic \
+  lmodern tex-gyre fonts-texgyre fonts-texgyre-math poppler-utils pandoc
+```
+
+`pandoc` es opcional: solo lo usa `convertir.py`, que funciona también sin él.
+
+En macOS, [MacTeX](https://tug.org/mactex/); en Windows, [TeX Live](https://tug.org/texlive/) o [MiKTeX](https://miktex.org/).
+
+## Como *skill* de Claude
+
+[`SKILL.md`](SKILL.md) es un enrutador: según lo que pidas (un CV, una tesis,
+un examen, convertir un Word, arreglar un `.tex` que no compila…) indica a
+Claude qué flujo seguir, qué plantilla usar y qué guía de
+[`guias/`](guias/) leer. Las guías (CV y ATS, normas de citación, documentos
+largos, errores, tablas, diagramas, matemáticas, código, exámenes, pósteres,
+presentaciones, idiomas y conversión) solo se cargan cuando hacen falta, así
+que la skill sigue siendo ligera.
+
+- **Claude Code:** clona el repositorio en `~/.claude/skills/meowtex` (o en
+  `.claude/skills/meowtex` dentro de tu proyecto).
+- **Claude.ai:** comprime la carpeta en un `.zip` y súbela como *skill*
+  personalizada desde la configuración de Claude.
+
+Ejemplos de peticiones: *«Hazme un CV en inglés a partir de este texto»*,
+*«Convierte estas notas en un trabajo con normas APA»*, *«Prepara un artículo
+IEEE con estos resultados»*.
+
+## Estructura
+
+```
+meowtex/
+├── SKILL.md                 instrucciones para Claude (enrutador de flujos)
+├── guias/                   guías por tema que Claude lee bajo demanda
+├── scripts/
+│   ├── compilar.py          motor de compilación
+│   ├── nuevo.sh             crea un documento desde una plantilla
+│   ├── revisar_ats.py       revisa si un CV en PDF es legible para un ATS
+│   ├── matrices.py          pasos de Gauss, inversa y determinante en LaTeX
+│   ├── convertir.py         Markdown o Word → LaTeX (con pandoc o sin él)
+│   ├── build.sh             compila todas las plantillas en build/
+│   └── probar.sh            batería de pruebas (la usa la CI)
+├── tex/                     paquetes: meowtex, meowtex-idioma, meowtex-citas,
+│                            meowtex-cv, meowtex-diagramas, meowtex-mate, meowtex-codigo,
+│                            meowtex-examen, meowtex-carta, meowtex-poster,
+│                            meowtex-base y el tema Beamer
+├── templates/               informe, tesis, apa, articulo-ieee, cv, cv-ats*, presentacion,
+│                            examen, tarea, apuntes, carta, poster
+├── ejemplos/idiomas/        el mismo documento en ocho idiomas
+├── ejemplos/diagramas/      galería de diagramas
+├── ejemplos/matematicas/    teoremas y matrices paso a paso
+├── ejemplos/codigo/         listados de código y pseudocódigo
+├── ejemplos/conversion/     Markdown y Word de prueba para convertir.py
+├── pruebas/errores/         documentos rotos a propósito para probar el diagnóstico
+└── docs/                    referencia, hoja de ruta y capturas
+```
+
+## Contribuir
+
+1. Trabaja sobre la rama `Dev`.
+2. Una plantilla nueva es una carpeta `templates/<nombre>/main.tex`; la CI la compila sola.
+3. Para traducir los textos de meowTeX a otro idioma, añade una línea
+   `\mtx@str{...}` en `tex/meowtex-idioma.sty`; para los mensajes del
+   compilador, una entrada en `UI` y en `ERRORES` de `scripts/compilar.py`.
+4. Antes de abrir un PR, `scripts/probar.sh` debe terminar en «Todo correcto».
+5. Commits, descripciones de PR y comentarios del código, en inglés; los
+   mensajes para el usuario pueden estar en varios idiomas.
+
+Lo que viene está en la [hoja de ruta](docs/hoja-de-ruta.md).
+
+## Licencia
+
+[MIT](LICENSE).

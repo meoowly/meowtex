@@ -86,6 +86,13 @@ for m in "${motores[@]}"; do
   done
 done
 
+echo "== Skill: las guías citadas en SKILL.md existen"
+faltan=""
+for g in $(grep -o "guias/[a-z0-9-]*\.md" "$ROOT/SKILL.md" | sort -u); do
+  [[ -f "$ROOT/$g" ]] || faltan="$faltan $g"
+done
+if [[ -z "$faltan" ]]; then ok "guías"; else mal "faltan:$faltan"; fi
+
 echo "== Detección automática de motor"
 salida="$("$PY" "$C" "$ROOT/pruebas/errores/unicode-cjk.tex" --json 2>/dev/null)"
 if [[ "$salida" == *"\"motor\": \"xelatex\""* ]]; then ok "CJK -> xelatex"; else mal "CJK -> xelatex"; fi
