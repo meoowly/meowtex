@@ -1,43 +1,44 @@
 % =============================================================
-%  meowTeX · Plantilla de TESIS / TRABAJO DE FIN DE GRADO
-%  Compilar:  ./scripts/build.sh tesis
+%  meowTeX · Plantilla de TESIS / TFG / TFM
+%  Compilar:  scripts/compilar.py templates/tesis/main.tex
+%
+%  Citas:     citas=apa | ieee | vancouver | chicago | iso690 | harvard | numerica
+%  Idioma:    idioma=es (principal) y otros=en (para el abstract)
 % =============================================================
 \documentclass[11pt,openany]{report}
-\usepackage{meowtex}
+\usepackage[idioma=es, otros=en, citas=apa, color=azul, fuente=pagella]{meowtex}
+\addbibresource{referencias.bib}
+\onehalfspacing
 
 \title{Título de la tesis: una frase clara y concreta}
 \subtitulo{Trabajo de Fin de Grado}
 \author{Nombre Apellido Apellido}
-\institucion{Facultad de Ciencias · Universidad de Ejemplo\\
-             Dirigido por: Dra. Nombre Apellido}
-\date{Madrid, \the\year}
+\institucion{Universidad de Ejemplo · Facultad de Ciencias}
+\datosportada{Grado en Ingeniería Informática\\
+              Director: Dr. Nombre Apellido}
+\date{Junio de \the\year}
 
 \begin{document}
 
-\meowportada
+\mtxportada
 
 % ---------- Preliminares ----------
 \pagenumbering{roman}
 
-\chapter*{Dedicatoria}
-\begin{flushright}
-  \itshape A quien me acompañó en las noches largas\\
-  (y al gato que se sentaba sobre el teclado).
-\end{flushright}
+\chapter*{Agradecimientos}
+Texto de agradecimientos.
 
-\chapter*{Resumen}
-\addcontentsline{toc}{chapter}{Resumen}
-Aquí va un resumen de entre 200 y 300 palabras: el problema, el método,
-los resultados principales y la conclusión.
+\chapter*{\abstractname}
+\addcontentsline{toc}{chapter}{\abstractname}
+Resumen de entre 200 y 300 palabras: problema, método, resultados
+principales y conclusión.
+\palabrasclave{tipografía, documentación, automatización}
 
-\noindent\textbf{Palabras clave:} LaTeX, plantillas, tipografía, documentación.
-
-\chapter*{Abstract}
-\addcontentsline{toc}{chapter}{Abstract}
 \begin{otherlanguage}{english}
-The same summary, in English.
-
-\noindent\textbf{Keywords:} LaTeX, templates, typography, documentation.
+\chapter*{\abstractname}
+\addcontentsline{toc}{chapter}{\abstractname}
+The same summary in English.
+\palabrasclave{typography, documentation, automation}
 \end{otherlanguage}
 
 \tableofcontents
@@ -51,8 +52,9 @@ The same summary, in English.
 \chapter{Introducción}\label{cap:intro}
 
 \section{Motivación}
-Explica por qué el problema es relevante. Las referencias se citan así:
-\cite{knuth1984} o varias a la vez \cite{lamport1994,mittelbach2004}.
+Explica por qué el problema es relevante. Según \textcite{knuth1984}, la
+calidad tipográfica es parte de la comunicación científica; otros autores
+coinciden \parencite{lamport1994,mittelbach2004}.
 
 \section{Objetivos}
 \begin{enumerate}
@@ -61,14 +63,12 @@ Explica por qué el problema es relevante. Las referencias se citan así:
 \end{enumerate}
 
 \section{Estructura del documento}
-El Capítulo~\ref{cap:estado} revisa el estado del arte y el
+El Capítulo~\ref{cap:estado} revisa el estado de la cuestión y el
 Capítulo~\ref{cap:conclusiones} presenta las conclusiones.
 
-\chapter{Estado del arte}\label{cap:estado}
+\chapter{Estado de la cuestión}\label{cap:estado}
 
 \section{Trabajos previos}
-Resume y compara los enfoques existentes.
-
 \begin{table}[htbp]
   \centering
   \caption{Comparativa de enfoques.}
@@ -88,35 +88,34 @@ Resume y compara los enfoques existentes.
 \begin{equation}\label{eq:bayes}
   P(A \mid B) = \frac{P(B \mid A)\,P(A)}{P(B)}
 \end{equation}
-La ecuación~\eqref{eq:bayes} es el teorema de Bayes.
+La ecuación~\eqref{eq:bayes} es el teorema de Bayes \parencite{bayes1763}.
 
 \begin{figure}[htbp]
   \centering
-  \meowlogo[3cm]
-  \caption{Sustituye este gato por tu figura con \texttt{\textbackslash includegraphics}.}
+  \fbox{\parbox[c][3cm][c]{0.6\textwidth}{\centering\color{mtxGris}
+    Sustituye este recuadro por \texttt{\textbackslash includegraphics\{figura\}}}}
+  \caption{Figura de ejemplo.}
   \label{fig:ejemplo}
 \end{figure}
 
 \chapter{Conclusiones}\label{cap:conclusiones}
 
 \section{Aportaciones}
-Enumera las contribuciones del trabajo.
+Contribuciones del trabajo.
 
 \section{Trabajo futuro}
-Líneas abiertas para continuar la investigación.
+Líneas abiertas.
 
 % ---------- Final ----------
-\bibliographystyle{plain}
-\bibliography{referencias}
+\printbibliography[heading=bibintoc]
 
 \appendix
 \chapter{Material complementario}
-Código, tablas extensas o demostraciones.
 
 \begin{lstlisting}[language=Python, caption={Ejemplo de código.}]
-def saludar(nombre):
-    # Devuelve un saludo en español
-    return f"¡Hola, {nombre}!"
+def resumen(valores):
+    # Devuelve la media y el máximo
+    return sum(valores) / len(valores), max(valores)
 \end{lstlisting}
 
 \end{document}

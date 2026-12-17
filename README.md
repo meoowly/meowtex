@@ -1,126 +1,173 @@
 <div align="center">
 
-<img src="docs/img/logo.svg" width="110" alt="Logotipo de meowTeX: una cabeza de gato morada">
-
 # meowTeX
 
-**Documentos LaTeX bonitos, en español y sin pelearte con el preámbulo.**
+**Documentos LaTeX profesionales en cualquier idioma, con un motor de compilación que piensa por ti.**
 
-Plantillas listas para usar, un tema Beamer propio, un script de compilación
-de una línea y una *skill* para que Claude escriba tus documentos por ti.
+Plantillas sobrias para el trabajo, la universidad y la investigación, normas
+de citación (APA, IEEE, Vancouver, Chicago, ISO 690…) listas para usar y una
+*skill* para que Claude redacte y compile tus documentos.
 
-[![Compilar plantillas](https://github.com/meoowly/meowtex/actions/workflows/build.yml/badge.svg?branch=Dev)](https://github.com/meoowly/meowtex/actions/workflows/build.yml)
-![LaTeX](https://img.shields.io/badge/LaTeX-pdflatex%20%7C%20latexmk-6C4AB6)
-![Idioma](https://img.shields.io/badge/idioma-espa%C3%B1ol-E8618C)
-![Licencia](https://img.shields.io/badge/licencia-MIT-3BB7A0)
+[![Compilar y probar](https://github.com/meoowly/meowtex/actions/workflows/build.yml/badge.svg?branch=Dev)](https://github.com/meoowly/meowtex/actions/workflows/build.yml)
+![LaTeX](https://img.shields.io/badge/LaTeX-pdf%20%7C%20Xe%20%7C%20Lua-1F3A5F)
+![Idiomas](https://img.shields.io/badge/idiomas-es%20en%20pt%20fr%20de%20it%20ca%20ru%20ar%20%E2%80%A6-2E6DA4)
+![Licencia](https://img.shields.io/badge/licencia-MIT-5F6368)
 
 </div>
 
 ---
 
-## ¿Qué incluye?
+## Plantillas
 
-| Plantilla | Para qué sirve | Clase |
+| Plantilla | Para qué sirve | Base |
 |---|---|---|
-| [`cv`](templates/cv/main.tex) | Currículum de una página con cabecera oscura, experiencia, habilidades e idiomas con niveles. | `article` + `meowtex-cv` |
-| [`informe`](templates/informe/main.tex) | Informes técnicos o de negocio: portada, índice, tablas con `siunitx`, gráficos TikZ y cajas destacadas. | `article` + `meowtex` |
-| [`tesis`](templates/tesis/main.tex) | TFG, TFM o tesis: preliminares en romanos, resumen bilingüe, capítulos, bibliografía y apéndices. | `report` + `meowtex` |
-| [`presentacion`](templates/presentacion/main.tex) | Diapositivas 16:9 con portada, separadores de sección automáticos y bloques de colores. | `beamer` + tema `meowtex` |
+| [`informe`](templates/informe/main.tex) | Informes técnicos o de gestión: portada, índice, tablas, gráficos y recuadros. | `article` + `meowtex` |
+| [`tesis`](templates/tesis/main.tex) | TFG, TFM o tesis: preliminares, resumen bilingüe, capítulos, bibliografía y apéndices. | `report` + `meowtex` |
+| [`apa`](templates/apa/main.tex) | Trabajo académico con **formato y citas APA 7** (portada de estudiante, doble espacio, encabezados APA). | `article` + `meowtex` |
+| [`articulo-ieee`](templates/articulo-ieee/main.tex) | Artículo de congreso con la **clase oficial IEEEtran** y bibliografía IEEE. | `IEEEtran` |
+| [`cv`](templates/cv/main.tex) | Currículum de una página, limpio y fácil de leer. | `article` + `meowtex-cv` |
+| [`presentacion`](templates/presentacion/main.tex) | Diapositivas 16:9 con un tema Beamer sobrio. | `beamer` + tema `meowtex` |
 
 <table>
   <tr>
-    <td align="center"><img src="docs/img/cv.png" width="190" alt="Vista previa del CV"><br><sub>cv</sub></td>
-    <td align="center"><img src="docs/img/informe.png" width="190" alt="Portada del informe"><br><sub>informe</sub></td>
-    <td align="center"><img src="docs/img/informe-interior.png" width="190" alt="Página interior del informe"><br><sub>informe (interior)</sub></td>
-    <td align="center"><img src="docs/img/tesis.png" width="190" alt="Portada de la tesis"><br><sub>tesis</sub></td>
+    <td align="center"><img src="docs/img/informe.png" width="180" alt="Portada del informe"><br><sub>informe</sub></td>
+    <td align="center"><img src="docs/img/informe-interior.png" width="180" alt="Página interior del informe"><br><sub>informe (interior)</sub></td>
+    <td align="center"><img src="docs/img/tesis.png" width="180" alt="Portada de la tesis"><br><sub>tesis</sub></td>
+    <td align="center"><img src="docs/img/cv.png" width="180" alt="Currículum"><br><sub>cv</sub></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><img src="docs/img/presentacion.png" width="380" alt="Portada de la presentación"><br><sub>presentacion</sub></td>
-    <td colspan="2" align="center"><img src="docs/img/presentacion-bloques.png" width="380" alt="Diapositiva con bloques"><br><sub>presentacion (bloques)</sub></td>
+    <td align="center"><img src="docs/img/apa.png" width="180" alt="Trabajo en formato APA"><br><sub>apa</sub></td>
+    <td align="center"><img src="docs/img/articulo-ieee.png" width="180" alt="Artículo IEEE"><br><sub>articulo-ieee</sub></td>
+    <td colspan="2" align="center"><img src="docs/img/presentacion.png" width="360" alt="Portada de la presentación"><br><sub>presentacion</sub></td>
   </tr>
 </table>
 
-Los PDF de ejemplo se generan en cada *push* con GitHub Actions: abre la última
-ejecución de **Compilar plantillas** y descarga el artefacto `meowtex-pdf`.
+Los PDF de todas las plantillas y ejemplos se generan en cada *push*: abre la
+última ejecución de **Compilar y probar** y descarga el artefacto `meowtex-pdf`.
 
-## Empezar en 30 segundos
-
-```bash
-git clone https://github.com/meoowly/meowtex.git
-cd meowtex
-
-# Crea tu documento a partir de una plantilla…
-scripts/nuevo.sh informe ~/documentos/mi-informe
-
-# …edítalo y compílalo (el PDF queda junto al .tex)
-scripts/build.sh ~/documentos/mi-informe/main.tex
-```
-
-Para compilar todas las plantillas de ejemplo en `build/`:
+## Empezar
 
 ```bash
-scripts/build.sh              # todas
-scripts/build.sh cv tesis     # solo algunas
+git clone https://github.com/meoowly/meowtex.git && cd meowtex
+
+scripts/nuevo.sh informe ~/documentos/mi-informe       # copia una plantilla
+python3 scripts/compilar.py ~/documentos/mi-informe     # compila (acepta carpeta o .tex)
 ```
 
-### Requisitos
+## El motor de compilación
 
-- **TeX Live** (2022 o posterior) con `latexmk`. En Debian/Ubuntu:
+`scripts/compilar.py` es un compilador propio (Python, sin dependencias) que
+sustituye a `latexmk` y añade lo que normalmente se hace a mano:
 
-  ```bash
-  sudo apt install latexmk texlive-latex-recommended texlive-latex-extra \
-    texlive-lang-spanish texlive-fonts-recommended texlive-science lmodern tex-gyre
-  ```
+| Qué hace | Cómo |
+|---|---|
+| **Elige el motor** | Lee el documento: `% !TEX program`, paquetes (`fontspec`, `polyglossia`, `luacode`…), el `idioma` y la `fuente` de meowTeX y la escritura del texto (CJK, árabe, hebreo…). Árabe y hebreo van a LuaLaTeX; otras escrituras no latinas, a XeLaTeX; el resto, a pdfLaTeX. |
+| **Bibliografía e índices** | Tras la primera pasada mira qué generó LaTeX: `.bcf` → Biber, `\bibdata` → BibTeX, `.idx` → makeindex, `.glo` → makeglossaries. |
+| **Pasadas justas** | Repite hasta que el `.aux`, el índice y la bibliografía dejan de cambiar (máximo configurable). Si no hay nada que resolver, se detiene en una pasada. |
+| **Errores explicados en tu idioma** | Traduce los errores habituales (comando desconocido, `$` que falta, llaves, entornos, `&`, paquetes que faltan, caracteres Unicode, fuentes…) a una explicación y una solución, con archivo, línea y el fragmento de código. |
+| **Avisos útiles** | Resume referencias y citas sin definir, líneas que se salen del margen, **caracteres que la fuente no tiene** y **idiomas sin patrones de separación silábica**. |
+| **Recuperación automática** | Si los auxiliares están dañados, los borra y repite; si pdfLaTeX no admite un carácter, reintenta con XeLaTeX; si la caché de Biber está rota, la limpia. Nunca modifica tus archivos. |
+| **Vistas previas** | `--vista` genera PNG de las páginas (`--vista-dpi`, `--vista-paginas 1-3`) para revisarlas sin abrir el PDF. |
+| **Salida para agentes** | `--json` devuelve motor, pasadas, páginas, errores y avisos en JSON. |
 
-  En macOS basta con [MacTeX](https://tug.org/mactex/) y en Windows con
-  [MiKTeX](https://miktex.org/) o TeX Live.
-- **Alternativa ligera:** [Tectonic](https://tectonic-typesetting.github.io/).
-  `scripts/build.sh` lo usa automáticamente si no encuentra `latexmk`, o
-  puedes forzarlo con `MEOW_ENGINE=tectonic` (soporte experimental).
+```bash
+python3 scripts/compilar.py tesis/main.tex --vista          # PDF + vistas previas
+python3 scripts/compilar.py articulo.tex --mensajes en      # mensajes en inglés (es, en, pt)
+python3 scripts/compilar.py doc.tex --motor lualatex --json # forzar motor y salida JSON
+```
 
-## Usar el estilo en tus propios documentos
+Ejemplo de error explicado:
 
-Los paquetes viven en [`tex/`](tex/). `scripts/build.sh` ya los añade a la ruta
-de búsqueda de TeX; si compilas por tu cuenta, copia la carpeta junto a tu
-documento o añádela a `TEXINPUTS`.
+```
+✗ La compilación falló.
+
+Error en main.tex, línea 4:
+  Missing $ inserted.
+  → El archivo mi_
+  Hay un símbolo matemático fuera de modo matemático.
+  Cómo arreglarlo: Rodea la expresión con $...$, o escapa el carácter si es texto: \_ \^{} \&.
+```
+
+## Idiomas
+
+Todas las plantillas aceptan `idioma=`: `es`, `en`, `en-gb`, `pt`, `pt-br`,
+`fr`, `de`, `it`, `ca`, `gl`, `eu`, `nl`, `pl`, `ru`, `uk`, `el`, `ar`, `he`, o
+cualquier nombre de idioma de `babel`. meowTeX ajusta la separación silábica,
+los nombres («Tabla», «Índice», «Referencias»…), las fechas, las comillas, la
+**coma o el punto decimal** de `siunitx` y sus propios textos (recuadros,
+palabras clave). Con `otros=en/fr` puedes mezclar idiomas en un mismo
+documento, por ejemplo para el *abstract* de una tesis.
+
+<img src="docs/img/idiomas.png" alt="El mismo informe en francés, ruso y árabe">
+
+En [`ejemplos/idiomas/`](ejemplos/idiomas/) hay el mismo informe en ocho idiomas.
+Para escrituras no latinas basta con elegir una fuente que las cubra
+(`fuente={DejaVu Serif}`, `fuente={Noto Naskh Arabic}`…).
+
+## Normas de citación y formato
 
 ```latex
-\documentclass{article}
-\usepackage{meowtex}          % opciones: ingles, sinlogo, compacto
-
-\title{Mi documento}
-\subtitulo{Con estilo gatuno}
-\author{Nombre Apellido}
-\institucion{Mi organización}
-
-\begin{document}
-\meowportada
-\section{Hola}
-\begin{nota}Esto es una caja destacada.\end{nota}
-\end{document}
+\usepackage[idioma=es, citas=apa]{meowtex}     % citas y bibliografía
+\addbibresource{referencias.bib}
+...
+\textcite{knuth1984} · \parencite{lamport1994}
+\printbibliography
 ```
 
-| Paquete | Qué aporta |
-|---|---|
-| `meowtex-base` | Paleta de colores (`meowNoche`, `meowLavanda`, `meowRosa`, `meowMenta`, `meowCrema`, `meowGris`), el logotipo `\meowlogo[tamaño][color]` y `\meowTeX`. |
-| `meowtex` | Español con `babel` (`Tabla`, coma decimal en `siunitx`), márgenes, títulos de sección, cabeceras, `listings` con acentos, cajas `nota` / `aviso` / `idea` y `\meowportada`. |
-| `meowtex-cv` | `\cvcabecera`, `\cvseccion`, `\cventrada`, `\cvhabilidad` y `\cvnivel`. |
-| `beamerthememeowtex` | Tema Beamer: `\usetheme{meowtex}` (opción `sinlogo`). |
+| `citas=` | Norma | Uso habitual |
+|---|---|---|
+| `apa` | APA 7.ª ed. | Psicología, educación, ciencias sociales |
+| `ieee` | IEEE | Ingeniería, informática |
+| `vancouver` | Vancouver / ICMJE | Medicina y ciencias de la salud |
+| `chicago` | Chicago autor-fecha | Humanidades, historia |
+| `iso690` | ISO 690 | Normas nacionales basadas en ISO |
+| `harvard` | Autor-año genérico | Negocios, economía |
+| `numerica` | Numérica compacta | Ciencias en general |
 
-La referencia completa de comandos está en [`docs/referencia.md`](docs/referencia.md).
+Además, `formato=apa` aplica el **formato de página APA 7** (Times 12 pt, doble
+espacio, márgenes de 2,54 cm, sangría, encabezados por niveles y portada de
+estudiante), y la plantilla `articulo-ieee` usa la clase oficial del IEEE.
+
+## Estilo
+
+- **Tipografía:** TeX Gyre Pagella (por defecto), Termes (tipo Times), Latin
+  Modern o Heros (sin serifa), con matemáticas a juego. Con XeLaTeX o LuaLaTeX
+  puedes usar cualquier fuente del sistema: `fuente={Source Serif 4}`.
+- **Color:** paletas discretas `azul`, `gris`, `verde` y `burdeos`
+  (`color=gris` para documentos en blanco y negro).
+- **Opciones:** `compacto` (márgenes de 2 cm), `sans` (texto sin serifa).
+
+La referencia completa de opciones y comandos está en
+[`docs/referencia.md`](docs/referencia.md).
+
+## Requisitos
+
+TeX Live 2022 o posterior y Python 3.8+. En Debian/Ubuntu:
+
+```bash
+sudo apt install texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended \
+  texlive-science texlive-xetex texlive-luatex texlive-publishers texlive-bibtex-extra biber \
+  texlive-lang-spanish texlive-lang-english texlive-lang-european texlive-lang-french \
+  texlive-lang-german texlive-lang-italian texlive-lang-portuguese texlive-lang-cyrillic \
+  lmodern tex-gyre fonts-texgyre fonts-texgyre-math poppler-utils
+```
+
+En macOS, [MacTeX](https://tug.org/mactex/); en Windows, [TeX Live](https://tug.org/texlive/) o [MiKTeX](https://miktex.org/).
 
 ## Como *skill* de Claude
 
-Este repositorio es también una *skill*: [`SKILL.md`](SKILL.md) explica a Claude
-cómo elegir plantilla, rellenarla con tu contenido, compilarla, revisar el
-resultado y entregarte el PDF.
+[`SKILL.md`](SKILL.md) enseña a Claude a elegir la plantilla, aplicar la norma
+que pidas, redactar en el idioma adecuado, compilar con el motor de meowTeX,
+revisar las vistas previas y entregarte el PDF.
 
-- **Claude Code:** clona el repositorio dentro de `~/.claude/skills/meowtex`
-  (o en `.claude/skills/meowtex` de tu proyecto).
-- **Claude.ai:** comprime la carpeta en un `.zip` y súbela como *skill* personalizada desde la configuración de Claude.
+- **Claude Code:** clona el repositorio en `~/.claude/skills/meowtex` (o en
+  `.claude/skills/meowtex` dentro de tu proyecto).
+- **Claude.ai:** comprime la carpeta en un `.zip` y súbela como *skill*
+  personalizada desde la configuración de Claude.
 
-Después basta con pedir, por ejemplo: *«Hazme un CV con meowTeX a partir de
-este texto»* o *«Convierte estas notas en una presentación»*.
+Ejemplos de peticiones: *«Hazme un CV en inglés a partir de este texto»*,
+*«Convierte estas notas en un trabajo con normas APA»*, *«Prepara un artículo
+IEEE con estos resultados»*.
 
 ## Estructura
 
@@ -128,26 +175,27 @@ este texto»* o *«Convierte estas notas en una presentación»*.
 meowtex/
 ├── SKILL.md                 instrucciones para Claude
 ├── scripts/
-│   ├── build.sh             compila plantillas o cualquier .tex
-│   └── nuevo.sh             crea un documento desde una plantilla
-├── tex/                     paquetes y tema Beamer compartidos
-├── templates/
-│   ├── cv/
-│   ├── informe/
-│   ├── presentacion/
-│   └── tesis/               incluye referencias.bib
-├── docs/                    referencia y capturas
-└── .github/workflows/       compilación automática de los PDF
+│   ├── compilar.py          motor de compilación
+│   ├── nuevo.sh             crea un documento desde una plantilla
+│   ├── build.sh             compila todas las plantillas en build/
+│   └── probar.sh            batería de pruebas (la usa la CI)
+├── tex/                     paquetes: meowtex, meowtex-idioma, meowtex-citas,
+│                            meowtex-cv, meowtex-base y el tema Beamer
+├── templates/               informe, tesis, apa, articulo-ieee, cv, presentacion
+├── ejemplos/idiomas/        el mismo documento en ocho idiomas
+├── pruebas/errores/         documentos rotos a propósito para probar el diagnóstico
+└── docs/                    referencia y capturas
 ```
 
 ## Contribuir
 
 1. Trabaja sobre la rama `Dev`.
-2. Si añades una plantilla, crea `templates/<nombre>/main.tex`; el script y
-   la integración continua la detectan solos.
-3. Comprueba que `scripts/build.sh` termina sin errores antes de abrir un PR.
+2. Una plantilla nueva es una carpeta `templates/<nombre>/main.tex`; la CI la compila sola.
+3. Para traducir los textos de meowTeX a otro idioma, añade una línea
+   `\mtx@str{...}` en `tex/meowtex-idioma.sty`; para los mensajes del
+   compilador, una entrada en `UI` y en `ERRORES` de `scripts/compilar.py`.
+4. Antes de abrir un PR, `scripts/probar.sh` debe terminar en «Todo correcto».
 
 ## Licencia
 
-[MIT](LICENSE). Úsalo, modifícalo y compártelo; un ronroneo de agradecimiento
-siempre se agradece. 🐈
+[MIT](LICENSE).

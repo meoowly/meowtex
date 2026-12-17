@@ -1,98 +1,99 @@
 ---
 name: meowtex
-description: Crea documentos LaTeX profesionales en español (o inglés) y los compila a PDF con las plantillas de meowTeX — currículum/CV, informe, tesis/TFG/TFM y presentaciones Beamer. Úsala cuando pidan un PDF, CV, resume, report, thesis, slides o "un documento en LaTeX".
+description: Crea documentos LaTeX profesionales en cualquier idioma (CV, informe, tesis/TFG/TFM, trabajo APA, artículo IEEE, presentación Beamer) con normas de citación APA, IEEE, Vancouver, Chicago o ISO 690, y los compila a PDF con diagnóstico de errores. Úsala cuando pidan un PDF, CV, resume, report, thesis, paper, slides o "un documento en LaTeX".
 ---
 
 # meowTeX
 
-Genera documentos LaTeX con un estilo coherente y los compila a PDF. El
-idioma por defecto es el español; cambia a inglés solo si la persona lo pide
-o escribe en inglés.
+Genera documentos LaTeX sobrios y profesionales y los compila a PDF con el
+motor propio de meowTeX. Escribe el documento en el idioma que pida la
+persona (o en el que te escriba, si no dice nada).
 
-## Archivos de esta skill
+## Archivos
 
-- `templates/<nombre>/main.tex`: plantillas de partida (`cv`, `informe`, `tesis`, `presentacion`).
-- `tex/`: paquetes compartidos (`meowtex.sty`, `meowtex-cv.sty`, `meowtex-base.sty`, `beamerthememeowtex.sty`).
-- `scripts/nuevo.sh`: copia una plantilla a una carpeta nueva.
-- `scripts/build.sh`: compila con `latexmk` (o Tectonic) y deja el PDF junto al `.tex`.
-- `docs/referencia.md`: todos los comandos y entornos disponibles. Léelo antes de usar un comando que no veas en la plantilla.
+- `templates/<nombre>/main.tex`: plantillas de partida.
+- `tex/`: paquetes compartidos (los encuentra el compilador automáticamente).
+- `scripts/nuevo.sh <plantilla> <carpeta>`: copia una plantilla.
+- `scripts/compilar.py <doc.tex|carpeta>`: compila, explica errores y genera vistas previas.
+- `docs/referencia.md`: todas las opciones y comandos. Léelo antes de usar algo que no esté en la plantilla.
+- `ejemplos/idiomas/`: el mismo documento en varios idiomas, útil como modelo.
 
-## Flujo de trabajo
+## 1. Elegir plantilla
 
-1. **Elige la plantilla** según lo que se pida:
+| Petición | Plantilla |
+|---|---|
+| CV, currículum, resume | `cv` |
+| informe, reporte, memoria, documentación, apuntes | `informe` |
+| tesis, TFG, TFM, trabajo largo con capítulos | `tesis` |
+| trabajo, ensayo o artículo «con normas APA» | `apa` |
+| artículo o *paper* para un congreso o revista IEEE | `articulo-ieee` |
+| presentación, diapositivas, charla | `presentacion` |
 
-   | Petición | Plantilla |
-   |---|---|
-   | CV, currículum, resume, perfil profesional | `cv` |
-   | informe, reporte, memoria, documentación, artículo corto, apuntes | `informe` |
-   | tesis, TFG, TFM, trabajo académico largo con capítulos | `tesis` |
-   | presentación, diapositivas, slides, charla | `presentacion` |
+Si nada encaja, parte de `informe`.
 
-   Si nada encaja, parte de `informe` (es la más general).
+## 2. Aplicar normas e idioma
 
-2. **Crea el documento** fuera del repositorio de la skill:
+Todo se controla con opciones de `\usepackage[...]{meowtex}` (o `meowtex-cv`,
+`meowtex-idioma` en Beamer e IEEE):
 
-   ```bash
-   <skill>/scripts/nuevo.sh <plantilla> <carpeta-de-trabajo>
-   ```
+- **Idioma:** `idioma=es|en|en-gb|pt|pt-br|fr|de|it|ca|gl|eu|nl|pl|ru|uk|el|ar|he`
+  (o cualquier nombre de babel). Idiomas secundarios: `otros=en/fr`, y en el
+  texto `\begin{otherlanguage}{english}…\end{otherlanguage}`.
+- **Normas de citación:** `citas=apa|ieee|vancouver|chicago|iso690|harvard|numerica`.
+  Requiere `\addbibresource{referencias.bib}` y `\printbibliography`. Cita con
+  `\textcite{}` (narrativa) o `\parencite{}` (entre paréntesis); `\cite{}` también vale.
+- **Formato APA 7 completo:** `formato=apa` (junto con `citas=apa`). Usa
+  `\mtxportada` (portada de estudiante) y `\mtxtitulo` al empezar el texto.
+  Encabezados: `\section` = nivel 1, `\subsection` = nivel 2, `\subsubsection` = nivel 3.
+- **IEEE:** usa la plantilla `articulo-ieee` (clase IEEEtran, `\bibliographystyle{IEEEtran}`).
+  No le apliques `meowtex.sty`: la clase ya fija el formato.
+- **Otras normas** (Vancouver, Chicago, ISO 690…): `informe` o `tesis` con la opción `citas=` que corresponda.
+- Si piden una norma que no está en la lista (p. ej. una guía de su
+  universidad), parte de la más cercana y ajusta márgenes, interlineado y
+  fuente con `geometry`, `setspace` y `fuente=`; di qué has supuesto.
 
-3. **Rellena el contenido** editando `main.tex`:
-   - Sustituye todo el texto de ejemplo; no dejes «Nombre Apellido», cifras
-     ficticias ni el gato de relleno en figuras si hay contenido real.
-   - Usa solo datos que la persona haya dado. Si falta algo imprescindible
-     (por ejemplo, el nombre en un CV), pregunta; si es secundario, omite la
-     sección en lugar de inventar.
-   - Conserva el preámbulo de la plantilla. Añade paquetes solo si hacen falta.
-   - Escapa los caracteres especiales del contenido: `& % $ # _ { } ~ ^ \`.
-   - Para inglés: `\usepackage[ingles]{meowtex}` (o `[ingles]{meowtex-cv}`;
-     en Beamer cambia la opción de `babel`).
-   - Bibliografía: edita `referencias.bib` y cita con `\cite{clave}`.
+Fuentes: `fuente=pagella` (por defecto), `termes` (tipo Times), `lmodern`,
+`heros` (sin serifa). Con escrituras no latinas usa una fuente del sistema
+que las cubra, p. ej. `fuente={DejaVu Serif}` o `fuente={Noto Naskh Arabic}`.
+Paletas: `color=azul|gris|verde|burdeos`.
 
-4. **Compila**:
-
-   ```bash
-   <skill>/scripts/build.sh <carpeta-de-trabajo>/main.tex
-   ```
-
-   Si falla, el script muestra el final del log. Corrige y vuelve a compilar.
-   Errores habituales: caracteres sin escapar, `}` desequilibradas, un
-   paquete que no está instalado (busca una alternativa en lugar de
-   instalar TeX Live completo).
-
-5. **Revisa el resultado** antes de entregarlo. Si tienes `pdftoppm`,
-   convierte las páginas a imagen y míralas:
-
-   ```bash
-   pdftoppm -r 60 -png main.pdf /tmp/vista
-   ```
-
-   Comprueba que nada se sale de los márgenes, que la portada no se solapa,
-   que el CV cabe en las páginas previstas y que no quedan textos de ejemplo.
-   Revisa también el log en `.meowtex-aux/main.log` en busca de
-   `Overfull \hbox` grandes o referencias `??`.
-
-6. **Entrega** el PDF y, si la persona lo quiere editar, también el `.tex`.
-
-## Instalación de dependencias
-
-Si no hay TeX instalado y puedes instalar paquetes (Debian/Ubuntu):
+## 3. Redactar
 
 ```bash
-sudo apt-get install -y --no-install-recommends latexmk texlive-latex-recommended \
-  texlive-latex-extra texlive-lang-spanish texlive-fonts-recommended \
-  texlive-science lmodern tex-gyre
+<skill>/scripts/nuevo.sh <plantilla> <carpeta-de-trabajo>
 ```
 
-Si no es posible, prueba con Tectonic (`MEOW_ENGINE=tectonic`) o entrega el
-`.tex` explicando cómo compilarlo.
+- Sustituye todo el contenido de ejemplo. No dejes nombres, cifras ni citas ficticias.
+- Usa solo datos que te den. Si falta algo imprescindible (el nombre en un
+  CV), pregunta; si es secundario, omite la sección.
+- No inventes referencias bibliográficas: usa las que te den o pide la fuente.
+- Escapa los caracteres especiales del texto: `& % $ # _ { } ~ ^ \`.
+- Números con `\num{}` y `\SI{}{}`: el separador decimal se adapta al idioma.
+- Tablas con `booktabs` (`\toprule`, `\midrule`, `\bottomrule`), sin líneas verticales.
 
-## Estilo
+## 4. Compilar y revisar
 
-- Paleta: `meowNoche` (texto oscuro), `meowLavanda`/`meowPrincipal`
-  (principal), `meowRosa`/`meowAcento` (acento), `meowMenta`, `meowCrema`,
-  `meowGris`. Úsala en gráficos TikZ para que todo combine.
-- Tablas con `booktabs` (`\toprule`, `\midrule`, `\bottomrule`), nunca
-  líneas verticales.
-- Números y unidades con `siunitx` (`\num{1234.5}`, `\SI{3}{\percent}`): en
-  español salen con coma decimal.
-- Cajas destacadas con moderación: `nota`, `aviso`, `idea`.
+```bash
+python3 <skill>/scripts/compilar.py <carpeta-de-trabajo>/main.tex --vista --json
+```
+
+- El compilador elige el motor y ejecuta Biber/BibTeX y las pasadas necesarias.
+  No llames a `pdflatex` a mano.
+- Si `ok` es `false`, lee `errores[].explicacion` y `errores[].solucion`,
+  corrige la línea indicada y vuelve a compilar.
+- Revisa `avisos`: citas o referencias sin definir, líneas fuera del margen
+  y caracteres que la fuente no tiene. Corrígelos antes de entregar.
+- Mira las imágenes de `vistas` (en `<carpeta>/vistas/`): portada, márgenes,
+  tablas, que el CV quepa en las páginas previstas y que no quede texto de ejemplo.
+
+## 5. Entregar
+
+Entrega el PDF y, si la persona va a seguir editando, también el `.tex` y el
+`.bib`. Indica la norma y el idioma aplicados.
+
+## Dependencias
+
+Si falta TeX y puedes instalar paquetes (Debian/Ubuntu), instala lo que
+aparece en la sección «Requisitos» del README. Si el error es un paquete que
+falta, el compilador lo dirá: instala solo ese paquete o busca una
+alternativa.

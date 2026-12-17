@@ -1,0 +1,718 @@
+#!/usr/bin/env python3
+"""meowTeX · motor de compilación de documentos LaTeX.
+
+Compila un documento .tex a PDF tomando las decisiones por ti:
+
+  * elige el motor (pdfLaTeX, XeLaTeX o LuaLaTeX) leyendo el documento;
+  * ejecuta BibTeX o Biber, makeindex y makeglossaries cuando hacen falta;
+  * repite las pasadas hasta que las referencias cruzadas se estabilizan;
+  * si algo falla, explica el error en tu idioma y propone cómo arreglarlo;
+  * opcionalmente genera vistas previas PNG de las páginas.
+
+Uso:
+  scripts/compilar.py documento.tex [opciones]
+
+Solo usa la biblioteca estándar de Python 3.8+.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+TEX_COMPARTIDO = RAIZ / "tex"
+AUX = ".meowtex-aux"
+
+# ---------------------------------------------------------------------------
+# Mensajes de la interfaz (es, en, pt). Para añadir un idioma basta con
+# añadir una entrada a cada diccionario.
+# ---------------------------------------------------------------------------
+UI = {
+    "es": {
+        "compilando": "Compilando {doc}",
+        "motor": "Motor: {motor} ({motivo})",
+        "pasada": "Pasada {n} de {motor}",
+        "herramienta": "Ejecutando {h}",
+        "ok": "PDF generado: {pdf} ({paginas} págs., {pasadas} pasadas, {t:.1f} s)",
+        "fallo": "La compilación falló.",
+        "error_en": "Error en {archivo}, línea {linea}:",
+        "error_sin_linea": "Error:",
+        "sugerencia": "Cómo arreglarlo",
+        "avisos": "Avisos",
+        "reintento": "Reintentando: {motivo}",
+        "vistas": "Vistas previas: {n} imágenes en {dir}",
+        "sin_pdftoppm": "No encuentro pdftoppm (poppler-utils); no genero vistas previas.",
+        "falta_motor": "No encuentro '{motor}'. Instala TeX Live (por ejemplo: sudo apt install texlive-latex-extra texlive-xetex).",
+        "no_existe": "No existe el archivo {doc}",
+        "log": "Log completo: {log}",
+        "m_magico": "indicado en el documento",
+        "m_forzado": "elegido por ti",
+        "m_paquete": "usa el paquete {p}",
+        "m_idioma": "el idioma {i} necesita un motor Unicode",
+        "m_fuente": "la fuente '{f}' es una fuente del sistema",
+        "m_escritura": "el texto contiene escritura {e}",
+        "m_defecto": "opción por defecto",
+        "r_unicode": "pdfLaTeX no admite algunos caracteres; pruebo con XeLaTeX",
+        "r_aux": "los archivos auxiliares estaban dañados; los borro y empiezo de nuevo",
+        "r_biber": "la caché de Biber estaba desactualizada; la limpio",
+    },
+    "en": {
+        "compilando": "Compiling {doc}",
+        "motor": "Engine: {motor} ({motivo})",
+        "pasada": "{motor} pass {n}",
+        "herramienta": "Running {h}",
+        "ok": "PDF written: {pdf} ({paginas} pages, {pasadas} passes, {t:.1f} s)",
+        "fallo": "Compilation failed.",
+        "error_en": "Error in {archivo}, line {linea}:",
+        "error_sin_linea": "Error:",
+        "sugerencia": "How to fix it",
+        "avisos": "Warnings",
+        "reintento": "Retrying: {motivo}",
+        "vistas": "Previews: {n} images in {dir}",
+        "sin_pdftoppm": "pdftoppm (poppler-utils) not found; skipping previews.",
+        "falta_motor": "'{motor}' not found. Install TeX Live (e.g. sudo apt install texlive-latex-extra texlive-xetex).",
+        "no_existe": "File {doc} does not exist",
+        "log": "Full log: {log}",
+        "m_magico": "requested in the document",
+        "m_forzado": "chosen by you",
+        "m_paquete": "the document uses {p}",
+        "m_idioma": "language {i} needs a Unicode engine",
+        "m_fuente": "font '{f}' is a system font",
+        "m_escritura": "the text contains {e} script",
+        "m_defecto": "default",
+        "r_unicode": "pdfLaTeX cannot handle some characters; trying XeLaTeX",
+        "r_aux": "auxiliary files were corrupted; deleting them and starting over",
+        "r_biber": "Biber's cache was stale; clearing it",
+    },
+    "pt": {
+        "compilando": "Compilando {doc}",
+        "motor": "Motor: {motor} ({motivo})",
+        "pasada": "Passagem {n} de {motor}",
+        "herramienta": "Executando {h}",
+        "ok": "PDF gerado: {pdf} ({paginas} págs., {pasadas} passagens, {t:.1f} s)",
+        "fallo": "A compilação falhou.",
+        "error_en": "Erro em {archivo}, linha {linea}:",
+        "error_sin_linea": "Erro:",
+        "sugerencia": "Como corrigir",
+        "avisos": "Avisos",
+        "reintento": "Tentando de novo: {motivo}",
+        "vistas": "Pré-visualizações: {n} imagens em {dir}",
+        "sin_pdftoppm": "pdftoppm (poppler-utils) não encontrado; sem pré-visualizações.",
+        "falta_motor": "'{motor}' não encontrado. Instale o TeX Live (ex.: sudo apt install texlive-latex-extra texlive-xetex).",
+        "no_existe": "O arquivo {doc} não existe",
+        "log": "Log completo: {log}",
+        "m_magico": "indicado no documento",
+        "m_forzado": "escolhido por você",
+        "m_paquete": "o documento usa {p}",
+        "m_idioma": "o idioma {i} precisa de um motor Unicode",
+        "m_fuente": "a fonte '{f}' é uma fonte do sistema",
+        "m_escritura": "o texto contém escrita {e}",
+        "m_defecto": "padrão",
+        "r_unicode": "o pdfLaTeX não aceita alguns caracteres; tentando XeLaTeX",
+        "r_aux": "os arquivos auxiliares estavam corrompidos; apagando e recomeçando",
+        "r_biber": "o cache do Biber estava desatualizado; limpando",
+    },
+}
+
+# ---------------------------------------------------------------------------
+# Catálogo de errores: patrón del log -> explicación y solución por idioma.
+# Los grupos con nombre del patrón se pueden usar en los textos.
+# ---------------------------------------------------------------------------
+ERRORES = [
+    (r"Undefined control sequence",
+     {"es": ("Comando desconocido{cmd}.",
+             "Revisa la ortografía del comando o carga el paquete que lo define con \\usepackage."),
+      "en": ("Unknown command{cmd}.",
+             "Check the spelling or load the package that defines it with \\usepackage."),
+      "pt": ("Comando desconhecido{cmd}.",
+             "Verifique a grafia do comando ou carregue o pacote que o define com \\usepackage.")}),
+    (r"Missing \$ inserted",
+     {"es": ("Hay un símbolo matemático fuera de modo matemático.",
+             "Rodea la expresión con $...$, o escapa el carácter si es texto: \\_ \\^{} \\&."),
+      "en": ("A math symbol was used outside math mode.",
+             "Wrap the expression in $...$, or escape it if it is text: \\_ \\^{} \\&."),
+      "pt": ("Há um símbolo matemático fora do modo matemático.",
+             "Coloque a expressão entre $...$ ou escape o caractere se for texto: \\_ \\^{} \\&.")}),
+    (r"File `(?P<file>[^']+)' not found",
+     {"es": ("No se encuentra el archivo «{file}».",
+             "Si es un paquete, instálalo (tlmgr install {base} o el paquete texlive-* de tu sistema). Si es tuyo, revisa la ruta y el nombre."),
+      "en": ("File '{file}' not found.",
+             "If it is a package, install it (tlmgr install {base} or your system's texlive-* package). If it is yours, check the path and name."),
+      "pt": ("Arquivo «{file}» não encontrado.",
+             "Se for um pacote, instale-o (tlmgr install {base} ou o pacote texlive-* do sistema). Se for seu, verifique o caminho e o nome.")}),
+    (r"Too many \}'s",
+     {"es": ("Sobra una llave de cierre }.",
+             "Cuenta las { y } alrededor de la línea indicada."),
+      "en": ("There is an extra closing brace }.",
+             "Count the { and } around the reported line."),
+      "pt": ("Há uma chave de fechamento } a mais.",
+             "Conte as { e } perto da linha indicada.")}),
+    (r"Runaway argument|File ended while scanning|Paragraph ended before",
+     {"es": ("Falta una llave de cierre } (un argumento no termina).",
+             "Busca una { sin cerrar justo antes de la línea indicada."),
+      "en": ("A closing brace } is missing (an argument never ends).",
+             "Look for an unclosed { just before the reported line."),
+      "pt": ("Falta uma chave de fechamento } (um argumento não termina).",
+             "Procure uma { sem fechar logo antes da linha indicada.")}),
+    (r"\\begin\{(?P<env>[^}]+)\} on input line \d+ ended by \\end\{(?P<env2>[^}]+)\}",
+     {"es": ("El entorno «{env}» se cierra con \\end{{{env2}}}.",
+             "Cada \\begin{{...}} necesita su \\end{{...}} con el mismo nombre y en orden."),
+      "en": ("Environment '{env}' is closed by \\end{{{env2}}}.",
+             "Each \\begin{{...}} needs a matching \\end{{...}}, properly nested."),
+      "pt": ("O ambiente «{env}» é fechado com \\end{{{env2}}}.",
+             "Cada \\begin{{...}} precisa do \\end{{...}} correspondente, na ordem certa.")}),
+    (r"Environment (?P<env>\S+) undefined",
+     {"es": ("El entorno «{env}» no existe.",
+             "Revisa el nombre o carga el paquete que lo define."),
+      "en": ("Environment '{env}' is undefined.",
+             "Check the name or load the package that defines it."),
+      "pt": ("O ambiente «{env}» não existe.",
+             "Verifique o nome ou carregue o pacote que o define.")}),
+    (r"Misplaced alignment tab character &",
+     {"es": ("Hay un & fuera de una tabla o alineación.",
+             "Si es texto, escríbelo como \\&."),
+      "en": ("An & appears outside a table or alignment.",
+             "If it is text, write it as \\&."),
+      "pt": ("Há um & fora de uma tabela ou alinhamento.",
+             "Se for texto, escreva \\&.")}),
+    (r"Extra alignment tab has been changed to \\cr",
+     {"es": ("Una fila de la tabla tiene más columnas que las declaradas.",
+             "Revisa el número de & de la fila o la especificación de columnas."),
+      "en": ("A table row has more cells than declared columns.",
+             "Check the number of & in the row or the column specification."),
+      "pt": ("Uma linha da tabela tem mais colunas do que as declaradas.",
+             "Verifique o número de & na linha ou a especificação de colunas.")}),
+    (r"Unicode character (?P<char>\S+) \((?P<code>U\+[0-9A-F]+)\)\s+not set up",
+     {"es": ("pdfLaTeX no sabe imprimir el carácter {char} ({code}).",
+             "Compila con XeLaTeX o LuaLaTeX (añade '% !TEX program = xelatex' en la primera línea) o sustituye el carácter."),
+      "en": ("pdfLaTeX cannot typeset character {char} ({code}).",
+             "Use XeLaTeX or LuaLaTeX (add '% !TEX program = xelatex' as the first line) or replace the character."),
+      "pt": ("O pdfLaTeX não sabe imprimir o caractere {char} ({code}).",
+             "Use XeLaTeX ou LuaLaTeX (adicione '% !TEX program = xelatex' na primeira linha) ou substitua o caractere.")}),
+    (r"Missing (?:number|\\begin\{document\})",
+     {"es": ("Hay texto o un valor incorrecto donde LaTeX esperaba otra cosa.",
+             "Si es 'Missing \\begin{document}', hay texto en el preámbulo. Si es 'Missing number', revisa longitudes y contadores."),
+      "en": ("LaTeX found text or a wrong value where it expected something else.",
+             "For 'Missing \\begin{document}', there is text in the preamble. For 'Missing number', check lengths and counters."),
+      "pt": ("Há texto ou um valor incorreto onde o LaTeX esperava outra coisa.",
+             "Se for 'Missing \\begin{document}', há texto no preâmbulo. Se for 'Missing number', verifique comprimentos e contadores.")}),
+    (r"Option clash for package (?P<pkg>\S+)",
+     {"es": ("El paquete «{pkg}» se carga dos veces con opciones distintas.",
+             "Cárgalo una sola vez o pasa las opciones antes con \\PassOptionsToPackage."),
+      "en": ("Package '{pkg}' is loaded twice with different options.",
+             "Load it once, or pass options earlier with \\PassOptionsToPackage."),
+      "pt": ("O pacote «{pkg}» é carregado duas vezes com opções diferentes.",
+             "Carregue-o uma vez ou passe as opções antes com \\PassOptionsToPackage.")}),
+    (r"Unknown option '(?P<opt>[^']+)'",
+     {"es": ("La opción «{opt}» no existe para este paquete.",
+             "Revisa la documentación del paquete o la ortografía de la opción."),
+      "en": ("Option '{opt}' does not exist for this package.",
+             "Check the package documentation or the option's spelling."),
+      "pt": ("A opção «{opt}» não existe para este pacote.",
+             "Verifique a documentação do pacote ou a grafia da opção.")}),
+    (r"Can be used only in preamble",
+     {"es": ("Un comando que solo vale en el preámbulo aparece dentro del documento.",
+             "Muévelo antes de \\begin{document}."),
+      "en": ("A preamble-only command appears inside the document.",
+             "Move it before \\begin{document}."),
+      "pt": ("Um comando que só vale no preâmbulo aparece dentro do documento.",
+             "Mova-o para antes de \\begin{document}.")}),
+    (r"Fontspec error: \"font-not-found\"|The font \"(?P<font>[^\"]+)\" cannot be found",
+     {"es": ("No se encuentra la fuente{font_txt}.",
+             "Instálala en el sistema o elige otra (fc-list muestra las disponibles)."),
+      "en": ("Font{font_txt} not found.",
+             "Install it on the system or pick another (fc-list lists the available ones)."),
+      "pt": ("Fonte{font_txt} não encontrada.",
+             "Instale-a no sistema ou escolha outra (fc-list mostra as disponíveis).")}),
+    (r"auto expansion is only possible with scalable fonts",
+     {"es": ("Una fuente del documento es de mapa de bits y microtype no puede ajustarla.",
+             "Instala fuentes escalables (paquete cm-super) o compila con XeLaTeX y una fuente OpenType."),
+      "en": ("A document font is a bitmap font, so microtype cannot expand it.",
+             "Install scalable fonts (cm-super package) or compile with XeLaTeX and an OpenType font."),
+      "pt": ("Uma fonte do documento é bitmap e o microtype não consegue ajustá-la.",
+             "Instale fontes escaláveis (pacote cm-super) ou compile com XeLaTeX e uma fonte OpenType.")}),
+    (r"necesita XeLaTeX o LuaLaTeX",
+     {"es": ("El idioma elegido solo funciona con un motor Unicode.",
+             "Añade '% !TEX program = xelatex' en la primera línea."),
+      "en": ("The chosen language only works with a Unicode engine.",
+             "Add '% !TEX program = xelatex' as the first line."),
+      "pt": ("O idioma escolhido só funciona com um motor Unicode.",
+             "Adicione '% !TEX program = xelatex' na primeira linha.")}),
+]
+
+AVISOS = {
+    "ref": {"es": "{n} referencias cruzadas sin definir ({ej}). Revisa los \\label y \\ref.",
+            "en": "{n} undefined cross-references ({ej}). Check \\label and \\ref.",
+            "pt": "{n} referências cruzadas indefinidas ({ej}). Verifique \\label e \\ref."},
+    "cita": {"es": "{n} citas sin definir ({ej}). Revisa las claves en el .bib.",
+             "en": "{n} undefined citations ({ej}). Check the keys in the .bib file.",
+             "pt": "{n} citações indefinidas ({ej}). Verifique as chaves no .bib."},
+    "overfull": {"es": "{n} líneas se salen del margen (la peor, {pt} pt en la línea {linea}).",
+                 "en": "{n} lines overflow the margin (worst: {pt} pt at line {linea}).",
+                 "pt": "{n} linhas ultrapassam a margem (a pior: {pt} pt na linha {linea})."},
+    "glifo": {"es": "La fuente no tiene {n} caracteres ({ej}). Elige una fuente que cubra esa escritura (p. ej. fuente={{Noto Serif}}).",
+              "en": "The font lacks {n} characters ({ej}). Choose a font that covers that script (e.g. fuente={{Noto Serif}}).",
+              "pt": "A fonte não tem {n} caracteres ({ej}). Escolha uma fonte que cubra essa escrita (ex.: fuente={{Noto Serif}})."},
+    "guiones": {"es": "No hay patrones de separación silábica para: {ej}. Instala el paquete de idioma (p. ej. texlive-lang-{ej0}).",
+                "en": "No hyphenation patterns for: {ej}. Install the language package (e.g. texlive-lang-{ej0}).",
+                "pt": "Sem padrões de hifenização para: {ej}. Instale o pacote de idioma (ex.: texlive-lang-{ej0})."},
+}
+
+# Escrituras que pdfLaTeX no maneja bien sin configuración especial.
+ESCRITURAS = [
+    ("CJK", r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]"),
+    ("árabe/arabic", r"[\u0600-\u06ff\u0750-\u077f]"),
+    ("hebrea/hebrew", r"[\u0590-\u05ff]"),
+    ("devanagari", r"[\u0900-\u097f]"),
+    ("tailandesa/thai", r"[\u0e00-\u0e7f]"),
+]
+PAQ_XE = ["fontspec", "unicode-math", "polyglossia", "xeCJK", "ctex", "xltxtra", "bidi", "fontawesome5"]
+PAQ_LUA = ["luacode", "luatexja", "lua-ul", "luaotfload", "lua-visual-debug", "directlua"]
+IDIOMAS_UNICODE = {"ar", "he", "fa", "hi", "th", "zh", "ja", "ko", "arabic", "hebrew",
+                   "persian", "hindi", "thai", "chinese", "japanese", "korean"}
+IDIOMAS_RTL = {"ar", "he", "fa", "arabic", "hebrew", "persian", "urdu"}
+FUENTES_PDF = {"pagella", "termes", "lmodern", "heros"}
+
+
+def rellenar(texto: str, datos: dict) -> str:
+    """Sustituye {clave} por su valor sin interpretar otras llaves (habituales en LaTeX)."""
+    texto = re.sub(r"\{(\w+)\}", lambda m: str(datos.get(m.group(1), m.group(0))), texto)
+    return texto.replace("{{", "{").replace("}}", "}")
+
+
+def t(lang: str, clave: str, **kw) -> str:
+    return UI.get(lang, UI["es"])[clave].format(**kw)
+
+
+# ---------------------------------------------------------------------------
+# Lectura del documento
+# ---------------------------------------------------------------------------
+def leer_fuente(tex: Path, vistos: set | None = None) -> str:
+    """Devuelve el texto del documento, sin comentarios, con \\input/\\include expandidos."""
+    vistos = vistos or set()
+    if tex in vistos or not tex.exists():
+        return ""
+    vistos.add(tex)
+    texto = tex.read_text(encoding="utf-8", errors="replace")
+    limpio = "\n".join(re.sub(r"(?<!\\)%.*", "", l) for l in texto.splitlines())
+    def incluir(m):
+        nombre = m.group(1).strip()
+        p = (tex.parent / nombre)
+        if p.suffix != ".tex":
+            p = p.with_suffix(".tex")
+        return leer_fuente(p, vistos)
+    return re.sub(r"\\(?:input|include|subfile)\{([^}]+)\}", incluir, limpio)
+
+
+def detectar_motor(tex: Path, lang: str) -> tuple[str, str]:
+    crudo = tex.read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"^%\s*!TEX\s+(?:TS-)?program\s*=\s*(\w+)", "\n".join(crudo.splitlines()[:10]),
+                  re.I | re.M)
+    if m:
+        return m.group(1).lower(), t(lang, "m_magico")
+    src = leer_fuente(tex)
+    paquetes = re.findall(r"\\(?:usepackage|RequirePackage)(?:\[[^\]]*\])?\{([^}]+)\}", src)
+    paquetes = {p.strip() for grupo in paquetes for p in grupo.split(",")}
+    for p in PAQ_LUA:
+        if p in paquetes or (p == "directlua" and "\\directlua" in src):
+            return "lualatex", t(lang, "m_paquete", p=p)
+    for p in PAQ_XE:
+        if p in paquetes:
+            return "xelatex", t(lang, "m_paquete", p=p)
+    # Opciones de meowTeX: idioma=... y fuente=...
+    for opts in re.findall(r"\\usepackage\[([^\]]*)\]\{meowtex[\w-]*\}", src):
+        mi = re.search(r"idioma\s*=\s*([\w-]+)", opts)
+        if mi and mi.group(1).lower() in IDIOMAS_RTL:
+            return "lualatex", t(lang, "m_idioma", i=mi.group(1))
+        if mi and mi.group(1).lower() in IDIOMAS_UNICODE:
+            return "xelatex", t(lang, "m_idioma", i=mi.group(1))
+        mf = re.search(r"fuente\s*=\s*\{?([^,}]+)\}?", opts)
+        if mf and mf.group(1).strip() not in FUENTES_PDF:
+            return "xelatex", t(lang, "m_fuente", f=mf.group(1).strip())
+    for nombre, patron in ESCRITURAS:
+        if re.search(patron, src):
+            rtl = nombre.startswith(("árabe", "hebrea"))
+            return ("lualatex" if rtl else "xelatex"), t(lang, "m_escritura", e=nombre)
+    return "pdflatex", t(lang, "m_defecto")
+
+
+# ---------------------------------------------------------------------------
+# Ejecución
+# ---------------------------------------------------------------------------
+@dataclass
+class Resultado:
+    ok: bool = False
+    pdf: str = ""
+    motor: str = ""
+    motivo: str = ""
+    pasadas: int = 0
+    herramientas: list = field(default_factory=list)
+    paginas: int = 0
+    segundos: float = 0.0
+    errores: list = field(default_factory=list)
+    avisos: list = field(default_factory=list)
+    reintentos: list = field(default_factory=list)
+    vistas: list = field(default_factory=list)
+    log: str = ""
+
+
+class Compilador:
+    def __init__(self, tex: Path, args, lang: str):
+        self.tex = tex
+        self.dir = tex.parent
+        self.nombre = tex.stem
+        self.aux = self.dir / AUX
+        self.args = args
+        self.lang = lang
+        self.env = os.environ.copy()
+        sep = os.pathsep
+        # La entrada vacía final conserva las rutas por defecto de TeX.
+        self.env["TEXINPUTS"] = sep.join([str(self.dir), f"{TEX_COMPARTIDO}//",
+                                           self.env.get("TEXINPUTS", "")]) + sep
+        self.env["BIBINPUTS"] = sep.join([str(self.dir), self.env.get("BIBINPUTS", "")]) + sep
+        # Biber y BibTeX buscan el .bib con kpathsea (BIBINPUTS); el log, sin cortes de linea.
+        self.env["max_print_line"] = "10000"
+        self.env["BSTINPUTS"] = sep.join([str(self.dir), self.env.get("BSTINPUTS", "")]) + sep
+
+    def decir(self, msg: str):
+        if not self.args.silencioso and not self.args.json:
+            print(msg, flush=True)
+
+    def correr(self, cmd: list[str], cwd: Path) -> subprocess.CompletedProcess:
+        return subprocess.run(cmd, cwd=cwd, env=self.env, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, text=True, errors="replace")
+
+    def pasada(self, motor: str) -> bool:
+        cmd = [motor, "-interaction=nonstopmode", "-halt-on-error", "-file-line-error",
+               f"-output-directory={self.aux}", self.tex.name]
+        return self.correr(cmd, self.dir).returncode == 0
+
+    def huella(self) -> str:
+        h = hashlib.sha1()
+        for ext in (".aux", ".toc", ".lof", ".lot", ".bbl", ".nav"):
+            f = self.aux / f"{self.nombre}{ext}"
+            if f.exists():
+                h.update(f.read_bytes())
+        return h.hexdigest()
+
+    def tiene_referencias(self) -> bool:
+        f = self.aux / f"{self.nombre}.aux"
+        txt = f.read_text(errors="replace") if f.exists() else ""
+        return bool(re.search(r"\\newlabel|\\@writefile|\\bibcite|\\abx@aux", txt))
+
+    def log_texto(self) -> str:
+        f = self.aux / f"{self.nombre}.log"
+        return f.read_text(encoding="utf-8", errors="replace") if f.exists() else ""
+
+    def herramientas_auxiliares(self, r: Resultado) -> bool:
+        """Ejecuta Biber/BibTeX, makeindex y makeglossaries si el documento los necesita."""
+        base = self.nombre
+        hecho = False
+        if (self.aux / f"{base}.bcf").exists():
+            self.decir("  · " + t(self.lang, "herramienta", h="biber"))
+            p = self.correr(["biber", base], self.aux)
+            if p.returncode != 0 and "cache" in p.stdout.lower():
+                r.reintentos.append(t(self.lang, "r_biber"))
+                cache = self.correr(["biber", "--cache"], self.dir).stdout.strip()
+                if cache and Path(cache).exists():
+                    shutil.rmtree(cache, ignore_errors=True)
+                p = self.correr(["biber", base], self.aux)
+            r.herramientas.append("biber")
+            if p.returncode != 0:
+                r.errores.append({"archivo": f"{base}.bcf", "linea": None,
+                                  "mensaje": "Biber: " + ultimas_lineas(p.stdout, "ERROR"),
+                                  "explicacion": "", "solucion": ""})
+                return False
+            hecho = True
+        else:
+            aux_txt = (self.aux / f"{base}.aux")
+            if aux_txt.exists() and "\\bibdata" in aux_txt.read_text(errors="replace"):
+                self.decir("  · " + t(self.lang, "herramienta", h="bibtex"))
+                p = self.correr(["bibtex", base], self.aux)
+                r.herramientas.append("bibtex")
+                if p.returncode >= 2:
+                    r.errores.append({"archivo": f"{base}.aux", "linea": None,
+                                      "mensaje": "BibTeX: " + ultimas_lineas(p.stdout, "error"),
+                                      "explicacion": "", "solucion": ""})
+                    return False
+                hecho = True
+        if (self.aux / f"{base}.idx").exists() and shutil.which("makeindex"):
+            self.decir("  · " + t(self.lang, "herramienta", h="makeindex"))
+            self.correr(["makeindex", f"{base}.idx"], self.aux)
+            r.herramientas.append("makeindex")
+            hecho = True
+        if (self.aux / f"{base}.glo").exists() and shutil.which("makeglossaries"):
+            self.decir("  · " + t(self.lang, "herramienta", h="makeglossaries"))
+            self.correr(["makeglossaries", "-d", str(self.aux), base], self.dir)
+            r.herramientas.append("makeglossaries")
+            hecho = True
+        return hecho
+
+    def compilar(self, motor: str, motivo: str, r: Resultado) -> bool:
+        r.motor, r.motivo = motor, motivo
+        self.decir(t(self.lang, "motor", motor=motor, motivo=motivo))
+        self.aux.mkdir(exist_ok=True)
+        anterior = None
+        aux_hecho = False
+        for n in range(1, self.args.max_pasadas + 1):
+            self.decir("  · " + t(self.lang, "pasada", n=n, motor=motor))
+            r.pasadas = n
+            if not self.pasada(motor):
+                return False
+            if not aux_hecho:
+                aux_hecho = True
+                if self.herramientas_auxiliares(r):
+                    anterior = None
+                    continue
+                if r.errores:
+                    return False
+            log = self.log_texto()
+            actual = self.huella()
+            pide = re.search(r"Rerun to get|Label\(s\) may have changed|Please rerun LaTeX|"
+                             r"Please \(re\)run Biber|run BibTeX|Rerun LaTeX", log)
+            if not pide and actual == anterior:
+                break
+            if n == 1 and not pide and not self.tiene_referencias():
+                break  # nada que resolver en una segunda pasada
+            anterior = actual
+        return True
+
+
+def ultimas_lineas(texto: str, clave: str) -> str:
+    lineas = [l for l in texto.splitlines() if clave.lower() in l.lower()]
+    return (lineas[-1] if lineas else (texto.strip().splitlines() or [""])[-1]).strip()
+
+
+# ---------------------------------------------------------------------------
+# Análisis del log
+# ---------------------------------------------------------------------------
+def analizar_errores(log: str, lang: str, doc: str = "") -> list[dict]:
+    errores = []
+    lineas = log.splitlines()
+    for i, l in enumerate(lineas):
+        m = re.match(r"^(?P<archivo>[^:\s][^:]*\.(?:tex|sty|cls|bbl|aux|ldf|def)):(?P<linea>\d+): (?P<msg>.*)", l)
+        m2 = None if m else re.match(r"^! (?P<msg>.*)", l)
+        if not (m or m2):
+            continue
+        g = (m or m2).groupdict()
+        msg = g["msg"]
+        if re.match(r"(==> Fatal error|Emergency stop|Interruption|  ==>)", msg.strip()):
+            continue
+        # Mensajes que continúan en varias líneas
+        for extra in lineas[i + 1:i + 4]:
+            if extra.strip() and not extra.startswith(("l.", "!", "See ", "Type ")):
+                msg += " " + extra.strip()
+            else:
+                break
+        contexto = ""
+        for extra in lineas[i + 1:i + 12]:
+            mm = re.match(r"^l\.(\d+) (.*)", extra)
+            if mm:
+                contexto = mm.group(2).strip()
+                if not g.get("linea"):
+                    g["linea"] = mm.group(1)
+                break
+        err = {"archivo": Path(g.get("archivo") or "").name or doc,
+               "linea": int(g["linea"]) if g.get("linea") else None,
+               "mensaje": msg.strip(), "contexto": contexto,
+               "explicacion": "", "solucion": ""}
+        texto_busqueda = msg + " " + " ".join(lineas[i:i + 6])
+        for patron, textos in ERRORES:
+            mp = re.search(patron, texto_busqueda)
+            if mp:
+                d = {k: (v or "") for k, v in mp.groupdict().items()}
+                cmd = re.search(r"(\\[A-Za-z@]+)\s*$", contexto)
+                d["cmd"] = f" {cmd.group(1)}" if cmd else ""
+                d["base"] = Path(d.get("file", "")).stem
+                d["font_txt"] = f" «{d['font']}»" if d.get("font") else ""
+                exp, sol = textos.get(lang, textos["es"])
+                err["explicacion"] = rellenar(exp, d)
+                err["solucion"] = rellenar(sol, d)
+                break
+        if not any(e["mensaje"] == err["mensaje"] and e["linea"] == err["linea"] for e in errores):
+            errores.append(err)
+        if len(errores) >= 3:
+            break
+    return errores
+
+
+def analizar_avisos(log: str, lang: str, umbral_pt: float) -> list[dict]:
+    avisos = []
+    def fmt(clave, **kw):
+        return rellenar(AVISOS[clave].get(lang, AVISOS[clave]["es"]), kw)
+    refs = sorted(set(re.findall(r"Reference `([^']+)' on page \d+ undefined", log)))
+    if refs:
+        avisos.append({"tipo": "ref", "texto": fmt("ref", n=len(refs), ej=", ".join(refs[:4]))})
+    citas = sorted(set(re.findall(r"Citation [`']([^']+)' (?:on page \d+ )?undefined", log)))
+    if citas:
+        avisos.append({"tipo": "cita", "texto": fmt("cita", n=len(citas), ej=", ".join(citas[:4]))})
+    over = [(float(a), int(b)) for a, b in
+            re.findall(r"Overfull \\hbox \(([\d.]+)pt too wide\).*?lines? (\d+)", log)]
+    over = [o for o in over if o[0] >= umbral_pt]
+    if over:
+        peor = max(over)
+        avisos.append({"tipo": "overfull", "texto": fmt("overfull", n=len(over), pt=f"{peor[0]:.1f}", linea=peor[1])})
+    glifos = sorted(set(re.findall(r"Missing character: There is no (\S+)", log)))
+    if glifos:
+        avisos.append({"tipo": "glifo", "texto": fmt("glifo", n=len(glifos), ej=" ".join(glifos[:6]))})
+    sin_guiones = sorted(set(re.findall(r"No hyphenation patterns were (?:preloaded|loaded) for\s+\(babel\)\s+the language `(\w+)'", log)))
+    if sin_guiones:
+        avisos.append({"tipo": "guiones", "texto": fmt("guiones", ej=", ".join(sin_guiones), ej0=sin_guiones[0])})
+    return avisos
+
+
+def contar_paginas(log: str) -> int:
+    m = re.search(r"Output written on .*?\((\d+) pages?", log, re.S)
+    return int(m.group(1)) if m else 0
+
+
+def generar_vistas(pdf: Path, destino: Path, dpi: int, paginas: str | None, lang: str) -> list[str]:
+    if not shutil.which("pdftoppm"):
+        print(t(lang, "sin_pdftoppm"), file=sys.stderr)
+        return []
+    destino.mkdir(parents=True, exist_ok=True)
+    for viejo in destino.glob(f"{pdf.stem}-vista-*.png"):
+        viejo.unlink()
+    cmd = ["pdftoppm", "-png", "-r", str(dpi)]
+    if paginas:
+        a, _, b = paginas.partition("-")
+        cmd += ["-f", a, "-l", b or a]
+    cmd += [str(pdf), str(destino / f"{pdf.stem}-vista")]
+    subprocess.run(cmd, check=False)
+    return sorted(str(p) for p in destino.glob(f"{pdf.stem}-vista-*.png"))
+
+
+# ---------------------------------------------------------------------------
+# Programa principal
+# ---------------------------------------------------------------------------
+def idioma_mensajes(arg: str | None) -> str:
+    cand = arg or os.environ.get("MEOW_LANG") or os.environ.get("LANG", "es")[:2]
+    return cand if cand in UI else ("en" if cand not in ("es", "pt", "gl", "ca") else "es")
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(
+        prog="compilar.py",
+        description="Compila un documento LaTeX a PDF con detección automática de motor, "
+                    "bibliografía y pasadas, y explica los errores.")
+    ap.add_argument("documento", help="archivo .tex principal")
+    ap.add_argument("--motor", choices=["auto", "pdflatex", "xelatex", "lualatex"], default="auto")
+    ap.add_argument("--salida", help="carpeta para el PDF (por defecto, la del .tex)")
+    ap.add_argument("--nombre", help="nombre del PDF sin extensión (por defecto, el del .tex)")
+    ap.add_argument("--vista", action="store_true", help="genera imágenes PNG de las páginas")
+    ap.add_argument("--vista-dpi", type=int, default=110)
+    ap.add_argument("--vista-paginas", help="rango de páginas para las vistas, p. ej. 1-3")
+    ap.add_argument("--max-pasadas", type=int, default=5)
+    ap.add_argument("--umbral-overfull", type=float, default=2.0,
+                    help="ignora desbordes menores que estos puntos (por defecto 2)")
+    ap.add_argument("--limpiar", action="store_true", help="borra la carpeta auxiliar al terminar")
+    ap.add_argument("--mensajes", choices=sorted(UI), help="idioma de los mensajes (es, en, pt)")
+    ap.add_argument("--json", action="store_true", help="imprime el resultado en JSON (para agentes)")
+    ap.add_argument("--silencioso", action="store_true")
+    args = ap.parse_args(argv)
+    lang = idioma_mensajes(args.mensajes)
+
+    tex = Path(args.documento).resolve()
+    if tex.is_dir():
+        tex = tex / "main.tex"
+    if not tex.exists():
+        print(t(lang, "no_existe", doc=args.documento), file=sys.stderr)
+        return 2
+
+    inicio = time.time()
+    r = Resultado()
+    comp = Compilador(tex, args, lang)
+    try:
+        mostrado = tex.relative_to(Path.cwd())
+    except ValueError:
+        mostrado = tex
+    comp.decir("=" * 3 + " " + t(lang, "compilando", doc=mostrado) + " " + "=" * 3)
+
+    if args.motor == "auto":
+        motor, motivo = detectar_motor(tex, lang)
+    else:
+        motor, motivo = args.motor, t(lang, "m_forzado")
+    if not shutil.which(motor):
+        print(t(lang, "falta_motor", motor=motor), file=sys.stderr)
+        return 2
+
+    ok = comp.compilar(motor, motivo, r)
+    log = comp.log_texto()
+
+    # Recuperación automática (sin tocar tus archivos)
+    if not ok and not r.errores:
+        if re.search(r"File ended while scanning use of .*\.aux|"
+                     r"\.aux:\d+:|Extra \}, or forgotten \\endgroup.*\.aux", log):
+            r.reintentos.append(t(lang, "r_aux"))
+            comp.decir(t(lang, "reintento", motivo=t(lang, "r_aux")))
+            shutil.rmtree(comp.aux, ignore_errors=True)
+            r.herramientas.clear()
+            ok = comp.compilar(motor, motivo, r)
+            log = comp.log_texto()
+        elif motor == "pdflatex" and args.motor == "auto" and \
+                re.search(r"Unicode character .* not set up for use with LaTeX", log) and shutil.which("xelatex"):
+            r.reintentos.append(t(lang, "r_unicode"))
+            comp.decir(t(lang, "reintento", motivo=t(lang, "r_unicode")))
+            shutil.rmtree(comp.aux, ignore_errors=True)
+            r.herramientas.clear()
+            ok = comp.compilar("xelatex", t(lang, "r_unicode"), r)
+            log = comp.log_texto()
+
+    r.log = str(comp.aux / f"{tex.stem}.log")
+    r.segundos = time.time() - inicio
+    pdf_aux = comp.aux / f"{tex.stem}.pdf"
+    if ok and pdf_aux.exists():
+        r.ok = True
+        destino = Path(args.salida).resolve() if args.salida else tex.parent
+        destino.mkdir(parents=True, exist_ok=True)
+        pdf = destino / f"{args.nombre or tex.stem}.pdf"
+        shutil.copy2(pdf_aux, pdf)
+        r.pdf = str(pdf)
+        r.paginas = contar_paginas(log)
+        r.avisos = analizar_avisos(log, lang, args.umbral_overfull)
+        if args.vista:
+            r.vistas = generar_vistas(pdf, destino / "vistas", args.vista_dpi, args.vista_paginas, lang)
+    else:
+        r.errores = r.errores or analizar_errores(log, lang, tex.name)
+
+    # Informe
+    if args.json:
+        print(json.dumps(r.__dict__, ensure_ascii=False, indent=2))
+    elif r.ok:
+        comp.decir("✓ " + t(lang, "ok", pdf=r.pdf, paginas=r.paginas, pasadas=r.pasadas, t=r.segundos))
+        if r.avisos:
+            comp.decir(t(lang, "avisos") + ":")
+            for a in r.avisos:
+                comp.decir("  ! " + a["texto"])
+        if r.vistas:
+            comp.decir(t(lang, "vistas", n=len(r.vistas), dir=Path(r.vistas[0]).parent))
+    else:
+        print("✗ " + t(lang, "fallo"), file=sys.stderr)
+        for e in r.errores:
+            cab = t(lang, "error_en", archivo=e["archivo"], linea=e["linea"]) if e.get("linea") \
+                else t(lang, "error_sin_linea")
+            print("\n" + cab, file=sys.stderr)
+            print("  " + e["mensaje"], file=sys.stderr)
+            if e.get("contexto"):
+                print("  → " + e["contexto"], file=sys.stderr)
+            if e.get("explicacion"):
+                print("  " + e["explicacion"], file=sys.stderr)
+                print(f"  {t(lang, 'sugerencia')}: {e['solucion']}", file=sys.stderr)
+        print("\n" + t(lang, "log", log=r.log), file=sys.stderr)
+
+    if args.limpiar and r.ok:
+        shutil.rmtree(comp.aux, ignore_errors=True)
+    return 0 if r.ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

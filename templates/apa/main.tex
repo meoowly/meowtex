@@ -1,0 +1,75 @@
+% =============================================================
+%  meowTeX · Plantilla de TRABAJO ACADÉMICO EN NORMAS APA 7
+%  Compilar:  scripts/compilar.py templates/apa/main.tex
+%
+%  formato=apa aplica: carta, márgenes de 2,54 cm, Times 12 pt, doble
+%  espacio, sangría de 1,27 cm, número de página arriba a la derecha y
+%  niveles de encabezado APA. citas=apa aplica el estilo APA 7 a las
+%  citas (\textcite, \parencite) y a la lista de referencias.
+% =============================================================
+\documentclass[12pt]{article}
+\usepackage[idioma=es, formato=apa, citas=apa]{meowtex}
+\addbibresource{referencias.bib}
+
+\title{Efecto de la retroalimentación inmediata en el aprendizaje de la estadística}
+\author{Nombre Apellido}
+\institucion{Facultad de Psicología, Universidad de Ejemplo}
+\datosportada{PSI 2301: Métodos de Investigación\\
+              Dra. Nombre Apellido}
+\date{15 de marzo de 2027}
+
+\begin{document}
+
+\mtxportada
+
+\mtxtitulo
+
+La retroalimentación es uno de los factores con mayor efecto sobre el
+aprendizaje \parencite{hattie2007}. Este trabajo analiza si la
+retroalimentación inmediata mejora el rendimiento en un curso introductorio
+de estadística. Como señalan \textcite{shute2008}, el momento en que se
+ofrece la retroalimentación modera su efecto.
+
+\section{Método}
+
+\subsection{Participantes}
+
+Participaron 84 estudiantes de primer año (edad media: 19,2 años).
+
+\subsection{Procedimiento}
+
+Los participantes se asignaron al azar a dos condiciones: retroalimentación
+inmediata o diferida.
+
+\subsubsection{Instrumentos}
+
+Se utilizó una prueba de 20 preguntas de opción múltiple.
+
+\section{Resultados}
+
+El grupo con retroalimentación inmediata obtuvo puntuaciones más altas
+(véase la Tabla~\ref{tab:resultados}).
+
+\begin{table}[htbp]
+  \caption{Puntuaciones medias por condición}
+  \label{tab:resultados}
+  \centering
+  \begin{tabular}{l S[table-format=2.1] S[table-format=1.1] S[table-format=2.0]}
+    \toprule
+    {Condición} & {\textit{M}} & {\textit{DE}} & {\textit{n}} \\
+    \midrule
+    Inmediata & 15.8 & 2.1 & 42 \\
+    Diferida  & 13.9 & 2.6 & 42 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Discusión}
+
+Los resultados coinciden con la literatura previa
+\parencite{hattie2007,shute2008}.
+
+\clearpage
+\printbibliography
+
+\end{document}

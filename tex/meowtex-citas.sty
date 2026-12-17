@@ -1,0 +1,49 @@
+% meowtex-citas.sty — normas de citacion con biblatex + biber.
+%
+% Uso:   \usepackage[norma=apa]{meowtex-citas}
+%        \addbibresource{referencias.bib}
+%        ... \textcite{clave}, \parencite{clave}, \cite{clave} ...
+%        \printbibliography
+%
+% Normas:
+%   apa        APA 7.a edicion (autor-ano)            biblatex-apa
+%   ieee       IEEE (numerica entre corchetes)        biblatex-ieee
+%   vancouver  Vancouver / ICMJE (ciencias de la salud) biblatex-vancouver
+%   chicago    Chicago autor-fecha                    biblatex-chicago
+%   iso690     ISO 690 (comun en normas nacionales)   biblatex-iso690
+%   harvard    autor-ano generico
+%   numerica   numerica compacta generica
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{meowtex-citas}[2026/12/17 v0.2 meowTeX: normas de citacion]
+
+\RequirePackage{kvoptions}
+\SetupKeyvalOptions{family=mtxc, prefix=mtxc@}
+\DeclareStringOption[apa]{norma}
+\ProcessKeyvalOptions*
+
+\def\mtx@n@apa{apa}\def\mtx@n@ieee{ieee}\def\mtx@n@vancouver{vancouver}
+\def\mtx@n@chicago{chicago}\def\mtx@n@iso{iso690}\def\mtx@n@harvard{harvard}
+\def\mtx@n@numerica{numerica}
+
+\ifx\mtxc@norma\mtx@n@apa
+  \RequirePackage[backend=biber, style=apa]{biblatex}
+\else\ifx\mtxc@norma\mtx@n@ieee
+  \RequirePackage[backend=biber, style=ieee]{biblatex}
+\else\ifx\mtxc@norma\mtx@n@vancouver
+  \RequirePackage[backend=biber, style=vancouver]{biblatex}
+\else\ifx\mtxc@norma\mtx@n@chicago
+  % biblatex-chicago se carga con su propio paquete envoltorio
+  \RequirePackage[authordate, backend=biber]{biblatex-chicago}
+\else\ifx\mtxc@norma\mtx@n@iso
+  \RequirePackage[backend=biber, style=iso-authoryear]{biblatex}
+\else\ifx\mtxc@norma\mtx@n@harvard
+  \RequirePackage[backend=biber, style=authoryear, maxcitenames=2, uniquename=false]{biblatex}
+\else\ifx\mtxc@norma\mtx@n@numerica
+  \RequirePackage[backend=biber, style=numeric-comp, sorting=none]{biblatex}
+\else
+  \PackageError{meowtex-citas}{Norma '\mtxc@norma' desconocida}
+    {Usa apa, ieee, vancouver, chicago, iso690, harvard o numerica.}
+\fi\fi\fi\fi\fi\fi\fi
+
+\let\mtxnorma\mtxc@norma
+\endinput

@@ -1,0 +1,40 @@
+% meowTeX · ejemplo en idioma «de»
+\documentclass[11pt]{article}
+\usepackage[idioma=de, compacto]{meowtex}
+
+\title{Quartalsbericht zum Kundenservice}
+\subtitulo{Bewertung der Kundenbetreuung}
+\author{meowTeX}
+\date{\today}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries\color{mtxPrimario} Quartalsbericht zum Kundenservice\par}
+  \medskip
+  {\large\color{mtxGris} Bewertung der Kundenbetreuung · \today\par}
+\end{center}
+
+\section{Zusammenfassung}
+Die durchschnittliche Antwortzeit sank im Vergleich zum Vorquartal um \SI{18.5}{\percent}, die Zufriedenheit erreichte \num{4.3} von 5.
+
+\begin{nota}
+  Die Daten umfassen alle zwischen dem 1.~Juli und dem 30.~September abgeschlossenen Anfragen.
+\end{nota}
+
+\section{Ergebnisse}
+\begin{table}[htbp]
+  \centering
+  \caption{Monatliche Kennzahlen.}
+  \begin{tabular}{l S[table-format=4.0] S[table-format=2.1]}
+    \toprule
+    {Monat} & {Anfragen} & {Stunden} \\
+    \midrule
+    Juli & 4320 & 14.2 \\
+    August & 3890 & 12.6 \\
+    September & 4270 & 11.1 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\end{document}

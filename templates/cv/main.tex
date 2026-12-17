@@ -1,45 +1,49 @@
 % =============================================================
 %  meowTeX · Plantilla de CURRÍCULUM VITAE
-%  Compilar:  ./scripts/build.sh cv
+%  Compilar:  scripts/compilar.py templates/cv/main.tex
+%
+%  Idioma:  idioma=es | en | pt | fr | de | it | ca ...
+%  Paleta:  color=azul | gris | verde | burdeos
+%  Fuente:  fuente=heros (sin serifa) | pagella | termes | lmodern
 % =============================================================
 \documentclass[10pt]{article}
-\usepackage{meowtex-cv}
+\usepackage[idioma=es, color=azul, fuente=heros]{meowtex-cv}
 
 \begin{document}
 
-\cvcabecera{Lucía Gatón Ruiz}{Desarrolladora de software}{%
-  \href{mailto:lucia@ejemplo.com}{lucia@ejemplo.com}\cvsep
+\cvcabecera{Lucía Martínez Ruiz}{Ingeniera de software}{%
+  \href{mailto:lucia.martinez@ejemplo.com}{lucia.martinez@ejemplo.com}\cvsep
   +34 600 000 000\cvsep
   Madrid, España\cvsep
-  \href{https://github.com/}{github.com/usuario}}
+  \href{https://www.linkedin.com/}{linkedin.com/in/usuario}}
 
-\cvseccion{Perfil}
-Desarrolladora con seis años de experiencia en aplicaciones web y
-automatización de documentos. Me interesan la tipografía, las
-herramientas para desarrolladores y los gatos que duermen sobre el
-teclado.
+\cvseccion{Perfil profesional}
+Ingeniera de software con seis años de experiencia en el desarrollo de
+aplicaciones web y en la automatización de procesos documentales. Experiencia
+en la coordinación de equipos pequeños y en la mejora de procesos de
+integración continua.
 
 \cvseccion{Experiencia}
-\cventrada{2022 -- actualidad}{Desarrolladora sénior}{Empresa Ejemplo}{Madrid}{%
+\cventrada{2022 -- actualidad}{Ingeniera de software sénior}{Empresa Ejemplo, S.\,A.}{Madrid}{%
   \begin{itemize}
-    \item Diseñé un servicio que genera 40\,000 facturas mensuales en PDF.
-    \item Reduje el tiempo de compilación de los informes en un 60\,\%.
-    \item Mentora de tres personas del equipo.
+    \item Diseño de un servicio de generación de facturas que emite \num{40000} documentos al mes.
+    \item Reducción del \SI{60}{\percent} en el tiempo de generación de informes.
+    \item Mentoría de tres personas de nueva incorporación.
   \end{itemize}}
-\cventrada{2019 -- 2022}{Desarrolladora}{Estudio Digital}{Valencia}{%
+\cventrada{2019 -- 2022}{Desarrolladora}{Consultora Digital, S.\,L.}{Valencia}{%
   \begin{itemize}
-    \item Mantenimiento de una plataforma de reservas con 200\,000 usuarios.
+    \item Mantenimiento de una plataforma de reservas con \num{200000} usuarios.
     \item Migración de la infraestructura a contenedores.
   \end{itemize}}
 
 \cvseccion{Formación}
 \cventrada{2015 -- 2019}{Grado en Ingeniería Informática}{Universidad de Ejemplo}{Madrid}{%
-  Trabajo de fin de grado: \emph{Generación automática de documentos con \LaTeX}.}
+  Trabajo de fin de grado: \emph{Generación automática de documentos técnicos}.}
 
-\cvseccion{Habilidades}
+\cvseccion{Competencias}
 \cvhabilidad{Lenguajes}{Python, TypeScript, Go, SQL, \LaTeX}
 \cvhabilidad{Herramientas}{Docker, GitHub Actions, PostgreSQL, Linux}
-\cvhabilidad{Métodos}{Integración continua, pruebas automatizadas, revisión de código}
+\cvhabilidad{Metodologías}{Scrum, integración continua, revisión de código}
 
 \cvseccion{Idiomas}
 \cvnivel{Español}{5}{Nativo}

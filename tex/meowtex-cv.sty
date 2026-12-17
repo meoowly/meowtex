@@ -1,5 +1,7 @@
 % meowtex-cv.sty — componentes para curriculos de meowTeX.
 %
+% Uso:  \usepackage[idioma=es, color=azul, fuente=heros]{meowtex-cv}
+%
 % Comandos:
 %   \cvcabecera{Nombre}{Puesto}{contacto 1 \cvsep contacto 2 ...}
 %   \cvseccion{Titulo}
@@ -7,101 +9,80 @@
 %   \cvhabilidad{Categoria}{elementos}
 %   \cvnivel{Idioma}{nivel 1-5}{texto}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{meowtex-cv}[2026/12/17 v0.1 meowTeX: curriculo]
+\ProvidesPackage{meowtex-cv}[2026/12/17 v0.2 meowTeX: curriculo]
 
-\newif\ifmeowcv@ingles \meowcv@inglesfalse
-\DeclareOption{ingles}{\meowcv@inglestrue}
-\ProcessOptions\relax
+\RequirePackage{kvoptions}
+\SetupKeyvalOptions{family=mtxcv, prefix=mtxcv@}
+\DeclareStringOption[azul]{color}
+\DeclareDefaultOption{\PassOptionsToPackage{\CurrentOption}{meowtex-idioma}}
+\ProcessKeyvalOptions*
 
-\RequirePackage{iftex}
-\ifPDFTeX
-  \RequirePackage[T1]{fontenc}
-  \RequirePackage[utf8]{inputenc}
-  % Lato si esta instalada (texlive-fonts-extra); si no, TeX Gyre Heros
-  % (tex-gyre) o, como ultimo recurso, Helvetica (texlive-fonts-recommended).
-  \IfFileExists{lato.sty}
-    {\RequirePackage[default]{lato}}
-    {\IfFileExists{tgheros.sty}
-      {\RequirePackage{tgheros}}
-      {\RequirePackage[scaled=0.92]{helvet}}%
-     \renewcommand{\familydefault}{\sfdefault}}
-\else
-  \RequirePackage{fontspec}
-\fi
-\ifmeowcv@ingles
-  \RequirePackage[english]{babel}
-\else
-  \RequirePackage[spanish,es-noshorthands]{babel}
-\fi
+% Por defecto, tipografia sin serifa (se puede cambiar con fuente=...)
+\PassOptionsToPackage{fuente=heros}{meowtex-idioma}
 \RequirePackage{meowtex-base}
-\RequirePackage[a4paper,top=1.4cm,bottom=1.6cm,left=1.8cm,right=1.8cm]{geometry}
+\mtxpaleta{\mtxcv@color}
+\RequirePackage{meowtex-idioma}
+\RequirePackage[a4paper,top=1.6cm,bottom=1.6cm,left=1.9cm,right=1.9cm]{geometry}
 \RequirePackage{enumitem}
 \RequirePackage{microtype}
-\RequirePackage[hidelinks]{hyperref}
+\RequirePackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=mtxTexto, linkcolor=mtxTexto, pdfcreator={meowTeX}}
 
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
-\setlist{nosep, leftmargin=1.1em, label=\textcolor{meowPrincipal}{\textbullet}}
+\setlist{nosep, leftmargin=1em, label=\textcolor{mtxGris}{\textbullet}}
 
-\newcommand{\cvsep}{\quad\textcolor{meowAcento}{\textbullet}\quad}
+\newcommand{\cvsep}{\quad\textcolor{mtxLinea}{|}\quad}
 
 \newcommand{\cvcabecera}[3]{%
-  \begin{tikzpicture}[remember picture, overlay]
-    \fill[meowNoche] (current page.north west) rectangle
-      ([yshift=-3.9cm]current page.north east);
-    \fill[meowPrincipal] ([yshift=-3.9cm]current page.north west) rectangle
-      ([yshift=-4.05cm]current page.north east);
-    \node[anchor=north east, inner sep=0pt]
-      at ([xshift=-1.8cm, yshift=-1.1cm]current page.north east)
-      {\meowlogo[1.4cm][white]};
-  \end{tikzpicture}\par
-  \vspace*{-0.6cm}%
-  {\color{white}\fontsize{30}{34}\selectfont\bfseries #1\par}
-  \vspace{0.15cm}
-  {\color{meowPrincipal!45}\Large #2\par}
-  \vspace{0.35cm}
-  {\color{white}\small #3\par}
-  \vspace{1.0cm}
+  {\fontsize{24}{28}\selectfont\bfseries\color{mtxPrimario}#1\par}
+  \vspace{0.25em}
+  {\large\color{mtxGris}#2\par}
+  \vspace{0.6em}
+  {\small\color{mtxTexto}#3\par}
+  \vspace{0.4em}
+  {\color{mtxPrimario}\rule{\linewidth}{0.8pt}\par}
+  \vspace{0.4em}
 }
 
 \newcommand{\cvseccion}[1]{%
-  \par\vspace{0.7em}
-  {\color{meowPrincipal}\large\bfseries\MakeUppercase{#1}}%
-  \hspace{0.6em}{\color{meowPrincipal!30}\leaders\hrule height 0.7pt\hfill}\par
-  \vspace{0.4em}
+  \par\vspace{0.8em}
+  {\color{mtxPrimario}\normalsize\bfseries\MakeUppercase{#1}\par}
+  \vspace{-0.45em}{\color{mtxLinea}\rule{\linewidth}{0.4pt}\par}
+  \vspace{0.35em}
 }
 
 % Fila de dos columnas: etiqueta a la izquierda, contenido a la derecha.
 \newlength{\cvanchoetiqueta}
-\setlength{\cvanchoetiqueta}{2.8cm}
-\newcommand{\meow@cvfila}[2]{%
+\setlength{\cvanchoetiqueta}{2.9cm}
+\newcommand{\mtx@cvfila}[2]{%
   \par\noindent
   \begin{minipage}[t]{\cvanchoetiqueta}\raggedright #1\end{minipage}%
   \begin{minipage}[t]{\dimexpr\linewidth-\cvanchoetiqueta\relax}#2\end{minipage}\par
 }
 
 \newcommand{\cventrada}[5]{%
-  \meow@cvfila
-    {\small\textcolor{meowGris}{#1}}
-    {\textbf{\textcolor{meowNoche}{#2}}\ \textcolor{meowGris}{·}\ \textcolor{meowPrincipal}{#3}%
-      \hfill{\small\textcolor{meowGris}{#4}}\par\vspace{2pt}
+  \mtx@cvfila
+    {\small\textcolor{mtxGris}{#1}}
+    {\textbf{#2}, \textit{#3}\hfill{\small\textcolor{mtxGris}{#4}}\par\vspace{2pt}
      \small #5}%
-  \vspace{0.7em}
+  \vspace{0.65em}
 }
 
 \newcommand{\cvhabilidad}[2]{%
-  \meow@cvfila{\small\textbf{\textcolor{meowNoche}{#1}}}{\small #2}%
+  \mtx@cvfila{\small\textbf{#1}}{\small #2}%
   \vspace{0.25em}
 }
 
-% Puntos de nivel: \cvnivel{Ingles}{4}{C1}
+% Nivel con cuadros: \cvnivel{Ingles}{4}{C1}
 \newcommand{\cvnivel}[3]{%
-  \meow@cvfila{\small\textbf{\textcolor{meowNoche}{#1}}}{%
+  \mtx@cvfila{\small\textbf{#1}}{%
+    \small\textcolor{mtxGris}{#3}\hspace{0.8em}%
     \foreach \i in {1,...,5}{%
-      \ifnum\i>#2\relax\textcolor{meowPrincipal!20}{$\bullet$}%
-      \else\textcolor{meowPrincipal}{$\bullet$}\fi}%
-    \quad\small\textcolor{meowGris}{#3}}%
+      \ifnum\i>#2\relax\textcolor{mtxLinea}{\rule{0.9em}{0.45em}}%
+      \else\textcolor{mtxPrimario}{\rule{0.9em}{0.45em}}\fi\hspace{0.15em}}}%
   \vspace{0.15em}
 }
 
+\RequirePackage{pgffor}
 \endinput

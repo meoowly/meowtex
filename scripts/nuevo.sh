@@ -24,5 +24,5 @@ fi
 mkdir -p "$destino"
 cp -R "$ROOT/templates/$plantilla/." "$destino/"
 rm -rf "$destino/.meowtex-aux"
-echo "=^.^= documento creado en $destino"
-echo "Compílalo con:  $ROOT/scripts/build.sh $destino/main.tex"
+echo "meowTeX: documento creado en $destino"
+echo "Compílalo con:  python3 $ROOT/scripts/compilar.py $destino/main.tex"

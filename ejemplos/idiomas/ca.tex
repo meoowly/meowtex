@@ -1,0 +1,40 @@
+% meowTeX · ejemplo en idioma «ca»
+\documentclass[11pt]{article}
+\usepackage[idioma=ca, compacto]{meowtex}
+
+\title{Informe trimestral del servei}
+\subtitulo{Avaluació de l'atenció al client}
+\author{meowTeX}
+\date{\today}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries\color{mtxPrimario} Informe trimestral del servei\par}
+  \medskip
+  {\large\color{mtxGris} Avaluació de l'atenció al client · \today\par}
+\end{center}
+
+\section{Resum}
+El temps mitjà de resposta ha baixat un \SI{18.5}{\percent} respecte al trimestre anterior i la satisfacció ha arribat a \num{4.3} sobre 5.
+
+\begin{nota}
+  Les dades inclouen totes les consultes tancades entre l'1 de juliol i el 30 de setembre.
+\end{nota}
+
+\section{Resultats}
+\begin{table}[htbp]
+  \centering
+  \caption{Indicadors mensuals.}
+  \begin{tabular}{l S[table-format=4.0] S[table-format=2.1]}
+    \toprule
+    {Mes} & {Consultes} & {Hores} \\
+    \midrule
+    Juliol & 4320 & 14.2 \\
+    Agost & 3890 & 12.6 \\
+    Setembre & 4270 & 11.1 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\end{document}

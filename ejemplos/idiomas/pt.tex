@@ -1,0 +1,40 @@
+% meowTeX · ejemplo en idioma «pt»
+\documentclass[11pt]{article}
+\usepackage[idioma=pt, compacto]{meowtex}
+
+\title{Relatório trimestral de serviço}
+\subtitulo{Avaliação do atendimento ao cliente}
+\author{meowTeX}
+\date{\today}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries\color{mtxPrimario} Relatório trimestral de serviço\par}
+  \medskip
+  {\large\color{mtxGris} Avaliação do atendimento ao cliente · \today\par}
+\end{center}
+
+\section{Resumo}
+O tempo médio de resposta caiu \SI{18.5}{\percent} em relação ao trimestre anterior, e a satisfação chegou a \num{4.3} de 5.
+
+\begin{nota}
+  Os dados incluem todas as solicitações encerradas entre 1 de julho e 30 de setembro.
+\end{nota}
+
+\section{Resultados}
+\begin{table}[htbp]
+  \centering
+  \caption{Indicadores mensais.}
+  \begin{tabular}{l S[table-format=4.0] S[table-format=2.1]}
+    \toprule
+    {Mês} & {Solicitações} & {Horas} \\
+    \midrule
+    Julho & 4320 & 14.2 \\
+    Agosto & 3890 & 12.6 \\
+    Setembro & 4270 & 11.1 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\end{document}

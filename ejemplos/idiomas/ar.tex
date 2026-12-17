@@ -1,0 +1,41 @@
+% !TEX program = lualatex
+% meowTeX · ejemplo en idioma «ar»
+% En escritura de derecha a izquierda conviene evitar los recuadros (nota, aviso,
+% idea) y las columnas S de siunitx: su soporte RTL todavía es limitado.
+\documentclass[11pt]{article}
+\usepackage[idioma=ar, fuente={DejaVu Sans}, compacto]{meowtex}
+
+\title{التقرير الفصلي لخدمة العملاء}
+\subtitulo{تقييم خدمة الدعم}
+\author{meowTeX}
+\date{\today}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries\color{mtxPrimario} التقرير الفصلي لخدمة العملاء\par}
+  \medskip
+  {\large\color{mtxGris} تقييم خدمة الدعم · \today\par}
+\end{center}
+
+\section{ملخص}
+انخفض متوسط زمن الاستجابة بنسبة 18.5\,\% مقارنة بالربع السابق، وبلغ الرضا 4.3 من 5.
+
+\noindent\textit{تشمل البيانات جميع الطلبات المغلقة بين 1 يوليو و30 سبتمبر.}
+
+\section{النتائج}
+\begin{table}[htbp]
+  \centering
+  \caption{المؤشرات الشهرية.}
+  \begin{tabular}{lrr}
+    \toprule
+    {الشهر} & {الطلبات} & {الساعات} \\
+    \midrule
+    يوليو & 4320 & 14.2 \\
+    أغسطس & 3890 & 12.6 \\
+    سبتمبر & 4270 & 11.1 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\end{document}

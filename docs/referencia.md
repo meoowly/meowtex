@@ -1,80 +1,129 @@
 # Referencia de meowTeX
 
-## `meowtex-base` (lo cargan todos los demás)
+## Paquetes
 
-| Comando | Descripción |
+| Paquete | Uso |
 |---|---|
-| `\meowlogo[tamaño][color]` | Cabeza de gato en TikZ. Por defecto `1em` y `meowPrincipal`. |
-| `\meowTeX` | Nombre del proyecto con estilo. |
+| `meowtex` | Estilo de documentos (`article`, `report`, `book`). Carga `meowtex-idioma` y, si se pide, `meowtex-citas`. |
+| `meowtex-idioma` | Idioma, tipografía y formato numérico. Úsalo solo en Beamer, IEEE u otras clases con formato propio. |
+| `meowtex-citas` | Normas de citación con biblatex + Biber. Lo carga `meowtex` con `citas=`. |
+| `meowtex-cv` | Componentes de currículum. |
+| `meowtex-base` | Paletas de color. |
+| `beamerthememeowtex` | Tema Beamer: `\usetheme[color=azul]{meowtex}`. |
 
-Colores: `meowNoche` `#1F1B2E`, `meowLavanda` `#6C4AB6`, `meowRosa` `#E8618C`,
-`meowMenta` `#3BB7A0`, `meowCrema` `#FBF7F0`, `meowGris` `#6B6779`.
-Alias: `meowPrincipal` = lavanda, `meowAcento` = rosa.
-
-## `meowtex` (informes, artículos, tesis)
+## Opciones de `meowtex`
 
 ```latex
-\usepackage[ingles, sinlogo, compacto]{meowtex}
+\usepackage[idioma=es, otros=en, citas=apa, formato=estandar,
+            color=azul, fuente=pagella, compacto]{meowtex}
 ```
 
-| Opción | Efecto |
+| Opción | Valores | Por defecto |
+|---|---|---|
+| `idioma` | `es` `en` `en-gb` `en-us` `pt` `pt-br` `fr` `de` `it` `ca` `gl` `eu` `nl` `pl` `ru` `uk` `el` `ar` `he` o un nombre de babel | `es` |
+| `otros` | idiomas secundarios separados por `/` (`en/fr`) | — |
+| `fuente` | `pagella` `termes` `lmodern` `heros` o una familia del sistema (solo XeLaTeX/LuaLaTeX) | `pagella` |
+| `sans` | texto principal sin serifa | no |
+| `citas` | `apa` `ieee` `vancouver` `chicago` `iso690` `harvard` `numerica` | sin bibliografía |
+| `formato` | `estandar`, `apa` | `estandar` |
+| `color` | `azul` `gris` `verde` `burdeos` | `azul` |
+| `compacto` | márgenes de 2 cm | no |
+
+### `formato=apa`
+
+Papel carta, márgenes de 2,54 cm, Times (TeX Gyre Termes) 12 pt, doble
+espacio, sangría de 1,27 cm, número de página arriba a la derecha, títulos de
+tablas y figuras en formato APA y los cinco niveles de encabezado:
+
+| Comando | Nivel APA |
 |---|---|
-| `ingles` | Compone en inglés (por defecto, español). |
-| `sinlogo` | Quita el gato de la cabecera y de la portada. |
-| `compacto` | Márgenes de 2 cm. |
+| `\section` | 1: centrado, negrita |
+| `\subsection` | 2: alineado a la izquierda, negrita |
+| `\subsubsection` | 3: izquierda, negrita cursiva |
+| `\paragraph` | 4: sangrado, negrita, termina en punto |
+| `\subparagraph` | 5: sangrado, negrita cursiva, termina en punto |
+
+## Comandos de `meowtex`
 
 | Comando / entorno | Descripción |
 |---|---|
-| `\subtitulo{…}` | Subtítulo para la portada. |
-| `\institucion{…}` | Institución o empresa (admite `\\`). |
-| `\meowportada` | Portada con banda oscura. Usa `\title`, `\author` y `\date`. |
-| `\begin{nota}[Título]…\end{nota}` | Caja lavanda. El título es opcional. |
-| `\begin{aviso}[Título]…\end{aviso}` | Caja rosa para advertencias. |
-| `\begin{idea}[Título]…\end{idea}` | Caja menta para consejos. |
+| `\subtitulo{…}` | Subtítulo de la portada. |
+| `\institucion{…}` | Institución o empresa. |
+| `\datosportada{…}` | Líneas extra de portada (asignatura, director, versión…). Admite `\\`. |
+| `\titulocorto{…}` | Título para el encabezado de página (en `article`). |
+| `\mtxportada` | Portada (en APA, portada de estudiante). |
+| `\mtxtitulo` | Título centrado en negrita al inicio del texto (APA). |
+| `\palabrasclave{…}` | «Palabras clave:» traducido al idioma activo. |
+| `nota`, `aviso`, `idea` | Recuadros. Título opcional: `\begin{nota}[Título]`. |
+| `\mtxtexto{clave}` | Textos traducidos: `nota`, `aviso`, `idea`, `clave`, `codigo`. |
+| `\mtxdefinirtextos{idioma}{nota}{aviso}{idea}{palabras clave}{código}` | Añade o cambia traducciones. |
+| `\mtxpaleta{nombre}` | Cambia la paleta en cualquier punto. |
 
-Paquetes ya cargados: `amsmath`, `amssymb`, `graphicx`, `booktabs`,
-`tabularx`, `enumitem`, `caption`, `siunitx`, `listings`, `tikz`,
-`tcolorbox`, `titlesec`, `fancyhdr`, `microtype`, `csquotes`, `hyperref`.
+Colores: `mtxTexto`, `mtxPrimario`, `mtxAcento`, `mtxGris`, `mtxLinea`, `mtxFondo`.
+
+Paquetes ya cargados: `amsmath` (+ `amssymb` o `unicode-math`), `graphicx`,
+`booktabs`, `tabularx`, `enumitem`, `caption`, `siunitx`, `listings`, `tikz`,
+`tcolorbox`, `titlesec`, `fancyhdr`, `setspace`, `microtype`, `csquotes`, `hyperref`.
+
+## Normas de citación (`citas=`)
+
+| Valor | Estilo biblatex | Cita típica |
+|---|---|---|
+| `apa` | `apa` | (Knuth, 1984) |
+| `ieee` | `ieee` | [1] |
+| `vancouver` | `vancouver` | (1) |
+| `chicago` | `biblatex-chicago`, autor-fecha | (Knuth 1984) |
+| `iso690` | `iso-authoryear` | (KNUTH, 1984) |
+| `harvard` | `authoryear` | (Knuth, 1984) |
+| `numerica` | `numeric-comp` | [1–3] |
 
 ## `meowtex-cv`
 
 ```latex
-\documentclass[10pt]{article}
-\usepackage{meowtex-cv}            % o [ingles]
+\usepackage[idioma=es, color=azul, fuente=heros]{meowtex-cv}
 ```
 
 | Comando | Descripción |
 |---|---|
-| `\cvcabecera{Nombre}{Puesto}{Contacto}` | Cabecera oscura. Separa los datos de contacto con `\cvsep`. |
-| `\cvseccion{Título}` | Título de sección con línea. |
-| `\cventrada{Fechas}{Puesto}{Organización}{Lugar}{Descripción}` | Experiencia o formación. La descripción admite `itemize`. |
-| `\cvhabilidad{Categoría}{Elementos}` | Fila de habilidades. |
-| `\cvnivel{Idioma}{1-5}{Texto}` | Nivel con puntos. |
-| `\cvanchoetiqueta` | Longitud de la columna izquierda (por defecto `2.8cm`). |
+| `\cvcabecera{Nombre}{Puesto}{Contacto}` | Cabecera; separa los datos con `\cvsep`. |
+| `\cvseccion{Título}` | Sección. |
+| `\cventrada{Fechas}{Puesto}{Organización}{Lugar}{Descripción}` | Experiencia o formación (admite `itemize`). |
+| `\cvhabilidad{Categoría}{Elementos}` | Fila de competencias. |
+| `\cvnivel{Idioma}{1-5}{Texto}` | Nivel de idioma. |
+| `\cvanchoetiqueta` | Ancho de la columna izquierda (2,9 cm). |
 
-## Tema Beamer `meowtex`
+## Tema Beamer
 
 ```latex
 \documentclass[aspectratio=169]{beamer}
-\usetheme{meowtex}                 % o [sinlogo]
+\usepackage[idioma=es, fuente=heros]{meowtex-idioma}
+\usetheme[color=azul]{meowtex}     % opción: sinseparadores
 ```
 
-- La portada usa `\title`, `\subtitle`, `\author`, `\institute` y `\date`;
-  colócala en un `frame` con la opción `plain`.
-- Cada `\section` genera automáticamente una diapositiva separadora.
-- Bloques: `block`, `alertblock`, `exampleblock`.
+## `scripts/compilar.py`
 
-## Scripts
+```
+compilar.py DOCUMENTO [--motor auto|pdflatex|xelatex|lualatex] [--salida DIR]
+            [--nombre NOMBRE] [--vista] [--vista-dpi N] [--vista-paginas A-B]
+            [--max-pasadas N] [--umbral-overfull PT] [--limpiar]
+            [--mensajes es|en|pt] [--json] [--silencioso]
+```
 
-| Comando | Descripción |
-|---|---|
-| `scripts/build.sh` | Compila todas las plantillas en `build/`. |
-| `scripts/build.sh cv tesis` | Compila solo esas plantillas. |
-| `scripts/build.sh ruta/doc.tex` | Compila cualquier documento; el PDF queda junto al `.tex`. |
-| `scripts/nuevo.sh <plantilla> <carpeta>` | Crea un documento nuevo. |
+- `DOCUMENTO` puede ser un `.tex` o una carpeta con `main.tex`.
+- Los auxiliares quedan en `.meowtex-aux/` junto al documento; el PDF, junto
+  al `.tex` (o en `--salida`).
+- Idioma de los mensajes: `--mensajes`, la variable `MEOW_LANG` o el `LANG` del sistema.
+- Código de salida: 0 si se generó el PDF, 1 si falló la compilación, 2 si
+  falta el archivo o el motor.
 
-Variables: `MEOW_ENGINE` (`latexmk` o `tectonic`), `MEOW_OUT` (carpeta de
-salida) y `MEOW_CLEAN=1` (borra los auxiliares).
+Orden de decisión del motor: comentario `% !TEX program = …` → paquetes
+(`luacode`, `luatexja` → LuaLaTeX; `fontspec`, `polyglossia`, `xeCJK`… →
+XeLaTeX) → opciones de meowTeX (`idioma=ar|he` → LuaLaTeX; otros idiomas no
+latinos o `fuente=` de sistema → XeLaTeX) → escritura del texto → pdfLaTeX.
 
-Para usar XeLaTeX o LuaLaTeX, pon en las primeras líneas del documento
-`% !TEX program = xelatex` (o `lualatex`).
+## Limitaciones conocidas
+
+- En árabe y hebreo, los recuadros `nota`/`aviso`/`idea` y las columnas `S`
+  de `siunitx` aún no se alinean bien; usa texto y columnas normales.
+- Con pdfLaTeX, el ruso necesita fuentes escalables (`cm-super`); es más
+  sencillo usar XeLaTeX con una fuente OpenType.

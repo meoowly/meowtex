@@ -1,50 +1,36 @@
-% meowtex-base.sty — paleta de colores, logotipo y utilidades comunes de meowTeX.
-% Lo usan tanto los documentos (meowtex.sty) como el tema Beamer.
+% meowtex-base.sty — paletas de color sobrias compartidas por todo meowTeX.
+%
+%   \mtxpaleta{azul|gris|verde|burdeos}   cambia la paleta activa
+%
+% Colores disponibles tras elegir paleta:
+%   mtxTexto   texto principal        mtxPrimario  titulos y enlaces
+%   mtxAcento  detalles puntuales     mtxGris      texto secundario
+%   mtxLinea   filetes y bordes       mtxFondo     fondos suaves
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{meowtex-base}[2026/12/17 v0.1 meowTeX: base comun]
+\ProvidesPackage{meowtex-base}[2026/12/17 v0.2 meowTeX: paletas]
 
 \RequirePackage{xcolor}
-\RequirePackage{tikz}
 
-% ---------------------------------------------------------------
-% Paleta "Gato Nocturno"
-% ---------------------------------------------------------------
-\definecolor{meowNoche}{HTML}{1F1B2E}   % texto y fondos oscuros
-\definecolor{meowLavanda}{HTML}{6C4AB6} % color principal
-\definecolor{meowRosa}{HTML}{E8618C}    % acento (nariz del gato)
-\definecolor{meowMenta}{HTML}{3BB7A0}   % acento secundario
-\definecolor{meowCrema}{HTML}{FBF7F0}   % fondos claros
-\definecolor{meowGris}{HTML}{6B6779}    % texto secundario
+\definecolor{mtxTexto}{HTML}{1A1A1A}
+\definecolor{mtxGris}{HTML}{5F6368}
+\definecolor{mtxLinea}{HTML}{C8CDD3}
+\definecolor{mtxFondo}{HTML}{F4F6F8}
 
-\colorlet{meowPrincipal}{meowLavanda}
-\colorlet{meowAcento}{meowRosa}
-
-% ---------------------------------------------------------------
-% Logotipo: una cabeza de gato minimalista en TikZ.
-%   \meowlogo          tamano por defecto (1em)
-%   \meowlogo[2cm]     tamano personalizado
-%   \meowlogo[1em][white] color de relleno personalizado
-% ---------------------------------------------------------------
-\NewDocumentCommand{\meowlogo}{O{1em} O{meowPrincipal}}{%
-  \begin{tikzpicture}[x=#1/10, y=#1/10, baseline=0.5pt]
-    % orejas
-    \fill[#2] (1,6) -- (1.6,10) -- (4.2,7.6) -- cycle;
-    \fill[#2] (9,6) -- (8.4,10) -- (5.8,7.6) -- cycle;
-    % cabeza
-    \fill[#2] (5,4.6) ellipse [x radius=4.3, y radius=3.9];
-    % ojos
-    \fill[white] (3.4,5.2) ellipse [x radius=0.75, y radius=1.0];
-    \fill[white] (6.6,5.2) ellipse [x radius=0.75, y radius=1.0];
-    \fill[meowNoche] (3.5,5.0) ellipse [x radius=0.3, y radius=0.65];
-    \fill[meowNoche] (6.7,5.0) ellipse [x radius=0.3, y radius=0.65];
-    % nariz
-    \fill[meowAcento] (4.5,3.3) -- (5.5,3.3) -- (5,2.7) -- cycle;
-  \end{tikzpicture}%
-}
-
-% Nombre del proyecto con estilo: \meowTeX
-\NewDocumentCommand{\meowTeX}{}{%
-  {\textcolor{meowPrincipal}{\textbf{meow}}\TeX}%
-}
+\newcommand{\mtxpaleta}[1]{%
+  \ifcsname mtx@paleta@#1\endcsname
+    \csname mtx@paleta@#1\endcsname
+  \else
+    \PackageWarning{meowtex-base}{Paleta '#1' desconocida; uso 'azul'}%
+    \mtx@paleta@azul
+  \fi}
+\newcommand{\mtx@paleta@azul}{%
+  \definecolor{mtxPrimario}{HTML}{1F3A5F}\definecolor{mtxAcento}{HTML}{2E6DA4}}
+\newcommand{\mtx@paleta@gris}{%
+  \definecolor{mtxPrimario}{HTML}{2B2B2B}\definecolor{mtxAcento}{HTML}{6B6B6B}}
+\newcommand{\mtx@paleta@verde}{%
+  \definecolor{mtxPrimario}{HTML}{1E4D3B}\definecolor{mtxAcento}{HTML}{3C7A5E}}
+\newcommand{\mtx@paleta@burdeos}{%
+  \definecolor{mtxPrimario}{HTML}{5C1A1B}\definecolor{mtxAcento}{HTML}{8C2F2F}}
+\mtx@paleta@azul
 
 \endinput

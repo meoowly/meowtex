@@ -1,103 +1,105 @@
-% beamerthememeowtex.sty — tema Beamer de meowTeX.
+% beamerthememeowtex.sty — tema Beamer sobrio de meowTeX.
 %
-% Uso:  \usetheme{meowtex}
-% Opciones:  \usetheme[claro]{meowtex}   fondo claro en las diapositivas
-%            \usetheme[sinlogo]{meowtex} sin el gato en el pie
+% Uso:  \usetheme[color=azul]{meowtex}
+% Opciones:
+%   color=azul|gris|verde|burdeos   paleta
+%   sinseparadores                  no crea una diapositiva al iniciar cada seccion
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{beamerthememeowtex}[2026/12/17 v0.1 meowTeX: tema Beamer]
-
-\newif\ifmeowb@logo \meowb@logotrue
-\DeclareOptionBeamer{sinlogo}{\meowb@logofalse}
-\DeclareOptionBeamer{claro}{}
-\ProcessOptionsBeamer
+\ProvidesPackage{beamerthememeowtex}[2026/12/17 v0.2 meowTeX: tema Beamer]
 
 \RequirePackage{meowtex-base}
+\def\mtxb@color{azul}
+\newif\ifmtxb@separadores \mtxb@separadorestrue
+\DeclareOptionBeamer{color}{\def\mtxb@color{#1}}
+\DeclareOptionBeamer{sinseparadores}{\mtxb@separadoresfalse}
+\ProcessOptionsBeamer
+\mtxpaleta{\mtxb@color}
 
 \usefonttheme{professionalfonts}
 \setbeamertemplate{navigation symbols}{}
-\setbeamersize{text margin left=1.2cm, text margin right=1.2cm}
+\setbeamersize{text margin left=1.1cm, text margin right=1.1cm}
 
 % ---------- Colores ----------
-\setbeamercolor{normal text}{fg=meowNoche, bg=meowCrema}
-\setbeamercolor{structure}{fg=meowPrincipal}
-\setbeamercolor{alerted text}{fg=meowAcento}
-\setbeamercolor{example text}{fg=meowMenta}
-\setbeamercolor{frametitle}{fg=meowNoche}
-\setbeamercolor{title}{fg=white}
-\setbeamercolor{subtitle}{fg=meowPrincipal!45}
-\setbeamercolor{author}{fg=white}
-\setbeamercolor{institute}{fg=white!70!meowNoche}
-\setbeamercolor{date}{fg=white!70!meowNoche}
-\setbeamercolor{block title}{fg=white, bg=meowPrincipal}
-\setbeamercolor{block body}{fg=meowNoche, bg=meowPrincipal!8}
-\setbeamercolor{block title alerted}{fg=white, bg=meowAcento}
-\setbeamercolor{block body alerted}{fg=meowNoche, bg=meowAcento!8}
-\setbeamercolor{block title example}{fg=white, bg=meowMenta}
-\setbeamercolor{block body example}{fg=meowNoche, bg=meowMenta!8}
-\setbeamercolor{footline}{fg=meowGris}
+\setbeamercolor{normal text}{fg=mtxTexto, bg=white}
+\setbeamercolor{structure}{fg=mtxPrimario}
+\setbeamercolor{alerted text}{fg=mtxAcento}
+\setbeamercolor{example text}{fg=mtxPrimario}
+\setbeamercolor{frametitle}{fg=mtxPrimario}
+\setbeamercolor{title}{fg=mtxPrimario}
+\setbeamercolor{subtitle}{fg=mtxGris}
+\setbeamercolor{block title}{fg=mtxPrimario, bg=mtxFondo}
+\setbeamercolor{block body}{fg=mtxTexto, bg=mtxFondo}
+\setbeamercolor{block title alerted}{fg=mtxAcento, bg=mtxFondo}
+\setbeamercolor{block body alerted}{fg=mtxTexto, bg=mtxFondo}
+\setbeamercolor{block title example}{fg=mtxTexto, bg=mtxFondo}
+\setbeamercolor{block body example}{fg=mtxTexto, bg=mtxFondo}
+\setbeamercolor{footline}{fg=mtxGris}
+
+% ---------- Fuentes ----------
+\setbeamerfont{title}{size=\LARGE, series=\bfseries}
+\setbeamerfont{frametitle}{size=\Large, series=\bfseries}
+\setbeamerfont{block title}{series=\bfseries}
 
 % ---------- Listas ----------
-\setbeamertemplate{itemize item}{\textcolor{meowPrincipal}{\small$\bullet$}}
-\setbeamertemplate{itemize subitem}{\textcolor{meowAcento}{\tiny$\blacktriangleright$}}
-\setbeamertemplate{enumerate item}{\textcolor{meowPrincipal}{\bfseries\insertenumlabel.}}
-\setbeamertemplate{blocks}[rounded]
+\setbeamertemplate{itemize item}{\textcolor{mtxPrimario}{\small\textbullet}}
+\setbeamertemplate{itemize subitem}{\textcolor{mtxGris}{\textendash}}
+\setbeamertemplate{enumerate item}{\textcolor{mtxPrimario}{\insertenumlabel.}}
+\setbeamertemplate{blocks}[default]
+\setbeamertemplate{caption}[numbered]
 
 % ---------- Titulo de cada diapositiva ----------
 \setbeamertemplate{frametitle}{%
-  \vspace*{0.5cm}%
-  {\usebeamerfont{frametitle}\Large\bfseries\insertframetitle\par}%
+  \vspace*{0.45cm}%
+  {\usebeamercolor[fg]{frametitle}\usebeamerfont{frametitle}\insertframetitle\par}%
   \ifx\insertframesubtitle\@empty\else
-    {\small\color{meowGris}\insertframesubtitle\par}%
+    \vspace{0.1em}{\small\color{mtxGris}\insertframesubtitle\par}%
   \fi
-  \vspace{0.15cm}%
-  {\color{meowAcento}\rule{1.5cm}{2pt}}%
+  \vspace{0.2cm}%
+  {\color{mtxLinea}\rule{\linewidth}{0.4pt}}%
 }
 
-% ---------- Pie: seccion, logo y numero ----------
+% ---------- Pie ----------
 \setbeamertemplate{footline}{%
-  \usebeamercolor[fg]{footline}%
+  \usebeamercolor[fg]{footline}\scriptsize
   \hbox to \paperwidth{%
-    \hspace{1.2cm}\scriptsize\insertsectionhead\hfill
-    \ifmeowb@logo\raisebox{-1pt}{\meowlogo[0.9em]}\hspace{0.6em}\fi
-    \scriptsize\insertframenumber/\inserttotalframenumber\hspace{1.2cm}}%
+    \hspace{1.1cm}\insertshortauthor\ifx\insertsectionhead\@empty\else\ \textperiodcentered\ \insertsectionhead\fi
+    \hfill\insertframenumber\,/\,\inserttotalframenumber\hspace{1.1cm}}%
   \vspace{0.35cm}%
 }
 
 % ---------- Portada ----------
 \defbeamertemplate*{title page}{meowtex}{%
-  \begin{tikzpicture}[remember picture, overlay]
-    \fill[meowNoche] (current page.south west) rectangle (current page.north east);
-    \fill[meowPrincipal] ([yshift=0.9cm]current page.south west) rectangle
-      ([yshift=1.0cm]current page.south east);
-    \node[anchor=north east, inner sep=0pt]
-      at ([xshift=-1.2cm, yshift=-1.0cm]current page.north east)
-      {\meowlogo[1.6cm][white]};
-    \node[anchor=south west, inner sep=0pt, text width=0.8\paperwidth, align=left]
-      at ([xshift=1.2cm, yshift=4.3cm]current page.south west)
-      {\usebeamercolor[fg]{title}\usebeamerfont{title}\LARGE\bfseries\inserttitle};
-    \node[anchor=north west, inner sep=0pt, text width=0.8\paperwidth, align=left]
-      at ([xshift=1.2cm, yshift=4.0cm]current page.south west)
-      {\usebeamercolor[fg]{subtitle}\large\insertsubtitle\par\vspace{0.6cm}
-       \usebeamercolor[fg]{author}\normalsize\bfseries\insertauthor\par\vspace{0.1cm}
-       \usebeamercolor[fg]{institute}\mdseries\small\insertinstitute\par
-       \usebeamercolor[fg]{date}\small\insertdate};
-  \end{tikzpicture}%
+  \vspace*{\fill}
+  {\usebeamercolor[fg]{title}\usebeamerfont{title}\inserttitle\par}
+  \ifx\insertsubtitle\@empty\else
+    \vspace{0.4em}{\usebeamercolor[fg]{subtitle}\large\insertsubtitle\par}
+  \fi
+  \vspace{0.6em}
+  {\color{mtxPrimario}\rule{\linewidth}{0.8pt}\par}
+  \vspace{0.8em}
+  {\normalsize\bfseries\insertauthor\par}
+  \vspace{0.2em}
+  {\small\color{mtxGris}\insertinstitute\par}
+  \vspace{0.2em}
+  {\small\color{mtxGris}\insertdate\par}
+  \vspace*{\fill}
 }
 
-% ---------- Separador de seccion automatico ----------
+% ---------- Separador de seccion ----------
+\ifmtxb@separadores
 \AtBeginSection[]{%
   \begingroup
   \setbeamertemplate{footline}{}%
   \begin{frame}[plain]
-    \begin{tikzpicture}[remember picture, overlay]
-      \fill[meowPrincipal] (current page.south west) rectangle (current page.north east);
-      \node[anchor=west, text=white, font=\Huge\bfseries, text width=0.75\paperwidth]
-        at ([xshift=1.2cm]current page.west) {\insertsectionhead};
-      \node[anchor=east, opacity=0.25]
-        at ([xshift=-1.2cm]current page.east) {\meowlogo[3cm][white]};
-    \end{tikzpicture}
+    \vspace*{\fill}
+    {\small\color{mtxGris}\insertsectionnumber\par}
+    {\usebeamercolor[fg]{title}\Large\bfseries\insertsectionhead\par}
+    \vspace{0.4em}
+    {\color{mtxPrimario}\rule{3cm}{1.2pt}\par}
+    \vspace*{\fill}
   \end{frame}
   \endgroup
 }
+\fi
 
 \endinput

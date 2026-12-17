@@ -1,19 +1,19 @@
 % =============================================================
 %  meowTeX · Plantilla de PRESENTACIÓN (Beamer)
-%  Compilar:  ./scripts/build.sh presentacion
+%  Compilar:  scripts/compilar.py templates/presentacion/main.tex
+%
+%  Idioma:  idioma=es | en | pt | fr | de | it | ca ...
+%  Paleta:  \usetheme[color=azul]{meowtex}  (azul, gris, verde, burdeos)
 % =============================================================
 \documentclass[aspectratio=169,11pt]{beamer}
-\usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage[spanish,es-tabla,es-noshorthands]{babel}
-\usepackage{lmodern}
+\usepackage[idioma=es, fuente=heros]{meowtex-idioma}
 \usepackage{booktabs}
-\usetheme{meowtex}
+\usetheme[color=azul]{meowtex}
 
-\title{Presentaciones con estilo gatuno}
-\subtitle{Una plantilla Beamer de meowTeX}
-\author{Nombre Apellido}
-\institute{Organización · Evento}
+\title{Resultados del proyecto de investigación}
+\subtitle{Presentación de avance}
+\author[N. Apellido]{Nombre Apellido}
+\institute{Universidad de Ejemplo · Grupo de Investigación}
 \date{\today}
 
 \begin{document}
@@ -22,77 +22,74 @@
   \titlepage
 \end{frame}
 
-\begin{frame}{Índice}
+\begin{frame}{Contenido}
   \tableofcontents
 \end{frame}
 
-\section{Introducción}
+\section{Contexto}
 
-\begin{frame}{¿Por qué otra plantilla?}{Motivación}
+\begin{frame}{Planteamiento del problema}{Motivación y alcance}
   \begin{itemize}
-    \item Diseño coherente con el resto de documentos de \meowTeX.
-    \item Español configurado desde el principio: acentos, «comillas» y ¿signos?
-    \item Colores pensados para proyectar bien.
+    \item El volumen de solicitudes creció un \SI{35}{\percent} en dos años.
+    \item Los procesos actuales dependen de revisiones manuales.
+    \item Objetivo: reducir el tiempo de respuesta sin perder calidad.
       \begin{itemize}
-        \item Fondo crema, texto oscuro.
+        \item Meta: menos de 24 horas en el \SI{90}{\percent} de los casos.
       \end{itemize}
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Bloques}
+\begin{frame}{Conceptos clave}
   \begin{columns}[T]
     \column{0.48\textwidth}
     \begin{block}{Definición}
-      Un \alert{gato} es un pequeño felino doméstico.
+      El \alert{tiempo de respuesta} es el intervalo entre la recepción de
+      una solicitud y su resolución.
     \end{block}
-    \begin{exampleblock}{Ejemplo}
-      Michi duerme 16 horas al día.
-    \end{exampleblock}
     \column{0.48\textwidth}
-    \begin{alertblock}{Cuidado}
-      No dejes el portátil abierto cerca del gato.
-    \end{alertblock}
+    \begin{exampleblock}{Ejemplo}
+      Una solicitud recibida a las 9:00 y resuelta a las 15:00 tiene un
+      tiempo de respuesta de 6 horas.
+    \end{exampleblock}
   \end{columns}
 \end{frame}
 
 \section{Resultados}
 
-\begin{frame}{Una tabla y una fórmula}
+\begin{frame}{Indicadores principales}
   \begin{columns}[c]
     \column{0.5\textwidth}
     \centering
-    \begin{tabular}{lr}
+    \begin{tabular}{lS[table-format=2.1]}
       \toprule
-      Actividad & Horas \\
+      Trimestre & {Horas} \\
       \midrule
-      Dormir    & 16 \\
-      Comer     & 2  \\
-      Jugar     & 3  \\
-      Juzgarte  & 3  \\
+      T1 & 31.4 \\
+      T2 & 26.8 \\
+      T3 & 19.2 \\
       \bottomrule
     \end{tabular}
     \column{0.5\textwidth}
     \[
-      \text{felicidad} = \int_0^{24} \text{siesta}(t)\,dt
+      \bar{t} = \frac{1}{n}\sum_{i=1}^{n} t_i
     \]
   \end{columns}
 \end{frame}
 
-\begin{frame}{Paso a paso}
+\begin{frame}{Próximos pasos}
   \begin{enumerate}
-    \item<1-> Escribe el contenido.
-    \item<2-> Compila con \texttt{scripts/build.sh}.
-    \item<3-> Presenta y recibe aplausos.
+    \item<1-> Ampliar la muestra a todas las sedes.
+    \item<2-> Validar el modelo con datos de 2027.
+    \item<3-> Publicar los resultados.
   \end{enumerate}
 \end{frame}
 
 \begin{frame}[plain]
-  \begin{tikzpicture}[remember picture, overlay]
-    \fill[meowNoche] (current page.south west) rectangle (current page.north east);
-    \node[text=white, align=center] at (current page.center)
-      {\meowlogo[2cm][white]\\[0.8cm]{\Huge\bfseries ¡Gracias!}\\[0.3cm]
-       {\color{meowPrincipal!45}¿Preguntas?}};
-  \end{tikzpicture}
+  \centering\vspace*{\fill}
+  {\usebeamercolor[fg]{title}\Large\bfseries Gracias\par}
+  \vspace{0.5em}
+  {\color{mtxGris}nombre.apellido@ejemplo.edu\par}
+  \vspace*{\fill}
 \end{frame}
 
 \end{document}

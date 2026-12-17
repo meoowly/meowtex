@@ -1,0 +1,41 @@
+% !TEX program = xelatex
+% meowTeX · ejemplo en idioma «ru»
+\documentclass[11pt]{article}
+\usepackage[idioma=ru, fuente={DejaVu Serif}, compacto]{meowtex}
+
+\title{Квартальный отчёт о работе службы}
+\subtitulo{Оценка поддержки клиентов}
+\author{meowTeX}
+\date{\today}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries\color{mtxPrimario} Квартальный отчёт о работе службы\par}
+  \medskip
+  {\large\color{mtxGris} Оценка поддержки клиентов · \today\par}
+\end{center}
+
+\section{Краткое содержание}
+Среднее время ответа сократилось на \SI{18.5}{\percent} по сравнению с предыдущим кварталом, а удовлетворённость достигла \num{4.3} из 5.
+
+\begin{nota}
+  Данные охватывают все обращения, закрытые с 1 июля по 30 сентября.
+\end{nota}
+
+\section{Результаты}
+\begin{table}[htbp]
+  \centering
+  \caption{Ежемесячные показатели.}
+  \begin{tabular}{l S[table-format=4.0] S[table-format=2.1]}
+    \toprule
+    {Месяц} & {Обращения} & {Часы} \\
+    \midrule
+    Июль & 4320 & 14.2 \\
+    Август & 3890 & 12.6 \\
+    Сентябрь & 4270 & 11.1 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\end{document}

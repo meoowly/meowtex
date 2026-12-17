@@ -1,4 +1,4 @@
-name: Compilar plantillas
+name: Compilar y probar
 
 on:
   push:
@@ -12,29 +12,33 @@ concurrency:
 
 jobs:
   pdf:
-    name: Compilar PDF de ejemplo
+    name: Plantillas, idiomas y diagnóstico
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
-      - name: Instalar TeX Live
+      - name: Instalar TeX Live, fuentes y herramientas
         run: |
           sudo apt-get update -qq
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
-            latexmk texlive-latex-recommended texlive-latex-extra texlive-lang-spanish \
-            texlive-fonts-recommended texlive-science lmodern tex-gyre
+            texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended \
+            texlive-science texlive-xetex texlive-luatex texlive-publishers \
+            texlive-bibtex-extra biber \
+            texlive-lang-spanish texlive-lang-english texlive-lang-european \
+            texlive-lang-french texlive-lang-german texlive-lang-italian \
+            texlive-lang-portuguese texlive-lang-cyrillic \
+            lmodern tex-gyre fonts-texgyre fonts-texgyre-math fonts-dejavu \
+            poppler-utils
 
-      - name: Compilar todas las plantillas
-        run: scripts/build.sh
-
-      - name: Probar la creación de un documento nuevo
-        run: |
-          scripts/nuevo.sh informe /tmp/prueba
-          scripts/build.sh /tmp/prueba/main.tex
+      - name: Ejecutar la batería de pruebas
+        run: scripts/probar.sh
 
       - name: Subir los PDF
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: meowtex-pdf
-          path: build/*.pdf
-          if-no-files-found: error
+          path: |
+            build/*.pdf
+            build/idiomas/*.pdf
+          if-no-files-found: warn

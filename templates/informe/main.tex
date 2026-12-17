@@ -1,105 +1,112 @@
 % =============================================================
 %  meowTeX · Plantilla de INFORME
-%  Compilar:  ./scripts/build.sh informe
+%  Compilar:  scripts/compilar.py templates/informe/main.tex
+%
+%  Idioma:    cambia idioma=es por en, pt, fr, de, it, ca...
+%  Paleta:    color=azul | gris | verde | burdeos
+%  Fuente:    fuente=pagella | termes | lmodern | heros
 % =============================================================
 \documentclass[11pt]{article}
-\usepackage{meowtex}
+\usepackage[idioma=es, color=azul, fuente=pagella]{meowtex}
 
-\title{Informe trimestral de resultados}
-\subtitulo{Análisis del tercer trimestre}
+\title{Evaluación del servicio de atención al cliente}
+\subtitulo{Informe técnico del tercer trimestre}
 \author{Nombre Apellido}
-\institucion{Departamento de Análisis · Empresa Ejemplo S.\,A.}
+\institucion{Departamento de Calidad}
+\datosportada{Versión 1.0 · Uso interno}
 \date{\today}
 
 \begin{document}
 
-\meowportada
+\mtxportada
 
 \tableofcontents
 \newpage
 
 \section{Resumen ejecutivo}
 
-Este informe recoge los principales indicadores del trimestre. El
-crecimiento de usuarios activos fue del \SI{12.4}{\percent}, mientras que
-los costes operativos se mantuvieron estables.
+Este informe evalúa el desempeño del servicio de atención al cliente durante
+el tercer trimestre. El tiempo medio de respuesta se redujo un
+\SI{18.5}{\percent} respecto al trimestre anterior y la satisfacción media
+alcanzó \num{4.3} sobre 5.
 
 \begin{nota}
-  Las cifras de este documento son ficticias y sirven solo como ejemplo
-  de la plantilla.
+  Los datos corresponden a las consultas cerradas entre el 1 de julio y el
+  30 de septiembre.
 \end{nota}
 
 \section{Metodología}
 
-Los datos proceden del sistema de analítica interno y se agregaron por
-semana. Para estimar la tendencia se usó una regresión lineal simple:
+Se analizaron \num{12480} consultas registradas en el sistema de gestión.
+La tendencia semanal se estimó mediante regresión lineal:
 \begin{equation}
   \hat{y} = \beta_0 + \beta_1 x, \qquad
   \beta_1 = \frac{\sum_i (x_i-\bar{x})(y_i-\bar{y})}{\sum_i (x_i-\bar{x})^2}.
 \end{equation}
 
-\subsection{Fuentes de datos}
+\subsection{Fuentes de información}
 
 \begin{itemize}
-  \item Registros de actividad de la aplicación.
-  \item Encuestas de satisfacción (\num{1250} respuestas).
-  \item Informes financieros mensuales.
+  \item Registros del sistema de gestión de consultas.
+  \item Encuesta de satisfacción posterior al cierre (\num{3215} respuestas).
+  \item Entrevistas con responsables de equipo.
 \end{itemize}
 
 \section{Resultados}
 
-La Tabla~\ref{tab:kpi} resume los indicadores clave.
+La Tabla~\ref{tab:indicadores} resume los indicadores principales.
 
 \begin{table}[htbp]
   \centering
-  \caption{Indicadores clave por mes.}
-  \label{tab:kpi}
-  \begin{tabular}{l S[table-format=5.0] S[table-format=2.1] S[table-format=3.1]}
+  \caption{Indicadores mensuales del servicio.}
+  \label{tab:indicadores}
+  \begin{tabular}{l S[table-format=4.0] S[table-format=2.1] S[table-format=1.1]}
     \toprule
-    {Mes} & {Usuarios} & {Conversión (\%)} & {Ingresos (k€)} \\
+    {Mes} & {Consultas} & {Respuesta (h)} & {Satisfacción} \\
     \midrule
-    Julio      & 18200 & 3.1 & 142.5 \\
-    Agosto     & 19450 & 3.4 & 151.0 \\
-    Septiembre & 20460 & 3.8 & 167.3 \\
+    Julio      & 4320 & 14.2 & 4.1 \\
+    Agosto     & 3890 & 12.6 & 4.3 \\
+    Septiembre & 4270 & 11.1 & 4.4 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-La Figura~\ref{fig:tendencia} muestra la evolución semanal.
+La Figura~\ref{fig:tendencia} muestra la evolución semanal del tiempo de respuesta.
 
 \begin{figure}[htbp]
   \centering
-  \begin{tikzpicture}[x=0.9cm, y=0.6cm]
-    \draw[->, meowGris] (0,17) -- (13,17) node[right] {\small semana};
-    \draw[->, meowGris] (0,17) -- (0,24.5) node[above] {\small miles};
-    \foreach \y in {18,20,22,24} {
-      \draw[meowGris] (-0.1,\y) -- (0,\y) node[left] {\scriptsize\y};
+  \begin{tikzpicture}[x=0.85cm, y=0.45cm]
+    \draw[mtxLinea] (0,9) -- (13,9);
+    \foreach \y in {10,12,14,16} {
+      \draw[mtxLinea!60] (0,\y) -- (13,\y);
+      \node[left, font=\scriptsize, text=mtxGris] at (0,\y) {\y};
     }
-    \foreach \x/\y in {1/18,2/18.5,3/19,4/18.7,5/19.4,6/19.8,7/20.1,
-                       8/20.6,9/21.4,10/22,11/22.3,12/23.1} {
-      \fill[meowPrincipal] (\x,\y) circle (2pt);
+    \foreach \x in {1,...,12} {
+      \node[below, font=\scriptsize, text=mtxGris] at (\x,9) {\x};
     }
-    \draw[meowAcento, thick] (1,17.9) -- (12,23.0);
+    \draw[mtxPrimario, thick] plot coordinates {(1,15.1) (2,14.6) (3,14.4) (4,15.3)
+      (5,13.2) (6,12.9) (7,12.4) (8,12.1) (9,11.8) (10,11.3) (11,10.9) (12,10.6)};
+    \foreach \x/\y in {1/15.1,2/14.6,3/14.4,4/15.3,5/13.2,6/12.9,7/12.4,
+                       8/12.1,9/11.8,10/11.3,11/10.9,12/10.6}
+      \fill[mtxPrimario] (\x,\y) circle (1.6pt);
+    \node[font=\scriptsize, text=mtxGris] at (6.5,7.8) {Semana};
+    \node[font=\scriptsize, text=mtxGris, rotate=90] at (-1.1,13) {Horas};
   \end{tikzpicture}
-  \caption{Usuarios activos por semana y recta de tendencia.}
+  \caption{Tiempo medio de respuesta por semana.}
   \label{fig:tendencia}
 \end{figure}
 
 \begin{aviso}
-  La caída de la semana 4 coincide con una incidencia en el servidor y no
-  debe interpretarse como un cambio de tendencia.
+  El repunte de la semana 4 coincide con una incidencia técnica en la
+  plataforma y no refleja un cambio de tendencia.
 \end{aviso}
 
-\section{Conclusiones y próximos pasos}
+\section{Conclusiones y recomendaciones}
 
 \begin{enumerate}
-  \item Mantener la inversión en adquisición durante el cuarto trimestre.
-  \item Revisar el embudo de conversión en dispositivos móviles.
-  \item Automatizar este informe con \meowTeX{}.
+  \item Mantener el refuerzo de personal en horario de tarde.
+  \item Ampliar la base de conocimiento con las diez consultas más frecuentes.
+  \item Repetir esta evaluación al cierre del cuarto trimestre.
 \end{enumerate}
-
-\begin{idea}
-  Puedes cambiar el idioma a inglés con \verb|\usepackage[ingles]{meowtex}|.
-\end{idea}
 
 \end{document}
