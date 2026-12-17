@@ -23,3 +23,6 @@ build/
 .DS_Store
 Thumbs.db
 __pycache__/
+
+# Generated from .mmd/.dot/.puml sources by scripts/diagram.py
+examples/external-diagrams/*.pdf

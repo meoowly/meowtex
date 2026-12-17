@@ -1,0 +1,11 @@
+sequenceDiagram
+  participant U as Usuario
+  participant W as Web
+  participant S as Servidor
+  participant B as Base de datos
+  U->>W: Envía el formulario
+  W->>S: POST /inscripciones
+  S->>B: Guarda la solicitud
+  B-->>S: id = 1042
+  S-->>W: 201 Creado
+  W-->>U: Confirmación por correo

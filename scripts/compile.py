@@ -62,6 +62,7 @@ UI = {
         "m_forzado": "elegido por ti",
         "m_paquete": "usa el paquete {p}",
         "m_idioma": "el idioma {i} necesita un motor Unicode",
+        "diagrama": "Diagrama {x} → PDF",
         "pdfa_xmp": "El PDF no declara PDF/A en sus metadatos (¿el documento ya tenía su propio \\DocumentMetadata?).",
         "pdfa_fuentes": "Fuentes sin incrustar, no válido para PDF/A: {f}.",
         "m_fuente": "la fuente '{f}' es una fuente del sistema",
@@ -92,6 +93,7 @@ UI = {
         "m_forzado": "chosen by you",
         "m_paquete": "the document uses {p}",
         "m_idioma": "language {i} needs a Unicode engine",
+        "diagrama": "Diagram {x} → PDF",
         "pdfa_xmp": "The PDF does not declare PDF/A in its metadata (did the document already have its own \\DocumentMetadata?).",
         "pdfa_fuentes": "Fonts not embedded, not valid for PDF/A: {f}.",
         "m_fuente": "font '{f}' is a system font",
@@ -122,6 +124,7 @@ UI = {
         "m_forzado": "escolhido por você",
         "m_paquete": "o documento usa {p}",
         "m_idioma": "o idioma {i} precisa de um motor Unicode",
+        "diagrama": "Diagrama {x} → PDF",
         "pdfa_xmp": "O PDF não declara PDF/A nos metadados (o documento já tinha o seu próprio \\DocumentMetadata?).",
         "pdfa_fuentes": "Fontes não incorporadas, inválido para PDF/A: {f}.",
         "m_fuente": "a fonte '{f}' é uma fonte do sistema",
@@ -387,6 +390,7 @@ class Resultado:
     reintentos: list = field(default_factory=list)
     vistas: list = field(default_factory=list)
     pdfa: str = ""
+    diagramas: list = field(default_factory=list)
     etiquetado: bool = False
     log: str = ""
 
@@ -455,6 +459,58 @@ def _sin_comprimir(datos: bytes) -> bytes:
         except zlib.error:
             pass
     return b"".join(partes)
+
+
+def fuentes_documento(tex: Path, limite: int = 50) -> list[Path]:
+    """The document and the files it \\input's or \\include's (recursively)."""
+    vistos, pendientes = [], [tex]
+    while pendientes and len(vistos) < limite:
+        f = pendientes.pop(0)
+        if f in vistos or not f.is_file():
+            continue
+        vistos.append(f)
+        texto = sin_comentarios(f.read_text(encoding="utf-8", errors="replace"))
+        for m in re.finditer(r"\\(?:input|include|subfile)\s*\{([^}]+)\}", texto):
+            nombre = m.group(1).strip()
+            candidato = (tex.parent / nombre)
+            if candidato.suffix != ".tex":
+                candidato = candidato.with_name(candidato.name + ".tex")
+            pendientes.append(candidato)
+    return vistos
+
+
+def sin_comentarios(texto: str) -> str:
+    return "\n".join(re.sub(r"(?<!\\)%.*", "", linea) for linea in texto.splitlines())
+
+
+def preparar_diagramas(tex: Path, lang: str, decir) -> tuple[list, list]:
+    """Build the PDFs of \\diagramaexterno{x.mmd|x.dot|x.puml} that are missing or older
+    than their source, with scripts/diagram.py. Returns (built, warnings)."""
+    hechos, avisos = [], []
+    vistos = set()
+    color = "azul"
+    for f in fuentes_documento(tex):
+        texto = sin_comentarios(f.read_text(encoding="utf-8", errors="replace"))
+        mc = re.search(r"\\usepackage\s*\[[^\]]*color\s*=\s*(\w+)[^\]]*\]\s*\{meowtex[\w-]*\}", texto)
+        if mc:
+            color = mc.group(1)
+        for m in re.finditer(r"\\diagramaexterno\s*(?:\[[^\]]*\])?\s*\{([^}]+)\}", texto):
+            fuente = (tex.parent / m.group(1).strip()).resolve()
+            if fuente in vistos:
+                continue
+            vistos.add(fuente)
+            pdf = fuente.with_suffix(".pdf")
+            if pdf.exists() and fuente.exists() and pdf.stat().st_mtime >= fuente.stat().st_mtime:
+                continue
+            try:
+                sys.path.insert(0, str(Path(__file__).resolve().parent))
+                import diagram  # scripts/diagram.py
+                diagram.generar(fuente, pdf, "pdf", color if color in diagram.PALETAS else "azul", lang)
+                hechos.append(str(pdf))
+                decir("  · " + t(lang, "diagrama", x=fuente.name))
+            except Exception as e:  # missing tool, syntax error in the source...
+                avisos.append({"tipo": "diagrama", "texto": str(e)})
+    return hechos, avisos
 
 
 class Compilador:
@@ -772,6 +828,7 @@ def main(argv=None) -> int:
         print(t(lang, "falta_motor", motor=motor), file=sys.stderr)
         return 2
 
+    r.diagramas, avisos_diagramas = preparar_diagramas(tex, lang, comp.decir)
     ok = comp.compilar(motor, motivo, r)
     log = comp.log_texto()
 
@@ -805,7 +862,7 @@ def main(argv=None) -> int:
         shutil.copy2(pdf_aux, pdf)
         r.pdf = str(pdf)
         r.paginas = contar_paginas(log)
-        r.avisos = analizar_avisos(log, lang, args.umbral_overfull)
+        r.avisos = avisos_diagramas + analizar_avisos(log, lang, args.umbral_overfull)
         if args.pdfa:
             r.pdfa = args.pdfa
             r.avisos += [{"tipo": "pdfa", "texto": x} for x in revisar_pdfa(pdf, lang)]
@@ -815,6 +872,7 @@ def main(argv=None) -> int:
             r.vistas = generar_vistas(pdf, destino / "vistas", args.vista_dpi, args.vista_paginas, lang)
     else:
         r.errores = r.errores or analizar_errores(log, lang, tex.name)
+        r.avisos = avisos_diagramas
 
     # Report
     if args.json:

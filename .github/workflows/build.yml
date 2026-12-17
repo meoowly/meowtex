@@ -28,7 +28,13 @@ jobs:
             texlive-lang-french texlive-lang-german texlive-lang-italian \
             texlive-lang-portuguese texlive-lang-cyrillic \
             lmodern tex-gyre fonts-texgyre fonts-texgyre-math fonts-dejavu \
-            poppler-utils latexdiff qpdf ghostscript
+            poppler-utils latexdiff qpdf ghostscript graphviz plantuml librsvg2-bin
+
+      - name: Install mermaid-cli
+        # The runner's Google Chrome is used, so puppeteer's own download is skipped.
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: "true"
+        run: npm install -g @mermaid-js/mermaid-cli@11
 
       - name: Run the test suite
         run: scripts/test.sh

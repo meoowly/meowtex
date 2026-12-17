@@ -197,6 +197,14 @@ python3 scripts/check_ats.py my-cv.pdf --oferta posting.txt --mensajes en
 
 Full gallery in [`examples/diagrams/`](examples/diagrams/main.tex).
 
+Diagrams that already exist in **Mermaid, Graphviz or PlantUML** are included
+as they are: `\diagramaexterno{flow.mmd}` (also `.dot` and `.puml`), and the
+compiler builds the PDF with `scripts/diagram.py` when the source changes, in
+Latin Modern and the document's colour. Gallery in
+[`examples/external-diagrams/`](examples/external-diagrams/main.tex).
+
+<img src="docs/img/external-diagrams.png" width="300" alt="Mermaid sequence diagram and Graphviz graph in a document">
+
 ## Mathematics
 
 `meowtex-math` adds theorem environments **translated to the document
@@ -424,11 +432,13 @@ sudo apt install texlive-latex-recommended texlive-latex-extra texlive-fonts-rec
   texlive-lang-spanish texlive-lang-english texlive-lang-european texlive-lang-french \
   texlive-lang-german texlive-lang-italian texlive-lang-portuguese texlive-lang-cyrillic \
   lmodern tex-gyre fonts-texgyre fonts-texgyre-math poppler-utils pandoc latexdiff \
-  qpdf ghostscript
+  qpdf ghostscript graphviz plantuml librsvg2-bin
+npm install -g @mermaid-js/mermaid-cli   # Mermaid diagrams (optional)
 ```
 
 `pandoc` is optional: only `convert.py` uses it, and it works without it.
-`latexdiff` is only needed by `diff.py`, and `qpdf` and Ghostscript by `pdf.py`.
+`latexdiff` is only needed by `diff.py`, `qpdf` and Ghostscript by `pdf.py`, and
+Graphviz, PlantUML and mermaid-cli by external diagrams.
 
 On macOS, [MacTeX](https://tug.org/mactex/); on Windows, [TeX Live](https://tug.org/texlive/) or [MiKTeX](https://miktex.org/).
 
@@ -471,6 +481,7 @@ meowtex/
 │   ├── diff.py              PDF with the changes between two versions
 │   ├── pdf.py               merge, extract, compress, protect, stamp, PDF/A
 │   ├── transcribe.py        scans and handwriting: pages, batches, progress
+│   ├── diagram.py           Mermaid, Graphviz and PlantUML → PDF
 │   ├── build.sh             builds every template into build/
 │   └── test.sh              test suite (used by CI)
 ├── tex/                     packages: meowtex, meowtex-language, meowtex-citations,
@@ -484,7 +495,8 @@ meowtex/
 │                            invoice, one-pager, presentation, poster, exam, homework,
 │                            notes, cheatsheet, cheatsheet-exam, refcard, certificate,
 │                            form
-├── examples/                galleries: languages, diagrams, maths, code, charts, conversion
+├── examples/                galleries: languages, diagrams, external diagrams, maths, code,
+│                            charts, conversion
 ├── tests/                   broken documents and sample data for the test suite
 └── docs/                    reference, roadmap and screenshots
 ```

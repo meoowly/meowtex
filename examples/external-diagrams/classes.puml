@@ -1,0 +1,19 @@
+@startuml
+class Factura {
+  numero : String
+  fecha : Date
+  total() : Decimal
+}
+class Linea {
+  descripcion : String
+  cantidad : int
+  precio : Decimal
+  importe() : Decimal
+}
+class Cliente {
+  nombre : String
+  nif : String
+}
+Factura "1" *-- "1..*" Linea : contiene
+Cliente "1" -- "0..*" Factura : recibe
+@enduml

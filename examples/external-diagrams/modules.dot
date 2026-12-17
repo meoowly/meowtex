@@ -1,0 +1,13 @@
+// Dependencies between the modules of an application
+digraph modulos {
+  rankdir=TB;
+  web [label="Interfaz web"];
+  api [label="API REST"];
+  auth [label="Autenticación"];
+  core [label="Lógica de negocio"];
+  db [label="Base de datos", shape=cylinder];
+  cola [label="Cola de tareas"];
+  correo [label="Envío de correo"];
+  web -> api; api -> auth; api -> core; core -> db; core -> cola; cola -> correo;
+  auth -> db [style=dashed, label="sesiones"];
+}

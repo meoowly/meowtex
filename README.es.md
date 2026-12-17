@@ -212,6 +212,14 @@ Puntuación: 100/100
 
 Galería completa en [`examples/diagrams/`](examples/diagrams/main.tex).
 
+Los diagramas que ya existen en **Mermaid, Graphviz o PlantUML** se incluyen
+tal cual: `\diagramaexterno{flujo.mmd}` (también `.dot` y `.puml`), y el
+compilador genera el PDF con `scripts/diagram.py` cuando cambia la fuente, en
+Latin Modern y con el color del documento. Galería en
+[`examples/external-diagrams/`](examples/external-diagrams/main.tex).
+
+<img src="docs/img/external-diagrams.png" width="300" alt="Diagrama de secuencia de Mermaid y grafo de Graphviz en un documento">
+
 ## Matemáticas
 
 `meowtex-math` añade entornos de teoremas **traducidos al idioma del
@@ -456,11 +464,13 @@ sudo apt install texlive-latex-recommended texlive-latex-extra texlive-fonts-rec
   texlive-lang-spanish texlive-lang-english texlive-lang-european texlive-lang-french \
   texlive-lang-german texlive-lang-italian texlive-lang-portuguese texlive-lang-cyrillic \
   lmodern tex-gyre fonts-texgyre fonts-texgyre-math poppler-utils pandoc latexdiff \
-  qpdf ghostscript
+  qpdf ghostscript graphviz plantuml librsvg2-bin
+npm install -g @mermaid-js/mermaid-cli   # diagramas Mermaid (opcional)
 ```
 
 `pandoc` es opcional: solo lo usa `convert.py`, que funciona también sin él.
-`latexdiff` solo hace falta para `diff.py`, y `qpdf` y Ghostscript para `pdf.py`.
+`latexdiff` solo hace falta para `diff.py`; `qpdf` y Ghostscript, para `pdf.py`;
+y Graphviz, PlantUML y mermaid-cli, para los diagramas externos.
 
 En macOS, [MacTeX](https://tug.org/mactex/); en Windows, [TeX Live](https://tug.org/texlive/) o [MiKTeX](https://miktex.org/).
 
@@ -504,6 +514,7 @@ meowtex/
 │   ├── diff.py              PDF con los cambios entre dos versiones
 │   ├── pdf.py               unir, extraer, comprimir, proteger, sellar, PDF/A
 │   ├── transcribe.py        escaneos y manuscritos: páginas, lotes y estado
+│   ├── diagram.py           Mermaid, Graphviz y PlantUML → PDF
 │   ├── build.sh             compila todas las plantillas en build/
 │   └── test.sh              batería de pruebas (la usa la CI)
 ├── tex/                     paquetes: meowtex, meowtex-language, meowtex-citations,
@@ -519,6 +530,7 @@ meowtex/
 │                            form
 ├── examples/languages/      el mismo documento en ocho idiomas
 ├── examples/diagrams/       galería de diagramas
+├── examples/external-diagrams/  Mermaid, Graphviz y PlantUML
 ├── examples/math/           teoremas y matrices paso a paso
 ├── examples/code/           listados de código y pseudocódigo
 ├── examples/charts/         tablas y gráficos generados desde CSV, Excel y JSON

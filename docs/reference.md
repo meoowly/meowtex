@@ -197,6 +197,24 @@ cualquier `\draw[mtx/flecha] …` de TikZ.
 `\mtxsi` y `\mtxno` dan «Sí» y «No» en el idioma activo. Los estilos TikZ
 (`mtx/proceso`, `mtx/flecha`, `mtx/vertice`…) se pueden usar directamente.
 
+### Diagramas externos
+
+`\diagramaexterno[opciones de includegraphics]{archivo.mmd|.dot|.gv|.puml}`
+incluye `archivo.pdf`. Sin opciones, a tamaño natural, reducido al ancho de
+línea y al 45 % del alto del texto si es mayor. Si el PDF no existe, muestra
+un recuadro con el nombre. `compile.py` genera los PDF que faltan o que son
+más antiguos que su fuente, con el color de la opción `color=` del documento.
+
+```
+diagram.py FUENTE... [-o SALIDA] [--formato pdf|png|svg] [--color azul|oceano|gris|verde|burdeos|#RRGGBB]
+           [--sin-estilo] [--json] [--mensajes es|en|pt]
+```
+
+Mermaid con `mmdc` (o `npx @mermaid-js/mermaid-cli`) y Chrome/Chromium
+(`PUPPETEER_EXECUTABLE_PATH` si no lo encuentra); Graphviz con `dot` (respeta
+`layout=`); PlantUML con `plantuml` y `rsvg-convert` para el PDF. Los
+atributos escritos en la fuente prevalecen sobre el estilo de meowTeX.
+
 ## `meowtex-math`
 
 ```latex

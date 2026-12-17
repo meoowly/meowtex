@@ -14,6 +14,8 @@ mano: mantienen el estilo y evitan errores de coordenadas. Modelo completo en
 | Estructuras de datos (BST, montículos) | `\arbolbinario` |
 | Lenguajes formales, estados de un sistema | `automata` |
 | Datos numéricos | `pgfplots` (ver `guides/tables-images.md`) |
+| Un diagrama que ya existe en Mermaid, Graphviz o PlantUML | `\diagramaexterno` (abajo) |
+| Secuencia de mensajes, clases UML, Gantt, entidad-relación | Mermaid o PlantUML con `\diagramaexterno` |
 
 ## Diagramas de flujo
 
@@ -45,6 +47,40 @@ mano: mantienen el estilo y evitan errores de coordenadas. Modelo completo en
 - Elige el orden de los vértices para que **las aristas no se crucen**;
   si se cruzan, cambia el orden o usa `grafo` con coordenadas.
 - Dirigido: opción `dirigido`. Pesos tras `/`.
+
+## Mermaid, Graphviz y PlantUML
+
+Si la persona trae un diagrama en `.mmd`, `.dot`/`.gv` o `.puml` (o lo tiene
+en Markdown entre ```` ```mermaid ````), no lo rehagas en TikZ: guárdalo como
+archivo junto al documento e inclúyelo.
+
+```latex
+\usepackage{meowtex-diagrams}
+...
+\begin{figure}[H]
+  \centering
+  \diagramaexterno{flujo.mmd}          % o [width=0.7\linewidth]
+  \caption{...}
+\end{figure}
+```
+
+`compile.py` genera `flujo.pdf` con `scripts/diagram.py` antes de compilar
+(y solo lo regenera si cambia la fuente), con Latin Modern y el color del
+documento. También a mano:
+
+```bash
+python3 <skill>/scripts/diagram.py flujo.mmd clases.puml red.dot
+python3 <skill>/scripts/diagram.py flujo.mmd --formato png    # para otra cosa
+```
+
+- Si falta la herramienta, el documento compila igual con un recuadro en
+  lugar del diagrama y el JSON trae un aviso `diagrama` con cómo instalarla.
+- Elige el tipo de Mermaid por lo que se explica: `flowchart TD` (proceso),
+  `sequenceDiagram` (mensajes entre partes), `classDiagram`, `erDiagram`,
+  `gantt`, `stateDiagram-v2`. Mejor `TD` que `LR` si tiene más de 5 pasos:
+  un diagrama ancho se reduce y su texto queda diminuto.
+- Para PlantUML no pongas `skinparam` de fuentes ni colores salvo que lo
+  pidan: el estilo de meowTeX ya se aplica. `--sin-estilo` lo desactiva.
 
 ## Comprobación
 

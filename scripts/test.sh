@@ -356,6 +356,43 @@ if "$PY" "$C" "$TD/rep/main.tex" --silencioso \
 if "$PY" "$ROOT/scripts/review.py" "$TD/rep/main.tex" --json | grep -q '"marca_transcripcion"'; then
   ok "review.py avisa de las marcas sin resolver"; else mal "review.py marcas"; fi
 
+echo "== Diagramas Mermaid, Graphviz y PlantUML (scripts/diagram.py)"
+DG="$ROOT/scripts/diagram.py"; DX="$ROOT/examples/external-diagrams"; DD="$OUT/diagrams"; rm -rf "$DD"; mkdir -p "$DD"
+if command -v dot >/dev/null; then
+  "$PY" "$DG" "$DX/modules.dot" -o "$DD/modules.pdf" >/dev/null \
+    && pdffonts "$DD/modules.pdf" | grep -q "LMRoman" && pdftotext "$DD/modules.pdf" - | grep -q "API REST" \
+    && ok "Graphviz en Latin Modern" || mal "Graphviz"
+else echo "  - graphviz no está instalado; se omite"; fi
+if command -v plantuml >/dev/null && command -v rsvg-convert >/dev/null; then
+  "$PY" "$DG" "$DX/classes.puml" -o "$DD/classes.pdf" >/dev/null \
+    && pdftotext "$DD/classes.pdf" - | grep -q "Factura" && ok "PlantUML" || mal "PlantUML"
+else echo "  - plantuml o rsvg-convert no están instalados; se omite"; fi
+if command -v mmdc >/dev/null; then
+  "$PY" "$DG" "$DX/flow.mmd" -o "$DD/flow.pdf" >/dev/null \
+    && pdftotext "$DD/flow.pdf" - | grep -q "Completa" && ok "Mermaid" || mal "Mermaid"
+else echo "  - mermaid-cli (mmdc) no está instalado; se omite"; fi
+if ! "$PY" "$DG" "$ROOT/README.md" >/dev/null 2>&1; then ok "extensión desconocida rechazada"; else mal "extensión desconocida"; fi
+# \diagramaexterno: compile.py builds missing PDFs, skips up-to-date ones,
+# and a missing tool or file is a warning with a placeholder, not a failure.
+mkdir -p "$DD/doc"; cp "$DX/modules.dot" "$DD/doc/"
+cat > "$DD/doc/main.tex" <<'TEXEOF'
+\documentclass{article}
+\usepackage[idioma=es, color=verde]{meowtex}
+\usepackage{meowtex-diagrams}
+\begin{document}
+\diagramaexterno{modules.dot}
+
+\diagramaexterno{noexiste.mmd}
+\end{document}
+TEXEOF
+if command -v dot >/dev/null; then
+  "$PY" "$C" "$DD/doc/main.tex" --json > "$DD/1.json"; "$PY" "$C" "$DD/doc/main.tex" --json > "$DD/2.json"
+  if grep -q '"ok": true' "$DD/1.json" && grep -q 'modules.pdf' "$DD/1.json" \
+     && grep -q '"tipo": "diagrama"' "$DD/1.json" && grep -q '"diagramas": \[\]' "$DD/2.json" \
+     && pdftotext "$DD/doc/main.pdf" - | grep -q "noexiste.mmd"; then
+    ok "\\diagramaexterno: genera, reutiliza y avisa"; else mal "\\diagramaexterno"; fi
+fi
+
 echo "== Skill: las guías citadas en SKILL.md existen"
 faltan=""
 for g in $(grep -o "guides/[a-z0-9-]*\.md" "$ROOT/SKILL.md" | sort -u); do

@@ -26,6 +26,13 @@
 %   \begin{automata} \estado[inicial]{q0}{$q_0$}
 %                    \estado[final, right=of q0]{q1}{$q_1$}
 %                    \transicion{q0}{q1}{a}  \bucle{q1}{b} \end{automata}
+%
+% Mermaid, Graphviz and PlantUML:
+%   \diagramaexterno[includegraphics options]{flow.mmd}   (.mmd, .dot/.gv, .puml)
+%   Includes flow.pdf, which scripts/compile.py builds (or rebuilds when the
+%   source changed) with scripts/diagram.py before running LaTeX. Without
+%   options it is shown at natural size, shrunk to the line width and to
+%   45 % of the text height if larger.
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{meowtex-diagrams}[2026/12/17 v0.3 meowTeX: diagrams]
 
@@ -207,5 +214,30 @@
 % \bucle[above|below|left|right]{a}{symbols}
 \NewDocumentCommand{\bucle}{O{above} m m}{%
   \path[mtx/transicion] (#2) edge[loop #1] node[font=\small] {#3} (#2);}
+
+% ---------------------------------------------------------------
+% External diagrams (Mermaid, Graphviz, PlantUML) built by compile.py
+% ---------------------------------------------------------------
+\RequirePackage{graphicx}
+% Placeholder when the PDF is missing (the document still compiles)
+\newcommand{\mtx@diagramaext@falta}[1]{%
+  \fbox{\parbox{0.6\linewidth}{\centering\small\sffamily
+    \textcolor{mtxGris}{\detokenize{#1}}\\[2pt]
+    \textcolor{red!65!black}{PDF? \textrightarrow\ scripts/diagram.py}}}}
+\NewDocumentCommand{\diagramaexterno}{o m}{%
+  \begingroup
+  \filename@parse{#2}%
+  \edef\mtx@dx@pdf{\filename@area\filename@base.pdf}%
+  \IfFileExists{\mtx@dx@pdf}{%
+    \IfNoValueTF{#1}{%
+      \sbox\z@{\includegraphics{\mtx@dx@pdf}}%
+      \ifdim\wd\z@>\linewidth
+        \includegraphics[width=\linewidth, height=0.45\textheight, keepaspectratio]{\mtx@dx@pdf}%
+      \else\ifdim\ht\z@>0.45\textheight
+        \includegraphics[height=0.45\textheight, keepaspectratio]{\mtx@dx@pdf}%
+      \else\usebox\z@\fi\fi}%
+      {\includegraphics[#1]{\mtx@dx@pdf}}}%
+    {\mtx@diagramaext@falta{#2}}%
+  \endgroup}
 
 \endinput

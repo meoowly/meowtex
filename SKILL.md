@@ -40,6 +40,7 @@ meowTeX. `<skill>` es la carpeta de esta skill.
 | Tablas, figuras, imágenes | dentro de cualquier flujo | `guides/tables-images.md` |
 | Tabla o gráfico a partir de un CSV, Excel o JSON | [Datos](#flujo-datos) | `guides/tables-images.md` |
 | Diagramas de flujo, grafos, árboles, autómatas | dentro de cualquier flujo | `guides/diagrams.md` |
+| Diagrama en Mermaid, Graphviz (`.dot`) o PlantUML | dentro de cualquier flujo (`\diagramaexterno`) | `guides/diagrams.md` |
 | Matemáticas, teoremas, matrices paso a paso | dentro de cualquier flujo | `guides/math.md` |
 | Código, pseudocódigo, algoritmos | dentro de cualquier flujo | `guides/code.md` |
 | Documento en ruso, árabe, chino… o con varios idiomas | dentro de cualquier flujo | `guides/languages-fonts.md` |
@@ -227,6 +228,7 @@ scripts/merge.py            un PDF por fila de datos (correspondencia)
 scripts/diff.py             PDF con los cambios entre dos versiones (latexdiff)
 scripts/pdf.py              unir, extraer, comprimir, proteger, sellar, PDF/A
 scripts/transcribe.py       escaneos y manuscritos: páginas, lotes y estado
+scripts/diagram.py          Mermaid, Graphviz y PlantUML → PDF
 scripts/chart.py            CSV/Excel/JSON → gráfico pgfplots
 scripts/check_ats.py        revisión ATS de un CV en PDF
 scripts/matrices.py           pasos de matrices con fracciones exactas
