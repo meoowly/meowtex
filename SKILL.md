@@ -36,6 +36,7 @@ meowTeX. `<skill>` es la carpeta de esta skill.
 | Examen, prueba, test | [Examen](#flujo-examen) | `guides/exams.md` |
 | Tarea, ejercicios resueltos, apuntes | [Documento](#flujo-documento) | `guides/math.md`, `guides/code.md` |
 | Carta formal o de presentación | [Documento](#flujo-documento) | — |
+| Libro, factura, chuleta, ficha, informe de laboratorio | [Documento](#flujo-documento) | — |
 | Tablas, figuras, imágenes | dentro de cualquier flujo | `guides/tables-images.md` |
 | Tabla o gráfico a partir de un CSV, Excel o JSON | [Datos](#flujo-datos) | `guides/tables-images.md` |
 | Diagramas de flujo, grafos, árboles, autómatas | dentro de cualquier flujo | `guides/diagrams.md` |
@@ -83,9 +84,17 @@ copies los números a mano: genera el código con los scripts.
    | póster | `poster` |
    | tarea, boletín de ejercicios | `homework` |
    | apuntes de clase | `notes` |
-   | carta formal o de presentación | `letter` |
+   | carta formal | `letter` |
+   | carta de presentación para un empleo | `cover-letter` (misma cabecera que el CV) |
+   | libro, manual largo | `book` |
+   | artículo a dos columnas (no IEEE) | `article-2col` |
+   | informe o práctica de laboratorio | `lab-report` |
+   | factura, presupuesto | `invoice` (opción `presupuesto`) |
+   | ficha, resumen de proyecto en una página | `one-pager` |
+   | chuleta, hoja de fórmulas, resumen | `cheatsheet`; `cheatsheet-exam` si debe caber todo; `refcard` para órdenes o atajos |
 
-   Si nada encaja, parte de `report`.
+   Si nada encaja, parte de `report`. Borrador o documento confidencial:
+   opción `marcadeagua=BORRADOR`. Tabla o figura muy ancha: `\begin{apaisada}`.
 
    ```bash
    <skill>/scripts/new.sh <plantilla> <carpeta-de-trabajo>
@@ -102,7 +111,9 @@ copies los números a mano: genera el código con los scripts.
 
 1. Lee `guides/cv-ats.md`.
 2. Plantilla: `cv-ats` (por defecto), `cv-ats-junior` (estudiantes),
-   `cv-ats-en` (EE. UU., en inglés) o `cv` (para entregar en mano).
+   `cv-ats-en` (EE. UU., en inglés), `cv` (para entregar en mano) o
+   `cv-academic` (plazas docentes e investigación, sin límite de páginas).
+   Si piden carta de presentación, usa `cover-letter`.
 3. Rellena solo con datos reales; pregunta lo imprescindible (nombre, contacto, experiencia).
 4. Compila y ejecuta el revisor:
 

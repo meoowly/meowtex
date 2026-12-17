@@ -1,0 +1,259 @@
+% meowtex-invoice.sty — invoices and quotes with the totals computed by LaTeX.
+%
+% Usage:  \documentclass[11pt]{article}
+%         \usepackage[idioma=es, moneda=EUR]{meowtex-invoice}
+%
+% Options:
+%   moneda=EUR|USD|GBP|MXN|ARS|COP|CLP|BRL|CHF|...   currency (default EUR);
+%                         any other code is printed as is (e.g. moneda=PEN)
+%   simbolo=TEXT          currency symbol, overrides moneda
+%   presupuesto           a quote instead of an invoice (title and labels)
+%   color=..., papel=a4|carta, idioma=..., fuente=...
+%
+% Data:
+%   \emisor{Name}{Address and tax ID, lines separated by \\}
+%   \contactoemisor{email | phone | web}
+%   \cliente{Name}{Address and tax ID}
+%   \numero{2026-031}  \fecha{17/12/2026}  \vencimiento{16/01/2027}
+%   \impuesto{IVA}{21}        tax added to the subtotal (omit for none)
+%   \retencion{IRPF}{15}      withholding subtracted (Spain, freelancers)
+%   \pago{Bank transfer to ...}   \notas{Any other text}
+% Lines (numbers with a decimal point; LaTeX formats them for the language):
+%   \begin{conceptos}
+%     \concepto{Description}{quantity}{unit price}
+%     \concepto[h]{Consulting}{12}{60}        optional unit
+%   \end{conceptos}           prints the table and the totals
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{meowtex-invoice}[2026/12/17 v0.7 meowTeX: invoices]
+
+\RequirePackage{kvoptions}
+\SetupKeyvalOptions{family=mtxfac, prefix=mtxfac@}
+\DeclareStringOption[EUR]{moneda}
+\DeclareStringOption[]{simbolo}
+\DeclareStringOption[azul]{color}
+\DeclareStringOption[a4]{papel}
+\DeclareBoolOption{presupuesto}
+\DeclareDefaultOption{\PassOptionsToPackage{\CurrentOption}{meowtex-language}}
+\ProcessKeyvalOptions*
+
+\RequirePackage{meowtex-base}
+\mtxpaleta{\mtxfac@color}
+\RequirePackage{meowtex-language}
+\RequirePackage{microtype}
+\def\mtxfac@carta{carta}
+\ifx\mtxfac@papel\mtxfac@carta
+  \RequirePackage[letterpaper, margin=2cm]{geometry}
+\else
+  \RequirePackage[a4paper, margin=2cm]{geometry}
+\fi
+\RequirePackage{tabularx}
+\RequirePackage{array}
+\RequirePackage{booktabs}
+\RequirePackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=mtxPrimario, linkcolor=mtxPrimario, pdfcreator={meowTeX}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+% ---------------------------------------------------------------
+% Strings
+% ---------------------------------------------------------------
+\ExplSyntaxOn
+\prop_new:N \g_mtxfac_textos_prop
+\cs_new_protected:Npn \__mtxfac_poner:nnn #1 #2 #3
+  { \prop_gput:Nnn \g_mtxfac_textos_prop { #1 / #2 } { #3 } }
+\cs_new_protected:Npn \mtxdefinirfactura #1 #2
+  { \keyval_parse:nnn { \use_none:n } { \__mtxfac_poner:nnn {#1} } { #2 } }
+\cs_new:Npn \mtxfactexto #1
+  {
+    \prop_if_in:NeTF \g_mtxfac_textos_prop { \languagename / #1 }
+      { \prop_item:Ne \g_mtxfac_textos_prop { \languagename / #1 } }
+      { \prop_item:Nn \g_mtxfac_textos_prop { english / #1 } }
+  }
+\ExplSyntaxOff
+
+\mtxdefinirfactura{spanish}{factura=Factura, presupuesto=Presupuesto, numero=N.º,
+  fecha=Fecha, vencimiento=Vencimiento, validez=Válido hasta, cliente=Facturar a,
+  clientep=Para, concepto=Concepto, cantidad=Cantidad, precio=Precio,
+  importe=Importe, subtotal=Base imponible, total=Total, pago=Forma de pago, notas=Notas}
+\mtxdefinirfactura{english}{factura=Invoice, presupuesto=Quote, numero=No.,
+  fecha=Date, vencimiento=Due date, validez=Valid until, cliente=Bill to,
+  clientep=Prepared for, concepto=Description, cantidad=Qty, precio=Unit price,
+  importe=Amount, subtotal=Subtotal, total=Total, pago=Payment, notas=Notes}
+\mtxdefinirfactura{american}{factura=Invoice, presupuesto=Quote, numero=No.,
+  fecha=Date, vencimiento=Due date, validez=Valid until, cliente=Bill to,
+  clientep=Prepared for, concepto=Description, cantidad=Qty, precio=Unit price,
+  importe=Amount, subtotal=Subtotal, total=Total, pago=Payment, notas=Notes}
+\mtxdefinirfactura{british}{factura=Invoice, presupuesto=Quote, numero=No.,
+  fecha=Date, vencimiento=Due date, validez=Valid until, cliente=Bill to,
+  clientep=Prepared for, concepto=Description, cantidad=Qty, precio=Unit price,
+  importe=Amount, subtotal=Subtotal, total=Total, pago=Payment, notas=Notes}
+\mtxdefinirfactura{portuguese}{factura=Fatura, presupuesto=Orçamento, numero=N.º,
+  fecha=Data, vencimiento=Vencimento, validez=Válido até, cliente=Faturar a,
+  clientep=Para, concepto=Descrição, cantidad=Qtd., precio=Preço unit.,
+  importe=Valor, subtotal=Subtotal, total=Total, pago=Pagamento, notas=Observações}
+\mtxdefinirfactura{brazilian}{factura=Fatura, presupuesto=Orçamento, numero=N.º,
+  fecha=Data, vencimiento=Vencimento, validez=Válido até, cliente=Faturar para,
+  clientep=Para, concepto=Descrição, cantidad=Qtd., precio=Preço unit.,
+  importe=Valor, subtotal=Subtotal, total=Total, pago=Pagamento, notas=Observações}
+\mtxdefinirfactura{french}{factura=Facture, presupuesto=Devis, numero=N°,
+  fecha=Date, vencimiento=Échéance, validez=Valable jusqu'au, cliente=Facturé à,
+  clientep=Pour, concepto=Désignation, cantidad=Qté, precio=Prix unitaire,
+  importe=Montant, subtotal=Total HT, total=Total TTC, pago=Règlement, notas=Notes}
+\mtxdefinirfactura{ngerman}{factura=Rechnung, presupuesto=Angebot, numero=Nr.,
+  fecha=Datum, vencimiento=Fällig am, validez=Gültig bis, cliente=Rechnungsempfänger,
+  clientep=Für, concepto=Beschreibung, cantidad=Menge, precio=Einzelpreis,
+  importe=Betrag, subtotal=Nettobetrag, total=Gesamtbetrag, pago=Zahlung, notas=Hinweise}
+\mtxdefinirfactura{italian}{factura=Fattura, presupuesto=Preventivo, numero=N.,
+  fecha=Data, vencimiento=Scadenza, validez=Valido fino al, cliente=Intestata a,
+  clientep=Per, concepto=Descrizione, cantidad=Q.tà, precio=Prezzo unitario,
+  importe=Importo, subtotal=Imponibile, total=Totale, pago=Pagamento, notas=Note}
+\mtxdefinirfactura{catalan}{factura=Factura, presupuesto=Pressupost, numero=Núm.,
+  fecha=Data, vencimiento=Venciment, validez=Vàlid fins al, cliente=Facturar a,
+  clientep=Per a, concepto=Concepte, cantidad=Quantitat, precio=Preu,
+  importe=Import, subtotal=Base imposable, total=Total, pago=Forma de pagament, notas=Notes}
+\mtxdefinirfactura{galician}{factura=Factura, presupuesto=Orzamento, numero=N.º,
+  fecha=Data, vencimiento=Vencemento, validez=Válido ata, cliente=Facturar a,
+  clientep=Para, concepto=Concepto, cantidad=Cantidade, precio=Prezo,
+  importe=Importe, subtotal=Base impoñible, total=Total, pago=Forma de pagamento, notas=Notas}
+
+% ---------------------------------------------------------------
+% Currency
+% ---------------------------------------------------------------
+\edef\mtxfac@cod{\mtxfac@moneda}
+\def\mtxfac@sim{\mtxfac@moneda}
+\def\mtxfac@defsim#1#2{\def\mtxfac@tmp{#1}\ifx\mtxfac@cod\mtxfac@tmp\def\mtxfac@sim{#2}\fi}
+\mtxfac@defsim{EUR}{\texteuro}
+\mtxfac@defsim{USD}{US\$}
+\mtxfac@defsim{GBP}{\textsterling}
+\mtxfac@defsim{CHF}{CHF}
+\mtxfac@defsim{MXN}{MX\$}
+\mtxfac@defsim{ARS}{AR\$}
+\mtxfac@defsim{COP}{COL\$}
+\mtxfac@defsim{CLP}{CLP\$}
+\mtxfac@defsim{BRL}{R\$}
+\mtxfac@defsim{JPY}{\textyen}
+\ifx\mtxfac@simbolo\@empty\else\let\mtxfac@sim\mtxfac@simbolo\fi
+% Symbol before the amount in English, after it (with a space) elsewhere
+\newcommand{\dinero}[1]{%
+  \edef\mtx@tmpidioma{\detokenize\expandafter{\languagename}}%
+  \def\mtx@tmpa{english}\def\mtx@tmpb{american}\def\mtx@tmpc{british}%
+  \edef\mtx@tmpa{\detokenize\expandafter{\mtx@tmpa}}%
+  \edef\mtx@tmpb{\detokenize\expandafter{\mtx@tmpb}}%
+  \edef\mtx@tmpc{\detokenize\expandafter{\mtx@tmpc}}%
+  \ifx\mtx@tmpidioma\mtx@tmpa\mtxfac@sim\,\mtxfac@cifra{#1}%
+  \else\ifx\mtx@tmpidioma\mtx@tmpb\mtxfac@sim\mtxfac@cifra{#1}%
+  \else\ifx\mtx@tmpidioma\mtx@tmpc\mtxfac@sim\mtxfac@cifra{#1}%
+  \else\mtxfac@cifra{#1}\,\mtxfac@sim\fi\fi\fi}
+\newcommand{\mtxfac@cifra}[1]{\num[round-mode=places, round-precision=2,
+  group-minimum-digits=4]{#1}}
+
+% ---------------------------------------------------------------
+% Data
+% ---------------------------------------------------------------
+\def\mtxfac@emisor{}\def\mtxfac@emisordatos{}\def\mtxfac@contacto{}
+\def\mtxfac@cliente{}\def\mtxfac@clientedatos{}
+\def\mtxfac@numero{}\def\mtxfac@fecha{\today}\def\mtxfac@vence{}
+\def\mtxfac@pago{}\def\mtxfac@notas{}
+\def\mtxfac@impnombre{}\def\mtxfac@imptasa{0}
+\def\mtxfac@retnombre{}\def\mtxfac@rettasa{0}
+\newcommand{\emisor}[2]{\def\mtxfac@emisor{#1}\def\mtxfac@emisordatos{#2}}
+\newcommand{\contactoemisor}[1]{\def\mtxfac@contacto{#1}}
+\newcommand{\cliente}[2]{\def\mtxfac@cliente{#1}\def\mtxfac@clientedatos{#2}}
+\newcommand{\numero}[1]{\def\mtxfac@numero{#1}}
+\providecommand{\fecha}{}\renewcommand{\fecha}[1]{\def\mtxfac@fecha{#1}}
+\newcommand{\vencimiento}[1]{\def\mtxfac@vence{#1}}
+\newcommand{\impuesto}[2]{\def\mtxfac@impnombre{#1}\def\mtxfac@imptasa{#2}}
+\newcommand{\retencion}[2]{\def\mtxfac@retnombre{#1}\def\mtxfac@rettasa{#2}}
+\newcommand{\pago}[1]{\def\mtxfac@pago{#1}}
+\newcommand{\notas}[1]{\def\mtxfac@notas{#1}}
+
+% ---------------------------------------------------------------
+% Header (printed at the start of the document)
+% ---------------------------------------------------------------
+\newcommand{\mtxfac@titulo}{\ifmtxfac@presupuesto\mtxfactexto{presupuesto}\else\mtxfactexto{factura}\fi}
+\newcommand{\mtxfac@cabecera}{%
+  \begin{tabularx}{\linewidth}{@{}X r@{}}
+    \leavevmode{\LARGE\bfseries\color{mtxTexto}\mtxfac@emisor} &
+      {\LARGE\color{mtxPrimario}\MakeUppercase{\mtxfac@titulo}} \\[6pt]
+    \begin{minipage}[t]{0.55\linewidth}\small\color{mtxGris}\mtxfac@emisordatos
+      \ifx\mtxfac@contacto\@empty\else\\ \mtxfac@contacto\fi\end{minipage} &
+    \small\begin{tabular}[t]{@{}r@{\quad}l@{}}
+      \color{mtxGris}\mtxfactexto{numero} & \textbf{\mtxfac@numero} \\
+      \color{mtxGris}\mtxfactexto{fecha} & \mtxfac@fecha \\
+      \ifx\mtxfac@vence\@empty\else
+        \color{mtxGris}\ifmtxfac@presupuesto\mtxfactexto{validez}\else\mtxfactexto{vencimiento}\fi
+          & \mtxfac@vence \\\fi
+    \end{tabular}
+  \end{tabularx}\par
+  \vspace{10pt}{\color{mtxLinea}\hrule height 0.6pt}\vspace{12pt}
+  {\footnotesize\scshape\color{mtxPrimario}%
+    \ifmtxfac@presupuesto\mtxfactexto{clientep}\else\mtxfactexto{cliente}\fi}\par\smallskip
+  {\bfseries\mtxfac@cliente}\par
+  {\small\mtxfac@clientedatos}\par
+  \vspace{18pt}}
+\AtBeginDocument{\mtxfac@cabecera}
+
+% ---------------------------------------------------------------
+% Lines and totals
+% ---------------------------------------------------------------
+\ExplSyntaxOn
+\fp_new:N \g_mtxfac_base_fp
+\fp_new:N \g_mtxfac_linea_fp
+\NewDocumentCommand \concepto { O{} m m m }
+  {
+    \fp_gset:Nn \g_mtxfac_linea_fp { \mtxfac_cent:n { (#3) * (#4) } }
+    \fp_gadd:Nn \g_mtxfac_base_fp { \g_mtxfac_linea_fp }
+    #2 & \num{#3} \tl_if_blank:nF {#1} { \c_space_tl #1 } & \dinero{#4}
+       & \dinero{ \fp_use:N \g_mtxfac_linea_fp } \\
+  }
+% Commercial rounding to cents: halves away from zero (l3fp rounds ties to even)
+\cs_new:Npn \mtxfac_cent:n #1 { round( (#1) + sign(#1) * 1e-9 , 2) }
+\NewDocumentEnvironment { conceptos } { }
+  {
+    \fp_gzero:N \g_mtxfac_base_fp
+    \par\noindent
+    \renewcommand{\arraystretch}{1.35}
+    \begin{tabular*}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.5\linewidth} @{\extracolsep{\fill}} r r r @{}}
+      \toprule
+      \leavevmode\color{mtxPrimario}\bfseries \mtxfactexto{concepto} &
+      \color{mtxPrimario}\bfseries \mtxfactexto{cantidad} &
+      \color{mtxPrimario}\bfseries \mtxfactexto{precio} &
+      \color{mtxPrimario}\bfseries \mtxfactexto{importe} \\
+      \midrule
+  }
+  {
+      \bottomrule
+    \end{tabular*}
+    \par\vspace{6pt}
+    \mtxfac_totales:
+  }
+\cs_new_protected:Npn \mtxfac_totales:
+  {
+    \tl_set:Ne \l_tmpa_tl { \fp_eval:n { \mtxfac_cent:n { \g_mtxfac_base_fp * (\mtxfac@imptasa) / 100 } } }
+    \tl_set:Ne \l_tmpb_tl { \fp_eval:n { \mtxfac_cent:n { \g_mtxfac_base_fp * (\mtxfac@rettasa) / 100 } } }
+    \hfill
+    \begin{tabular}{@{} l r @{}}
+      \mtxfactexto{subtotal} & \dinero{ \fp_use:N \g_mtxfac_base_fp } \\
+      \tl_if_empty:NF \mtxfac@impnombre
+        { \mtxfac@impnombre \c_space_tl (\num{\mtxfac@imptasa}\,\%) & \dinero{ \l_tmpa_tl } \\ }
+      \tl_if_empty:NF \mtxfac@retnombre
+        { \mtxfac@retnombre \c_space_tl (\num{\mtxfac@rettasa}\,\%) & $-$\dinero{ \l_tmpb_tl } \\ }
+      \midrule
+      \color{mtxPrimario}\large\bfseries \mtxfactexto{total} &
+      \color{mtxPrimario}\large\bfseries
+        \dinero{ \fp_eval:n { round(\g_mtxfac_base_fp + \l_tmpa_tl - \l_tmpb_tl, 2) } } \\
+    \end{tabular}\par
+  }
+\ExplSyntaxOff
+
+% Payment and notes at the end
+\AtEndDocument{%
+  \par\vspace{24pt}%
+  \ifx\mtxfac@pago\@empty\else
+    {\footnotesize\scshape\color{mtxPrimario}\mtxfactexto{pago}}\par\smallskip
+    {\small\mtxfac@pago}\par\medskip\fi
+  \ifx\mtxfac@notas\@empty\else
+    {\footnotesize\scshape\color{mtxPrimario}\mtxfactexto{notas}}\par\smallskip
+    {\small\color{mtxGris}\mtxfac@notas}\par\fi}
+
+\endinput

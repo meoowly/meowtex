@@ -1,0 +1,98 @@
+% =============================================================
+%  meowTeX · ONE-PAGER template (project, product or service sheet)
+%  Build:    scripts/compile.py templates/one-pager/main.tex
+%
+%  Everything on one page: title band, main text on the left, key
+%  figures and contact in a sidebar on the right. If it runs over a
+%  page, cut text: a one-pager that needs two pages is a report.
+% =============================================================
+\documentclass[11pt]{article}
+\usepackage[idioma=es, compacto]{meowtex}
+\usepackage{meowtex-charts}
+\pagestyle{empty}
+
+% Key figure for the sidebar: \cifra{value}{what it measures}
+\newcommand{\cifra}[2]{%
+  {\fontsize{22}{24}\selectfont\bfseries\color{mtxPrimario}#1}\par
+  {\small\color{mtxGris}#2}\par\vspace{10pt}}
+% Section title inside the page
+\newcommand{\apartado}[1]{\par\vspace{12pt}{\large\bfseries\color{mtxPrimario}#1}\par\vspace{3pt}}
+
+\begin{document}
+
+% Title band across the page
+\noindent\begin{tcolorbox}[enhanced, colback=mtxPrimario, colframe=mtxPrimario, arc=0pt,
+    boxrule=0pt, left=14pt, right=14pt, top=12pt, bottom=12pt]
+  {\color{white}\fontsize{24}{28}\selectfont\bfseries Previsión de demanda hospitalaria\par}
+  \vspace{4pt}
+  {\color{white!85!mtxPrimario}\large Saber hoy cuántos pacientes llegarán la semana que viene\par}
+\end{tcolorbox}
+\vspace{10pt}
+
+\noindent
+\begin{minipage}[t]{0.64\linewidth}
+  \apartado{El problema}
+  Las urgencias hospitalarias planifican turnos y camas con la media de
+  años anteriores. En semanas de frío, calor o epidemia, la demanda real
+  se aleja de esa media hasta un 30\,\% y el personal no da abasto.
+
+  \apartado{La solución}
+  Un servicio que cada lunes estima los ingresos diarios de las dos
+  semanas siguientes por hospital, con un intervalo de confianza, a partir
+  del histórico, la previsión meteorológica y el calendario de festivos.
+  Se integra con la herramienta de turnos que ya usa el centro.
+
+  \apartado{Cómo funciona}
+  \begin{enumerate}
+    \item Conexión segura con el sistema de admisión (datos anonimizados).
+    \item Modelo híbrido: componente estacional y red neuronal que corrige
+          sus errores con variables externas.
+    \item Panel semanal con la previsión, alertas de picos y un informe en PDF.
+  \end{enumerate}
+
+  \apartado{Resultados del piloto}
+  Tres hospitales durante 2025: el error medio bajó un 12\,\% respecto
+  al método anterior y se evitaron 340 horas extra en los picos de invierno.
+
+  \smallskip
+  \begin{center}
+  \begin{tikzpicture}
+    \begin{axis}[mtx/barras-h, width=0.78\linewidth, height=3.6cm, bar width=9pt,
+        xlabel={Error absoluto medio (pacientes/día)}, xmin=0, xmax=16,
+        ytick={1,2,3}, yticklabels={Media histórica, Modelo estacional, Este servicio},
+        nodes near coords, every node near coord/.append style={font=\scriptsize}]
+      \addplot coordinates {(14.8,1) (13.1,2) (11.5,3)};
+    \end{axis}
+  \end{tikzpicture}
+  \end{center}
+
+  \apartado{Próximos pasos}
+  \begin{itemize}
+    \item Ampliación a diez hospitales de la red en 2027.
+    \item Previsión de ocupación de camas de planta.
+  \end{itemize}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.31\linewidth}
+  \raggedright
+  \vspace{12pt}
+  \begin{tcolorbox}[enhanced, colback=mtxPrimario!5!white, colframe=mtxPrimario!5!white,
+      arc=0pt, left=10pt, right=10pt, top=10pt, bottom=4pt]
+    \cifra{12\,\%}{menos error que el método anterior}
+    \cifra{340\,h}{extra evitadas en un invierno}
+    \cifra{3}{hospitales en el piloto}
+    \cifra{2 semanas}{de horizonte de previsión}
+  \end{tcolorbox}
+  \vspace{6pt}
+  {\small\bfseries\color{mtxPrimario}Contacto}\par\vspace{3pt}
+  {\small Ana García López\\
+   Laboratorio de Ciencia de Datos\\
+   \href{mailto:ana.garcia@ejemplo.edu}{ana.garcia@ejemplo.edu}\\
+   +34 910 000 000\par}
+\end{minipage}
+
+\vfill
+{\color{mtxLinea}\hrule height 0.5pt}\vspace{4pt}
+{\footnotesize\color{mtxGris}Laboratorio de Ciencia de Datos · Universidad de Ejemplo \hfill Diciembre de 2026}
+
+\end{document}

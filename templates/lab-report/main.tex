@@ -1,0 +1,137 @@
+% =============================================================
+%  meowTeX · LAB REPORT template
+%  Build:    scripts/compile.py templates/lab-report/main.tex
+%
+%  Objective, theory, materials, procedure, results (data table with
+%  siunitx, plot with a least-squares fit computed by pgfplots),
+%  uncertainty analysis and conclusions. Data can also come from a CSV:
+%  scripts/table.py and scripts/chart.py write the table and the plot.
+% =============================================================
+\documentclass[11pt]{article}
+\usepackage[idioma=es, compacto]{meowtex}
+\usepackage{meowtex-charts}
+
+\title{Determinación de \(g\) con un péndulo simple}
+\subtitulo{Práctica 3 · Física I}
+\author{Grupo B2}
+\date{17 de diciembre de 2026}
+\institucion{Laboratorio de Física · Grado en Ingeniería}
+
+\begin{document}
+\cabecera
+
+\noindent
+\begin{tabularx}{\linewidth}{@{}X l l@{}}
+  \toprule
+  \textbf{Integrantes} & \textbf{Sesión} & 10/12/2026 \\
+  Ana García López, Lucía Martín Ruiz, Pablo Sanz Díaz & \textbf{Puesto} & 4 \\
+  & \textbf{Profesor} & Dr.\ J.~Romero \\
+  \bottomrule
+\end{tabularx}
+
+\section{Objetivo}
+Medir la aceleración de la gravedad a partir del periodo de un péndulo
+simple para varias longitudes y estimar su incertidumbre.
+
+\section{Fundamento teórico}
+Para oscilaciones pequeñas, el periodo de un péndulo simple de longitud
+\(L\) es
+\begin{equation}\label{eq:periodo}
+  T = 2\pi\sqrt{\frac{L}{g}}
+  \qquad\Longrightarrow\qquad
+  T^{2} = \frac{4\pi^{2}}{g}\,L ,
+\end{equation}
+de modo que \(T^{2}\) es lineal en \(L\) y la pendiente \(m\) de la recta
+permite obtener \(g = 4\pi^{2}/m\).
+
+\section{Material}
+\begin{itemize}
+  \item Péndulo con masa de \qty{50}{\gram} e hilo inextensible.
+  \item Cinta métrica (resolución \qty{1}{\milli\metre}).
+  \item Cronómetro digital (resolución \qty{0.01}{\second}).
+  \item Transportador para fijar la amplitud inicial (\ang{10}).
+\end{itemize}
+
+\section{Procedimiento}
+\begin{enumerate}
+  \item Se fija la longitud \(L\), medida desde el punto de suspensión
+        hasta el centro de la masa.
+  \item Se separa el péndulo \ang{10} y se suelta sin impulso.
+  \item Se mide el tiempo de 10 oscilaciones completas, tres veces.
+  \item Se repite para cinco longitudes entre \qty{0.30}{\metre} y
+        \qty{0.90}{\metre}.
+\end{enumerate}
+
+\section{Resultados}
+La tabla~\ref{tab:datos} recoge las medias de las tres series y la
+figura~\ref{fig:ajuste} el ajuste de \(T^{2}\) frente a \(L\).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Periodo medio para cada longitud.}\label{tab:datos}
+  \begin{tabular}{S[table-format=1.3] S[table-format=2.2] S[table-format=1.3] S[table-format=1.3]}
+    \toprule
+    {\(L\) (\unit{\metre})} & {\(t_{10}\) (\unit{\second})} & {\(T\) (\unit{\second})} & {\(T^{2}\) (\unit{\second\squared})} \\
+    \midrule
+    0.300 & 11.02 & 1.102 & 1.214 \\
+    0.450 & 13.48 & 1.348 & 1.817 \\
+    0.600 & 15.53 & 1.553 & 2.412 \\
+    0.750 & 17.39 & 1.739 & 3.024 \\
+    0.900 & 19.05 & 1.905 & 3.629 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[mtx/dispersion, width=0.75\linewidth, height=0.45\linewidth,
+        xlabel={\(L\) (\unit{\metre})}, ylabel={\(T^{2}\) (\unit{\second\squared})},
+        legend pos=north west]
+      \addplot table[x=L, y=T2] {
+        L     T2
+        0.300 1.214
+        0.450 1.817
+        0.600 2.412
+        0.750 3.024
+        0.900 3.629
+      };
+      \addlegendentry{Medidas}
+      \addplot[mtxAcento, thick, no marks] table[x=L, y={create col/linear regression={y=T2}}] {
+        L     T2
+        0.300 1.214
+        0.450 1.817
+        0.600 2.412
+        0.750 3.024
+        0.900 3.629
+      };
+      \addlegendentry{\(T^{2} = \pgfmathprintnumber[fixed, precision=3]{\pgfplotstableregressiona}\,L
+        \pgfmathprintnumber[fixed, precision=3, print sign]{\pgfplotstableregressionb}\)}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{\(T^{2}\) frente a \(L\) y recta de mínimos cuadrados.}\label{fig:ajuste}
+\end{figure}
+
+\section{Análisis de incertidumbres}
+La pendiente del ajuste es \(m = \qty{4.025(12)}{\second\squared\per\metre}\),
+de donde, propagando con la ecuación~\eqref{eq:periodo},
+\begin{equation}
+  g = \frac{4\pi^{2}}{m} = \qty{9.81(3)}{\metre\per\second\squared},
+  \qquad
+  \frac{\Delta g}{g} = \frac{\Delta m}{m}.
+\end{equation}
+La principal fuente de error es el tiempo de reacción al accionar el
+cronómetro (\(\approx\qty{0.1}{\second}\)), reducida al medir diez
+oscilaciones. El valor de referencia, \qty{9.80}{\metre\per\second\squared},
+queda dentro de la incertidumbre.
+
+\section{Conclusiones}
+\begin{itemize}
+  \item La relación lineal entre \(T^{2}\) y \(L\) se cumple
+        (\(R^{2} > \num{0.999}\)), lo que confirma el modelo para ángulos pequeños.
+  \item El valor obtenido de \(g\) es compatible con el de referencia.
+  \item Para mejorar la precisión: más oscilaciones por medida y una
+        fotopuerta en lugar del cronómetro manual.
+\end{itemize}
+
+\end{document}

@@ -37,6 +37,16 @@ de citación (APA, IEEE, Vancouver, Chicago, ISO 690…) listas para usar y una
 | [`notes`](templates/notes/main.tex) | Apuntes de clase con margen ancho para notas, teoremas, código y pseudocódigo. | `article` + `meowtex` |
 | [`letter`](templates/letter/main.tex) | Carta formal con membrete, fecha, asunto, firma y anexos. | `article` + `meowtex-letter` |
 | [`poster`](templates/poster/main.tex) | Póster científico A0 en dos columnas. | `tikzposter` + `meowtex-poster` |
+| [`book`](templates/book/main.tex) | Libro a doble cara: portada, página de créditos y dedicatoria, partes, capítulos y apéndice; cabeceras según la página. | `book` + `meowtex` |
+| [`article-2col`](templates/article-2col/main.tex) | Artículo genérico a dos columnas, con resumen a todo el ancho y figuras anchas. | `article` + `meowtex` |
+| [`lab-report`](templates/lab-report/main.tex) | Informe de laboratorio: objetivo, método, tabla de datos, gráfica con ajuste por mínimos cuadrados, incertidumbres y conclusiones. | `article` + `meowtex-charts` |
+| [`cv-academic`](templates/cv-academic/main.tex) | CV académico: publicaciones con tu nombre en negrita, proyectos, docencia, dirección y ponencias. | `meowtex-cv` |
+| [`cover-letter`](templates/cover-letter/main.tex) | Carta de presentación para un empleo con la misma cabecera y paleta que los CV. | `meowtex-letter` con `membrete=cv` |
+| [`invoice`](templates/invoice/main.tex) | Factura o presupuesto con **importes, IVA, retención y total calculados por LaTeX**. | `meowtex-invoice` |
+| [`one-pager`](templates/one-pager/main.tex) | Ficha de una página de un proyecto o producto: franja de título, cifras clave y un gráfico. | `article` + `meowtex` |
+| [`cheatsheet`](templates/cheatsheet/main.tex) | Hoja de fórmulas en tres columnas apaisadas con bloques por tema. | `meowtex-cheatsheet` |
+| [`cheatsheet-exam`](templates/cheatsheet-exam/main.tex) | Chuleta de examen densa: letra de 7 pt y tres columnas equilibradas. | `meowtex-cheatsheet` con `denso` |
+| [`refcard`](templates/refcard/main.tex) | Tarjeta de referencia de órdenes (p. ej., Git) con tablas de clave y descripción. | `meowtex-cheatsheet` |
 
 <table>
   <tr>
@@ -60,6 +70,23 @@ de citación (APA, IEEE, Vancouver, Chicago, ISO 690…) listas para usar y una
     <td align="center"><img src="docs/img/letter.png" width="180" alt="Carta formal"><br><sub>letter</sub></td>
     <td align="center"><img src="docs/img/poster.png" width="180" alt="Póster científico"><br><sub>poster</sub></td>
     <td></td><td></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/img/book.png" width="180" alt="Portada del libro"><br><sub>book</sub></td>
+    <td align="center"><img src="docs/img/book-chapter.png" width="180" alt="Capítulo del libro"><br><sub>book (capítulo)</sub></td>
+    <td align="center"><img src="docs/img/article-2col.png" width="180" alt="Artículo a dos columnas"><br><sub>article-2col</sub></td>
+    <td align="center"><img src="docs/img/lab-report.png" width="180" alt="Informe de laboratorio"><br><sub>lab-report</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/img/cv-academic.png" width="180" alt="CV académico"><br><sub>cv-academic</sub></td>
+    <td align="center"><img src="docs/img/cover-letter.png" width="180" alt="Carta de presentación"><br><sub>cover-letter</sub></td>
+    <td align="center"><img src="docs/img/invoice.png" width="180" alt="Factura"><br><sub>invoice</sub></td>
+    <td align="center"><img src="docs/img/one-pager.png" width="180" alt="Ficha de una página"><br><sub>one-pager</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/img/cheatsheet.png" width="360" alt="Hoja de fórmulas"><br><sub>cheatsheet</sub></td>
+    <td align="center"><img src="docs/img/cheatsheet-exam.png" width="180" alt="Chuleta de examen"><br><sub>cheatsheet-exam</sub></td>
+    <td align="center"><img src="docs/img/refcard.png" width="180" alt="Tarjeta de referencia"><br><sub>refcard</sub></td>
   </tr>
 </table>
 
@@ -413,9 +440,12 @@ meowtex/
 ├── tex/                     paquetes: meowtex, meowtex-language, meowtex-citations,
 │                            meowtex-cv, meowtex-diagrams, meowtex-math, meowtex-code,
 │                            meowtex-exam, meowtex-letter, meowtex-poster,
-│                            meowtex-charts, meowtex-base y el tema Beamer
-├── templates/               report, thesis, apa, ieee-article, cv, cv-ats*, presentation,
-│                            exam, homework, notes, letter, poster
+│                            meowtex-charts, meowtex-cheatsheet, meowtex-invoice,
+│                            meowtex-base y el tema Beamer
+├── templates/               report, thesis, book, apa, ieee-article, article-2col,
+│                            lab-report, cv, cv-ats*, cv-academic, cover-letter, letter,
+│                            invoice, one-pager, presentation, poster, exam, homework,
+│                            notes, cheatsheet, cheatsheet-exam, refcard
 ├── examples/languages/      el mismo documento en ocho idiomas
 ├── examples/diagrams/       galería de diagramas
 ├── examples/math/           teoremas y matrices paso a paso

@@ -27,6 +27,15 @@ defectos. Repasa esta lista **antes de compilar** y otra vez sobre la vista prev
    rompen la compilación. Revisa cifras («50 %»), URLs y nombres de archivo.
 10. **Comillas rectas.** Escribe «» en español, “” en inglés (o `\enquote{}`).
 
+## Libro
+
+Para un libro usa la plantilla `book`: clase `book` a doble cara, con
+`\frontmatter` (portada, créditos, dedicatoria, índice y prefacio con
+números romanos), `\mainmatter` (partes y capítulos) y `\backmatter`. Las
+cabeceras muestran el capítulo en la página par y la sección en la impar.
+Pon cada capítulo en su archivo y usa `\include`, que además permite
+compilar solo algunos con `\includeonly{…}`.
+
 ## Estructura recomendada
 
 | Documento | Estructura |

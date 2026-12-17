@@ -1,0 +1,116 @@
+% =============================================================
+%  meowTeX · TWO-COLUMN ARTICLE template
+%  Build:    scripts/compile.py templates/article-2col/main.tex
+%
+%  Generic journal or conference style (for IEEE use templates/ieee-article):
+%  title, authors and abstract across both columns, numbered sections,
+%  wide figures with figure*, numeric citations. Change the citation
+%  style with citas=apa|ieee|vancouver|chicago|iso690|harvard|numerica.
+% =============================================================
+\documentclass[10pt, twocolumn]{article}
+\usepackage[idioma=es, compacto, citas=numerica]{meowtex}
+\usepackage{meowtex-charts}
+\addbibresource{references.bib}
+\setlength{\columnsep}{7mm}
+
+\title{Previsión de la demanda hospitalaria con modelos híbridos}
+\titulocorto{Previsión de la demanda hospitalaria}
+\author{Ana García López y Pablo Sanz Díaz}
+
+\begin{document}
+
+% Title block and abstract across both columns
+\twocolumn[{%
+  \begin{center}
+    {\LARGE\bfseries\color{mtxTexto}Previsión de la demanda hospitalaria\\[2pt]
+      con modelos híbridos\par}
+    \vspace{0.8em}
+    {\large Ana García López\textsuperscript{1} \quad Pablo Sanz Díaz\textsuperscript{2}\par}
+    \vspace{0.3em}
+    {\small\color{mtxGris}\textsuperscript{1}Universidad de Ejemplo, Madrid \quad
+      \textsuperscript{2}Instituto de Ejemplo, Lisboa\\
+      \texttt{ana.garcia@ejemplo.edu}\par}
+  \end{center}
+  \vspace{0.6em}
+  \begin{minipage}{\textwidth}
+    \small\noindent\textbf{\color{mtxPrimario}Resumen.}
+    Comparamos modelos estadísticos clásicos y redes neuronales para prever
+    los ingresos diarios en urgencias de tres hospitales durante cinco años.
+    Un modelo híbrido, que corrige con una red los residuos de un modelo
+    estacional, reduce el error absoluto medio un 12\,\% respecto al mejor
+    modelo individual y mantiene intervalos de predicción bien calibrados.
+    \palabrasclave{previsión, series temporales, redes neuronales, salud}
+  \end{minipage}
+  \vspace{1.4em}
+}]
+\thispagestyle{plain}
+
+\section{Introducción}
+Prever cuántos pacientes llegarán a urgencias permite ajustar turnos y
+camas con antelación. Los métodos estadísticos clásicos capturan bien la
+estacionalidad semanal y anual~\cite{hyndman2021}, mientras que las redes
+neuronales profundas aprenden relaciones no lineales con variables
+externas~\cite{lecun2015deep}.
+
+En este trabajo combinamos ambos enfoques y evaluamos si la combinación
+mejora a cada método por separado.
+
+\section{Datos y métodos}
+\subsection{Datos}
+Usamos los ingresos diarios de tres hospitales entre 2019 y 2023
+(\num{5478} observaciones) junto con la temperatura media y los festivos.
+
+\subsection{Modelos}
+El modelo híbrido descompone la serie \(y_t\) en una parte estacional
+\(\hat s_t\) y corrige su residuo con una red residual~\cite{he2016deep}:
+\begin{equation}
+  \hat y_t = \hat s_t + f_\theta\!\left(y_{t-1}-\hat s_{t-1},\,\dots,\,x_t\right).
+\end{equation}
+
+\section{Resultados}
+La tabla~\ref{tab:error} resume el error de cada modelo en el último año y
+la figura~\ref{fig:serie} muestra la previsión del modelo híbrido.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Error absoluto medio (pacientes/día).}\label{tab:error}
+  \begin{tabular}{l S[table-format=2.1] S[table-format=2.1]}
+    \toprule
+    Modelo & {Hospital A} & {Hospital B} \\
+    \midrule
+    Estacional & 14.2 & 11.8 \\
+    Red neuronal & 13.5 & 12.1 \\
+    \textbf{Híbrido} & \bfseries 12.4 & \bfseries 10.3 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure*}[tbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[mtx/lineas, width=0.9\textwidth, height=0.26\textwidth,
+        xlabel={Semana de 2023}, ylabel={Ingresos/día},
+        legend style={at={(0.5,1.03)}, anchor=south}, legend columns=2]
+      \addplot+[no marks] coordinates {(1,182) (5,176) (9,165) (13,158) (17,150)
+        (21,147) (25,152) (29,160) (33,157) (37,149) (41,155) (45,170) (49,186) (52,190)};
+      \addplot+[no marks] coordinates {(1,179) (5,174) (9,168) (13,160) (17,153)
+        (21,149) (25,150) (29,157) (33,155) (37,152) (41,158) (45,167) (49,181) (52,188)};
+      \legend{Observado, Híbrido}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Ingresos semanales medios observados y previstos en el hospital A.}\label{fig:serie}
+\end{figure*}
+
+\section{Discusión}
+La mejora se concentra en las semanas con olas de calor y frío, cuando la
+temperatura explica cambios que el modelo estacional no recoge. El coste
+de cálculo del modelo híbrido es bajo: menos de un minuto de
+entrenamiento al día.
+
+\section{Conclusiones}
+Combinar un modelo estacional con una red que corrige sus residuos es una
+opción sencilla y eficaz para prever la demanda hospitalaria.
+
+\printbibliography
+
+\end{document}

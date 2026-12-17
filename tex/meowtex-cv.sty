@@ -8,6 +8,12 @@
 %   \cventrada{Dates}{Role}{Organisation}{Location}{Description}
 %   \cvhabilidad{Category}{items}
 %   \cvnivel{Language}{level 1-5}{label}
+% Academic CV:
+%   \cvdato{Label or year}{Text}             one row (grants, talks, awards)
+%   \yo{García, A.}                           your name as it appears in author lists
+%   \begin{cvpublicaciones}                   numbered list, newest first
+%     \cvpub{Authors}{Title}{Journal, volume, pages}{Year}{DOI or empty}
+%   \end{cvpublicaciones}                     (your name is set in bold)
 %
 % Options:
 %   color=oceano|azul|gris|verde|burdeos   palette (default: oceano)
@@ -124,6 +130,33 @@
 }
 
 \RequirePackage{pgffor}
+
+% ---------------------------------------------------------------
+% Academic CV: rows, publications with your own name in bold
+% ---------------------------------------------------------------
+\newcommand{\cvdato}[2]{%
+  \mtx@cvfila{\small\textcolor{mtxGris}{#1}}{\small #2}%
+  \vspace{0.3em}}
+\ExplSyntaxOn
+\tl_new:N \g_mtxcv_yo_tl
+\tl_new:N \l_mtxcv_autores_tl
+\NewDocumentCommand \yo { m } { \tl_gset:Nn \g_mtxcv_yo_tl {#1} }
+\NewDocumentCommand \cvpub { m m m m m }
+  {
+    \tl_set:Nn \l_mtxcv_autores_tl {#1}
+    \tl_if_empty:NF \g_mtxcv_yo_tl
+      {
+        \tl_replace_all:Nen \l_mtxcv_autores_tl
+          { \g_mtxcv_yo_tl } { \textbf { \g_mtxcv_yo_tl } }
+      }
+    \item \l_mtxcv_autores_tl \c_space_tl (#4).~#2.~\textit{#3}
+    \tl_if_blank:nF {#5} { .~\href{https://doi.org/#5}{\nolinkurl{doi:#5}} }
+  }
+\cs_generate_variant:Nn \tl_replace_all:Nnn { Nen }
+\ExplSyntaxOff
+\newenvironment{cvpublicaciones}
+  {\small\begin{enumerate}[label={[\arabic*]}, leftmargin=2.4em, itemsep=0.3em]}
+  {\end{enumerate}\vspace{0.4em}}
 
 % ---------------------------------------------------------------
 % ATS layout: same commands, single-column output that reads in order.

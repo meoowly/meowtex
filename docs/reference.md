@@ -15,6 +15,8 @@
 | `meowtex-letter` | Cartas formales. |
 | `meowtex-poster` | Tema para pósteres con `tikzposter`. |
 | `meowtex-charts` | Estilos `pgfplots` para gráficos de datos. |
+| `meowtex-cheatsheet` | Chuletas, hojas de fórmulas y tarjetas de referencia. |
+| `meowtex-invoice` | Facturas y presupuestos con los totales calculados. |
 | `meowtex-base` | Paletas de color. |
 | `beamerthememeowtex` | Tema Beamer: `\usetheme[color=azul]{meowtex}`. |
 
@@ -35,6 +37,8 @@
 | `formato` | `estandar`, `apa` | `estandar` |
 | `color` | `azul` `oceano` `gris` `verde` `burdeos` | `azul` (`oceano` en los CV) |
 | `compacto` | márgenes de 2 cm | no |
+| `margen` | margen derecho ancho para `\notamargen` | no |
+| `marcadeagua` | texto en diagonal en todas las páginas (`BORRADOR`, `CONFIDENCIAL`…) | — |
 
 ### `formato=apa`
 
@@ -69,6 +73,16 @@ tablas y figuras en formato APA y los cinco niveles de encabezado:
 | `\mtxpaleta{nombre}` | Cambia la paleta en cualquier punto. |
 
 Colores: `mtxTexto`, `mtxPrimario`, `mtxAcento`, `mtxGris`, `mtxLinea`, `mtxFondo`.
+
+| Comando o entorno | Uso |
+|---|---|
+| `\marcadeagua{TEXTO}` | Pone (o, vacío, quita) la marca de agua desde la página actual. |
+| `\begin{apaisada}` … `\end{apaisada}` | Páginas apaisadas para tablas o figuras anchas; el visor las muestra giradas. |
+
+Con la clase `book` (o `twoside`), el número de página va al exterior, el
+capítulo en la página par y la sección en la impar, y las páginas en blanco
+antes de un capítulo no llevan cabecera. En `\frontmatter` y
+`\backmatter` la cabecera muestra solo el título del capítulo.
 
 Paquetes ya cargados: `amsmath` (+ `amssymb` o `unicode-math`), `graphicx`,
 `booktabs`, `tabularx`, `enumitem`, `caption`, `siunitx`, `listings`, `tikz`,
@@ -109,6 +123,9 @@ El nombre y el puesto de `\cvcabecera` pasan a los metadatos del PDF (autor y t�
 | `\cvnivel{Idioma}{1-5}{Texto}` | Nivel de idioma. |
 | `\cvcompetencias{A, B, C}` | Competencias clave en una línea, en negrita y separadas por «\|». |
 | `\cvanchoetiqueta` | Ancho de la columna izquierda (2,9 cm). |
+| `\cvdato{Etiqueta}{Texto}` | Fila simple (proyectos, ponencias, premios, docencia). |
+| `\yo{Apellido, N.}` | Tu nombre tal como aparece en las listas de autores. |
+| `\begin{cvpublicaciones}` `\cvpub{Autores}{Título}{Revista, vol., págs.}{Año}{DOI}` | Publicaciones numeradas; tu nombre sale en negrita y el DOI, enlazado. |
 
 ## `scripts/check_ats.py`
 
@@ -290,6 +307,10 @@ otros con `\mtxdefinirexamen{idioma}{...}` (ver el paquete).
 \usepackage[idioma=es, papel=a4, color=azul]{meowtex-letter}
 ```
 
+`membrete=cv` cambia el membrete por la cabecera de los CV (nombre centrado
+y datos de contacto en una línea): úsalo con `color=oceano` para que carta
+y CV formen un conjunto. `sinmembrete` lo quita (papel ya impreso).
+
 | Comando | Uso |
 |---|---|
 | `\remitente{Nombre}{Dirección \\ con saltos}` | Membrete (opción `sinmembrete` para papel ya impreso). |
@@ -314,6 +335,55 @@ Opción `serif` para Latin Modern Roman (por defecto, Latin Modern Sans).
 `\begin{columns}\column{0.5}…\end{columns}`. `\destacado{…}` resalta un
 resultado. `\begin{escalado}[2.5]…\end{escalado}` dibuja su contenido a 10 pt
 y lo amplía: úsalo para diagramas y figuras pensados para un artículo.
+
+## `meowtex-cheatsheet`
+
+```latex
+\documentclass{article}
+\usepackage[idioma=es, columnas=3, apaisado]{meowtex-cheatsheet}
+```
+
+| Opción | Efecto |
+|---|---|
+| `columnas=N` | Número de columnas (3). |
+| `apaisado` | Página horizontal. |
+| `denso` | Letra de 7 pt, márgenes de 0,7 cm, bloques sin fondo y líneas entre columnas. |
+| `equilibrado` | Equilibra las columnas (para contenido de menos de una página; los bloques no se parten). |
+| `color`, `papel` | Paleta y `a4`/`carta`. |
+
+| Comando | Uso |
+|---|---|
+| `\cabecerachuleta{Título}{Subtítulo}` | Título a todo el ancho. |
+| `\begin{bloque}{Título}` | Bloque con título; se parte entre columnas salvo con `equilibrado`. |
+| `\begin{claves}[ancho]` `\clave{orden}{descripción}` | Tabla de órdenes, atajos o términos. |
+| `\formula{Nombre}{\(…\)}` | Fórmula con su nombre a la izquierda. |
+| `\pie{Texto}` | Línea final pequeña. |
+
+## `meowtex-invoice`
+
+```latex
+\documentclass[11pt]{article}
+\usepackage[idioma=es, moneda=EUR]{meowtex-invoice}
+```
+
+Opciones: `moneda=EUR|USD|GBP|CHF|MXN|ARS|COP|CLP|BRL|JPY` (otro código se
+escribe tal cual), `simbolo=…`, `presupuesto` (presupuesto en lugar de
+factura), `color`, `papel`.
+
+| Comando | Uso |
+|---|---|
+| `\emisor{Nombre}{Dirección\\NIF}`, `\contactoemisor{…}` | Quien factura. |
+| `\cliente{Nombre}{Dirección\\NIF}` | A quien se factura. |
+| `\numero{…}`, `\fecha{…}`, `\vencimiento{…}` | Datos de la factura (en un presupuesto, `\vencimiento` es la validez). |
+| `\impuesto{IVA}{21}` | Impuesto sobre la base. |
+| `\retencion{IRPF}{15}` | Retención que se resta. |
+| `\begin{conceptos}` `\concepto[unidad]{Descripción}{cantidad}{precio}` | Líneas; al cerrar imprime base, impuesto, retención y total. |
+| `\pago{…}`, `\notas{…}` | Texto al final. |
+
+Los importes se calculan con `l3fp` y se redondean al céntimo (mitades
+hacia arriba). Escribe los números con punto decimal; se imprimen con el
+formato del idioma (`1 929,90 €`, `€1,929.90`). Revisa los requisitos
+legales de tu país.
 
 ## `meowtex-charts`
 

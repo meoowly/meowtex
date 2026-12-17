@@ -15,7 +15,9 @@
 %   \begin{document}\begin{carta}{Estimada Sra. X:} ... \end{carta}\end{document}
 %
 % Options: idioma, otros, fuente (meowtex-language); color=azul|...;
-%          papel=a4|carta; sinmembrete (plain paper, e.g. printed letterhead)
+%          papel=a4|carta; sinmembrete (plain paper, e.g. printed letterhead);
+%          membrete=clasico|cv (cv: centred name and contact line, matching
+%          the meowtex-cv header, for job applications)
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{meowtex-letter}[2026/12/17 v0.5 meowTeX: formal letters]
 
@@ -24,6 +26,7 @@
 \DeclareStringOption[azul]{color}
 \DeclareStringOption[a4]{papel}
 \DeclareBoolOption{sinmembrete}
+\DeclareStringOption[clasico]{membrete}
 \DeclareDefaultOption{\PassOptionsToPackage{\CurrentOption}{meowtex-language}}
 \ProcessKeyvalOptions*
 
@@ -100,6 +103,21 @@
 \fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}}
 \pagestyle{mtxcarta}
 
+\def\mtx@tmpcv{cv}
+\ifx\mtxl@membrete\mtx@tmpcv
+  % Job applications: the same header as the CV
+  \newcommand{\mtx@membrete}{%
+    \ifmtxl@sinmembrete\else
+    \begin{center}
+      {\fontsize{22}{26}\selectfont\color{mtxPrimario}\mtx@remnombre}\par\vspace{4pt}%
+      {\small
+        \ifx\mtx@remdir\@empty\else{\def\\{\mtx@sep}\mtx@remdir}\fi
+        \ifx\mtx@contacto\@empty\else
+          \ifx\mtx@remdir\@empty\else\mtx@sep\fi\mtx@contacto\fi}\par
+    \end{center}
+    \vspace{-4pt}{\color{mtxPrimario}\hrule height 0.8pt}\vspace{1cm}%
+    \fi}
+\else
 \newcommand{\mtx@membrete}{%
   \ifmtxl@sinmembrete\else
     {\Large\bfseries\color{mtxPrimario}\mtx@remnombre}\par\vspace{2pt}%
@@ -113,6 +131,7 @@
       \fi}\par
     \vspace{4pt}{\color{mtxLinea}\hrule height 0.6pt}\vspace{1.2cm}%
   \fi}
+\fi
 
 % "|" inside \contacto becomes \mtx@sep: the text is split recursively.
 \renewcommand{\contacto}[1]{\def\mtx@contacto{\mtx@separar#1|\@nil}}

@@ -42,6 +42,16 @@ Understated templates for work, university and research, citation styles
 | [`notes`](templates/notes/main.tex) | Lecture notes with a wide margin for side notes, theorems, code and pseudocode. | `article` + `meowtex` |
 | [`letter`](templates/letter/main.tex) | Formal letter with letterhead, date, subject, signature and enclosures. | `article` + `meowtex-letter` |
 | [`poster`](templates/poster/main.tex) | Two-column A0 scientific poster. | `tikzposter` + `meowtex-poster` |
+| [`book`](templates/book/main.tex) | Two-sided book: title, copyright and dedication pages, parts, chapters, appendix; running heads by page side. | `book` + `meowtex` |
+| [`article-2col`](templates/article-2col/main.tex) | Generic two-column journal or conference article with a full-width abstract and wide figures. | `article` + `meowtex` |
+| [`lab-report`](templates/lab-report/main.tex) | Lab report: objective, method, data table, plot with a least-squares fit, uncertainty and conclusions. | `article` + `meowtex-charts` |
+| [`cv-academic`](templates/cv-academic/main.tex) | Academic CV: publications with your name in bold, grants, teaching, supervision and talks. | `meowtex-cv` |
+| [`cover-letter`](templates/cover-letter/main.tex) | Job application letter with the same header and palette as the CVs. | `meowtex-letter` with `membrete=cv` |
+| [`invoice`](templates/invoice/main.tex) | Invoice or quote (`presupuesto`) with **line amounts, tax, withholding and total computed by LaTeX**. | `meowtex-invoice` |
+| [`one-pager`](templates/one-pager/main.tex) | One-page project or product sheet: title band, key figures sidebar and a chart. | `article` + `meowtex` |
+| [`cheatsheet`](templates/cheatsheet/main.tex) | Formula sheet in three landscape columns with titled blocks. | `meowtex-cheatsheet` |
+| [`cheatsheet-exam`](templates/cheatsheet-exam/main.tex) | Dense exam crib sheet: 7 pt type, three balanced columns. | `meowtex-cheatsheet` with `denso` |
+| [`refcard`](templates/refcard/main.tex) | Command reference card (e.g. Git) with key/description tables. | `meowtex-cheatsheet` |
 
 <table>
   <tr>
@@ -65,6 +75,23 @@ Understated templates for work, university and research, citation styles
     <td align="center"><img src="docs/img/letter.png" width="180" alt="Formal letter"><br><sub>letter</sub></td>
     <td align="center"><img src="docs/img/poster.png" width="180" alt="Scientific poster"><br><sub>poster</sub></td>
     <td></td><td></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/img/book.png" width="180" alt="Book title page"><br><sub>book</sub></td>
+    <td align="center"><img src="docs/img/book-chapter.png" width="180" alt="Book chapter"><br><sub>book (chapter)</sub></td>
+    <td align="center"><img src="docs/img/article-2col.png" width="180" alt="Two-column article"><br><sub>article-2col</sub></td>
+    <td align="center"><img src="docs/img/lab-report.png" width="180" alt="Lab report"><br><sub>lab-report</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/img/cv-academic.png" width="180" alt="Academic CV"><br><sub>cv-academic</sub></td>
+    <td align="center"><img src="docs/img/cover-letter.png" width="180" alt="Cover letter"><br><sub>cover-letter</sub></td>
+    <td align="center"><img src="docs/img/invoice.png" width="180" alt="Invoice"><br><sub>invoice</sub></td>
+    <td align="center"><img src="docs/img/one-pager.png" width="180" alt="One-pager"><br><sub>one-pager</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/img/cheatsheet.png" width="360" alt="Formula cheat sheet"><br><sub>cheatsheet</sub></td>
+    <td align="center"><img src="docs/img/cheatsheet-exam.png" width="180" alt="Exam crib sheet"><br><sub>cheatsheet-exam</sub></td>
+    <td align="center"><img src="docs/img/refcard.png" width="180" alt="Reference card"><br><sub>refcard</sub></td>
   </tr>
 </table>
 
@@ -380,9 +407,12 @@ meowtex/
 ├── tex/                     packages: meowtex, meowtex-language, meowtex-citations,
 │                            meowtex-cv, meowtex-diagrams, meowtex-math, meowtex-code,
 │                            meowtex-exam, meowtex-letter, meowtex-poster,
-│                            meowtex-charts, meowtex-base and the Beamer theme
-├── templates/               report, thesis, apa, ieee-article, cv, cv-ats*, presentation,
-│                            exam, homework, notes, letter, poster
+│                            meowtex-charts, meowtex-cheatsheet, meowtex-invoice,
+│                            meowtex-base and the Beamer theme
+├── templates/               report, thesis, book, apa, ieee-article, article-2col,
+│                            lab-report, cv, cv-ats*, cv-academic, cover-letter, letter,
+│                            invoice, one-pager, presentation, poster, exam, homework,
+│                            notes, cheatsheet, cheatsheet-exam, refcard
 ├── examples/                galleries: languages, diagrams, maths, code, charts, conversion
 ├── tests/                   broken documents and sample data for the test suite
 └── docs/                    reference, roadmap and screenshots

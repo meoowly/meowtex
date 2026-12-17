@@ -1,0 +1,124 @@
+% =============================================================
+%  meowTeX · EXAM CRIB SHEET template (dense, both sides)
+%  Build:    scripts/compile.py templates/cheatsheet-exam/main.tex
+%
+%  Option `denso`: 7 pt type, 0.7 cm margins, plain blocks and column
+%  rules, three columns on a portrait page. Check the exam rules first:
+%  size, handwritten only, one or both sides...
+% =============================================================
+\documentclass{article}
+\usepackage[idioma=es, columnas=3, denso, equilibrado]{meowtex-cheatsheet}
+
+\begin{document}
+\cabecerachuleta{Estadística I · hoja de fórmulas}{Ana García · Grupo B}
+
+\begin{bloque}{Descriptiva.}
+Media \(\bar x=\frac1n\sum x_i\). Varianza
+\(s^{2}=\frac{1}{n-1}\sum(x_i-\bar x)^{2}\); \(s=\sqrt{s^{2}}\).
+CV \(=s/\bar x\). Mediana: valor central ordenado. Cuartiles \(Q_1,Q_3\);
+\(\mathrm{RIC}=Q_3-Q_1\); atípico si fuera de \([Q_1-1{,}5\,\mathrm{RIC},\,Q_3+1{,}5\,\mathrm{RIC}]\).
+Tipificar: \(z=(x-\bar x)/s\).
+\end{bloque}
+
+\begin{bloque}{Probabilidad.}
+\(P(A\cup B)=P(A)+P(B)-P(A\cap B)\).
+\(P(A\mid B)=P(A\cap B)/P(B)\).
+Independientes: \(P(A\cap B)=P(A)P(B)\).
+Total: \(P(B)=\sum P(B\mid A_i)P(A_i)\).
+Bayes: \(P(A_j\mid B)=\frac{P(B\mid A_j)P(A_j)}{\sum_i P(B\mid A_i)P(A_i)}\).
+\end{bloque}
+
+\begin{bloque}{Combinatoria.}
+\(V_{n,k}=\frac{n!}{(n-k)!}\), \(VR_{n,k}=n^{k}\), \(P_n=n!\),
+\(C_{n,k}=\binom nk=\frac{n!}{k!(n-k)!}\).
+¿Importa el orden? Sí: variaciones. No: combinaciones.
+\end{bloque}
+
+\begin{bloque}{Variables aleatorias.}
+\(E[X]=\sum x\,p(x)\) o \(\int x f(x)\,dx\).
+\(\operatorname{Var}(X)=E[X^{2}]-E[X]^{2}\).
+\(E[aX+b]=aE[X]+b\); \(\operatorname{Var}(aX+b)=a^{2}\operatorname{Var}(X)\).
+\end{bloque}
+
+\begin{bloque}{Binomial \(B(n,p)\).}
+\(P(X=k)=\binom nk p^{k}(1-p)^{n-k}\); \(\mu=np\), \(\sigma^{2}=np(1-p)\).
+Aproximación normal si \(np>5\) y \(n(1-p)>5\) (corrección \(\pm0{,}5\)).
+\end{bloque}
+
+\begin{bloque}{Poisson \(\mathcal P(\lambda)\).}
+\(P(X=k)=e^{-\lambda}\lambda^{k}/k!\); \(\mu=\sigma^{2}=\lambda\).
+Aproxima a \(B(n,p)\) con \(n\) grande y \(p\) pequeño: \(\lambda=np\).
+\end{bloque}
+
+\begin{bloque}{Normal \(N(\mu,\sigma)\).}
+\(Z=(X-\mu)/\sigma\sim N(0,1)\).
+\(P(|Z|<1)\approx0{,}683\), \(P(|Z|<2)\approx0{,}954\), \(P(|Z|<3)\approx0{,}997\).
+\(z_{0{,}05}=1{,}645\); \(z_{0{,}025}=1{,}96\); \(z_{0{,}005}=2{,}576\).
+\end{bloque}
+
+\begin{bloque}{Teorema central del límite.}
+\(\bar X\approx N(\mu,\sigma/\sqrt n)\) para \(n\ge30\), sea cual sea la
+distribución de \(X\).
+\end{bloque}
+
+\begin{bloque}{Intervalos de confianza (\(1-\alpha\)).}
+Media, \(\sigma\) conocida: \(\bar x\pm z_{\alpha/2}\,\sigma/\sqrt n\).
+Media, \(\sigma\) desconocida: \(\bar x\pm t_{n-1,\alpha/2}\,s/\sqrt n\).
+Proporción: \(\hat p\pm z_{\alpha/2}\sqrt{\hat p(1-\hat p)/n}\).
+Tamaño para error \(E\): \(n=(z_{\alpha/2}\sigma/E)^{2}\).
+\end{bloque}
+
+\begin{bloque}{Contrastes.}
+1)~\(H_0\), \(H_1\). 2)~Estadístico. 3)~Región crítica o \(p\)-valor.
+4)~Rechaza \(H_0\) si \(p<\alpha\).
+Error tipo I: rechazar \(H_0\) cierta (\(\alpha\)).
+Tipo II: no rechazar \(H_0\) falsa (\(\beta\)). Potencia \(=1-\beta\).
+Media: \(t=\frac{\bar x-\mu_0}{s/\sqrt n}\).
+Proporción: \(z=\frac{\hat p-p_0}{\sqrt{p_0(1-p_0)/n}}\).
+\end{bloque}
+
+\begin{bloque}{Regresión lineal.}
+\(\hat y=a+bx\), \(b=\frac{s_{xy}}{s_x^{2}}\), \(a=\bar y-b\bar x\).
+\(r=\frac{s_{xy}}{s_xs_y}\in[-1,1]\); \(R^{2}=r^{2}\): proporción de
+varianza explicada. Correlación no implica causalidad.
+\end{bloque}
+
+\begin{bloque}{\(\chi^{2}\) de independencia.}
+\(\chi^{2}=\sum\frac{(O-E)^{2}}{E}\), \(E=\frac{\text{fila}\cdot\text{columna}}{n}\),
+\((f-1)(c-1)\) grados de libertad. Requiere \(E\ge5\) en casi todas las casillas.
+\end{bloque}
+\begin{bloque}{Otras distribuciones.}
+Uniforme \(U(a,b)\): \(f=\frac{1}{b-a}\), \(\mu=\frac{a+b}{2}\), \(\sigma^{2}=\frac{(b-a)^{2}}{12}\).
+Exponencial \(\mathrm{Exp}(\lambda)\): \(f=\lambda e^{-\lambda x}\), \(F=1-e^{-\lambda x}\),
+\(\mu=1/\lambda\), sin memoria.
+Geométrica: \(P(X=k)=(1-p)^{k-1}p\), \(\mu=1/p\).
+Hipergeométrica: sin reemplazo, \(P(X=k)=\binom Kk\binom{N-K}{n-k}/\binom Nn\).
+\end{bloque}
+
+\begin{bloque}{Dos poblaciones.}
+Diferencia de medias (varianzas iguales):
+\(t=\frac{\bar x_1-\bar x_2}{s_p\sqrt{1/n_1+1/n_2}}\),
+\(s_p^{2}=\frac{(n_1-1)s_1^{2}+(n_2-1)s_2^{2}}{n_1+n_2-2}\), \(n_1+n_2-2\) g.l.
+Datos pareados: \(t=\bar d/(s_d/\sqrt n)\), \(n-1\) g.l.
+Proporciones: \(z=\frac{\hat p_1-\hat p_2}{\sqrt{\hat p(1-\hat p)(1/n_1+1/n_2)}}\),
+\(\hat p\) combinada.
+Cociente de varianzas: \(F=s_1^{2}/s_2^{2}\), \((n_1-1,n_2-1)\) g.l.
+\end{bloque}
+
+\begin{bloque}{Valores de \(t\) (\(\alpha/2=0{,}025\)).}
+\(t_{5}=2{,}571\); \(t_{10}=2{,}228\); \(t_{15}=2{,}131\); \(t_{20}=2{,}086\);
+\(t_{30}=2{,}042\); \(t_{\infty}=1{,}960\).
+\end{bloque}
+
+\begin{bloque}{ANOVA de un factor.}
+\(SC_T=SC_E+SC_D\). \(F=\frac{SC_E/(k-1)}{SC_D/(n-k)}\) con \((k-1,n-k)\) g.l.
+Supuestos: normalidad, igualdad de varianzas, independencia.
+\end{bloque}
+
+\begin{bloque}{Errores típicos en el examen.}
+Usar \(n\) en lugar de \(n-1\) en \(s^{2}\). Confundir \(\sigma\) con
+\(\sigma/\sqrt n\). Contraste unilateral con \(z_{\alpha/2}\).
+Olvidar la corrección por continuidad. No comprobar las condiciones de
+aproximación. Concluir «se acepta \(H_0\)»: se dice «no se rechaza».
+\end{bloque}
+\end{document}

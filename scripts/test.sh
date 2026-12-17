@@ -25,6 +25,33 @@ else
   mal "exam-solutions"
 fi
 
+echo "== Factura: importes calculados por LaTeX"
+if pdftotext -layout "$OUT/invoice.pdf" - | grep -q "2 045,69" \
+   && pdftotext -layout "$OUT/invoice.pdf" - | grep -q "289,49"; then ok "totales, IVA y retención (redondeo comercial)"; else mal "totales de la factura"; fi
+FX="$OUT/invoice-en"; mkdir -p "$FX"
+sed 's/idioma=es, moneda=EUR/idioma=en, moneda=USD, presupuesto/' "$ROOT/templates/invoice/main.tex" > "$FX/main.tex"
+if "$PY" "$C" "$FX/main.tex" --silencioso && pdftotext -layout "$FX/main.pdf" - | grep -q "QUOTE" \
+   && pdftotext -layout "$FX/main.pdf" - | grep -q 'US\$ *2,045.69'; then ok "presupuesto en inglés y dólares"; else mal "presupuesto en inglés"; fi
+
+echo "== Marca de agua y páginas apaisadas"
+MA="$OUT/marca"; mkdir -p "$MA"
+cat > "$MA/main.tex" <<'TEXEOF'
+\documentclass{article}
+\usepackage[idioma=es, marcadeagua=BORRADOR]{meowtex}
+\begin{document}
+Primera página.
+\begin{apaisada}
+Página apaisada.
+\end{apaisada}
+\marcadeagua{}
+Sin marca.
+\end{document}
+TEXEOF
+if "$PY" "$C" "$MA/main.tex" --silencioso \
+   && pdfinfo -f 2 -l 2 "$MA/main.pdf" | grep -q "rot: *90" \
+   && pdftotext -f 1 -l 1 "$MA/main.pdf" - | tr -d ' \n' | grep -q "BO" \
+   && ! pdftotext -f 3 -l 3 "$MA/main.pdf" - | grep -q "BO"; then ok "marcadeagua y apaisada"; else mal "marcadeagua y apaisada"; fi
+
 echo "== Ejemplos por idioma"
 for f in "$ROOT"/examples/languages/*.tex; do
   n="$(basename "$f" .tex)"

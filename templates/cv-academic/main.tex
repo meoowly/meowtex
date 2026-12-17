@@ -1,0 +1,75 @@
+% =============================================================
+%  meowTeX · ACADEMIC CV template
+%  Build:    scripts/compile.py templates/cv-academic/main.tex
+%
+%  For teaching and research positions, grants and evaluations: no page
+%  limit, publications numbered newest first with your name in bold
+%  (\yo{...}), plus grants, teaching, supervision, talks and service.
+%  Language: idioma=es | en | pt | fr | de | it | ca ...
+% =============================================================
+\documentclass[10pt]{article}
+\usepackage[idioma=es]{meowtex-cv}
+
+\yo{García López, A.}
+
+\begin{document}
+
+\cvcabecera{Ana García López}{Profesora titular de Estadística}{%
+  Departamento de Estadística, Universidad de Ejemplo\cvsep
+  \href{mailto:ana.garcia@ejemplo.edu}{ana.garcia@ejemplo.edu}\cvsep
+  ORCID 0000-0000-0000-0000}
+
+\cvseccion{Líneas de investigación}
+Inferencia bayesiana para datos longitudinales, modelos de previsión de
+demanda sanitaria y enseñanza de la estadística con datos reales.
+
+\cvseccion{Puestos}
+\cventrada{2021 -- actualidad}{Profesora titular}{Universidad de Ejemplo}{Madrid}{}
+\cventrada{2017 -- 2021}{Profesora ayudante doctora}{Universidad de Ejemplo}{Madrid}{}
+\cventrada{2015 -- 2017}{Investigadora posdoctoral}{Instituto de Ejemplo}{Lisboa}{%
+  Beca posdoctoral de dos años en el grupo de bioestadística.}
+
+\cvseccion{Formación}
+\cventrada{2015}{Doctora en Estadística}{Universidad de Ejemplo}{Madrid}{%
+  Tesis: \emph{Modelos jerárquicos para series de demanda hospitalaria}.
+  Sobresaliente \emph{cum laude}, mención internacional.}
+\cventrada{2010}{Licenciada en Matemáticas}{Universidad de Ejemplo}{Madrid}{}
+
+\cvseccion{Publicaciones seleccionadas}
+\begin{cvpublicaciones}
+  \cvpub{García López, A. y Sanz, P.}{Previsión bayesiana de ingresos
+    hospitalarios con covariables climáticas}{Revista de Estadística
+    Aplicada, 41(2), 113--130}{2025}{10.0000/rea.2025.0112}
+  \cvpub{Martín, L., García López, A. y Ruiz, J.}{Teaching statistics
+    with open public data: a two-year study}{Journal of Example Education,
+    18, 45--60}{2023}{}
+  \cvpub{García López, A.}{Hierarchical models for short demand series}{Example
+    Statistical Journal, 12(4), 301--322}{2019}{10.0000/esj.2019.0301}
+\end{cvpublicaciones}
+
+\cvseccion{Proyectos y financiación}
+\cvdato{2024 -- 2027}{Investigadora principal. \emph{Previsión de la demanda
+  sanitaria con datos abiertos}. Plan Nacional, \num{120000}\,\texteuro.}
+\cvdato{2020 -- 2023}{Miembro del equipo. \emph{Métodos bayesianos para
+  datos longitudinales}. Agencia de Ejemplo, \num{85000}\,\texteuro.}
+
+\cvseccion{Docencia}
+\cvdato{2017 -- hoy}{Estadística I y II (grado en Ingeniería, 6 créditos
+  cada una); Inferencia bayesiana (máster, 4 créditos).}
+\cvdato{Dirección}{3 tesis doctorales (2 defendidas) y 14 trabajos de fin
+  de máster.}
+
+\cvseccion{Ponencias invitadas}
+\cvdato{2025}{Congreso Nacional de Estadística, Sevilla.}
+\cvdato{2023}{Workshop on Applied Bayesian Statistics, Lisboa.}
+
+\cvseccion{Gestión y servicio}
+\cvdato{2022 -- hoy}{Coordinadora del máster en Ciencia de Datos.}
+\cvdato{Revisora}{Example Statistical Journal, Revista de Estadística Aplicada.}
+
+\cvseccion{Idiomas}
+\cvnivel{Español}{5}{Nativo}
+\cvnivel{Inglés}{5}{C2}
+\cvnivel{Portugués}{3}{B1}
+
+\end{document}

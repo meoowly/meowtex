@@ -78,3 +78,16 @@ obvias («Microsoft Office», «trabajo en equipo»).
 - [ ] Todas las entradas tienen fechas.
 - [ ] Sin texto de ejemplo de la plantilla.
 - [ ] Número de páginas correcto en la vista previa.
+
+## CV académico y carta de presentación
+
+- **`cv-academic`** es para plazas docentes, de investigación y
+  convocatorias: no tiene límite de páginas y el orden es puestos,
+  formación, publicaciones, proyectos, docencia, ponencias y gestión. Pon tu
+  nombre tal como aparece en las publicaciones con `\yo{Apellido, N.}` y
+  saldrá en negrita en cada `\cvpub`. No es para portales de empleo con ATS.
+- **`cover-letter`** usa la misma cabecera y paleta que el CV
+  (`membrete=cv`, `color=oceano`). Una página, cuatro párrafos: el puesto y
+  dónde lo viste, lo que aportas con uno o dos resultados medibles, por qué
+  esa empresa y la disponibilidad para una entrevista. Nunca inventes logros:
+  usa solo los del CV de la persona.

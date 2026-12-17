@@ -1,0 +1,34 @@
+% =============================================================
+%  meowTeX · INVOICE template (also quotes: option `presupuesto`)
+%  Build:    scripts/compile.py templates/invoice/main.tex
+%
+%  Line amounts, subtotal, tax, withholding and total are computed by
+%  LaTeX. Write numbers with a decimal point (12.5); they are printed
+%  in the document language's format (12,50 € in Spanish, €12.50 in
+%  English). Currency: moneda=EUR|USD|GBP|MXN|... or simbolo=...
+%  Check your country's legal requirements for invoices.
+% =============================================================
+\documentclass[11pt]{article}
+\usepackage[idioma=es, moneda=EUR]{meowtex-invoice}
+
+\emisor{Laura Pérez Estudio}{Calle Mayor 12, 3.º B\\28013 Madrid\\NIF: 00000000T}
+\contactoemisor{hola@ejemplo.com · +34 600 000 000}
+\cliente{Ejemplo Consultores, S.L.}{Avenida de la Ciencia 4\\41092 Sevilla\\CIF: B00000000}
+\numero{2026-031}
+\fecha{17/12/2026}
+\vencimiento{16/01/2027}
+\impuesto{IVA}{21}
+\retencion{IRPF}{15}
+\pago{Transferencia bancaria a ES00 0000 0000 0000 0000 0000 indicando el número de factura.}
+\notas{Gracias por su confianza. Pago a 30 días desde la fecha de emisión.}
+
+\begin{document}
+
+\begin{conceptos}
+  \concepto{Diseño de identidad visual (logotipo y manual básico)}{1}{850}
+  \concepto[h]{Maquetación del informe anual, 48 páginas}{14}{45}
+  \concepto{Adaptación de plantillas para presentaciones}{3}{120}
+  \concepto{Licencia de tipografía para uso corporativo}{1}{89.90}
+\end{conceptos}
+
+\end{document}

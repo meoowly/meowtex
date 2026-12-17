@@ -1,0 +1,94 @@
+% =============================================================
+%  meowTeX · REFERENCE CARD template (commands, shortcuts, terms)
+%  Build:    scripts/compile.py templates/refcard/main.tex
+%
+%  A4 portrait in two columns of key/description tables:
+%    \begin{claves}[key width] \clave{command}{what it does} \end{claves}
+%  Print it as a desk reference or pin it next to the screen.
+% =============================================================
+\documentclass{article}
+\usepackage[idioma=es, columnas=2, equilibrado, color=gris]{meowtex-cheatsheet}
+
+\begin{document}
+\cabecerachuleta{Git · tarjeta de referencia}{Órdenes de uso diario}
+
+\begin{bloque}{Configurar}
+\begin{claves}[0.5\linewidth]
+\clave{git config --global user.name}{Nombre del autor}
+\clave{git config --global user.email}{Correo del autor}
+\clave{git config --global init.defaultBranch main}{Rama inicial}
+\clave{git config --list}{Ver la configuración}
+\end{claves}
+\end{bloque}
+
+\begin{bloque}{Empezar}
+\begin{claves}[0.46\linewidth]
+\clave{git init}{Crea un repositorio en la carpeta actual}
+\clave{git clone URL}{Copia un repositorio remoto}
+\clave{git status}{Estado: cambios, rama y preparados}
+\end{claves}
+\end{bloque}
+
+\begin{bloque}{Guardar cambios}
+\begin{claves}[0.46\linewidth]
+\clave{git add archivo}{Prepara un archivo}
+\clave{git add -p}{Prepara por fragmentos}
+\clave{git commit -m "msg"}{Confirma lo preparado}
+\clave{git commit --amend}{Corrige el último commit}
+\clave{git restore archivo}{Descarta cambios sin preparar}
+\clave{git restore --staged f}{Saca un archivo de lo preparado}
+\clave{git stash}{Aparta los cambios}
+\clave{git stash pop}{Recupera lo apartado}
+\end{claves}
+\end{bloque}
+
+\begin{bloque}{Ramas}
+\begin{claves}[0.46\linewidth]
+\clave{git branch}{Lista las ramas locales}
+\clave{git switch -c nombre}{Crea una rama y cambia a ella}
+\clave{git switch nombre}{Cambia de rama}
+\clave{git merge rama}{Une otra rama a la actual}
+\clave{git rebase main}{Reaplica tus commits sobre main}
+\clave{git branch -d rama}{Borra una rama ya unida}
+\end{claves}
+\end{bloque}
+
+\begin{bloque}{Remotos}
+\begin{claves}[0.46\linewidth]
+\clave{git remote -v}{Lista los remotos}
+\clave{git fetch}{Descarga sin integrar}
+\clave{git pull}{Descarga e integra}
+\clave{git push -u origin r}{Sube una rama nueva}
+\clave{git push}{Sube los commits}
+\end{claves}
+\end{bloque}
+
+\begin{bloque}{Historial}
+\begin{claves}[0.46\linewidth]
+\clave{git log --oneline}{Historial compacto}
+\clave{git log --graph}{Historial con ramas}
+\clave{git diff}{Cambios sin preparar}
+\clave{git diff --staged}{Cambios preparados}
+\clave{git show commit}{Detalle de un commit}
+\clave{git blame archivo}{Autor de cada línea}
+\end{claves}
+\end{bloque}
+
+\begin{bloque}{Deshacer}
+\begin{claves}[0.46\linewidth]
+\clave{git revert commit}{Commit que deshace otro (seguro)}
+\clave{git reset --soft HEAD\textasciitilde1}{Deshace el commit, conserva los cambios}
+\clave{git reset --hard HEAD\textasciitilde1}{Deshace y \textbf{borra} los cambios}
+\clave{git reflog}{Recupera commits «perdidos»}
+\end{claves}
+\end{bloque}
+
+\begin{bloque}{Conceptos}
+\begin{claves}[0.3\linewidth]
+\clave{HEAD}{Commit en el que estás}
+\clave{origin}{Nombre habitual del remoto}
+\clave{staging}{Zona de cambios preparados para el commit}
+\clave{.gitignore}{Archivos que Git no sigue}
+\end{claves}
+\end{bloque}
+\end{document}

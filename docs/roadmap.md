@@ -24,7 +24,7 @@ meowTeX.
 | C ✓ | **Calidad** | `review.py`: errores frecuentes (caracteres sin escapar, comillas rectas, `~` antes de `\ref`/`\cite`, `\\` para separar párrafos…), recuento de palabras y estadísticas, citas sin entrada en el `.bib` y entradas sin citar, paquetes no instalados. `doi.py`: entradas biblatex o BibTeX a partir de DOI. | red (DOI) |
 | D | **Documentos dinámicos** | `merge.py`: correspondencia desde CSV (cartas, diplomas, certificados). Contenido condicional con interruptores. Formularios PDF rellenables. `diff.py`: PDF con cambios marcados (latexdiff). | latexdiff |
 | E | **PDF** | Unir, extraer páginas, comprimir y proteger con contraseña; salida PDF/A y PDF etiquetado (accesible) desde `compile.py`. | qpdf |
-| F | **Más plantillas** | Chuleta o tarjeta de referencia (3 variantes), libro, informe de laboratorio, factura, carta de presentación para empleo, CV académico, artículo genérico a dos columnas, ficha de una página; marcas de agua y páginas apaisadas. | — |
+| F ✓ | **Más plantillas** | Chuleta o tarjeta de referencia (3 variantes), libro, informe de laboratorio, factura, carta de presentación para empleo, CV académico, artículo genérico a dos columnas, ficha de una página; marcas de agua y páginas apaisadas. | — |
 | G | **Diagramas externos** | Mermaid, Graphviz y PlantUML a PDF para incluirlos. | mmdc, graphviz, plantuml |
 | H | **PDF o manuscrito a LaTeX** | Flujo para pasar apuntes escaneados o a mano a LaTeX con la visión de Claude, por lotes de páginas, con perfiles (matemáticas, empresa, legal, general). | poppler |
 
