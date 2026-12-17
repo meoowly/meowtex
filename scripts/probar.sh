@@ -21,6 +21,13 @@ for f in "$ROOT"/ejemplos/idiomas/*.tex; do
   if "$PY" "$C" "$f" --salida "$OUT/idiomas" --silencioso; then ok "$n"; else mal "$n"; fi
 done
 
+echo "== Galerías de ejemplos"
+for d in "$ROOT"/ejemplos/*/; do
+  [[ -f "$d/main.tex" ]] || continue
+  n="$(basename "$d")"
+  if "$PY" "$C" "$d/main.tex" --salida "$OUT/ejemplos" --nombre "$n" --silencioso; then ok "$n"; else mal "$n"; fi
+done
+
 echo "== Diagnóstico de errores"
 # file | text expected in the explanation | forced engine (optional)
 casos=(

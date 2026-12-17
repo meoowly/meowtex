@@ -60,6 +60,16 @@ Fuentes: `fuente=termes` (tipo Times, por defecto y preferida), `pagella`,
 que las cubra, p. ej. `fuente={DejaVu Serif}` o `fuente={Noto Naskh Arabic}`.
 Paletas: `color=azul|gris|verde|burdeos`.
 
+### Diagramas
+
+Para diagramas de flujo (explicar código o procesos), grafos, árboles y
+autómatas, añade `\usepackage{meowtex-diagramas}` y usa sus comandos en lugar
+de escribir TikZ a mano: son más cortos y mantienen el estilo. Modelo en
+`ejemplos/diagramas/main.tex`; referencia en `docs/referencia.md`. En un
+diagrama de flujo, coloca el camino principal en vertical y las ramas a los
+lados con `[left=of …]` o `[right=of …]`; revisa la vista previa para evitar
+cruces de flechas.
+
 ## 3. Redactar
 
 ```bash

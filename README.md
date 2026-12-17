@@ -120,6 +120,23 @@ Puntuación: 100/100
 
 <img src="docs/img/cv-ats.png" width="260" alt="CV apto para ATS">
 
+## Diagramas
+
+`meowtex-diagramas` dibuja con comandos cortos y la paleta de meowTeX:
+
+- **Diagramas de flujo** para explicar código: `\inicio`, `\proceso`,
+  `\decision`, `\es` (entrada/salida), `\subrutina`, `\fin`. Los nodos se
+  apilan y se unen solos; `\conectasi`, `\conectano`, `\conectacodo` y
+  `\conectaretorno` resuelven ramas y bucles, con «Sí/No» en el idioma del documento.
+- **Grafos:** `\vertice`, `\arista[peso]`, `\arco` (dirigido) y
+  `\grafocircular{A,B,C}{A-B/3, B-C}`, que coloca los vértices solo.
+- **Árboles:** `\arbol{[Raíz [Hijo] [Hijo]]}` para jerarquías y `\arbolbinario` para estructuras de datos.
+- **Autómatas:** `\estado[inicial, final]`, `\transicion` y `\bucle`.
+
+<img src="docs/img/diagramas.png" width="420" alt="Diagrama de flujo de una búsqueda lineal">
+
+Galería completa en [`ejemplos/diagramas/`](ejemplos/diagramas/main.tex).
+
 ## Idiomas
 
 Todas las plantillas aceptan `idioma=`: `es`, `en`, `en-gb`, `pt`, `pt-br`,
@@ -213,9 +230,10 @@ meowtex/
 │   ├── build.sh             compila todas las plantillas en build/
 │   └── probar.sh            batería de pruebas (la usa la CI)
 ├── tex/                     paquetes: meowtex, meowtex-idioma, meowtex-citas,
-│                            meowtex-cv, meowtex-base y el tema Beamer
+│                            meowtex-cv, meowtex-diagramas, meowtex-base y el tema Beamer
 ├── templates/               informe, tesis, apa, articulo-ieee, cv, cv-ats*, presentacion
 ├── ejemplos/idiomas/        el mismo documento en ocho idiomas
+├── ejemplos/diagramas/      galería de diagramas
 ├── pruebas/errores/         documentos rotos a propósito para probar el diagnóstico
 └── docs/                    referencia y capturas
 ```

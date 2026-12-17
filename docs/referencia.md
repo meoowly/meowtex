@@ -114,6 +114,60 @@ formación, competencias en varios idiomas), títulos que comparten línea
 compara las palabras clave más frecuentes de la oferta con el CV. `--minimo`
 hace que salga con código 1 si la puntuación es menor.
 
+## `meowtex-diagramas`
+
+```latex
+\usepackage{meowtex-diagramas}
+```
+
+### Diagramas de flujo
+
+```latex
+\begin{flujo}
+  \inicio{ini}{Inicio}
+  \proceso{p}{$i \gets 0$}
+  \decision{d}{$i < n$}
+  \proceso{q}{Procesar $a_i$}           % tras una decisión no se une solo
+  \fin{fin}{Fin}
+  \conectasi{d}{q}
+  \conectano{d}{fin}
+\end{flujo}
+```
+
+| Comando | Forma |
+|---|---|
+| `\inicio`, `\fin` | Terminal (rectángulo redondeado) |
+| `\proceso` | Rectángulo |
+| `\subrutina` | Rectángulo con doble borde |
+| `\decision` | Rombo |
+| `\es` | Entrada/salida (paralelogramo) |
+
+Todos aceptan `[posición]` (`right=of d`, `left=of d`…) como primer argumento
+opcional; sin posición, el nodo va debajo del anterior y se une con una
+flecha (salvo después de una decisión). Conexiones: `\conecta[etiqueta]{a}{b}`,
+`\conectasi`, `\conectano`, `\conectacodo` (horizontal y luego vertical) y
+`\conectaretorno` (vuelve por la izquierda). Para casos especiales vale
+cualquier `\draw[mtx/flecha] …` de TikZ.
+
+### Grafos, árboles y autómatas
+
+| Comando | Descripción |
+|---|---|
+| `\begin{grafo}…\end{grafo}` | Lienzo para grafos. |
+| `\vertice[opc]{id}{(x,y)}{etiqueta}` | Vértice. |
+| `\arista[peso][opc]{a}{b}` / `\arco[peso][opc]{a}{b}` | Arista / arista dirigida (`opc`: `bend left`…). |
+| `\buclegrafo[peso]{a}` | Lazo sobre un vértice. |
+| `\grafocircular[dirigido, radio=2cm]{A,B,C}{A-B/3, B-C}` | Grafo con vértices en círculo; el peso va tras `/`. |
+| `\arbol{[A [B] [C]]}` | Árbol jerárquico (sintaxis de `forest`). |
+| `\arbolbinario{[8 [3] [10]]}` | Árbol con nodos circulares; `[,phantom]` deja un hueco. |
+| `\begin{automata}…\end{automata}` | Lienzo para autómatas. |
+| `\estado[inicial, final, right=of q0]{id}{etiqueta}` | Estado. |
+| `\transicion[bend left]{a}{b}{símbolos}` | Transición. |
+| `\bucle[above]{a}{símbolos}` | Transición a sí mismo. |
+
+`\mtxsi` y `\mtxno` dan «Sí» y «No» en el idioma activo. Los estilos TikZ
+(`mtx/proceso`, `mtx/flecha`, `mtx/vertice`…) se pueden usar directamente.
+
 ## Tema Beamer
 
 ```latex

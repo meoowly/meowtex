@@ -1,0 +1,211 @@
+% meowtex-diagramas.sty — diagrams with short commands: flowcharts, graphs,
+% trees and automata, styled with the meowTeX palette.
+%
+% Usage:  \usepackage{meowtex-diagramas}   (after meowtex, meowtex-idioma or alone)
+%
+% Flowcharts (nodes are stacked top to bottom and joined automatically):
+%   \begin{flujo} ... \end{flujo}
+%   \inicio{id}{text}  \proceso{id}{text}  \decision{id}{text}
+%   \es{id}{text} (input/output)  \subrutina{id}{text}  \fin{id}{text}
+%   Optional first argument: a TikZ position, e.g. \proceso[right=of d1]{p}{...}.
+%   Nodes placed with a position, and nodes after a decision, are not joined
+%   automatically: connect them with
+%   \conecta[label]{a}{b}   \conectasi{a}{b}   \conectano{a}{b}
+%   \conectacodo[label]{a}{b}       (horizontal first, then vertical)
+%   \conectaretorno[label]{a}{b}    (loop back along the left side)
+%
+% Graphs:
+%   \begin{grafo} \vertice{id}{(x,y)}{label} \arista[w]{a}{b} \arco[w]{a}{b} \end{grafo}
+%   \grafocircular[dirigido, radio=2cm]{A,B,C}{A-B/3, B-C, C-A}
+%
+% Trees (forest syntax):
+%   \arbol{[Root [Child] [Child [Leaf]]]}       boxes, for hierarchies
+%   \arbolbinario{[8 [3 [1] [6]] [10]]}         circles, for data structures
+%
+% Automata:
+%   \begin{automata} \estado[inicial]{q0}{$q_0$}
+%                    \estado[final, right=of q0]{q1}{$q_1$}
+%                    \transicion{q0}{q1}{a}  \bucle{q1}{b} \end{automata}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{meowtex-diagramas}[2026/12/17 v0.3 meowTeX: diagrams]
+
+\RequirePackage{meowtex-base}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, shapes.misc,
+  chains, automata, calc, quotes}
+\RequirePackage{forest}
+
+% ---------------------------------------------------------------
+% Yes/No labels in the active language
+% ---------------------------------------------------------------
+\def\mtx@sino#1#2#3{\@namedef{mtx@si@#1}{#2}\@namedef{mtx@no@#1}{#3}}
+\mtx@sino{spanish}{Sí}{No}       \mtx@sino{english}{Yes}{No}
+\mtx@sino{american}{Yes}{No}     \mtx@sino{british}{Yes}{No}
+\mtx@sino{portuguese}{Sim}{Não}  \mtx@sino{brazilian}{Sim}{Não}
+\mtx@sino{french}{Oui}{Non}      \mtx@sino{ngerman}{Ja}{Nein}
+\mtx@sino{italian}{Sì}{No}       \mtx@sino{catalan}{Sí}{No}
+\mtx@sino{galician}{Si}{Non}     \mtx@sino{dutch}{Ja}{Nee}
+\mtx@sino{russian}{Да}{Нет}
+\newcommand{\mtxsi}{\ifcsname mtx@si@\languagename\endcsname
+  \csname mtx@si@\languagename\endcsname\else Yes\fi}
+\newcommand{\mtxno}{\ifcsname mtx@no@\languagename\endcsname
+  \csname mtx@no@\languagename\endcsname\else No\fi}
+
+% ---------------------------------------------------------------
+% Styles (all under the mtx/ prefix so they never clash)
+% ---------------------------------------------------------------
+\tikzset{
+  mtx/base/.style={draw=mtxPrimario, line width=0.7pt, font=\small,
+    align=center, text=mtxTexto},
+  mtx/inicio/.style={mtx/base, rounded rectangle, fill=mtxPrimario!12,
+    minimum height=7mm, minimum width=22mm},
+  mtx/fin/.style={mtx/inicio},
+  mtx/proceso/.style={mtx/base, rectangle, fill=white,
+    minimum height=8mm, minimum width=28mm, text width=34mm},
+  mtx/subrutina/.style={mtx/proceso, double, double distance=1.2pt},
+  mtx/decision/.style={mtx/base, diamond, aspect=2.2, fill=mtxAcento!8,
+    inner sep=1.5pt, text width=24mm},
+  mtx/es/.style={mtx/base, trapezium, trapezium left angle=72,
+    trapezium right angle=108, trapezium stretches body, fill=mtxFondo,
+    minimum height=8mm, text width=28mm},
+  mtx/flecha/.style={-{Stealth[length=2.3mm]}, draw=mtxGris, line width=0.6pt},
+  mtx/etiqueta/.style={font=\scriptsize, text=mtxGris, fill=white, inner sep=1.5pt},
+  % graphs
+  mtx/vertice/.style={circle, draw=mtxPrimario, fill=mtxPrimario!10,
+    line width=0.7pt, minimum size=7mm, inner sep=1pt, font=\small, text=mtxTexto},
+  mtx/arista/.style={draw=mtxGris, line width=0.7pt},
+  mtx/arco/.style={mtx/arista, -{Stealth[length=2.3mm]}},
+  mtx/peso/.style={font=\scriptsize, text=mtxAcento, fill=white, inner sep=1pt},
+  % automata
+  mtx/estado/.style={state, draw=mtxPrimario, fill=mtxPrimario!10,
+    line width=0.7pt, minimum size=9mm, font=\small, text=mtxTexto},
+  mtx/transicion/.style={-{Stealth[length=2.3mm]}, draw=mtxGris, line width=0.6pt},
+}
+
+% ---------------------------------------------------------------
+% Flowcharts
+% ---------------------------------------------------------------
+\newif\ifmtx@unir
+\NewDocumentEnvironment{flujo}{O{}}
+  {\begin{tikzpicture}[node distance=7mm and 14mm,
+     start chain=mtxflujo going below, #1]
+   \global\mtx@unirfalse}
+  {\end{tikzpicture}}
+
+% #1 type, #2 position (empty = next on the chain), #3 id, #4 text
+\newcommand{\mtx@nodo}[4]{%
+  \if\relax\detokenize{#2}\relax
+    \ifmtx@unir
+      \node[mtx/#1, on chain=mtxflujo, join=by mtx/flecha] (#3) {#4};
+    \else
+      \node[mtx/#1, on chain=mtxflujo] (#3) {#4};
+    \fi
+    % After a decision the next arrow needs a yes/no label: do not auto-join.
+    \def\@tempa{#1}\def\@tempb{decision}%
+    \ifx\@tempa\@tempb\global\mtx@unirfalse\else\global\mtx@unirtrue\fi
+  \else
+    \node[mtx/#1, #2] (#3) {#4};
+  \fi}
+\NewDocumentCommand{\inicio}{O{} m m}{\mtx@nodo{inicio}{#1}{#2}{#3}}
+\NewDocumentCommand{\proceso}{O{} m m}{\mtx@nodo{proceso}{#1}{#2}{#3}}
+\NewDocumentCommand{\subrutina}{O{} m m}{\mtx@nodo{subrutina}{#1}{#2}{#3}}
+\NewDocumentCommand{\decision}{O{} m m}{\mtx@nodo{decision}{#1}{#2}{#3}}
+\NewDocumentCommand{\es}{O{} m m}{\mtx@nodo{es}{#1}{#2}{#3}}
+\NewDocumentCommand{\fin}{O{} m m}{\mtx@nodo{fin}{#1}{#2}{#3}}
+
+% TikZ does not expand \if inside a path, so the optional label is turned
+% into a node specification beforehand.
+\newcommand{\mtx@etq}[2]{% #1 label, #2 node options
+  \if\relax\detokenize{#1}\relax\def\mtx@n{}\else
+  \def\mtx@n{node[mtx/etiqueta, #2] {#1}}\fi}
+\NewDocumentCommand{\conecta}{O{} m m}{%
+  \mtx@etq{#1}{midway}\edef\mtx@tmp{\noexpand\draw[mtx/flecha] (#2) -- \unexpanded\expandafter{\mtx@n} (#3);}\mtx@tmp}
+\NewDocumentCommand{\conectasi}{m m}{\conecta[\mtxsi]{#1}{#2}}
+\NewDocumentCommand{\conectano}{m m}{\conecta[\mtxno]{#1}{#2}}
+\NewDocumentCommand{\conectacodo}{O{} m m}{%
+  \mtx@etq{#1}{pos=0.25}\edef\mtx@tmp{\noexpand\draw[mtx/flecha] (#2) -| \unexpanded\expandafter{\mtx@n} (#3);}\mtx@tmp}
+\NewDocumentCommand{\conectaretorno}{O{} m m}{%
+  \mtx@etq{#1}{midway, above}\edef\mtx@tmp{\noexpand\draw[mtx/flecha] (#2.west) -- ++(-9mm,0) \unexpanded\expandafter{\mtx@n} |- (#3.west);}\mtx@tmp}
+
+% ---------------------------------------------------------------
+% Graphs
+% ---------------------------------------------------------------
+\NewDocumentEnvironment{grafo}{O{}}{\begin{tikzpicture}[#1]}{\end{tikzpicture}}
+% \vertice[options]{id}{(x,y)}{label}
+\NewDocumentCommand{\vertice}{O{} m m m}{\node[mtx/vertice, #1] (#2) at #3 {#4};}
+% \arista[weight][tikz options]{a}{b}; \arco is the directed version
+\NewDocumentCommand{\arista}{O{} O{} m m}{%
+  \def\mtx@n{}\if\relax\detokenize{#1}\relax\else\def\mtx@n{node[mtx/peso, midway] {#1}}\fi
+  \edef\mtx@tmp{\noexpand\draw[mtx/arista, \unexpanded{#2}] (#3) to \unexpanded\expandafter{\mtx@n} (#4);}\mtx@tmp}
+\NewDocumentCommand{\arco}{O{} O{} m m}{%
+  \def\mtx@n{}\if\relax\detokenize{#1}\relax\else\def\mtx@n{node[mtx/peso, midway] {#1}}\fi
+  \edef\mtx@tmp{\noexpand\draw[mtx/arco, \unexpanded{#2}] (#3) to \unexpanded\expandafter{\mtx@n} (#4);}\mtx@tmp}
+% \buclegrafo[weight]{a}: self-loop above a vertex
+\NewDocumentCommand{\buclegrafo}{O{} m}{%
+  \def\mtx@n{}\if\relax\detokenize{#1}\relax\else\def\mtx@n{node[mtx/peso, above] {#1}}\fi
+  \edef\mtx@tmp{\noexpand\draw[mtx/arco] (#2) to[out=60, in=120, looseness=6] \unexpanded\expandafter{\mtx@n} (#2);}\mtx@tmp}
+
+% \grafocircular[options]{A,B,C}{A-B/3, B-C}: vertices on a circle.
+% Options: dirigido (directed edges), radio=<length>.
+\newif\ifmtx@dirigido
+\pgfkeys{/mtx/grafo/.cd,
+  dirigido/.code={\mtx@dirigidotrue}, radio/.store in=\mtx@radio, radio=1.8cm}
+\NewDocumentCommand{\grafocircular}{O{} m m}{%
+  \begingroup
+  \mtx@dirigidofalse\pgfkeys{/mtx/grafo/.cd, #1}%
+  \begin{tikzpicture}
+    \foreach \v [count=\n] in {#2} {\xdef\mtx@total{\n}}
+    \foreach \v [count=\n] in {#2} {
+      \node[mtx/vertice] (\v) at ({90 - 360*(\n-1)/\mtx@total}:\mtx@radio) {\v};
+    }
+    \foreach \a/\p in {#3} {
+      \mtx@aristatexto{\a}{\p}
+    }
+  \end{tikzpicture}%
+  \endgroup}
+% Splits "A-B" (with an optional weight after "/") and draws the edge.
+\def\mtx@aristatexto#1#2{%
+  \edef\mtx@w{#2}\edef\mtx@e{#1}%
+  % pgffor repeats the edge in \p when there is no "/weight"
+  \ifx\mtx@w\mtx@e\def\mtx@w{}\fi
+  \expandafter\mtx@partir\mtx@e\@nil}
+\def\mtx@partir#1-#2\@nil{%
+  \ifmtx@dirigido\def\mtx@estilo{mtx/arco}\else\def\mtx@estilo{mtx/arista}\fi
+  \ifx\mtx@w\@empty
+    \draw[\mtx@estilo] (#1) -- (#2);
+  \else
+    \draw[\mtx@estilo] (#1) -- node[mtx/peso, midway] {\mtx@w} (#2);
+  \fi}
+
+% ---------------------------------------------------------------
+% Trees
+% ---------------------------------------------------------------
+\forestset{
+  mtx arbol/.style={for tree={draw=mtxPrimario, line width=0.7pt,
+    fill=mtxPrimario!8, rounded corners=2pt, font=\small, align=center,
+    inner xsep=5pt, inner ysep=3pt, parent anchor=south, child anchor=north,
+    edge={draw=mtxGris, line width=0.6pt}, l sep=7mm, s sep=4mm}},
+  mtx binario/.style={for tree={circle, draw=mtxPrimario, line width=0.7pt,
+    fill=mtxPrimario!10, minimum size=7mm, inner sep=1pt, font=\small,
+    edge={draw=mtxGris, line width=0.6pt}, l sep=5mm, s sep=6mm}},
+}
+\NewDocumentCommand{\arbol}{O{} m}{\Forest{mtx arbol, #1 #2}}
+\NewDocumentCommand{\arbolbinario}{O{} m}{\Forest{mtx binario, #1 #2}}
+
+% ---------------------------------------------------------------
+% Automata
+% ---------------------------------------------------------------
+\NewDocumentEnvironment{automata}{O{}}
+  {\begin{tikzpicture}[node distance=24mm, auto,
+     inicial/.style={initial, initial text={}, initial where=left},
+     final/.style={accepting}, #1]}
+  {\end{tikzpicture}}
+\NewDocumentCommand{\estado}{O{} m m}{\node[mtx/estado, #1] (#2) {#3};}
+% \transicion[tikz edge options, e.g. bend left]{a}{b}{symbols}
+\NewDocumentCommand{\transicion}{O{} m m m}{%
+  \path[mtx/transicion] (#2) edge[#1] node[font=\small] {#4} (#3);}
+% \bucle[above|below|left|right]{a}{symbols}
+\NewDocumentCommand{\bucle}{O{above} m m}{%
+  \path[mtx/transicion] (#2) edge[loop #1] node[font=\small] {#3} (#2);}
+
+\endinput

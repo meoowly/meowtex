@@ -1,0 +1,78 @@
+% meowTeX · diagram gallery: flowcharts, graphs, trees and automata.
+\documentclass[11pt]{article}
+\usepackage[idioma=es, compacto]{meowtex}
+\usepackage{meowtex-diagramas}
+
+\title{Galería de diagramas}
+\begin{document}
+
+\section{Diagrama de flujo de un algoritmo}
+
+Búsqueda lineal de un valor $x$ en una lista $L$:
+
+\begin{center}
+\begin{flujo}
+  \inicio{ini}{Inicio}
+  \es{leer}{Leer $L$ y $x$}
+  \proceso{i0}{$i \gets 0$}
+  \decision{cond}{$i < |L|$}
+  \decision{igual}{$L[i] = x$}
+  \es{si}{Devolver $i$}
+  \fin{fin}{Fin}
+  \proceso[right=of igual]{inc}{$i \gets i + 1$}
+  \es[left=of cond]{no}{Devolver $-1$}
+  \conectasi{cond}{igual}
+  \conectasi{igual}{si}
+  \conectano{igual}{inc}
+  \draw[mtx/flecha] (inc.north) |- (cond.east);
+  \conectano{cond}{no}
+  \draw[mtx/flecha] (no.south) |- (fin.west);
+\end{flujo}
+\end{center}
+
+\section{Grafos}
+
+\begin{center}
+\begin{grafo}
+  \vertice{a}{(0,0)}{A}
+  \vertice{b}{(2.5,1)}{B}
+  \vertice{c}{(2.5,-1)}{C}
+  \vertice{d}{(5,0)}{D}
+  \arista[4]{a}{b}
+  \arista[2]{a}{c}
+  \arista[1]{b}{c}
+  \arista[5]{b}{d}
+  \arista[8]{c}{d}
+\end{grafo}
+\hspace{2cm}
+\grafocircular[dirigido, radio=1.5cm]{1,2,3,4,5}{1-2, 2-3, 3-4, 4-5, 5-1, 1-3/7}
+\end{center}
+
+\section{Árboles}
+
+\begin{center}
+\arbol{[Dirección general
+  [Operaciones [Logística] [Producción]]
+  [Finanzas [Contabilidad]]
+  [Personas]]}
+
+\bigskip
+\arbolbinario{[8 [3 [1] [6 [4] [7]]] [10 [,phantom] [14 [13] [,phantom]]]]}
+\end{center}
+
+\section{Autómatas}
+
+Autómata finito que acepta las cadenas binarias con un número par de ceros:
+
+\begin{center}
+\begin{automata}
+  \estado[inicial, final]{par}{$q_0$}
+  \estado[right=of par]{impar}{$q_1$}
+  \transicion[bend left]{par}{impar}{0}
+  \transicion[bend left]{impar}{par}{0}
+  \bucle{par}{1}
+  \bucle{impar}{1}
+\end{automata}
+\end{center}
+
+\end{document}
