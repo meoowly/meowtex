@@ -22,7 +22,7 @@
 |---|---|---|
 | `idioma` | `es` `en` `en-gb` `en-us` `pt` `pt-br` `fr` `de` `it` `ca` `gl` `eu` `nl` `pl` `ru` `uk` `el` `ar` `he` o un nombre de babel | `es` |
 | `otros` | idiomas secundarios separados por `/` (`en/fr`) | — |
-| `fuente` | `termes` (tipo Times) `pagella` `lmodern` `heros` o una familia del sistema (solo XeLaTeX/LuaLaTeX) | `termes` |
+| `fuente` | `lmodern` (Latin Modern) `termes` (tipo Times) `pagella` `heros` o una familia del sistema (solo XeLaTeX/LuaLaTeX) | `lmodern` (en `formato=apa`, `termes`) |
 | `sans` | texto principal sin serifa | no |
 | `citas` | `apa` `ieee` `vancouver` `chicago` `iso690` `harvard` `numerica` | sin bibliografía |
 | `formato` | `estandar`, `apa` | `estandar` |
@@ -167,6 +167,41 @@ cualquier `\draw[mtx/flecha] …` de TikZ.
 
 `\mtxsi` y `\mtxno` dan «Sí» y «No» en el idioma activo. Los estilos TikZ
 (`mtx/proceso`, `mtx/flecha`, `mtx/vertice`…) se pueden usar directamente.
+
+## `meowtex-mate`
+
+```latex
+\usepackage[recuadros, porcapitulo]{meowtex-mate}
+```
+
+| Opción | Efecto |
+|---|---|
+| `recuadros` | Teoremas y definiciones en recuadros suaves (por defecto, línea de color a la izquierda). |
+| `porcapitulo` | Numeración por capítulo en lugar de por sección. |
+
+Entornos (nombre según el idioma; título opcional entre corchetes):
+`teorema`, `lema`, `proposicion`, `corolario` (cursiva); `definicion`,
+`ejemplo`, `ejercicio` (normal); `observacion` (sin número); `demostracion` y
+`solucion` (terminan en □). Comparten numeración. Para otro idioma:
+`\mtxdefinirnombres{idioma}{Teorema}{Lema}…{Demostración}{Solución}`.
+
+| Comando | Resultado |
+|---|---|
+| `\matriz{1 & 2 \\ 3 & 4}` | Matriz entre corchetes. |
+| `\determinante{…}` | Determinante (barras). |
+| `\aumentada{k}{…}` | Matriz aumentada con la barra antes de las últimas `k` columnas. |
+| `\opfilas{F_2 \to F_2 - 3F_1, F_3 \to F_3 + F_1}` | Flecha con las operaciones de fila. |
+| `\pivote{x}` | Resalta un pivote. |
+
+### `scripts/matrices.py`
+
+```
+matrices.py gauss|gauss-jordan|inversa|determinante MATRIZ [--aumentada K] [--idioma es|en|pt] [--por-linea N]
+```
+
+`MATRIZ`: filas separadas por `;` (admite fracciones como `1/2`) o JSON
+(`[[1,2],[3,4]]`). Devuelve un `align*` listo para pegar. Las filas se
+llaman F (es), R (en) o L (pt).
 
 ## Tema Beamer
 

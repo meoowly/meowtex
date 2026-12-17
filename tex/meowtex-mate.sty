@@ -1,0 +1,184 @@
+% meowtex-mate.sty — mathematics for meowTeX: translated theorem
+% environments and matrix notation for step-by-step working.
+%
+% Usage:  \usepackage[recuadros]{meowtex-mate}
+%
+% Options:
+%   recuadros     theorem-like environments in light boxes (default: plain,
+%                 with a coloured rule for theorems and definitions)
+%   porcapitulo   number by chapter instead of by section
+%
+% Environments (names follow the document language):
+%   teorema, lema, proposicion, corolario, definicion, ejemplo, ejercicio,
+%   observacion, demostracion (proof), solucion
+%   All take an optional title: \begin{teorema}[Pitágoras] ... \end{teorema}
+%
+% Matrices:
+%   \matriz{a & b \\ c & d}          bracketed matrix
+%   \determinante{a & b \\ c & d}    determinant bars
+%   \aumentada{2}{a & b & e \\ ...}  augmented matrix; 2 = columns after the bar
+%   \opfilas{F_2 - 3F_1, F_3 + F_1}  arrow labelled with row operations
+%   \pivote{x}                       highlights a pivot entry
+% scripts/matrices.py writes complete Gaussian elimination, Gauss-Jordan,
+% inverse and determinant workings with exact fractions.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{meowtex-mate}[2026/12/17 v0.3 meowTeX: mathematics]
+
+\RequirePackage{kvoptions}
+\SetupKeyvalOptions{family=mtxm, prefix=mtxm@}
+\DeclareBoolOption{recuadros}
+\DeclareBoolOption{porcapitulo}
+\ProcessKeyvalOptions*
+
+\RequirePackage{meowtex-base}
+\RequirePackage{amsmath}
+\RequirePackage{amsthm}
+\RequirePackage{mathtools}
+\RequirePackage[most]{tcolorbox}
+
+% ---------------------------------------------------------------
+% Environment names per language:
+% {lang}{theorem}{lemma}{proposition}{corollary}{definition}{example}
+%       {exercise}{remark}{proof}{solution}
+% ---------------------------------------------------------------
+\def\mtx@nombres#1#2#3#4#5#6#7#8#9{%
+  \@namedef{mtx@n@#1@teorema}{#2}\@namedef{mtx@n@#1@lema}{#3}%
+  \@namedef{mtx@n@#1@proposicion}{#4}\@namedef{mtx@n@#1@corolario}{#5}%
+  \@namedef{mtx@n@#1@definicion}{#6}\@namedef{mtx@n@#1@ejemplo}{#7}%
+  \@namedef{mtx@n@#1@ejercicio}{#8}\@namedef{mtx@n@#1@observacion}{#9}%
+  \mtx@nombres@b{#1}}
+\def\mtx@nombres@b#1#2#3{%
+  \@namedef{mtx@n@#1@demostracion}{#2}\@namedef{mtx@n@#1@solucion}{#3}}
+\mtx@nombres{spanish}{Teorema}{Lema}{Proposición}{Corolario}{Definición}%
+  {Ejemplo}{Ejercicio}{Observación}{Demostración}{Solución}
+\mtx@nombres{english}{Theorem}{Lemma}{Proposition}{Corollary}{Definition}%
+  {Example}{Exercise}{Remark}{Proof}{Solution}
+\mtx@nombres{american}{Theorem}{Lemma}{Proposition}{Corollary}{Definition}%
+  {Example}{Exercise}{Remark}{Proof}{Solution}
+\mtx@nombres{british}{Theorem}{Lemma}{Proposition}{Corollary}{Definition}%
+  {Example}{Exercise}{Remark}{Proof}{Solution}
+\mtx@nombres{portuguese}{Teorema}{Lema}{Proposição}{Corolário}{Definição}%
+  {Exemplo}{Exercício}{Observação}{Demonstração}{Solução}
+\mtx@nombres{brazilian}{Teorema}{Lema}{Proposição}{Corolário}{Definição}%
+  {Exemplo}{Exercício}{Observação}{Demonstração}{Solução}
+\mtx@nombres{french}{Théorème}{Lemme}{Proposition}{Corollaire}{Définition}%
+  {Exemple}{Exercice}{Remarque}{Démonstration}{Solution}
+\mtx@nombres{ngerman}{Satz}{Lemma}{Proposition}{Korollar}{Definition}%
+  {Beispiel}{Aufgabe}{Bemerkung}{Beweis}{Lösung}
+\mtx@nombres{italian}{Teorema}{Lemma}{Proposizione}{Corollario}{Definizione}%
+  {Esempio}{Esercizio}{Osservazione}{Dimostrazione}{Soluzione}
+\mtx@nombres{catalan}{Teorema}{Lema}{Proposició}{Corol·lari}{Definició}%
+  {Exemple}{Exercici}{Observació}{Demostració}{Solució}
+\mtx@nombres{galician}{Teorema}{Lema}{Proposición}{Corolario}{Definición}%
+  {Exemplo}{Exercicio}{Observación}{Demostración}{Solución}
+
+% \mtxnombre{key}: the name in the active language (English as fallback)
+\newcommand{\mtxnombre}[1]{%
+  \ifcsname mtx@n@\languagename @#1\endcsname
+    \csname mtx@n@\languagename @#1\endcsname
+  \else\csname mtx@n@english@#1\endcsname\fi}
+% Add a language: \mtxdefinirnombres{lang}{Theorem}...{Remark}{Proof}{Solution}
+\newcommand{\mtxdefinirnombres}{\mtx@nombres}
+
+% ---------------------------------------------------------------
+% Theorem styles
+% ---------------------------------------------------------------
+\newtheoremstyle{mtxteorema}{0.8em}{0.8em}{\itshape}{}
+  {\bfseries\color{mtxPrimario}}{.}{0.5em}{}
+\newtheoremstyle{mtxdefinicion}{0.8em}{0.8em}{\normalfont}{}
+  {\bfseries\color{mtxPrimario}}{.}{0.5em}{}
+\newtheoremstyle{mtxnota}{0.6em}{0.6em}{\normalfont}{}
+  {\itshape\color{mtxTexto}}{.}{0.5em}{}
+
+\ifmtxm@porcapitulo\def\mtx@contador{chapter}\else\def\mtx@contador{section}\fi
+\@ifundefined{c@\mtx@contador}{\def\mtx@contador{}}{}
+
+% The printed name is looked up when the environment is used, so it
+% follows \selectlanguage and otherlanguage.
+\theoremstyle{mtxteorema}
+\ifx\mtx@contador\@empty
+  \newtheorem{teorema}{\mtxnombre{teorema}}
+\else
+  \edef\mtx@tmp{\noexpand\newtheorem{teorema}{\noexpand\mtxnombre{teorema}}[\mtx@contador]}
+  \mtx@tmp
+\fi
+\newtheorem{lema}[teorema]{\mtxnombre{lema}}
+\newtheorem{proposicion}[teorema]{\mtxnombre{proposicion}}
+\newtheorem{corolario}[teorema]{\mtxnombre{corolario}}
+\theoremstyle{mtxdefinicion}
+\newtheorem{definicion}[teorema]{\mtxnombre{definicion}}
+\newtheorem{ejemplo}[teorema]{\mtxnombre{ejemplo}}
+\newtheorem{ejercicio}[teorema]{\mtxnombre{ejercicio}}
+\theoremstyle{mtxnota}
+\newtheorem*{observacion}{\mtxnombre{observacion}}
+
+% Proof and solution, ending with a square
+\renewcommand{\qedsymbol}{\textcolor{mtxPrimario}{$\square$}}
+\NewDocumentEnvironment{demostracion}{o}
+  {\IfNoValueTF{#1}{\begin{proof}[\mtxnombre{demostracion}]}{\begin{proof}[#1]}}
+  {\end{proof}}
+\NewDocumentEnvironment{solucion}{o}
+  {\IfNoValueTF{#1}{\begin{proof}[\mtxnombre{solucion}]}{\begin{proof}[#1]}}
+  {\end{proof}}
+
+% ---------------------------------------------------------------
+% Visual treatment: coloured rule (default) or light boxes
+% ---------------------------------------------------------------
+\ifmtxm@recuadros
+  \tcbset{mtx/teo/.style={enhanced, breakable, colback=mtxPrimario!5,
+    colframe=mtxPrimario!60, boxrule=0.5pt, arc=1pt, left=6pt, right=6pt,
+    top=2pt, bottom=2pt, before skip=0.8em, after skip=0.8em}}
+  \tcolorboxenvironment{teorema}{mtx/teo}
+  \tcolorboxenvironment{lema}{mtx/teo}
+  \tcolorboxenvironment{proposicion}{mtx/teo}
+  \tcolorboxenvironment{corolario}{mtx/teo}
+  \tcolorboxenvironment{definicion}{mtx/teo, colback=mtxFondo, colframe=mtxLinea}
+\else
+  \tcbset{mtx/regla/.style={blanker, breakable, borderline west={1.5pt}{0pt}{mtxPrimario},
+    left=8pt, before skip=0.8em, after skip=0.8em}}
+  \tcolorboxenvironment{teorema}{mtx/regla}
+  \tcolorboxenvironment{lema}{mtx/regla}
+  \tcolorboxenvironment{proposicion}{mtx/regla}
+  \tcolorboxenvironment{corolario}{mtx/regla}
+  \tcolorboxenvironment{definicion}{mtx/regla, borderline west={1.5pt}{0pt}{mtxLinea}}
+\fi
+
+% ---------------------------------------------------------------
+% Matrices
+% ---------------------------------------------------------------
+\newcommand{\matriz}[1]{\begin{bmatrix}#1\end{bmatrix}}
+\newcommand{\determinante}[1]{\begin{vmatrix}#1\end{vmatrix}}
+% \aumentada{k}{rows}: vertical bar before the last k columns.
+% The column count is taken from the first row.
+\ExplSyntaxOn
+\int_new:N \g__mtx_ncol_int
+\seq_new:N \l__mtx_filas_seq
+\seq_new:N \l__mtx_celdas_seq
+\tl_new:N \l__mtx_fila_tl
+% Count the columns of the first row of a matrix body.
+\cs_new_protected:Npn \__mtx_contar_columnas:n #1
+  {
+    \seq_set_split:Nnn \l__mtx_filas_seq { \\ } {#1}
+    \seq_get_left:NN \l__mtx_filas_seq \l__mtx_fila_tl
+    \seq_set_split:NnV \l__mtx_celdas_seq { & } \l__mtx_fila_tl
+    \int_gset:Nn \g__mtx_ncol_int { \seq_count:N \l__mtx_celdas_seq }
+  }
+\NewDocumentCommand{\aumentada}{m m}
+  {
+    \__mtx_contar_columnas:n {#2}
+    \left[\begin{array}{@{\,}*{\int_eval:n {\g__mtx_ncol_int - #1}}{c}|*{#1}{c}@{\,}}
+      #2
+    \end{array}\right]
+  }
+\ExplSyntaxOff
+% Arrow labelled with row operations, one per line.
+\newcommand{\opfilas}[1]{%
+  \def\mtx@ops{}%
+  \@for\mtx@op:=#1\do{%
+    \ifx\mtx@ops\@empty\edef\mtx@ops{\expandafter\unexpanded\expandafter{\mtx@op}}%
+    \else\edef\mtx@ops{\expandafter\unexpanded\expandafter{\mtx@ops}\noexpand\\%
+      \expandafter\unexpanded\expandafter{\mtx@op}}\fi}%
+  \xrightarrow{\substack{\mtx@ops}}}
+\newcommand{\pivote}[1]{{\setlength{\fboxsep}{1.5pt}\colorbox{mtxPrimario!15}{$#1$}}}
+
+\endinput

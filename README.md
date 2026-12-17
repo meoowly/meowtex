@@ -137,6 +137,26 @@ Puntuación: 100/100
 
 Galería completa en [`ejemplos/diagramas/`](ejemplos/diagramas/main.tex).
 
+## Matemáticas
+
+`meowtex-mate` añade entornos de teoremas **traducidos al idioma del
+documento** (`teorema`, `lema`, `proposicion`, `corolario`, `definicion`,
+`ejemplo`, `ejercicio`, `observacion`, `demostracion`, `solucion`), con una
+línea de color o en recuadros (`recuadros`), y notación para matrices:
+`\matriz`, `\determinante`, `\aumentada` (con barra), `\opfilas` (flecha con
+operaciones de fila) y `\pivote`.
+
+`scripts/matrices.py` hace las cuentas **con fracciones exactas** y escribe el
+LaTeX de cada paso: eliminación de Gauss, Gauss-Jordan, inversa y
+determinante. Así los pasos no tienen errores aritméticos.
+
+```bash
+python3 scripts/matrices.py gauss-jordan "2 1 -1 8; -3 -1 2 -11; -2 1 2 -3" --aumentada 1
+python3 scripts/matrices.py determinante "0 2 3; 4 5 6; 7 8 10" --idioma en
+```
+
+<img src="docs/img/matematicas.png" width="420" alt="Reducción de Gauss-Jordan paso a paso">
+
 ## Idiomas
 
 Todas las plantillas aceptan `idioma=`: `es`, `en`, `en-gb`, `pt`, `pt-br`,
@@ -179,8 +199,9 @@ estudiante), y la plantilla `articulo-ieee` usa la clase oficial del IEEE.
 
 ## Estilo
 
-- **Tipografía:** TeX Gyre Termes, tipo Times (por defecto), Pagella (tipo
-  Palatino), Latin Modern o Heros (sin serifa), con matemáticas a juego. Con XeLaTeX o LuaLaTeX
+- **Tipografía:** Latin Modern, la clásica de LaTeX (por defecto, también en
+  CV y diapositivas), TeX Gyre Termes (tipo Times), Pagella (tipo Palatino) o
+  Heros (sin serifa), con matemáticas a juego. Con XeLaTeX o LuaLaTeX
   puedes usar cualquier fuente del sistema: `fuente={Source Serif 4}`.
 - **Color:** paletas discretas `azul`, `oceano` (la de los CV), `gris`, `verde` y `burdeos`
   (`color=gris` para documentos en blanco y negro).
@@ -227,13 +248,15 @@ meowtex/
 │   ├── compilar.py          motor de compilación
 │   ├── nuevo.sh             crea un documento desde una plantilla
 │   ├── revisar_ats.py       revisa si un CV en PDF es legible para un ATS
+│   ├── matrices.py          pasos de Gauss, inversa y determinante en LaTeX
 │   ├── build.sh             compila todas las plantillas en build/
 │   └── probar.sh            batería de pruebas (la usa la CI)
 ├── tex/                     paquetes: meowtex, meowtex-idioma, meowtex-citas,
-│                            meowtex-cv, meowtex-diagramas, meowtex-base y el tema Beamer
+│                            meowtex-cv, meowtex-diagramas, meowtex-mate, meowtex-base y el tema Beamer
 ├── templates/               informe, tesis, apa, articulo-ieee, cv, cv-ats*, presentacion
 ├── ejemplos/idiomas/        el mismo documento en ocho idiomas
 ├── ejemplos/diagramas/      galería de diagramas
+├── ejemplos/matematicas/    teoremas y matrices paso a paso
 ├── pruebas/errores/         documentos rotos a propósito para probar el diagnóstico
 └── docs/                    referencia y capturas
 ```

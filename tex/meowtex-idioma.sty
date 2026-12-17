@@ -7,7 +7,7 @@
 %   idioma=<code|babel name>       main language (default: es)
 %   otros=<a/b/...>                secondary languages, separated by "/"
 %                                  (e.g. otros=en/fr) for \foreignlanguage
-%   fuente=termes|pagella|lmodern|heros|<system font family>  (default: termes)
+%   fuente=lmodern|termes|pagella|heros|<system font family>  (default: lmodern)
 %   sans                           use the sans-serif family as the main font
 %
 % Recognised codes: es en en-gb en-us pt pt-br fr de it ca gl eu nl pl
@@ -20,7 +20,7 @@
 \SetupKeyvalOptions{family=mtxi, prefix=mtxi@}
 \DeclareStringOption[es]{idioma}
 \DeclareStringOption[]{otros}
-\DeclareStringOption[termes]{fuente}
+\DeclareStringOption[lmodern]{fuente}
 \DeclareBoolOption{sans}
 % Backwards compatibility: [ingles] is the same as idioma=en
 \DeclareVoidOption{ingles}{\def\mtxi@idioma{en}}

@@ -55,8 +55,9 @@ Todo se controla con opciones de `\usepackage[...]{meowtex}` (o `meowtex-cv`,
   universidad), parte de la más cercana y ajusta márgenes, interlineado y
   fuente con `geometry`, `setspace` y `fuente=`; di qué has supuesto.
 
-Fuentes: `fuente=termes` (tipo Times, por defecto y preferida), `pagella`,
-`lmodern`, `heros` (sin serifa). Con escrituras no latinas usa una fuente del sistema
+Fuentes: `fuente=lmodern` (Latin Modern, por defecto y preferida: úsala
+salvo que la norma pida otra), `termes` (tipo Times, la usan APA e IEEE),
+`pagella`, `heros` (sin serifa). Con escrituras no latinas usa una fuente del sistema
 que las cubra, p. ej. `fuente={DejaVu Serif}` o `fuente={Noto Naskh Arabic}`.
 Paletas: `color=azul|gris|verde|burdeos`.
 
@@ -69,6 +70,18 @@ de escribir TikZ a mano: son más cortos y mantienen el estilo. Modelo en
 diagrama de flujo, coloca el camino principal en vertical y las ramas a los
 lados con `[left=of …]` o `[right=of …]`; revisa la vista previa para evitar
 cruces de flechas.
+
+### Matemáticas
+
+Con `\usepackage{meowtex-mate}` tienes `teorema`, `definicion`,
+`demostracion`, `ejercicio`, `solucion`… ya traducidos. Para matrices paso a
+paso **no hagas las cuentas tú**: ejecuta
+
+```bash
+python3 <skill>/scripts/matrices.py gauss|gauss-jordan|inversa|determinante "1 2; 3 4" [--aumentada k] [--idioma es|en|pt]
+```
+
+y pega su salida en el documento. Modelo en `ejemplos/matematicas/main.tex`.
 
 ## 3. Redactar
 

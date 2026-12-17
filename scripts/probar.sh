@@ -51,6 +51,12 @@ done
 # A report is not a CV: the checker must flag it.
 if "$PY" "$ROOT/scripts/revisar_ats.py" "$OUT/informe.pdf" --minimo 70 >/dev/null; then mal "informe < 70"; else ok "informe < 70"; fi
 
+echo "== Pasos de matrices (scripts/matrices.py)"
+M="$ROOT/scripts/matrices.py"
+[[ "$("$PY" "$M" determinante "0 2 3; 4 5 6; 7 8 10")" == *"= -5"* ]] && ok "determinante = -5" || mal "determinante"
+[[ "$("$PY" "$M" inversa "1 2; 3 4")" == *'A^{-1} = \matriz{-2 & 1 \\ \frac{3}{2} & -\frac{1}{2}}'* ]] && ok "inversa 2x2" || mal "inversa 2x2"
+[[ "$("$PY" "$M" gauss-jordan "2 1 -1 8; -3 -1 2 -11; -2 1 2 -3" --aumentada 1)" == *"0 & 0 & 1 & -1}"* ]] && ok "Gauss-Jordan" || mal "Gauss-Jordan"
+
 echo "== Detección automática de motor"
 salida="$("$PY" "$C" "$ROOT/pruebas/errores/unicode-cjk.tex" --json 2>/dev/null)"
 if [[ "$salida" == *"\"motor\": \"xelatex\""* ]]; then ok "CJK -> xelatex"; else mal "CJK -> xelatex"; fi
