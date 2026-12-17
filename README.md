@@ -26,84 +26,132 @@ Understated templates for work, university and research, citation styles
 
 ## Templates
 
+Templates grouped by what they are for. Every one compiles as is and takes the same language, font and palette options.
+
+[Academic and research](#academic-and-research) · [Teaching and study](#teaching-and-study) · [Career](#career) · [Business and administration](#business-and-administration) · [Presentations and posters](#presentations-and-posters)
+
+### Academic and research
+
 | Template | Use it for | Based on |
 |---|---|---|
 | [`report`](templates/report/main.tex) | Technical or business reports: title page, contents, tables, charts and callout boxes. | `article` + `meowtex` |
 | [`thesis`](templates/thesis/main.tex) | Bachelor's, master's or PhD thesis: front matter, bilingual abstract, chapters, bibliography, appendices. | `report` + `meowtex` |
 | [`apa`](templates/apa/main.tex) | Academic paper with **APA 7 formatting and citations** (student title page, double spacing, APA headings). | `article` + `meowtex` |
 | [`ieee-article`](templates/ieee-article/main.tex) | Conference paper with the **official IEEEtran class** and IEEE references. | `IEEEtran` |
+| [`article-2col`](templates/article-2col/main.tex) | Generic two-column journal or conference article with a full-width abstract and wide figures. | `article` + `meowtex` |
+| [`lab-report`](templates/lab-report/main.tex) | Lab report: objective, method, data table, plot with a least-squares fit, uncertainty and conclusions. | `article` + `meowtex-charts` |
+| [`book`](templates/book/main.tex) | Two-sided book: title, copyright and dedication pages, parts, chapters, appendix; running heads by page side. | `book` + `meowtex` |
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/img/academic/report.png" width="170" alt="Report title page"><br><sub>report</sub></td>
+    <td align="center"><img src="docs/img/academic/report-inside.png" width="170" alt="Report inner page"><br><sub>report (inner page)</sub></td>
+    <td align="center"><img src="docs/img/academic/thesis.png" width="170" alt="Thesis title page"><br><sub>thesis</sub></td>
+    <td align="center"><img src="docs/img/academic/thesis-chapter.png" width="170" alt="Thesis chapter"><br><sub>thesis (chapter)</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/img/academic/apa.png" width="170" alt="APA paper"><br><sub>apa</sub></td>
+    <td align="center"><img src="docs/img/academic/ieee-article.png" width="170" alt="IEEE paper"><br><sub>ieee-article</sub></td>
+    <td align="center"><img src="docs/img/academic/article-2col.png" width="170" alt="Two-column article"><br><sub>article-2col</sub></td>
+    <td align="center"><img src="docs/img/academic/lab-report.png" width="170" alt="Lab report"><br><sub>lab-report</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/img/academic/book.png" width="170" alt="Book title page"><br><sub>book</sub></td>
+    <td align="center"><img src="docs/img/academic/book-chapter.png" width="170" alt="Book chapter"><br><sub>book (chapter)</sub></td>
+  </tr>
+</table>
+
+### Teaching and study
+
+| Template | Use it for | Based on |
+|---|---|---|
+| [`exam`](templates/exam/main.tex) | Exam with a points table and an **answer key built from the same file**. | `exam` + `meowtex-exam` |
+| [`homework`](templates/homework/main.tex) | Homework or problem set with worked solutions. | `article` + `meowtex-math` |
+| [`notes`](templates/notes/main.tex) | Lecture notes with a wide margin for side notes, theorems, code and pseudocode. | `article` + `meowtex` |
+| [`cheatsheet`](templates/cheatsheet/main.tex) | Formula sheet in three landscape columns with titled blocks. | `meowtex-cheatsheet` |
+| [`cheatsheet-exam`](templates/cheatsheet-exam/main.tex) | Dense exam crib sheet: 7 pt type, three balanced columns. | `meowtex-cheatsheet` with `dense` |
+| [`refcard`](templates/refcard/main.tex) | Command reference card (e.g. Git) with key/description tables. | `meowtex-cheatsheet` |
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/img/teaching/exam.png" width="170" alt="Exam"><br><sub>exam</sub></td>
+    <td align="center"><img src="docs/img/teaching/exam-solutions.png" width="170" alt="Exam answer key"><br><sub>exam (answer key)</sub></td>
+    <td align="center"><img src="docs/img/teaching/homework.png" width="170" alt="Homework"><br><sub>homework</sub></td>
+    <td align="center"><img src="docs/img/teaching/notes.png" width="170" alt="Lecture notes"><br><sub>notes</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/img/teaching/cheatsheet.png" width="340" alt="Formula cheat sheet"><br><sub>cheatsheet</sub></td>
+    <td align="center"><img src="docs/img/teaching/cheatsheet-exam.png" width="170" alt="Exam crib sheet"><br><sub>cheatsheet-exam</sub></td>
+    <td align="center"><img src="docs/img/teaching/refcard.png" width="170" alt="Reference card"><br><sub>refcard</sub></td>
+  </tr>
+</table>
+
+### Career
+
+| Template | Use it for | Based on |
+|---|---|---|
 | [`cv`](templates/cv/main.tex) | One-page CV, clean and easy to read. | `article` + `meowtex-cv` |
 | [`cv-ats`](templates/cv-ats/main.tex) | **ATS-friendly** CV, reverse chronological, for experienced profiles. | `meowtex-cv` with `ats` |
 | [`cv-ats-junior`](templates/cv-ats-junior/main.tex) | ATS-friendly CV for recent graduates: education and projects first. | `meowtex-cv` with `ats` |
 | [`cv-ats-en`](templates/cv-ats-en/main.tex) | US résumé, letter paper, hybrid format (skills first). | `meowtex-cv` with `ats` |
-| [`presentation`](templates/presentation/main.tex) | 16:9 slides with a sober Beamer theme. | `beamer` + `meowtex` theme |
-| [`exam`](templates/exam/main.tex) | Exam with a points table and an **answer key built from the same file**. | `exam` + `meowtex-exam` |
-| [`homework`](templates/homework/main.tex) | Homework or problem set with worked solutions. | `article` + `meowtex-math` |
-| [`notes`](templates/notes/main.tex) | Lecture notes with a wide margin for side notes, theorems, code and pseudocode. | `article` + `meowtex` |
-| [`letter`](templates/letter/main.tex) | Formal letter with letterhead, date, subject, signature and enclosures. | `article` + `meowtex-letter` |
-| [`poster`](templates/poster/main.tex) | Two-column A0 scientific poster. | `tikzposter` + `meowtex-poster` |
-| [`book`](templates/book/main.tex) | Two-sided book: title, copyright and dedication pages, parts, chapters, appendix; running heads by page side. | `book` + `meowtex` |
-| [`article-2col`](templates/article-2col/main.tex) | Generic two-column journal or conference article with a full-width abstract and wide figures. | `article` + `meowtex` |
-| [`lab-report`](templates/lab-report/main.tex) | Lab report: objective, method, data table, plot with a least-squares fit, uncertainty and conclusions. | `article` + `meowtex-charts` |
 | [`cv-academic`](templates/cv-academic/main.tex) | Academic CV: publications with your name in bold, grants, teaching, supervision and talks. | `meowtex-cv` |
 | [`cover-letter`](templates/cover-letter/main.tex) | Job application letter with the same header and palette as the CVs. | `meowtex-letter` with `letterhead=cv` |
-| [`invoice`](templates/invoice/main.tex) | Invoice or quote (`quote`) with **line amounts, tax, withholding and total computed by LaTeX**. | `meowtex-invoice` |
-| [`one-pager`](templates/one-pager/main.tex) | One-page project or product sheet: title band, key figures sidebar and a chart. | `article` + `meowtex` |
-| [`cheatsheet`](templates/cheatsheet/main.tex) | Formula sheet in three landscape columns with titled blocks. | `meowtex-cheatsheet` |
-| [`cheatsheet-exam`](templates/cheatsheet-exam/main.tex) | Dense exam crib sheet: 7 pt type, three balanced columns. | `meowtex-cheatsheet` with `dense` |
-| [`refcard`](templates/refcard/main.tex) | Command reference card (e.g. Git) with key/description tables. | `meowtex-cheatsheet` |
-| [`certificate`](templates/certificate/main.tex) | Certificate of attendance or completion, ready for a **mail merge** from a list of people. | `meowtex-dynamic` |
-| [`form`](templates/form/main.tex) | **Fillable PDF form** (registration, request, survey), or its paper version. | `meowtex-forms` |
 
 <table>
   <tr>
-    <td align="center"><img src="docs/img/report.png" width="180" alt="Report title page"><br><sub>report</sub></td>
-    <td align="center"><img src="docs/img/report-inside.png" width="180" alt="Report inner page"><br><sub>report (inner page)</sub></td>
-    <td align="center"><img src="docs/img/thesis.png" width="180" alt="Thesis title page"><br><sub>thesis</sub></td>
-    <td align="center"><img src="docs/img/cv.png" width="180" alt="CV"><br><sub>cv</sub></td>
+    <td align="center"><img src="docs/img/career/cv.png" width="170" alt="CV"><br><sub>cv</sub></td>
+    <td align="center"><img src="docs/img/career/cv-ats.png" width="170" alt="ATS-friendly CV"><br><sub>cv-ats</sub></td>
+    <td align="center"><img src="docs/img/career/cv-ats-junior.png" width="170" alt="ATS-friendly CV for graduates"><br><sub>cv-ats-junior</sub></td>
+    <td align="center"><img src="docs/img/career/cv-ats-en.png" width="170" alt="US résumé"><br><sub>cv-ats-en</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/img/apa.png" width="180" alt="APA paper"><br><sub>apa</sub></td>
-    <td align="center"><img src="docs/img/ieee-article.png" width="180" alt="IEEE paper"><br><sub>ieee-article</sub></td>
-    <td colspan="2" align="center"><img src="docs/img/presentation.png" width="360" alt="Presentation title slide"><br><sub>presentation</sub></td>
+    <td align="center"><img src="docs/img/career/cv-academic.png" width="170" alt="Academic CV"><br><sub>cv-academic</sub></td>
+    <td align="center"><img src="docs/img/career/cover-letter.png" width="170" alt="Cover letter"><br><sub>cover-letter</sub></td>
+  </tr>
+</table>
+
+### Business and administration
+
+| Template | Use it for | Based on |
+|---|---|---|
+| [`letter`](templates/letter/main.tex) | Formal letter with letterhead, date, subject, signature and enclosures. | `article` + `meowtex-letter` |
+| [`invoice`](templates/invoice/main.tex) | Invoice or quote (`quote`) with **line amounts, tax, withholding and total computed by LaTeX**. | `meowtex-invoice` |
+| [`one-pager`](templates/one-pager/main.tex) | One-page project or product sheet: title band, key figures sidebar and a chart. | `article` + `meowtex` |
+| [`form`](templates/form/main.tex) | **Fillable PDF form** (registration, request, survey), or its paper version. | `meowtex-forms` |
+| [`certificate`](templates/certificate/main.tex) | Certificate of attendance or completion, ready for a **mail merge** from a list of people. | `meowtex-dynamic` |
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/img/business/letter.png" width="170" alt="Formal letter"><br><sub>letter</sub></td>
+    <td align="center"><img src="docs/img/business/invoice.png" width="170" alt="Invoice"><br><sub>invoice</sub></td>
+    <td align="center"><img src="docs/img/business/one-pager.png" width="170" alt="One-pager"><br><sub>one-pager</sub></td>
+    <td align="center"><img src="docs/img/business/form.png" width="170" alt="Fillable form"><br><sub>form</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/img/exam.png" width="180" alt="Exam"><br><sub>exam</sub></td>
-    <td align="center"><img src="docs/img/exam-solutions.png" width="180" alt="Exam answer key"><br><sub>exam (answer key)</sub></td>
-    <td align="center"><img src="docs/img/homework.png" width="180" alt="Homework"><br><sub>homework</sub></td>
-    <td align="center"><img src="docs/img/notes.png" width="180" alt="Lecture notes"><br><sub>notes</sub></td>
+    <td colspan="2" align="center"><img src="docs/img/business/certificate.png" width="340" alt="Certificate"><br><sub>certificate</sub></td>
+  </tr>
+</table>
+
+### Presentations and posters
+
+| Template | Use it for | Based on |
+|---|---|---|
+| [`presentation`](templates/presentation/main.tex) | 16:9 slides with a sober Beamer theme. | `beamer` + `meowtex` theme |
+| [`poster`](templates/poster/main.tex) | Two-column A0 scientific poster. | `tikzposter` + `meowtex-poster` |
+
+<table>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/img/presentations/presentation.png" width="340" alt="Presentation title slide"><br><sub>presentation</sub></td>
+    <td colspan="2" align="center"><img src="docs/img/presentations/presentation-blocks.png" width="340" alt="Slide with blocks"><br><sub>presentation (blocks)</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/img/letter.png" width="180" alt="Formal letter"><br><sub>letter</sub></td>
-    <td align="center"><img src="docs/img/poster.png" width="180" alt="Scientific poster"><br><sub>poster</sub></td>
-    <td></td><td></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/img/book.png" width="180" alt="Book title page"><br><sub>book</sub></td>
-    <td align="center"><img src="docs/img/book-chapter.png" width="180" alt="Book chapter"><br><sub>book (chapter)</sub></td>
-    <td align="center"><img src="docs/img/article-2col.png" width="180" alt="Two-column article"><br><sub>article-2col</sub></td>
-    <td align="center"><img src="docs/img/lab-report.png" width="180" alt="Lab report"><br><sub>lab-report</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/img/cv-academic.png" width="180" alt="Academic CV"><br><sub>cv-academic</sub></td>
-    <td align="center"><img src="docs/img/cover-letter.png" width="180" alt="Cover letter"><br><sub>cover-letter</sub></td>
-    <td align="center"><img src="docs/img/invoice.png" width="180" alt="Invoice"><br><sub>invoice</sub></td>
-    <td align="center"><img src="docs/img/one-pager.png" width="180" alt="One-pager"><br><sub>one-pager</sub></td>
-  </tr>
-  <tr>
-    <td colspan="2" align="center"><img src="docs/img/cheatsheet.png" width="360" alt="Formula cheat sheet"><br><sub>cheatsheet</sub></td>
-    <td align="center"><img src="docs/img/cheatsheet-exam.png" width="180" alt="Exam crib sheet"><br><sub>cheatsheet-exam</sub></td>
-    <td align="center"><img src="docs/img/refcard.png" width="180" alt="Reference card"><br><sub>refcard</sub></td>
-  </tr>
-  <tr>
-    <td colspan="2" align="center"><img src="docs/img/certificate.png" width="360" alt="Certificate"><br><sub>certificate</sub></td>
-    <td align="center"><img src="docs/img/form.png" width="180" alt="Fillable form"><br><sub>form</sub></td>
-    <td></td>
+    <td align="center"><img src="docs/img/presentations/poster.png" width="170" alt="Scientific poster"><br><sub>poster</sub></td>
   </tr>
 </table>
 
 PDFs of every template and example are built on each push: open the latest
-**Build and test** run and download the `meowtex-pdf` artifact.
+**Build and test** run and download the `meowtex-pdf` artifact. To regenerate
+these previews, run `scripts/previews.sh`.
 
 ## Getting started
 
@@ -178,7 +226,7 @@ the CV with a job posting and lists the missing keywords.
 python3 scripts/check_ats.py my-cv.pdf --job posting.txt --messages en
 ```
 
-<img src="docs/img/cv-ats.png" width="260" alt="ATS-friendly CV">
+<img src="docs/img/career/cv-ats.png" width="260" alt="ATS-friendly CV">
 
 ## Diagrams
 
@@ -193,7 +241,7 @@ python3 scripts/check_ats.py my-cv.pdf --job posting.txt --messages en
 - **Trees:** `\tree{[Root [Child] [Child]]}` for hierarchies and `\binarytree` for data structures.
 - **Automata:** `\state[initial, final]`, `\transition` and `\stateloop`.
 
-<img src="docs/img/diagrams.png" width="420" alt="Flowchart of a linear search">
+<img src="docs/img/features/diagrams.png" width="420" alt="Flowchart of a linear search">
 
 Full gallery in [`examples/diagrams/`](examples/diagrams/main.tex).
 
@@ -203,7 +251,7 @@ compiler builds the PDF with `scripts/diagram.py` when the source changes, in
 Latin Modern and the document's colour. Gallery in
 [`examples/external-diagrams/`](examples/external-diagrams/main.tex).
 
-<img src="docs/img/external-diagrams.png" width="300" alt="Mermaid sequence diagram and Graphviz graph in a document">
+<img src="docs/img/features/external-diagrams.png" width="300" alt="Mermaid sequence diagram and Graphviz graph in a document">
 
 ## Mathematics
 
@@ -222,7 +270,7 @@ determinant, so the working has no arithmetic slips.
 python3 scripts/matrices.py gauss-jordan "2 1 -1 8; -3 -1 2 -11; -2 1 2 -3" --augmented 1 --language en
 ```
 
-<img src="docs/img/math.png" width="420" alt="Step-by-step Gauss-Jordan reduction">
+<img src="docs/img/features/math.png" width="420" alt="Step-by-step Gauss-Jordan reduction">
 
 ## Code and pseudocode
 
@@ -237,13 +285,13 @@ Pygments or `--shell-escape`, so it compiles anywhere:
 - `terminal` for shell sessions, `codeoutput` for program output and `\inlinecode{...}` inline.
 - Besides the `listings` languages: JavaScript, TypeScript, Go, Rust, Kotlin, Swift, JSON and YAML.
 
-<img src="docs/img/code.png" width="420" alt="Binary search in Python with numbered callouts">
+<img src="docs/img/features/code.png" width="420" alt="Binary search in Python with numbered callouts">
 
 **Pseudocode** uses the familiar `algpseudocode` syntax (`\If`, `\For`,
 `\While`, `\Function`, `\Return`…), but the keywords come out in the document
 language: "while … do / end while", "mientras … hacer", "pour tout … faire"…
 
-<img src="docs/img/pseudocode.png" width="420" alt="Euclid's algorithm with Spanish keywords">
+<img src="docs/img/features/pseudocode.png" width="420" alt="Euclid's algorithm with Spanish keywords">
 
 Full gallery in [`examples/code/`](examples/code/main.tex).
 
@@ -372,7 +420,7 @@ Every template accepts `language=`: `es`, `en`, `en-gb`, `pt`, `pt-br`, `fr`,
 exam and letter labels). `secondary=en/fr` mixes languages in one document, for
 example for a thesis abstract.
 
-<img src="docs/img/languages.png" alt="The same report in French, Russian and Arabic">
+<img src="docs/img/features/languages.png" alt="The same report in French, Russian and Arabic">
 
 [`examples/languages/`](examples/languages/) has the same report in eight
 languages. For non-Latin scripts, pick a font that covers them

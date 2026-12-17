@@ -4,7 +4,7 @@
 # Usage:
 #   scripts/build.sh                 # every template -> build/
 #   scripts/build.sh report apa     # only the given templates
-#   scripts/build.sh --preview         # also PNG previews in build/vistas/
+#   scripts/build.sh --preview         # also PNG previews in build/previews/
 #
 # Any argument starting with -- is passed through to scripts/compile.py.
 set -uo pipefail
@@ -41,4 +41,4 @@ if [[ ${#failures[@]} -gt 0 ]]; then
   echo "Fallaron: ${failures[*]}" >&2
   exit 1
 fi
-echo "Todas las templates compiladas en $OUT"
+echo "Todas las plantillas compiladas en $OUT"
