@@ -55,8 +55,8 @@ Todo se controla con opciones de `\usepackage[...]{meowtex}` (o `meowtex-cv`,
   universidad), parte de la más cercana y ajusta márgenes, interlineado y
   fuente con `geometry`, `setspace` y `fuente=`; di qué has supuesto.
 
-Fuentes: `fuente=pagella` (por defecto), `termes` (tipo Times), `lmodern`,
-`heros` (sin serifa). Con escrituras no latinas usa una fuente del sistema
+Fuentes: `fuente=termes` (tipo Times, por defecto y preferida), `pagella`,
+`lmodern`, `heros` (sin serifa). Con escrituras no latinas usa una fuente del sistema
 que las cubra, p. ej. `fuente={DejaVu Serif}` o `fuente={Noto Naskh Arabic}`.
 Paletas: `color=azul|gris|verde|burdeos`.
 

@@ -22,11 +22,11 @@
 |---|---|---|
 | `idioma` | `es` `en` `en-gb` `en-us` `pt` `pt-br` `fr` `de` `it` `ca` `gl` `eu` `nl` `pl` `ru` `uk` `el` `ar` `he` o un nombre de babel | `es` |
 | `otros` | idiomas secundarios separados por `/` (`en/fr`) | — |
-| `fuente` | `pagella` `termes` `lmodern` `heros` o una familia del sistema (solo XeLaTeX/LuaLaTeX) | `pagella` |
+| `fuente` | `termes` (tipo Times) `pagella` `lmodern` `heros` o una familia del sistema (solo XeLaTeX/LuaLaTeX) | `termes` |
 | `sans` | texto principal sin serifa | no |
 | `citas` | `apa` `ieee` `vancouver` `chicago` `iso690` `harvard` `numerica` | sin bibliografía |
 | `formato` | `estandar`, `apa` | `estandar` |
-| `color` | `azul` `gris` `verde` `burdeos` | `azul` |
+| `color` | `azul` `oceano` `gris` `verde` `burdeos` | `azul` (`oceano` en los CV) |
 | `compacto` | márgenes de 2 cm | no |
 
 ### `formato=apa`
@@ -98,6 +98,7 @@ El nombre y el puesto de `\cvcabecera` pasan a los metadatos del PDF (autor y t�
 | `\cventrada{Fechas}{Puesto}{Organización}{Lugar}{Descripción}` | Experiencia o formación (admite `itemize`). |
 | `\cvhabilidad{Categoría}{Elementos}` | Fila de competencias. |
 | `\cvnivel{Idioma}{1-5}{Texto}` | Nivel de idioma. |
+| `\cvcompetencias{A, B, C}` | Competencias clave en una línea, en negrita y separadas por «\|». |
 | `\cvanchoetiqueta` | Ancho de la columna izquierda (2,9 cm). |
 
 ## `scripts/revisar_ats.py`

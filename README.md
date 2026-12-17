@@ -162,10 +162,10 @@ estudiante), y la plantilla `articulo-ieee` usa la clase oficial del IEEE.
 
 ## Estilo
 
-- **Tipografía:** TeX Gyre Pagella (por defecto), Termes (tipo Times), Latin
-  Modern o Heros (sin serifa), con matemáticas a juego. Con XeLaTeX o LuaLaTeX
+- **Tipografía:** TeX Gyre Termes, tipo Times (por defecto), Pagella (tipo
+  Palatino), Latin Modern o Heros (sin serifa), con matemáticas a juego. Con XeLaTeX o LuaLaTeX
   puedes usar cualquier fuente del sistema: `fuente={Source Serif 4}`.
-- **Color:** paletas discretas `azul`, `gris`, `verde` y `burdeos`
+- **Color:** paletas discretas `azul`, `oceano` (la de los CV), `gris`, `verde` y `burdeos`
   (`color=gris` para documentos en blanco y negro).
 - **Opciones:** `compacto` (márgenes de 2 cm), `sans` (texto sin serifa).
 

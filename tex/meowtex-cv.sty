@@ -10,7 +10,7 @@
 %   \cvnivel{Language}{level 1-5}{label}
 %
 % Options:
-%   color=azul|gris|verde|burdeos   palette
+%   color=oceano|azul|gris|verde|burdeos   palette (default: oceano)
 %   ats                             layout for applicant tracking systems:
 %                                   one column, no boxes or two-column rows,
 %                                   plain-text separators and clean text
@@ -21,14 +21,12 @@
 
 \RequirePackage{kvoptions}
 \SetupKeyvalOptions{family=mtxcv, prefix=mtxcv@}
-\DeclareStringOption[azul]{color}
+\DeclareStringOption[oceano]{color}
 \DeclareStringOption[a4]{papel}
 \DeclareBoolOption{ats}
 \DeclareDefaultOption{\PassOptionsToPackage{\CurrentOption}{meowtex-idioma}}
 \ProcessKeyvalOptions*
 
-% Sans-serif by default (override with fuente=...)
-\PassOptionsToPackage{fuente=heros}{meowtex-idioma}
 \RequirePackage{meowtex-base}
 \mtxpaleta{\mtxcv@color}
 \RequirePackage{meowtex-idioma}
@@ -54,31 +52,44 @@
   \RequirePackage{microtype}
 \fi
 \RequirePackage{hyperref}
-\hypersetup{colorlinks=true, urlcolor=mtxTexto, linkcolor=mtxTexto, pdfcreator={meowTeX}}
+\hypersetup{colorlinks=true, urlcolor=mtxPrimario, linkcolor=mtxTexto, pdfcreator={meowTeX}}
 
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
 \setlist{nosep, leftmargin=1em, label=\textcolor{mtxGris}{\textbullet}}
 
-\newcommand{\cvsep}{\quad\textcolor{mtxLinea}{|}\quad}
+\newcommand{\cvsep}{\quad|\quad}
 
+% Centred header: name, optional role line, contact line.
 \newcommand{\cvcabecera}[3]{%
-  {\fontsize{24}{28}\selectfont\bfseries\color{mtxPrimario}#1\par}
-  \vspace{0.25em}
-  {\large\color{mtxGris}#2\par}
-  \vspace{0.6em}
-  {\small\color{mtxTexto}#3\par}
-  \vspace{0.4em}
-  {\color{mtxPrimario}\rule{\linewidth}{0.8pt}\par}
-  \vspace{0.4em}
+  \hypersetup{pdfauthor={#1}, pdftitle={#1\if\relax\detokenize{#2}\relax\else\space--\space#2\fi}}%
+  \begin{center}
+    {\fontsize{22}{26}\selectfont\color{mtxPrimario}#1\par}
+    \if\relax\detokenize{#2}\relax\else
+      \vspace{0.15em}{\large\itshape #2\par}
+    \fi
+    \vspace{0.3em}
+    {\small #3\par}
+  \end{center}
+  \vspace{-0.6em}
 }
 
+% Section title in colour with a full-width rule below.
 \newcommand{\cvseccion}[1]{%
-  \par\vspace{0.8em}
-  {\color{mtxPrimario}\normalsize\bfseries\MakeUppercase{#1}\par}
-  \vspace{-0.45em}{\color{mtxLinea}\rule{\linewidth}{0.4pt}\par}
+  \par\vspace{0.55em}
+  {\large\color{mtxPrimario}#1\par}
+  \vspace{0.1em}{\color{mtxPrimario}\rule{\linewidth}{0.5pt}\par}
   \vspace{0.35em}
 }
+
+% Inline list of key competencies: \cvcompetencias{One, Two, Three}
+\newcommand{\cvcompetencias}[1]{%
+  \par\noindent\begingroup\raggedright\bfseries
+  \def\mtxcv@primero{1}%
+  \@for\mtxcv@c:=#1\do{%
+    \if1\mtxcv@primero\def\mtxcv@primero{0}\else\unskip\enspace\textmd{|}\enspace\fi
+    \expandafter\ignorespaces\mtxcv@c\unskip}%
+  \par\endgroup\vspace{0.2em}}
 
 % Two-column row: label on the left, content on the right.
 \newlength{\cvanchoetiqueta}
@@ -118,37 +129,19 @@
 % ATS layout: same commands, single-column output that reads in order.
 % ---------------------------------------------------------------
 \ifmtxcv@ats
-  \renewcommand{\cvsep}{\ | \ }
-  \renewcommand{\cvcabecera}[3]{%
-    \hypersetup{pdfauthor={#1}, pdftitle={#1 -- #2}}%
-    {\fontsize{20}{24}\selectfont\bfseries\color{mtxPrimario}#1\par}
-    \vspace{0.2em}
-    {\large #2\par}
-    \vspace{0.4em}
-    {\small #3\par}
-    \vspace{0.5em}
-  }
-  \renewcommand{\cvseccion}[1]{%
-    \par\vspace{0.7em}
-    {\color{mtxPrimario}\normalsize\bfseries\MakeUppercase{#1}\par}
-    \vspace{-0.45em}{\color{mtxLinea}\rule{\linewidth}{0.4pt}\par}
-    \vspace{0.3em}
-  }
-  % Role and dates on one line, organisation and location on the next.
+  % Role and dates on one line, organisation and location in italics below.
   \renewcommand{\cventrada}[5]{%
     \par\noindent\textbf{#2}\hfill{\small #1}\par
-    \noindent #3\ifx\relax#4\relax\else, #4\fi\par
-    \vspace{2pt}{\small #5\par}
-    \vspace{0.6em}
+    \if\relax\detokenize{#3#4}\relax\else
+      \noindent\textit{#3}\hfill{\small #4}\par
+    \fi
+    \if\relax\detokenize{#5}\relax\else\vspace{2pt}#5\par\fi
+    \vspace{0.55em}
   }
-  \renewcommand{\cvhabilidad}[2]{%
-    \par\noindent{\small\textbf{#1:} #2\par}\vspace{0.2em}}
-  \renewcommand{\cvnivel}[3]{%
-    \par\noindent{\small\textbf{#1:} #3\par}\vspace{0.1em}}
-\else
-  \let\mtxcv@cabecera@orig\cvcabecera
-  \renewcommand{\cvcabecera}[3]{%
-    \hypersetup{pdfauthor={#1}, pdftitle={#1 -- #2}}\mtxcv@cabecera@orig{#1}{#2}{#3}}
+  \renewcommand{\cvhabilidad}[2]{\par\noindent\textbf{#1:} #2\par}
+  \renewcommand{\cvnivel}[3]{\par\noindent\textbf{#1:} #3\par}
+  \setlist[itemize]{leftmargin=1.6em, itemsep=0.25em, topsep=0.3em,
+    label=\textbullet}
 \fi
 
 \endinput
