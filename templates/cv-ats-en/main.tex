@@ -1,0 +1,47 @@
+% =============================================================
+%  meowTeX · ATS-FRIENDLY RÉSUMÉ template, US English (hybrid)
+%  Build:    scripts/compilar.py templates/cv-ats-en/main.tex
+%  Check:    scripts/revisar_ats.py templates/cv-ats-en/main.pdf
+%
+%  Best for: applications in the US and Canada (letter paper, no photo,
+%  no date of birth). A skills summary goes first, then experience.
+% =============================================================
+\documentclass[10pt]{article}
+\usepackage[idioma=en-us, ats, papel=carta, color=gris, fuente=heros]{meowtex-cv}
+
+\begin{document}
+
+\cvcabecera{Alex Morgan}{Data Analyst}{%
+  alex.morgan@example.com\cvsep (555) 010-0000\cvsep Austin, TX\cvsep
+  linkedin.com/in/username}
+
+\cvseccion{Summary}
+Data analyst with four years of experience turning operational data into
+decisions. Skilled in SQL, Python and Tableau, with a track record of
+building dashboards that cut reporting time and improved forecast accuracy.
+
+\cvseccion{Skills}
+\cvhabilidad{Analysis}{SQL, Python (pandas, scikit-learn), A/B testing, forecasting}
+\cvhabilidad{Visualization}{Tableau, Power BI, Looker}
+\cvhabilidad{Data}{PostgreSQL, BigQuery, dbt, Airflow}
+
+\cvseccion{Experience}
+\cventrada{06/2022 -- Present}{Data Analyst}{Example Retail Inc.}{Austin, TX}{%
+  \begin{itemize}
+    \item Built a demand forecasting model that improved accuracy by 18\%.
+    \item Automated weekly sales reports in dbt and Tableau, saving 10 hours per week.
+    \item Partnered with marketing on A/B tests for 12 campaigns.
+  \end{itemize}}
+\cventrada{07/2020 -- 05/2022}{Junior Data Analyst}{Example Logistics LLC}{Dallas, TX}{%
+  \begin{itemize}
+    \item Cleaned and modeled shipment data for 3 regional warehouses.
+    \item Created KPI dashboards used by operations managers every day.
+  \end{itemize}}
+
+\cvseccion{Education}
+\cventrada{2016 -- 2020}{B.S. in Statistics}{University of Example}{Austin, TX}{}
+
+\cvseccion{Certifications}
+\cvhabilidad{2023}{Google Data Analytics Professional Certificate}
+
+\end{document}

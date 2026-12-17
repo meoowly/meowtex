@@ -8,12 +8,22 @@
 %   \cventrada{Dates}{Role}{Organisation}{Location}{Description}
 %   \cvhabilidad{Category}{items}
 %   \cvnivel{Language}{level 1-5}{label}
+%
+% Options:
+%   color=azul|gris|verde|burdeos   palette
+%   ats                             layout for applicant tracking systems:
+%                                   one column, no boxes or two-column rows,
+%                                   plain-text separators and clean text
+%                                   extraction (see scripts/revisar_ats.py)
+%   papel=a4|carta                  paper size (carta = US letter)
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{meowtex-cv}[2026/12/17 v0.2 meowTeX: CV components]
 
 \RequirePackage{kvoptions}
 \SetupKeyvalOptions{family=mtxcv, prefix=mtxcv@}
 \DeclareStringOption[azul]{color}
+\DeclareStringOption[a4]{papel}
+\DeclareBoolOption{ats}
 \DeclareDefaultOption{\PassOptionsToPackage{\CurrentOption}{meowtex-idioma}}
 \ProcessKeyvalOptions*
 
@@ -22,9 +32,27 @@
 \RequirePackage{meowtex-base}
 \mtxpaleta{\mtxcv@color}
 \RequirePackage{meowtex-idioma}
-\RequirePackage[a4paper,top=1.6cm,bottom=1.6cm,left=1.9cm,right=1.9cm]{geometry}
+% Make the PDF text map back to Unicode (ligatures, accents) so that
+% applicant tracking systems and copy-paste read it correctly.
+\ifPDFTeX
+  \input{glyphtounicode}\pdfgentounicode=1
+\fi
+\def\mtxcv@carta{carta}
+\ifx\mtxcv@papel\mtxcv@carta
+  \RequirePackage[letterpaper,top=1.5cm,bottom=1.5cm,left=1.9cm,right=1.9cm]{geometry}
+\else
+  \RequirePackage[a4paper,top=1.6cm,bottom=1.6cm,left=1.9cm,right=1.9cm]{geometry}
+\fi
 \RequirePackage{enumitem}
-\RequirePackage{microtype}
+\ifmtxcv@ats
+  % No ligatures (fi, fl...) and no hyphenation: some parsers split words.
+  \RequirePackage[protrusion=true, expansion=false]{microtype}
+  \ifPDFTeX\DisableLigatures[f]{encoding=*}\fi
+  \hyphenpenalty=10000 \exhyphenpenalty=10000
+  \RequirePackage[raggedrightboxes]{ragged2e}
+\else
+  \RequirePackage{microtype}
+\fi
 \RequirePackage{hyperref}
 \hypersetup{colorlinks=true, urlcolor=mtxTexto, linkcolor=mtxTexto, pdfcreator={meowTeX}}
 
@@ -85,4 +113,42 @@
 }
 
 \RequirePackage{pgffor}
+
+% ---------------------------------------------------------------
+% ATS layout: same commands, single-column output that reads in order.
+% ---------------------------------------------------------------
+\ifmtxcv@ats
+  \renewcommand{\cvsep}{\ | \ }
+  \renewcommand{\cvcabecera}[3]{%
+    \hypersetup{pdfauthor={#1}, pdftitle={#1 -- #2}}%
+    {\fontsize{20}{24}\selectfont\bfseries\color{mtxPrimario}#1\par}
+    \vspace{0.2em}
+    {\large #2\par}
+    \vspace{0.4em}
+    {\small #3\par}
+    \vspace{0.5em}
+  }
+  \renewcommand{\cvseccion}[1]{%
+    \par\vspace{0.7em}
+    {\color{mtxPrimario}\normalsize\bfseries\MakeUppercase{#1}\par}
+    \vspace{-0.45em}{\color{mtxLinea}\rule{\linewidth}{0.4pt}\par}
+    \vspace{0.3em}
+  }
+  % Role and dates on one line, organisation and location on the next.
+  \renewcommand{\cventrada}[5]{%
+    \par\noindent\textbf{#2}\hfill{\small #1}\par
+    \noindent #3\ifx\relax#4\relax\else, #4\fi\par
+    \vspace{2pt}{\small #5\par}
+    \vspace{0.6em}
+  }
+  \renewcommand{\cvhabilidad}[2]{%
+    \par\noindent{\small\textbf{#1:} #2\par}\vspace{0.2em}}
+  \renewcommand{\cvnivel}[3]{%
+    \par\noindent{\small\textbf{#1:} #3\par}\vspace{0.1em}}
+\else
+  \let\mtxcv@cabecera@orig\cvcabecera
+  \renewcommand{\cvcabecera}[3]{%
+    \hypersetup{pdfauthor={#1}, pdftitle={#1 -- #2}}\mtxcv@cabecera@orig{#1}{#2}{#3}}
+\fi
+
 \endinput

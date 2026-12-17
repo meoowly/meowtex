@@ -26,6 +26,9 @@ de citación (APA, IEEE, Vancouver, Chicago, ISO 690…) listas para usar y una
 | [`apa`](templates/apa/main.tex) | Trabajo académico con **formato y citas APA 7** (portada de estudiante, doble espacio, encabezados APA). | `article` + `meowtex` |
 | [`articulo-ieee`](templates/articulo-ieee/main.tex) | Artículo de congreso con la **clase oficial IEEEtran** y bibliografía IEEE. | `IEEEtran` |
 | [`cv`](templates/cv/main.tex) | Currículum de una página, limpio y fácil de leer. | `article` + `meowtex-cv` |
+| [`cv-ats`](templates/cv-ats/main.tex) | CV **apto para ATS**, cronológico inverso, para perfiles con experiencia. | `meowtex-cv` con `ats` |
+| [`cv-ats-junior`](templates/cv-ats-junior/main.tex) | CV apto para ATS para recién titulados: formación y proyectos primero. | `meowtex-cv` con `ats` |
+| [`cv-ats-en`](templates/cv-ats-en/main.tex) | *Résumé* en inglés de EE. UU., carta, híbrido (competencias primero). | `meowtex-cv` con `ats` |
 | [`presentacion`](templates/presentacion/main.tex) | Diapositivas 16:9 con un tema Beamer sobrio. | `beamer` + tema `meowtex` |
 
 <table>
@@ -87,6 +90,35 @@ Error en main.tex, línea 4:
   Hay un símbolo matemático fuera de modo matemático.
   Cómo arreglarlo: Rodea la expresión con $...$, o escapa el carácter si es texto: \_ \^{} \&.
 ```
+
+## CV aptos para ATS
+
+Muchas empresas filtran los CV con un ATS (*applicant tracking system*) que
+lee el texto del PDF. La opción `ats` de `meowtex-cv` genera un diseño que
+estos sistemas leen bien: una sola columna, nombres de sección estándar, sin
+tablas ni iconos, separadores de texto, sin ligaduras ni guiones y con el
+texto mapeado a Unicode. Los mismos comandos (`\cventrada`, `\cvhabilidad`…)
+sirven para el diseño normal y para el ATS.
+
+`scripts/revisar_ats.py` comprueba el PDF como lo haría un ATS y da una
+puntuación: texto extraíble, fuentes, caracteres raros, contacto, secciones
+estándar, posibles columnas, imágenes, páginas y fechas. Con `--oferta` compara
+el CV con el texto de una oferta y lista las palabras clave que faltan.
+
+```bash
+python3 scripts/revisar_ats.py mi-cv.pdf --oferta oferta.txt
+```
+
+```
+Revisión ATS de mi-cv.pdf
+  ✓ Todas las fuentes están incrustadas y tienen mapa Unicode.
+  ✓ Sección «Experiencia Profesional» encontrada.
+  ! Palabras clave de la oferta: 11 de 14 aparecen en el CV.
+  ! Faltan: terraform, ci/cd, kafka
+Puntuación: 100/100
+```
+
+<img src="docs/img/cv-ats.png" width="260" alt="CV apto para ATS">
 
 ## Idiomas
 
@@ -177,11 +209,12 @@ meowtex/
 ├── scripts/
 │   ├── compilar.py          motor de compilación
 │   ├── nuevo.sh             crea un documento desde una plantilla
+│   ├── revisar_ats.py       revisa si un CV en PDF es legible para un ATS
 │   ├── build.sh             compila todas las plantillas en build/
 │   └── probar.sh            batería de pruebas (la usa la CI)
 ├── tex/                     paquetes: meowtex, meowtex-idioma, meowtex-citas,
 │                            meowtex-cv, meowtex-base y el tema Beamer
-├── templates/               informe, tesis, apa, articulo-ieee, cv, presentacion
+├── templates/               informe, tesis, apa, articulo-ieee, cv, cv-ats*, presentacion
 ├── ejemplos/idiomas/        el mismo documento en ocho idiomas
 ├── pruebas/errores/         documentos rotos a propósito para probar el diagnóstico
 └── docs/                    referencia y capturas

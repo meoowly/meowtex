@@ -37,6 +37,13 @@ for caso in "${casos[@]}"; do
   if [[ "$salida" == *"\"ok\": false"* && "$salida" == *"$esperado"* ]]; then ok "$n"; else mal "$n"; echo "$salida" | head -30; fi
 done
 
+echo "== Revisión ATS"
+for n in cv-ats cv-ats-junior cv-ats-en; do
+  if "$PY" "$ROOT/scripts/revisar_ats.py" "$OUT/$n.pdf" --minimo 90 >/dev/null; then ok "$n >= 90"; else mal "$n >= 90"; fi
+done
+# A report is not a CV: the checker must flag it.
+if "$PY" "$ROOT/scripts/revisar_ats.py" "$OUT/informe.pdf" --minimo 70 >/dev/null; then mal "informe < 70"; else ok "informe < 70"; fi
+
 echo "== Detección automática de motor"
 salida="$("$PY" "$C" "$ROOT/pruebas/errores/unicode-cjk.tex" --json 2>/dev/null)"
 if [[ "$salida" == *"\"motor\": \"xelatex\""* ]]; then ok "CJK -> xelatex"; else mal "CJK -> xelatex"; fi

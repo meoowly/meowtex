@@ -80,8 +80,16 @@ Paquetes ya cargados: `amsmath` (+ `amssymb` o `unicode-math`), `graphicx`,
 ## `meowtex-cv`
 
 ```latex
-\usepackage[idioma=es, color=azul, fuente=heros]{meowtex-cv}
+\usepackage[idioma=es, color=azul, fuente=heros, ats, papel=carta]{meowtex-cv}
 ```
+
+| Opción | Efecto |
+|---|---|
+| `ats` | Diseño para sistemas ATS: una columna, sin filas de dos columnas ni cuadros de nivel, separadores de texto, sin ligaduras ni guiones. |
+| `papel` | `a4` (por defecto) o `carta`. |
+| `color`, `idioma`, `fuente`… | Como en `meowtex`. |
+
+El nombre y el puesto de `\cvcabecera` pasan a los metadatos del PDF (autor y título).
 
 | Comando | Descripción |
 |---|---|
@@ -91,6 +99,19 @@ Paquetes ya cargados: `amsmath` (+ `amssymb` o `unicode-math`), `graphicx`,
 | `\cvhabilidad{Categoría}{Elementos}` | Fila de competencias. |
 | `\cvnivel{Idioma}{1-5}{Texto}` | Nivel de idioma. |
 | `\cvanchoetiqueta` | Ancho de la columna izquierda (2,9 cm). |
+
+## `scripts/revisar_ats.py`
+
+```
+revisar_ats.py CV.pdf [--oferta OFERTA.txt] [--mensajes es|en|pt] [--json] [--minimo N]
+```
+
+Comprueba: texto extraíble, fuentes incrustadas con mapa Unicode, ligaduras o
+glifos ilegibles, correo y teléfono, secciones estándar (experiencia,
+formación, competencias en varios idiomas), títulos que comparten línea
+(indicio de columnas), imágenes, número de páginas y fechas. Con `--oferta`,
+compara las palabras clave más frecuentes de la oferta con el CV. `--minimo`
+hace que salga con código 1 si la puntuación es menor.
 
 ## Tema Beamer
 

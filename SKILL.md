@@ -22,7 +22,10 @@ persona (o en el que te escriba, si no dice nada).
 
 | Petición | Plantilla |
 |---|---|
-| CV, currículum, resume | `cv` |
+| CV para enviar a empresas o portales de empleo (por defecto) | `cv-ats` |
+| CV de estudiante o recién titulado | `cv-ats-junior` |
+| *résumé* para EE. UU. o Canadá, o en inglés | `cv-ats-en` |
+| CV para entregar en mano o con diseño más visual | `cv` |
 | informe, reporte, memoria, documentación, apuntes | `informe` |
 | tesis, TFG, TFM, trabajo largo con capítulos | `tesis` |
 | trabajo, ensayo o artículo «con normas APA» | `apa` |
@@ -85,6 +88,19 @@ python3 <skill>/scripts/compilar.py <carpeta-de-trabajo>/main.tex --vista --json
   y caracteres que la fuente no tiene. Corrígelos antes de entregar.
 - Mira las imágenes de `vistas` (en `<carpeta>/vistas/`): portada, márgenes,
   tablas, que el CV quepa en las páginas previstas y que no quede texto de ejemplo.
+
+Para CV con la opción `ats`, revisa además:
+
+```bash
+python3 <skill>/scripts/revisar_ats.py <carpeta>/main.pdf --json [--oferta oferta.txt]
+```
+
+Corrige todo lo marcado como `error` o `aviso` (salvo que la persona no quiera
+dar un dato, como el teléfono). Si hay oferta, incorpora las palabras clave
+que falten **solo si son ciertas para esa persona**; nunca añadas
+experiencia o herramientas que no tenga. En un CV ATS: secciones con nombres
+estándar, fechas en cada entrada (MM/AAAA), sin foto ni iconos, y logros con
+cifras.
 
 ## 5. Entregar
 
