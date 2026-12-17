@@ -14,7 +14,7 @@
 %   ats                             layout for applicant tracking systems:
 %                                   one column, no boxes or two-column rows,
 %                                   plain-text separators and clean text
-%                                   extraction (see scripts/revisar_ats.py)
+%                                   extraction (see scripts/check_ats.py)
 %   papel=a4|carta                  paper size (carta = US letter)
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{meowtex-cv}[2026/12/17 v0.2 meowTeX: CV components]
@@ -24,12 +24,12 @@
 \DeclareStringOption[oceano]{color}
 \DeclareStringOption[a4]{papel}
 \DeclareBoolOption{ats}
-\DeclareDefaultOption{\PassOptionsToPackage{\CurrentOption}{meowtex-idioma}}
+\DeclareDefaultOption{\PassOptionsToPackage{\CurrentOption}{meowtex-language}}
 \ProcessKeyvalOptions*
 
 \RequirePackage{meowtex-base}
 \mtxpaleta{\mtxcv@color}
-\RequirePackage{meowtex-idioma}
+\RequirePackage{meowtex-language}
 % Make the PDF text map back to Unicode (ligatures, accents) so that
 % applicant tracking systems and copy-paste read it correctly.
 \ifPDFTeX

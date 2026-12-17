@@ -3,10 +3,10 @@
 #
 # Usage:
 #   scripts/build.sh                 # every template -> build/
-#   scripts/build.sh informe apa     # only the given templates
+#   scripts/build.sh report apa     # only the given templates
 #   scripts/build.sh --vista         # also PNG previews in build/vistas/
 #
-# Any argument starting with -- is passed through to scripts/compilar.py.
+# Any argument starting with -- is passed through to scripts/compile.py.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -27,12 +27,12 @@ for p in "${plantillas[@]}"; do
   if [[ ! -f "$tex" ]]; then
     echo "meowTeX: no existe la plantilla '$p'" >&2; fallos+=("$p"); continue
   fi
-  "$PY" "$ROOT/scripts/compilar.py" "$tex" --salida "$OUT" --nombre "$p" "${opciones[@]}" \
+  "$PY" "$ROOT/scripts/compile.py" "$tex" --salida "$OUT" --nombre "$p" "${opciones[@]}" \
     || fallos+=("$p")
   # Exams: also build the answer key
-  if grep -q "meowtex-examen" "$tex"; then
-    "$PY" "$ROOT/scripts/compilar.py" "$tex" --salida "$OUT" --nombre "$p-soluciones" \
-      --definir soluciones "${opciones[@]}" || fallos+=("$p-soluciones")
+  if grep -q "meowtex-exam" "$tex"; then
+    "$PY" "$ROOT/scripts/compile.py" "$tex" --salida "$OUT" --nombre "$p-solutions" \
+      --definir soluciones "${opciones[@]}" || fallos+=("$p-solutions")
   fi
   echo
 done

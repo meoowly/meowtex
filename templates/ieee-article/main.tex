@@ -1,0 +1,83 @@
+% =============================================================
+%  meowTeX · IEEE CONFERENCE PAPER template
+%  Build:     scripts/compile.py templates/ieee-article/main.tex
+%
+%  Uses the official IEEEtran class and the IEEEtran BibTeX style, which
+%  is what most IEEE conferences require.
+%  To write in English, change idioma=es to idioma=en.
+% =============================================================
+\documentclass[conference]{IEEEtran}
+\usepackage[idioma=es, fuente=termes]{meowtex-language}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+\title{Detección temprana de fallos en redes de sensores mediante modelos ligeros}
+
+\author{\IEEEauthorblockN{Nombre Apellido}
+\IEEEauthorblockA{Departamento de Ingeniería\\
+Universidad de Ejemplo\\
+Ciudad, País\\
+nombre.apellido@ejemplo.edu}
+\and
+\IEEEauthorblockN{Segundo Autor}
+\IEEEauthorblockA{Centro de Investigación\\
+Instituto de Ejemplo\\
+Ciudad, País\\
+segundo.autor@ejemplo.org}}
+
+\maketitle
+
+\begin{abstract}
+Este artículo presenta un método ligero para detectar fallos en redes de
+sensores inalámbricos. El método reduce el consumo de energía un 22\,\% frente
+a las técnicas de referencia manteniendo una precisión comparable.
+\end{abstract}
+
+\begin{IEEEkeywords}
+redes de sensores, detección de fallos, aprendizaje automático
+\end{IEEEkeywords}
+
+\section{Introducción}
+Las redes de sensores inalámbricos se usan en monitorización ambiental e
+industrial \cite{akyildiz2002}. La detección temprana de fallos es esencial
+para garantizar la calidad de los datos \cite{ni2009}.
+
+\section{Método propuesto}
+Sea $x_t$ la lectura de un sensor en el instante $t$. Se define el residuo
+\begin{equation}
+  r_t = x_t - \hat{x}_t,
+  \label{eq:residuo}
+\end{equation}
+donde $\hat{x}_t$ es la predicción del modelo. Se declara un fallo cuando
+$|r_t| > k\sigma$.
+
+\section{Resultados}
+La Tabla~\ref{tab:res} compara el método con dos alternativas.
+
+\begin{table}[htbp]
+\caption{Comparación de métodos}
+\label{tab:res}
+\centering
+\begin{tabular}{lcc}
+\toprule
+Método & Precisión (\%) & Energía (mJ) \\
+\midrule
+Referencia A & 94,1 & 12,8 \\
+Referencia B & 95,3 & 15,2 \\
+Propuesto    & 95,0 & 10,0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusiones}
+El método propuesto ofrece un buen equilibrio entre precisión y consumo.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

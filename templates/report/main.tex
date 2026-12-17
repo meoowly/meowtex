@@ -1,0 +1,112 @@
+% =============================================================
+%  meowTeX · REPORT template
+%  Build:     scripts/compile.py templates/report/main.tex
+%
+%  Language:  change idioma=es to en, pt, fr, de, it, ca...
+%  Palette:   color=azul | gris | verde | burdeos
+%  Font:      fuente=lmodern (Latin Modern) | termes (Times) | pagella | heros
+% =============================================================
+\documentclass[11pt]{article}
+\usepackage[idioma=es, color=azul, fuente=lmodern]{meowtex}
+
+\title{Evaluación del servicio de atención al cliente}
+\subtitulo{Informe técnico del tercer trimestre}
+\author{Nombre Apellido}
+\institucion{Departamento de Calidad}
+\datosportada{Versión 1.0 · Uso interno}
+\date{\today}
+
+\begin{document}
+
+\mtxportada
+
+\tableofcontents
+\newpage
+
+\section{Resumen ejecutivo}
+
+Este informe evalúa el desempeño del servicio de atención al cliente durante
+el tercer trimestre. El tiempo medio de respuesta se redujo un
+\SI{18.5}{\percent} respecto al trimestre anterior y la satisfacción media
+alcanzó \num{4.3} sobre 5.
+
+\begin{nota}
+  Los datos corresponden a las consultas cerradas entre el 1 de julio y el
+  30 de septiembre.
+\end{nota}
+
+\section{Metodología}
+
+Se analizaron \num{12480} consultas registradas en el sistema de gestión.
+La tendencia semanal se estimó mediante regresión lineal:
+\begin{equation}
+  \hat{y} = \beta_0 + \beta_1 x, \qquad
+  \beta_1 = \frac{\sum_i (x_i-\bar{x})(y_i-\bar{y})}{\sum_i (x_i-\bar{x})^2}.
+\end{equation}
+
+\subsection{Fuentes de información}
+
+\begin{itemize}
+  \item Registros del sistema de gestión de consultas.
+  \item Encuesta de satisfacción posterior al cierre (\num{3215} respuestas).
+  \item Entrevistas con responsables de equipo.
+\end{itemize}
+
+\section{Resultados}
+
+La Tabla~\ref{tab:indicadores} resume los indicadores principales.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Indicadores mensuales del servicio.}
+  \label{tab:indicadores}
+  \begin{tabular}{l S[table-format=4.0] S[table-format=2.1] S[table-format=1.1]}
+    \toprule
+    {Mes} & {Consultas} & {Respuesta (h)} & {Satisfacción} \\
+    \midrule
+    Julio      & 4320 & 14.2 & 4.1 \\
+    Agosto     & 3890 & 12.6 & 4.3 \\
+    Septiembre & 4270 & 11.1 & 4.4 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+La Figura~\ref{fig:tendencia} muestra la evolución semanal del tiempo de respuesta.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[x=0.85cm, y=0.45cm]
+    \draw[mtxLinea] (0,9) -- (13,9);
+    \foreach \y in {10,12,14,16} {
+      \draw[mtxLinea!60] (0,\y) -- (13,\y);
+      \node[left, font=\scriptsize, text=mtxGris] at (0,\y) {\y};
+    }
+    \foreach \x in {1,...,12} {
+      \node[below, font=\scriptsize, text=mtxGris] at (\x,9) {\x};
+    }
+    \draw[mtxPrimario, thick] plot coordinates {(1,15.1) (2,14.6) (3,14.4) (4,15.3)
+      (5,13.2) (6,12.9) (7,12.4) (8,12.1) (9,11.8) (10,11.3) (11,10.9) (12,10.6)};
+    \foreach \x/\y in {1/15.1,2/14.6,3/14.4,4/15.3,5/13.2,6/12.9,7/12.4,
+                       8/12.1,9/11.8,10/11.3,11/10.9,12/10.6}
+      \fill[mtxPrimario] (\x,\y) circle (1.6pt);
+    \node[font=\scriptsize, text=mtxGris] at (6.5,7.8) {Semana};
+    \node[font=\scriptsize, text=mtxGris, rotate=90] at (-1.1,13) {Horas};
+  \end{tikzpicture}
+  \caption{Tiempo medio de respuesta por semana.}
+  \label{fig:tendencia}
+\end{figure}
+
+\begin{aviso}
+  El repunte de la semana 4 coincide con una incidencia técnica en la
+  plataforma y no refleja un cambio de tendencia.
+\end{aviso}
+
+\section{Conclusiones y recomendaciones}
+
+\begin{enumerate}
+  \item Mantener el refuerzo de personal en horario de tarde.
+  \item Ampliar la base de conocimiento con las diez consultas más frecuentes.
+  \item Repetir esta evaluación al cierre del cuarto trimestre.
+\end{enumerate}
+
+\end{document}

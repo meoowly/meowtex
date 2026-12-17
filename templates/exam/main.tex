@@ -1,0 +1,89 @@
+% =============================================================
+%  meowTeX · EXAM template (exam class) with answer key
+%  Student version:  scripts/compile.py templates/exam/main.tex
+%  Answer key:       scripts/compile.py templates/exam/main.tex \
+%                      --definir soluciones --nombre main-solutions
+%  (or add the `soluciones` option below)
+%
+%  Language: idioma=es | en | en-gb | pt | fr | de | it | ca | gl
+%  Question types: \question[points], parts, choices/checkboxes with
+%  (\bonusquestion also works; its points are not added to the total)
+%  \CorrectChoice, \fillin[answer], solution / solutionorlines.
+% =============================================================
+\documentclass[11pt,a4paper]{exam}
+\usepackage[idioma=es]{meowtex-exam}
+\usepackage{meowtex-code}
+
+\institucion{Universidad de Ejemplo · Facultad de Ciencias}
+\asignatura{Álgebra lineal y programación}
+\title{Examen parcial}
+\date{15 de marzo de 2026}
+\duracion{90 minutos}
+
+\begin{document}
+
+\cabeceraexamen
+\camposalumno
+
+\begin{instrucciones}
+  \item Responde en el espacio reservado; no se corregirá lo escrito fuera de él.
+  \item No se permite calculadora. Justifica todas las respuestas.
+  \item En las preguntas de opción múltiple solo hay una respuesta correcta.
+\end{instrucciones}
+
+\tablanotas
+
+\begin{questions}
+
+\question[2] ¿Cuál es el determinante de
+$A = \begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}$?
+\begin{choices}
+  \choice $-2$
+  \CorrectChoice $2$
+  \choice $10$
+  \choice $0$
+\end{choices}
+
+\question[2] Marca las afirmaciones verdaderas.
+\begin{checkboxes}
+  \CorrectChoice Si $\det A \neq 0$, $A$ es invertible.
+  \choice Toda matriz cuadrada es diagonalizable.
+  \CorrectChoice $\det(AB) = \det A \cdot \det B$.
+\end{checkboxes}
+
+\question[1] La traza de la matriz identidad de orden $n$ vale \fillin[$n$][3cm].
+
+\question Sea $f(x) = x^3 - 3x$.
+\begin{parts}
+  \part[1] Calcula $f'(x)$.
+  \begin{solutionorlines}[1.5cm]
+    $f'(x) = 3x^2 - 3$.
+  \end{solutionorlines}
+  \part[2] Determina los extremos relativos de $f$.
+  \begin{solutionorlines}[3cm]
+    $f'(x) = 0 \iff x = \pm 1$. Como $f''(x) = 6x$, en $x = -1$ hay un
+    máximo ($f(-1) = 2$) y en $x = 1$ un mínimo ($f(1) = -2$).
+  \end{solutionorlines}
+\end{parts}
+
+\question[1] ¿Qué imprime el siguiente programa? Justifica la respuesta.
+\begin{codigo}[sinnumeros]{python}
+x = [1, 2, 3]
+y = x
+y.append(4)
+print(len(x))
+\end{codigo}
+\begin{solutionorlines}[2cm]
+  Imprime \texttt{4}: \texttt{y} y \texttt{x} apuntan a la misma lista, así
+  que \texttt{append} modifica ambas.
+\end{solutionorlines}
+
+\question[1] Demuestra que si $A^2 = A$ y $A$ es invertible, entonces
+$A = I$.
+\begin{solution}[3cm]
+  Multiplicando $A^2 = A$ por $A^{-1}$ a la izquierda: $A = I$.
+\end{solution}
+
+\end{questions}
+
+\end{document}

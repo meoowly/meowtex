@@ -1,4 +1,4 @@
-name: Compilar y probar
+name: Build and test
 
 on:
   push:
@@ -12,12 +12,12 @@ concurrency:
 
 jobs:
   pdf:
-    name: Plantillas, idiomas y diagnóstico
+    name: Templates, languages and diagnostics
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
-      - name: Instalar TeX Live, fuentes y herramientas
+      - name: Install TeX Live, fonts and tools
         run: |
           sudo apt-get update -qq
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
@@ -30,15 +30,16 @@ jobs:
             lmodern tex-gyre fonts-texgyre fonts-texgyre-math fonts-dejavu \
             poppler-utils
 
-      - name: Ejecutar la batería de pruebas
-        run: scripts/probar.sh
+      - name: Run the test suite
+        run: scripts/test.sh
 
-      - name: Subir los PDF
+      - name: Upload the PDFs
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: meowtex-pdf
           path: |
             build/*.pdf
-            build/idiomas/*.pdf
+            build/languages/*.pdf
+            build/examples/*.pdf
           if-no-files-found: warn

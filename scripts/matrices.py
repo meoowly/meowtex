@@ -3,7 +3,7 @@
 
 Writing elimination steps by hand (or by a language model) is where
 arithmetic mistakes creep in. This script does the arithmetic exactly and
-prints the LaTeX, ready to paste into a document that loads meowtex-mate.
+prints the LaTeX, ready to paste into a document that loads meowtex-math.
 
 Operations:
   gauss         row echelon form (pivots are not scaled)

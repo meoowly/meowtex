@@ -1,12 +1,12 @@
--- meowtex-pandoc.lua — Pandoc Lua filter used by scripts/convertir.py.
+-- meowtex-pandoc.lua — Pandoc Lua filter used by scripts/convert.py.
 -- Maps Markdown and Word constructs to meowTeX environments:
 --   fenced code blocks       -> codigo / terminal / salida / codigotexto
 --   GitHub alerts ([!NOTE])  -> nota / idea / aviso boxes
 --   ::: nota / aviso / idea  -> the same boxes (fenced divs)
---   ::: teorema, definicion, ejemplo, ... -> meowtex-mate environments
+--   ::: teorema, definicion, ejemplo, ... -> meowtex-math environments
 --   ```mermaid               -> left as plain code with a warning comment
 
--- Fenced-code language names -> listings / meowtex-codigo language names.
+-- Fenced-code language names -> listings / meowtex-code language names.
 local LENGUAJES = {
   python = "Python", py = "Python", python3 = "Python",
   javascript = "JavaScript", js = "JavaScript", jsx = "JavaScript", node = "JavaScript",
@@ -46,7 +46,7 @@ function CodeBlock(el)
     return raw("\\begin{salida}\n" .. code .. "\n\\end{salida}")
   elseif lang == "mermaid" then
     return {
-      raw("% meowTeX: mermaid diagram kept as text; redraw it with meowtex-diagramas."),
+      raw("% meowTeX: mermaid diagram kept as text; redraw it with meowtex-diagrams."),
       raw("\\begin{codigotexto}\n" .. code .. "\n\\end{codigotexto}") }
   else
     return raw("\\begin{codigotexto}\n" .. code .. "\n\\end{codigotexto}")
@@ -94,7 +94,7 @@ function Div(el)
 end
 
 -- Images without an explicit size: natural size, shrunk to the line width
--- when wider (\mtxajustar is defined in the preamble convertir.py writes).
+-- when wider (\mtxajustar is defined in the preamble convert.py writes).
 function Image(el)
   if el.attributes["width"] or el.attributes["height"] then return nil end
   return pandoc.RawInline("latex", "\\mtxajustar{\\includegraphics{" .. el.src .. "}}")

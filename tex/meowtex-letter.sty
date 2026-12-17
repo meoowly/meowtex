@@ -1,0 +1,152 @@
+% meowtex-letter.sty — formal letters on the article class: discreet
+% letterhead, place and date in the document language, subject line,
+% signature block, enclosures and copies.
+%
+% Usage:
+%   \documentclass[11pt]{article}
+%   \usepackage[idioma=es]{meowtex-letter}
+%   \remitente{Name or organisation}{Street 1 \\ 28001 Madrid}
+%   \contacto{+34 600 000 000 | name@example.com}
+%   \destinatario{Ms X \\ Company \\ Address}
+%   \lugar{Madrid}            % date is \today unless \fecha{...} is given
+%   \asunto{...}  \referencia{...}
+%   \firma{Name}{Position}  \despedida{Atentamente,}
+%   \anexos{CV; certificate}  \copia{Someone}
+%   \begin{document}\begin{carta}{Estimada Sra. X:} ... \end{carta}\end{document}
+%
+% Options: idioma, otros, fuente (meowtex-language); color=azul|...;
+%          papel=a4|carta; sinmembrete (plain paper, e.g. printed letterhead)
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{meowtex-letter}[2026/12/17 v0.5 meowTeX: formal letters]
+
+\RequirePackage{kvoptions}
+\SetupKeyvalOptions{family=mtxl, prefix=mtxl@}
+\DeclareStringOption[azul]{color}
+\DeclareStringOption[a4]{papel}
+\DeclareBoolOption{sinmembrete}
+\DeclareDefaultOption{\PassOptionsToPackage{\CurrentOption}{meowtex-language}}
+\ProcessKeyvalOptions*
+
+\RequirePackage{meowtex-language}
+\RequirePackage{meowtex-base}
+\mtxpaleta{\mtxl@color}
+\def\mtx@tmp{carta}
+\ifx\mtxl@papel\mtx@tmp
+  \RequirePackage[letterpaper, top=2.2cm, bottom=2.5cm, left=2.5cm, right=2.5cm]{geometry}
+\else
+  \RequirePackage[a4paper, top=2.2cm, bottom=2.5cm, left=2.5cm, right=2.5cm]{geometry}
+\fi
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.7\baselineskip}
+
+% ---------------------------------------------------------------
+% Strings: {lang}{subject}{reference}{enclosures}{copy}{page}{of}
+% ---------------------------------------------------------------
+\def\mtx@lstr#1#2#3#4#5#6#7{%
+  \@namedef{mtx@l@#1@asunto}{#2}\@namedef{mtx@l@#1@ref}{#3}%
+  \@namedef{mtx@l@#1@anexos}{#4}\@namedef{mtx@l@#1@copia}{#5}%
+  \@namedef{mtx@l@#1@pagina}{#6}\@namedef{mtx@l@#1@de}{#7}}
+\mtx@lstr{spanish}{Asunto}{Ref.}{Anexos}{c.\,c.}{P\'agina}{de}
+\mtx@lstr{english}{Subject}{Ref.}{Enclosures}{cc}{Page}{of}
+\mtx@lstr{american}{Subject}{Ref.}{Enclosures}{cc}{Page}{of}
+\mtx@lstr{british}{Subject}{Our ref.}{Enclosures}{cc}{Page}{of}
+\mtx@lstr{portuguese}{Assunto}{Ref.\textsuperscript{a}}{Anexos}{c/c}{P\'agina}{de}
+\mtx@lstr{brazilian}{Assunto}{Ref.}{Anexos}{c/c}{P\'agina}{de}
+\mtx@lstr{french}{Objet}{R\'ef.}{Pi\`eces jointes}{Copie}{Page}{sur}
+\mtx@lstr{ngerman}{Betreff}{Unser Zeichen}{Anlagen}{Kopie}{Seite}{von}
+\mtx@lstr{italian}{Oggetto}{Rif.}{Allegati}{c.\,c.}{Pagina}{di}
+\mtx@lstr{catalan}{Assumpte}{Ref.}{Annexos}{c.\,c.}{P\`agina}{de}
+\mtx@lstr{galician}{Asunto}{Ref.}{Anexos}{c.\,c.}{P\'axina}{de}
+\mtx@lstr{dutch}{Betreft}{Kenmerk}{Bijlagen}{cc}{Pagina}{van}
+\newcommand{\mtxcarta}[1]{%
+  \ifcsname mtx@l@\languagename @#1\endcsname
+    \csname mtx@l@\languagename @#1\endcsname
+  \else\csname mtx@l@english@#1\endcsname\fi}
+\newcommand{\mtxdefinircarta}{\mtx@lstr}
+
+% ---------------------------------------------------------------
+% Letter data
+% ---------------------------------------------------------------
+\let\mtx@remnombre\@empty\let\mtx@remdir\@empty\let\mtx@contacto\@empty
+\let\mtx@dest\@empty\let\mtx@lugar\@empty\let\mtx@asunto\@empty
+\let\mtx@ref\@empty\let\mtx@anexos\@empty\let\mtx@copia\@empty
+\let\mtx@firmanombre\@empty\let\mtx@firmacargo\@empty
+\def\mtx@fecha{\today}
+\def\mtx@despedida{}
+\newcommand{\remitente}[2]{\def\mtx@remnombre{#1}\def\mtx@remdir{#2}}
+\newcommand{\contacto}{}
+\newcommand{\destinatario}[1]{\def\mtx@dest{#1}}
+\newcommand{\lugar}[1]{\def\mtx@lugar{#1}}
+\newcommand{\fecha}[1]{\def\mtx@fecha{#1}}
+\newcommand{\asunto}[1]{\def\mtx@asunto{#1}}
+\newcommand{\referencia}[1]{\def\mtx@ref{#1}}
+\newcommand{\anexos}[1]{\def\mtx@anexos{#1}}
+\newcommand{\copia}[1]{\def\mtx@copia{#1}}
+\newcommand{\firma}[2]{\def\mtx@firmanombre{#1}\def\mtx@firmacargo{#2}}
+\newcommand{\despedida}[1]{\def\mtx@despedida{#1}}
+% "|" in \contacto becomes a spaced separator
+\def\mtx@sep{\quad\textcolor{mtxLinea}{|}\quad}
+
+% ---------------------------------------------------------------
+% Page style: page 1 clean; following pages show sender and page n of m
+% ---------------------------------------------------------------
+\fancypagestyle{mtxcarta}{\fancyhf{}%
+  \fancyhead[L]{\small\color{mtxGris}\mtx@remnombre}%
+  \fancyhead[R]{\small\color{mtxGris}\mtxcarta{pagina}~\thepage~\mtxcarta{de}~\pageref*{LastPage}}%
+  \renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}}
+\pagestyle{mtxcarta}
+
+\newcommand{\mtx@membrete}{%
+  \ifmtxl@sinmembrete\else
+    {\Large\bfseries\color{mtxPrimario}\mtx@remnombre}\par\vspace{2pt}%
+    {\small\color{mtxGris}%
+      \ifx\mtx@remdir\@empty\else
+        {\def\\{\mtx@sep}\mtx@remdir}%
+      \fi
+      \ifx\mtx@contacto\@empty\else
+        \ifx\mtx@remdir\@empty\else\par\fi
+        \mtx@contacto
+      \fi}\par
+    \vspace{4pt}{\color{mtxLinea}\hrule height 0.6pt}\vspace{1.2cm}%
+  \fi}
+
+% "|" inside \contacto becomes \mtx@sep: the text is split recursively.
+\renewcommand{\contacto}[1]{\def\mtx@contacto{\mtx@separar#1|\@nil}}
+\def\mtx@separar#1|#2\@nil{\ignorespaces#1\unskip
+  \ifx\relax#2\relax\else\mtx@sep\mtx@separar@#2\@nil\fi}
+\def\mtx@separar@#1|\@nil{\mtx@separar#1|\@nil}
+
+% \begin{carta}{Greeting}
+\newenvironment{carta}[1]{%
+  \thispagestyle{plain}%
+  \mtx@membrete
+  \ifx\mtx@dest\@empty\else
+    \begin{minipage}[t]{0.55\linewidth}\raggedright\mtx@dest\end{minipage}\par
+    \vspace{0.8cm}%
+  \fi
+  {\raggedleft\ifx\mtx@lugar\@empty\else\mtx@lugar, \fi\mtx@fecha\par}%
+  \vspace{0.6cm}%
+  \ifx\mtx@ref\@empty\else{\small\color{mtxGris}\mtxcarta{ref}: \mtx@ref}\par\fi
+  \ifx\mtx@asunto\@empty\else\textbf{\mtxcarta{asunto}: \mtx@asunto}\par\fi
+  \vspace{0.3cm}%
+  #1\par}
+ {\par\vspace{0.4cm}%
+  \begingroup\parskip=0pt
+  \ifx\mtx@despedida\@empty\else\mtx@despedida\par\fi
+  \vspace{1.8cm}%
+  \ifx\mtx@firmanombre\@empty\else\textbf{\mtx@firmanombre}\par\fi
+  \ifx\mtx@firmacargo\@empty\else{\color{mtxGris}\mtx@firmacargo}\par\fi
+  \ifx\mtx@anexos\@empty\else
+    \vspace{0.8cm}{\small\textbf{\mtxcarta{anexos}:} \mtx@anexos}\par\fi
+  \ifx\mtx@copia\@empty\else
+    \vspace{0.2cm}{\small\textbf{\mtxcarta{copia}:} \mtx@copia}\par\fi
+  \endgroup}
+
+\AtBeginDocument{\hypersetup{pdfauthor={\mtx@firmanombre},
+  pdftitle={\mtx@asunto}, pdfcreator={meowTeX}}}
+
+\endinput

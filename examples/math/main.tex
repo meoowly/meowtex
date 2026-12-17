@@ -1,0 +1,85 @@
+% meowTeX · mathematics gallery: theorem environments and matrix workings.
+% The matrix steps were generated with scripts/matrices.py.
+\documentclass[11pt]{article}
+\usepackage[idioma=es, compacto]{meowtex}
+\usepackage{meowtex-math}
+
+\title{Matemáticas con meowTeX}
+\begin{document}
+
+\section{Entornos de teoremas}
+
+\begin{definicion}[Matriz invertible]
+  Una matriz cuadrada $A$ es \emph{invertible} si existe $B$ tal que
+  $AB = BA = I$.
+\end{definicion}
+
+\begin{teorema}
+  Una matriz cuadrada $A$ es invertible si y solo si $\det A \neq 0$.
+\end{teorema}
+
+\begin{demostracion}
+  Si $AB = I$, entonces $\det A \cdot \det B = \det I = 1$, luego
+  $\det A \neq 0$. El recíproco se sigue de la fórmula de la adjunta.
+\end{demostracion}
+
+\begin{corolario}
+  Si $\det A \neq 0$, el sistema $A\mathbf{x} = \mathbf{b}$ tiene solución única.
+\end{corolario}
+
+\begin{observacion}
+  En la práctica, la inversa se calcula por eliminación y no con la adjunta.
+\end{observacion}
+
+\section{Resolución de un sistema por Gauss-Jordan}
+
+\begin{ejemplo}
+  Resolvemos el sistema
+  \[
+    \begin{cases}
+      2x + y - z = 8\\
+      -3x - y + 2z = -11\\
+      -2x + y + 2z = -3
+    \end{cases}
+  \]
+  reduciendo su matriz aumentada:
+\begin{align*}
+  \aumentada{1}{2 & 1 & -1 & 8 \\ -3 & -1 & 2 & -11 \\ -2 & 1 & 2 & -3} &\opfilas{F_{1} \to \frac{1}{2}F_{1}} \aumentada{1}{1 & \frac{1}{2} & -\frac{1}{2} & 4 \\ -3 & -1 & 2 & -11 \\ -2 & 1 & 2 & -3} \opfilas{F_{2} \to F_{2} + 3F_{1}, F_{3} \to F_{3} + 2F_{1}} \aumentada{1}{1 & \frac{1}{2} & -\frac{1}{2} & 4 \\ 0 & \frac{1}{2} & \frac{1}{2} & 1 \\ 0 & 2 & 1 & 5} \\
+  &\opfilas{F_{2} \to 2F_{2}} \aumentada{1}{1 & \frac{1}{2} & -\frac{1}{2} & 4 \\ 0 & 1 & 1 & 2 \\ 0 & 2 & 1 & 5} \opfilas{F_{1} \to F_{1} - \frac{1}{2}F_{2}, F_{3} \to F_{3} - 2F_{2}} \aumentada{1}{1 & 0 & -1 & 3 \\ 0 & 1 & 1 & 2 \\ 0 & 0 & -1 & 1} \\
+  &\opfilas{F_{3} \to -F_{3}} \aumentada{1}{1 & 0 & -1 & 3 \\ 0 & 1 & 1 & 2 \\ 0 & 0 & 1 & -1} \opfilas{F_{1} \to F_{1} + F_{3}, F_{2} \to F_{2} - F_{3}} \aumentada{1}{1 & 0 & 0 & 2 \\ 0 & 1 & 0 & 3 \\ 0 & 0 & 1 & -1}
+\end{align*}
+  La solución es $x = 2$, $y = 3$, $z = -1$.
+\end{ejemplo}
+
+\section{Inversa y determinante}
+
+\begin{ejercicio}
+  Calcula la inversa de $A = \matriz{1 & 2 \\ 3 & 4}$.
+\end{ejercicio}
+
+\begin{solucion}
+\begin{align*}
+  \aumentada{2}{1 & 2 & 1 & 0 \\ 3 & 4 & 0 & 1} &\opfilas{F_{2} \to F_{2} - 3F_{1}} \aumentada{2}{1 & 2 & 1 & 0 \\ 0 & -2 & -3 & 1} \opfilas{F_{2} \to -\frac{1}{2}F_{2}} \aumentada{2}{1 & 2 & 1 & 0 \\ 0 & 1 & \frac{3}{2} & -\frac{1}{2}} \\
+  &\opfilas{F_{1} \to F_{1} - 2F_{2}} \aumentada{2}{1 & 0 & -2 & 1 \\ 0 & 1 & \frac{3}{2} & -\frac{1}{2}}
+\end{align*}
+\[
+  A^{-1} = \matriz{-2 & 1 \\ \frac{3}{2} & -\frac{1}{2}}
+\]
+\end{solucion}
+
+\begin{ejercicio}
+  Calcula el determinante de $A = \matriz{0 & 2 & 3 \\ 4 & 5 & 6 \\ 7 & 8 & 10}$.
+\end{ejercicio}
+
+\begin{solucion}
+  Cada intercambio de filas cambia el signo; las demás operaciones no lo alteran:
+\begin{align*}
+  \det A &= \determinante{0 & 2 & 3 \\ 4 & 5 & 6 \\ 7 & 8 & 10} \\
+  &= -\determinante{4 & 5 & 6 \\ 0 & 2 & 3 \\ 7 & 8 & 10} && \textcolor{mtxGris}{F_{1} \leftrightarrow F_{2}} \\
+  &= -\determinante{4 & 5 & 6 \\ 0 & 2 & 3 \\ 0 & -\frac{3}{4} & -\frac{1}{2}} && \textcolor{mtxGris}{F_{3} \to F_{3} - \frac{7}{4}F_{1}} \\
+  &= -\determinante{4 & 5 & 6 \\ 0 & 2 & 3 \\ 0 & 0 & \frac{5}{8}} && \textcolor{mtxGris}{F_{3} \to F_{3} + \frac{3}{8}F_{2}} \\
+  &= -4 \cdot 2 \cdot \frac{5}{8} = -5
+\end{align*}
+\end{solucion}
+
+\end{document}

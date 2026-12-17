@@ -10,7 +10,7 @@
 %   \begin{columns}\column{0.5} \block{Title}{Text} ... \end{columns}
 %   \end{document}
 %
-% Options: idioma, otros, fuente (meowtex-idioma); color=azul|oceano|gris|
+% Options: idioma, otros, fuente (meowtex-language); color=azul|oceano|gris|
 %          verde|burdeos; serif (Latin Modern Roman instead of Sans)
 % Extras: \datosposter{conference · city · date} under the institute line;
 %         \destacado{text} for a key-result callout inside a block.
@@ -24,10 +24,10 @@
 \SetupKeyvalOptions{family=mtxp, prefix=mtxp@}
 \DeclareStringOption[azul]{color}
 \DeclareBoolOption{serif}
-\DeclareDefaultOption{\PassOptionsToPackage{\CurrentOption}{meowtex-idioma}}
+\DeclareDefaultOption{\PassOptionsToPackage{\CurrentOption}{meowtex-language}}
 \ProcessKeyvalOptions*
 
-\RequirePackage{meowtex-idioma}
+\RequirePackage{meowtex-language}
 \RequirePackage{meowtex-base}
 \mtxpaleta{\mtxp@color}
 \RequirePackage{booktabs}
@@ -145,7 +145,7 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.5em}
 % \begin{escalado}[factor] ... \end{escalado}: draws its content at 10 pt and
-% scales it up (default 2.5), so meowtex-diagramas, tables or anything made
+% scales it up (default 2.5), so meowtex-diagrams, tables or anything made
 % for an article keep their proportions on the poster.
 \newsavebox{\mtx@caja}
 \NewDocumentEnvironment{escalado}{O{2.5}}

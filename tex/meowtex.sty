@@ -11,7 +11,7 @@
 %                                   margins, 1.27 cm indent, APA headings)
 %   compacto                        2 cm margins
 %   margen                          wide right margin for \notamargen (notes)
-% Language and font options (passed on to meowtex-idioma):
+% Language and font options (passed on to meowtex-language):
 %   idioma=es|en|pt|fr|de|it|ca|...  otros=en/fr  fuente=lmodern|termes|pagella|...  sans
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{meowtex}[2026/12/17 v0.2 meowTeX: document style]
@@ -23,18 +23,18 @@
 \DeclareStringOption[estandar]{formato}
 \DeclareBoolOption{compacto}
 \DeclareBoolOption{margen}
-\DeclareDefaultOption{\PassOptionsToPackage{\CurrentOption}{meowtex-idioma}}
+\DeclareDefaultOption{\PassOptionsToPackage{\CurrentOption}{meowtex-language}}
 \ProcessKeyvalOptions*
 
 \def\mtx@apa{apa}
 \newif\ifmtx@apa
 \ifx\mtx@formato\mtx@apa\mtx@apatrue\fi
 % APA uses Times by default (can be changed with fuente=...)
-\ifmtx@apa\PassOptionsToPackage{fuente=termes}{meowtex-idioma}\fi
+\ifmtx@apa\PassOptionsToPackage{fuente=termes}{meowtex-language}\fi
 
 \RequirePackage{meowtex-base}
 \mtxpaleta{\mtx@color}
-\RequirePackage{meowtex-idioma}
+\RequirePackage{meowtex-language}
 \RequirePackage{microtype}
 
 % ---------------------------------------------------------------
@@ -76,7 +76,7 @@
   \captionsetup{font=small, labelfont={bf,color=mtxPrimario}, labelsep=period}
 \fi
 % Code listings and pseudocode (codigo, terminal, salida, algoritmo, ...)
-\RequirePackage{meowtex-codigo}
+\RequirePackage{meowtex-code}
 \setlist{itemsep=0.15em, topsep=0.3em}
 \setlist[itemize,1]{label=\textbullet}
 \setlist[itemize,2]{label=\textendash}
@@ -241,7 +241,7 @@
 % Citations
 % ---------------------------------------------------------------
 \ifx\mtx@citas\@empty\else
-  \edef\mtx@tmp{\noexpand\RequirePackage[norma=\mtx@citas]{meowtex-citas}}\mtx@tmp
+  \edef\mtx@tmp{\noexpand\RequirePackage[norma=\mtx@citas]{meowtex-citations}}\mtx@tmp
 \fi
 
 % ---------------------------------------------------------------
