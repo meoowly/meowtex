@@ -8,15 +8,15 @@
 %  each one. Regenerate them with the same commands after editing data/.
 % =============================================================
 \documentclass[11pt]{article}
-\usepackage[idioma=es]{meowtex}
+\usepackage[language=es]{meowtex}
 \usepackage{meowtex-charts}
 
 % Command line above each chart; starts a new page if the chart would not fit
 \newcommand{\orden}[1]{\par\vskip 0pt plus 9cm\penalty-200\vskip 0pt plus -9cm
-  \noindent{\footnotesize\ttfamily\color{mtxGris}#1}\par\nopagebreak\smallskip}
+  \noindent{\footnotesize\ttfamily\color{mtxGray}#1}\par\nopagebreak\smallskip}
 
 \title{Tablas y gráficos desde datos}
-\subtitulo{Galería de \texttt{table.py} y \texttt{chart.py}}
+\subtitle{Galería de \texttt{table.py} y \texttt{chart.py}}
 \author{meowTeX}
 
 \begin{document}
@@ -29,7 +29,7 @@ scripts detectan el formato y escriben los números en el código fuente sin
 formato; al compilar se muestran con el separador del idioma del documento.
 
 \section{Tabla con total}
-\orden{scripts/table.py data/sales.csv --total --posicion H --leyenda "..."} % review: ignore
+\orden{scripts/table.py data/sales.csv --total --position H --caption "..."} % review: ignore
 \input{generated/sales-table}
 
 La tabla~\ref{tab:ventas} alinea las cifras por la coma decimal con
@@ -37,27 +37,27 @@ columnas \texttt{S} de \texttt{siunitx}.
 
 \newpage
 \section{Barras}
-\orden{scripts/chart.py data/sales.csv --tipo barras --ylabel "Miles de €"} % review: ignore
+\orden{scripts/chart.py data/sales.csv --type bars --ylabel "Miles de €"} % review: ignore
 \input{generated/bars}
 
-\orden{scripts/chart.py data/sales.csv --tipo apiladas --etiquetas}
+\orden{scripts/chart.py data/sales.csv --type stacked --labels}
 \input{generated/stacked}
 
-\orden{scripts/chart.py data/sales.csv --tipo barras-h --y T4 --etiquetas}
+\orden{scripts/chart.py data/sales.csv --type bars-h --y T4 --labels}
 \input{generated/hbars}
 
 \section{Series temporales}
-\orden{scripts/chart.py data/trend.csv --tipo lineas --ylabel "Millones de €"} % review: ignore
+\orden{scripts/chart.py data/trend.csv --type lines --ylabel "Millones de €"} % review: ignore
 \input{generated/lines}
 
-\orden{scripts/chart.py data/trend.csv --tipo area}
+\orden{scripts/chart.py data/trend.csv --type area}
 \input{generated/area}
 
 \section{Proporciones y dispersión}
-\orden{scripts/chart.py data/share.csv --tipo tarta}
+\orden{scripts/chart.py data/share.csv --type pie}
 \input{generated/pie}
 
-\orden{scripts/chart.py data/measurements.json --tipo dispersion --xlabel ... --ylabel ...}
+\orden{scripts/chart.py data/measurements.json --type scatter --xlabel ... --ylabel ...}
 \input{generated/scatter}
 
 \end{document}

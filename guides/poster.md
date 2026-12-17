@@ -25,14 +25,14 @@ quepa, sobra texto.
 - Recorrido de lectura: de arriba abajo por columnas.
 - Bloques típicos: Introducción, Objetivos, Métodos, Resultados (el más
   grande), Conclusiones, Referencias (cortas), Agradecimientos.
-- Un **mensaje principal** visible con `\destacado{…}`.
+- Un **mensaje principal** visible con `\keyresult{…}`.
 - Más figura y menos texto: 300–800 palabras en total.
 
 ## Figuras y diagramas
 
 - Gráficos `pgfplots` con `width=0.9\linewidth` y líneas gruesas (2–3 pt).
 - Diagramas de `meowtex-diagrams` y tablas pensadas para un artículo:
-  envuélvelos en `\begin{escalado}[2.5] … \end{escalado}`.
+  envuélvelos en `\begin{scaled}[2.5] … \end{scaled}`.
 
 ## Comprobación
 

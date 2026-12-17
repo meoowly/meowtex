@@ -4,19 +4,19 @@
 %
 % Usage:
 %   \usepackage{meowtex-transcription}            % working version: marks visible
-%   \usepackage[limpio]{meowtex-transcription}    % final version: no marks
+%   \usepackage[clean]{meowtex-transcription}    % final version: no marks
 % The final version can also be built without editing the file:
-%   scripts/compile.py main.tex --definir limpio
+%   scripts/compile.py main.tex --define clean
 %
 % Commands:
-%   \dudoso{text}         uncertain reading (highlighted; plain text when limpio)
-%   \ilegible             unreadable passage: [?]  (limpio: […])
-%   \ilegible[guess]      unreadable, with a guess: [guess?]
-%   \paginaoriginal{n}    page n of the original starts here (margin note;
-%                         nothing when limpio)
-%   \notatranscripcion{text}   transcriber's note (margin; nothing when limpio)
-%   \tachado{text}        text struck out in the original, kept for the record
-%                         (limpio: omitted)
+%   \doubtful{text}         uncertain reading (highlighted; plain text when clean)
+%   \unreadable             unreadable passage: [?]  (clean: […])
+%   \unreadable[guess]      unreadable, with a guess: [guess?]
+%   \originalpage{n}    page n of the original starts here (margin note;
+%                         nothing when clean)
+%   \transcribernote{text}   transcriber's note (margin; nothing when clean)
+%   \struckout{text}        text struck out in the original, kept for the record
+%                         (clean: omitted)
 % At the end of the working version, a box counts the doubtful and
 % unreadable passages, so nobody forgets to check them.
 \NeedsTeXFormat{LaTeX2e}
@@ -24,65 +24,65 @@
 
 \RequirePackage{kvoptions}
 \SetupKeyvalOptions{family=mtxtr, prefix=mtxtr@}
-\DeclareBoolOption{limpio}
+\DeclareBoolOption{clean}
 \ProcessKeyvalOptions*
-\ifdefined\limpio \mtxtr@limpiotrue \fi
+\ifdefined\clean \mtxtr@cleantrue \fi
 
 \RequirePackage{xcolor}
-\@ifundefined{color@mtxGris}{\definecolor{mtxGris}{HTML}{5F6368}}{}
-\definecolor{mtxtrDudoso}{HTML}{FFF1B8}
-\definecolor{mtxtrIlegible}{HTML}{B3261E}
+\@ifundefined{color@mtxGray}{\definecolor{mtxGray}{HTML}{5F6368}}{}
+\definecolor{mtxtrDoubtful}{HTML}{FFF1B8}
+\definecolor{mtxtrUnreadable}{HTML}{B3261E}
 
-\newcounter{mtxtr@dudosos}
-\newcounter{mtxtr@ilegibles}
+\newcounter{mtxtr@doubtful}
+\newcounter{mtxtr@unreadable}
 
-\ifmtxtr@limpio
-  \newcommand{\dudoso}[1]{#1}
-  \NewDocumentCommand{\ilegible}{o}{[\ldots]}
-  \newcommand{\paginaoriginal}[1]{\ignorespaces}
-  \newcommand{\notatranscripcion}[1]{\ignorespaces}
-  \newcommand{\tachado}[1]{\ignorespaces}
+\ifmtxtr@clean
+  \newcommand{\doubtful}[1]{#1}
+  \NewDocumentCommand{\unreadable}{o}{[\ldots]}
+  \newcommand{\originalpage}[1]{\ignorespaces}
+  \newcommand{\transcribernote}[1]{\ignorespaces}
+  \newcommand{\struckout}[1]{\ignorespaces}
 \else
-  \newcommand{\dudoso}[1]{\stepcounter{mtxtr@dudosos}%
-    {\setlength{\fboxsep}{0.5pt}\colorbox{mtxtrDudoso}{\strut #1}}}
-  \NewDocumentCommand{\ilegible}{o}{\stepcounter{mtxtr@ilegibles}%
-    \textcolor{mtxtrIlegible}{\textsf{[\IfNoValueTF{#1}{?}{#1?}]}}}
-  \newcommand{\paginaoriginal}[1]{\leavevmode\marginpar{\raggedright
-    \footnotesize\sffamily\color{mtxGris}\mtxtr@pagina~#1}\ignorespaces}
-  \newcommand{\notatranscripcion}[1]{\leavevmode\marginpar{\raggedright
-    \footnotesize\itshape\color{mtxGris}#1}\ignorespaces}
-  \newcommand{\tachado}[1]{\textcolor{mtxGris}{[\mtxtr@tachado: #1]}}
+  \newcommand{\doubtful}[1]{\stepcounter{mtxtr@doubtful}%
+    {\setlength{\fboxsep}{0.5pt}\colorbox{mtxtrDoubtful}{\strut #1}}}
+  \NewDocumentCommand{\unreadable}{o}{\stepcounter{mtxtr@unreadable}%
+    \textcolor{mtxtrUnreadable}{\textsf{[\IfNoValueTF{#1}{?}{#1?}]}}}
+  \newcommand{\originalpage}[1]{\leavevmode\marginpar{\raggedright
+    \footnotesize\sffamily\color{mtxGray}\mtxtr@page~#1}\ignorespaces}
+  \newcommand{\transcribernote}[1]{\leavevmode\marginpar{\raggedright
+    \footnotesize\itshape\color{mtxGray}#1}\ignorespaces}
+  \newcommand{\struckout}[1]{\textcolor{mtxGray}{[\mtxtr@struckout: #1]}}
   % Summary at the end of the working version
   \AtEndDocument{%
-    \ifnum\numexpr\value{mtxtr@dudosos}+\value{mtxtr@ilegibles}\relax>0
+    \ifnum\numexpr\value{mtxtr@doubtful}+\value{mtxtr@unreadable}\relax>0
       \par\vspace{2\baselineskip}\noindent
-      \fcolorbox{mtxGris}{white}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
-        \small\sffamily \mtxtr@resumen{\arabic{mtxtr@dudosos}}{\arabic{mtxtr@ilegibles}}}}%
+      \fcolorbox{mtxGray}{white}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
+        \small\sffamily \mtxtr@summary{\arabic{mtxtr@doubtful}}{\arabic{mtxtr@unreadable}}}}%
     \fi}
 \fi
 
 % Strings: Spanish by default, English and Portuguese by babel language.
-\def\mtxtr@pagina{Pág.}
-\def\mtxtr@tachado{tachado}
-\def\mtxtr@resumen#1#2{Revisión pendiente: #1 lecturas dudosas (resaltadas) y
-  #2 pasajes ilegibles (en rojo). Compílalo con la opción \texttt{limpio} cuando
+\def\mtxtr@page{Pág.}
+\def\mtxtr@struckout{tachado}
+\def\mtxtr@summary#1#2{Revisión pendiente: #1 lecturas dudosas (resaltadas) y
+  #2 pasajes ilegibles (en rojo). Compílalo con la opción \texttt{clean} cuando
   estén resueltos.}
 \AtBeginDocument{%
   \@ifundefined{languagename}{}{%
     \edef\mtxtr@tmp{\noexpand\in@{,\detokenize\expandafter{\languagename},}%
       {,english,american,british,UKenglish,USenglish,}}\mtxtr@tmp
     \ifin@
-      \def\mtxtr@pagina{p.}\def\mtxtr@tachado{struck out}%
-      \def\mtxtr@resumen##1##2{Still to check: ##1 doubtful readings (highlighted)
-        and ##2 unreadable passages (in red). Build with the \texttt{limpio} option
+      \def\mtxtr@page{p.}\def\mtxtr@struckout{struck out}%
+      \def\mtxtr@summary##1##2{Still to check: ##1 doubtful readings (highlighted)
+        and ##2 unreadable passages (in red). Build with the \texttt{clean} option
         once they are resolved.}%
     \fi
     \edef\mtxtr@tmp{\noexpand\in@{,\detokenize\expandafter{\languagename},}%
       {,portuguese,brazilian,portuges,brazil,}}\mtxtr@tmp
     \ifin@
-      \def\mtxtr@pagina{Pág.}\def\mtxtr@tachado{riscado}%
-      \def\mtxtr@resumen##1##2{Revisão pendente: ##1 leituras duvidosas (realçadas)
-        e ##2 passagens ilegíveis (a vermelho). Compile com a opção \texttt{limpio}
+      \def\mtxtr@page{Pág.}\def\mtxtr@struckout{riscado}%
+      \def\mtxtr@summary##1##2{Revisão pendente: ##1 leituras duvidosas (realçadas)
+        e ##2 passagens ilegíveis (a vermelho). Compile com a opção \texttt{clean}
         quando estiverem resolvidas.}%
     \fi}}
 \endinput

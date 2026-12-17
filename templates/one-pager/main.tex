@@ -7,25 +7,25 @@
 %  page, cut text: a one-pager that needs two pages is a report.
 % =============================================================
 \documentclass[11pt]{article}
-\usepackage[idioma=es, compacto]{meowtex}
+\usepackage[language=es, compact]{meowtex}
 \usepackage{meowtex-charts}
 \pagestyle{empty}
 
 % Key figure for the sidebar: \cifra{value}{what it measures}
 \newcommand{\cifra}[2]{%
-  {\fontsize{22}{24}\selectfont\bfseries\color{mtxPrimario}#1}\par
-  {\small\color{mtxGris}#2}\par\vspace{10pt}}
+  {\fontsize{22}{24}\selectfont\bfseries\color{mtxPrimary}#1}\par
+  {\small\color{mtxGray}#2}\par\vspace{10pt}}
 % Section title inside the page
-\newcommand{\apartado}[1]{\par\vspace{12pt}{\large\bfseries\color{mtxPrimario}#1}\par\vspace{3pt}}
+\newcommand{\apartado}[1]{\par\vspace{12pt}{\large\bfseries\color{mtxPrimary}#1}\par\vspace{3pt}}
 
 \begin{document}
 
 % Title band across the page
-\noindent\begin{tcolorbox}[enhanced, colback=mtxPrimario, colframe=mtxPrimario, arc=0pt,
+\noindent\begin{tcolorbox}[enhanced, colback=mtxPrimary, colframe=mtxPrimary, arc=0pt,
     boxrule=0pt, left=14pt, right=14pt, top=12pt, bottom=12pt]
   {\color{white}\fontsize{24}{28}\selectfont\bfseries Previsión de demanda hospitalaria\par}
   \vspace{4pt}
-  {\color{white!85!mtxPrimario}\large Saber hoy cuántos pacientes llegarán la semana que viene\par}
+  {\color{white!85!mtxPrimary}\large Saber hoy cuántos pacientes llegarán la semana que viene\par}
 \end{tcolorbox}
 \vspace{10pt}
 
@@ -57,7 +57,7 @@
   \smallskip
   \begin{center}
   \begin{tikzpicture}
-    \begin{axis}[mtx/barras-h, width=0.78\linewidth, height=3.6cm, bar width=9pt,
+    \begin{axis}[mtx/bars-h, width=0.78\linewidth, height=3.6cm, bar width=9pt,
         xlabel={Error absoluto medio (pacientes/día)}, xmin=0, xmax=16,
         ytick={1,2,3}, yticklabels={Media histórica, Modelo estacional, Este servicio},
         nodes near coords, every node near coord/.append style={font=\scriptsize}]
@@ -76,7 +76,7 @@
 \begin{minipage}[t]{0.31\linewidth}
   \raggedright
   \vspace{12pt}
-  \begin{tcolorbox}[enhanced, colback=mtxPrimario!5!white, colframe=mtxPrimario!5!white,
+  \begin{tcolorbox}[enhanced, colback=mtxPrimary!5!white, colframe=mtxPrimary!5!white,
       arc=0pt, left=10pt, right=10pt, top=10pt, bottom=4pt]
     \cifra{12\,\%}{menos error que el método anterior}
     \cifra{340\,h}{extra evitadas en un invierno}
@@ -84,7 +84,7 @@
     \cifra{2 semanas}{de horizonte de previsión}
   \end{tcolorbox}
   \vspace{6pt}
-  {\small\bfseries\color{mtxPrimario}Contacto}\par\vspace{3pt}
+  {\small\bfseries\color{mtxPrimary}Contacto}\par\vspace{3pt}
   {\small Ana García López\\
    Laboratorio de Ciencia de Datos\\
    \href{mailto:ana.garcia@ejemplo.edu}{ana.garcia@ejemplo.edu}\\
@@ -92,7 +92,7 @@
 \end{minipage}
 
 \vfill
-{\color{mtxLinea}\hrule height 0.5pt}\vspace{4pt}
-{\footnotesize\color{mtxGris}Laboratorio de Ciencia de Datos · Universidad de Ejemplo \hfill Diciembre de 2026}
+{\color{mtxRule}\hrule height 0.5pt}\vspace{4pt}
+{\footnotesize\color{mtxGray}Laboratorio de Ciencia de Datos · Universidad de Ejemplo \hfill Diciembre de 2026}
 
 \end{document}

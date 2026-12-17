@@ -4,16 +4,16 @@
 
 | La persona pide | Plantilla | Opciones |
 |---|---|---|
-| «Normas APA» (trabajo, ensayo, TFG en psicología o educación) | `apa` | `formato=apa, citas=apa` |
+| «Normas APA» (trabajo, ensayo, TFG en psicología o educación) | `apa` | `format=apa, citations=apa` |
 | Artículo para IEEE | `ieee-article` | clase IEEEtran, `\bibliographystyle{IEEEtran}` |
-| Vancouver (ciencias de la salud) | `report` o `thesis` | `citas=vancouver` |
-| Chicago autor-fecha (humanidades, historia) | `report` o `thesis` | `citas=chicago` |
-| ISO 690 (muchas universidades europeas) | `report` o `thesis` | `citas=iso690` |
-| Harvard | `report` o `thesis` | `citas=harvard` |
-| «Numeradas», sin norma concreta | `report` | `citas=numerica` |
+| Vancouver (ciencias de la salud) | `report` o `thesis` | `citations=vancouver` |
+| Chicago autor-fecha (humanidades, historia) | `report` o `thesis` | `citations=chicago` |
+| ISO 690 (muchas universidades europeas) | `report` o `thesis` | `citations=iso690` |
+| Harvard | `report` o `thesis` | `citations=harvard` |
+| «Numeradas», sin norma concreta | `report` | `citations=numeric` |
 
-`formato=apa` cambia la página entera (Times 12, doble espacio, márgenes de
-2,54 cm, encabezados APA, portada de estudiante). `citas=` solo cambia citas
+`format=apa` cambia la página entera (Times 12, doble espacio, márgenes de
+2,54 cm, encabezados APA, portada de estudiante). `citations=` solo cambia citas
 y bibliografía. Se pueden combinar.
 
 Si piden una guía de su universidad que no está en la lista, parte de la
@@ -64,7 +64,7 @@ python3 scripts/doi.py 10.1038/nature14539 10.1109/CVPR.2016.90 --bib references
 Consulta los metadatos oficiales (doi.org y Crossref), protege acrónimos con
 llaves, pone `--` en los rangos de páginas y genera claves como
 `lecun2015deep`. No duplica un DOI que ya esté en el `.bib`. Con
-`--formato bibtex` usa los campos de BibTeX clásico (`journal`, `year`,
+`--format bibtex` usa los campos de BibTeX clásico (`journal`, `year`,
 `month`) para `IEEEtran` o natbib. Necesita red; si no hay, dilo y pide los
 datos de la referencia.
 

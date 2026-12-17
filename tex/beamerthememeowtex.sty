@@ -1,39 +1,39 @@
 % beamerthememeowtex.sty — understated Beamer theme for meowTeX.
 %
-% Usage:   \usetheme[color=azul]{meowtex}
+% Usage:   \usetheme[color=blue]{meowtex}
 % Options:
-%   color=azul|gris|verde|burdeos   colour palette
-%   sinseparadores                  do not insert a divider slide at each section
+%   color=blue|gray|green|burgundy   colour palette
+%   nodividers                  do not insert a divider slide at each section
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{beamerthememeowtex}[2026/12/17 v0.2 meowTeX: Beamer theme]
 
 \RequirePackage{meowtex-base}
-\def\mtxb@color{azul}
-\newif\ifmtxb@separadores \mtxb@separadorestrue
+\def\mtxb@color{blue}
+\newif\ifmtxb@dividers \mtxb@dividerstrue
 \DeclareOptionBeamer{color}{\def\mtxb@color{#1}}
-\DeclareOptionBeamer{sinseparadores}{\mtxb@separadoresfalse}
+\DeclareOptionBeamer{nodividers}{\mtxb@dividersfalse}
 \ProcessOptionsBeamer
-\mtxpaleta{\mtxb@color}
+\mtxpalette{\mtxb@color}
 
 \usefonttheme{professionalfonts}
 \setbeamertemplate{navigation symbols}{}
 \setbeamersize{text margin left=1.1cm, text margin right=1.1cm}
 
 % ---------- Colours ----------
-\setbeamercolor{normal text}{fg=mtxTexto, bg=white}
-\setbeamercolor{structure}{fg=mtxPrimario}
-\setbeamercolor{alerted text}{fg=mtxAcento}
-\setbeamercolor{example text}{fg=mtxPrimario}
-\setbeamercolor{frametitle}{fg=mtxPrimario}
-\setbeamercolor{title}{fg=mtxPrimario}
-\setbeamercolor{subtitle}{fg=mtxGris}
-\setbeamercolor{block title}{fg=mtxPrimario, bg=mtxFondo}
-\setbeamercolor{block body}{fg=mtxTexto, bg=mtxFondo}
-\setbeamercolor{block title alerted}{fg=mtxAcento, bg=mtxFondo}
-\setbeamercolor{block body alerted}{fg=mtxTexto, bg=mtxFondo}
-\setbeamercolor{block title example}{fg=mtxTexto, bg=mtxFondo}
-\setbeamercolor{block body example}{fg=mtxTexto, bg=mtxFondo}
-\setbeamercolor{footline}{fg=mtxGris}
+\setbeamercolor{normal text}{fg=mtxText, bg=white}
+\setbeamercolor{structure}{fg=mtxPrimary}
+\setbeamercolor{alerted text}{fg=mtxAccent}
+\setbeamercolor{example text}{fg=mtxPrimary}
+\setbeamercolor{frametitle}{fg=mtxPrimary}
+\setbeamercolor{title}{fg=mtxPrimary}
+\setbeamercolor{subtitle}{fg=mtxGray}
+\setbeamercolor{block title}{fg=mtxPrimary, bg=mtxBackground}
+\setbeamercolor{block body}{fg=mtxText, bg=mtxBackground}
+\setbeamercolor{block title alerted}{fg=mtxAccent, bg=mtxBackground}
+\setbeamercolor{block body alerted}{fg=mtxText, bg=mtxBackground}
+\setbeamercolor{block title example}{fg=mtxText, bg=mtxBackground}
+\setbeamercolor{block body example}{fg=mtxText, bg=mtxBackground}
+\setbeamercolor{footline}{fg=mtxGray}
 
 % ---------- Fonts ----------
 \setbeamerfont{title}{size=\LARGE, series=\bfseries}
@@ -41,9 +41,9 @@
 \setbeamerfont{block title}{series=\bfseries}
 
 % ---------- Lists ----------
-\setbeamertemplate{itemize item}{\textcolor{mtxPrimario}{\small\textbullet}}
-\setbeamertemplate{itemize subitem}{\textcolor{mtxGris}{\textendash}}
-\setbeamertemplate{enumerate item}{\textcolor{mtxPrimario}{\insertenumlabel.}}
+\setbeamertemplate{itemize item}{\textcolor{mtxPrimary}{\small\textbullet}}
+\setbeamertemplate{itemize subitem}{\textcolor{mtxGray}{\textendash}}
+\setbeamertemplate{enumerate item}{\textcolor{mtxPrimary}{\insertenumlabel.}}
 \setbeamertemplate{blocks}[default]
 \setbeamertemplate{caption}[numbered]
 
@@ -52,10 +52,10 @@
   \vspace*{0.45cm}%
   {\usebeamercolor[fg]{frametitle}\usebeamerfont{frametitle}\insertframetitle\par}%
   \ifx\insertframesubtitle\@empty\else
-    \vspace{0.1em}{\small\color{mtxGris}\insertframesubtitle\par}%
+    \vspace{0.1em}{\small\color{mtxGray}\insertframesubtitle\par}%
   \fi
   \vspace{0.2cm}%
-  {\color{mtxLinea}\rule{\linewidth}{0.4pt}}%
+  {\color{mtxRule}\rule{\linewidth}{0.4pt}}%
 }
 
 % ---------- Footer ----------
@@ -75,27 +75,27 @@
     \vspace{0.4em}{\usebeamercolor[fg]{subtitle}\large\insertsubtitle\par}
   \fi
   \vspace{0.6em}
-  {\color{mtxPrimario}\rule{\linewidth}{0.8pt}\par}
+  {\color{mtxPrimary}\rule{\linewidth}{0.8pt}\par}
   \vspace{0.8em}
   {\normalsize\bfseries\insertauthor\par}
   \vspace{0.2em}
-  {\small\color{mtxGris}\insertinstitute\par}
+  {\small\color{mtxGray}\insertinstitute\par}
   \vspace{0.2em}
-  {\small\color{mtxGris}\insertdate\par}
+  {\small\color{mtxGray}\insertdate\par}
   \vspace*{\fill}
 }
 
 % ---------- Section divider ----------
-\ifmtxb@separadores
+\ifmtxb@dividers
 \AtBeginSection[]{%
   \begingroup
   \setbeamertemplate{footline}{}%
   \begin{frame}[plain]
     \vspace*{\fill}
-    {\small\color{mtxGris}\insertsectionnumber\par}
+    {\small\color{mtxGray}\insertsectionnumber\par}
     {\usebeamercolor[fg]{title}\Large\bfseries\insertsectionhead\par}
     \vspace{0.4em}
-    {\color{mtxPrimario}\rule{3cm}{1.2pt}\par}
+    {\color{mtxPrimary}\rule{3cm}{1.2pt}\par}
     \vspace*{\fill}
   \end{frame}
   \endgroup

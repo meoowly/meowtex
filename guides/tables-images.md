@@ -50,39 +50,39 @@ Siempre `booktabs`, sin líneas verticales:
 Con un CSV, Excel (`.xlsx`) o JSON, genera la tabla en lugar de copiarla:
 
 ```bash
-python3 scripts/table.py ventas.csv --leyenda "Ventas por región" --etiqueta tab:ventas --total -o tabla.tex
+python3 scripts/table.py ventas.csv --caption "Ventas por región" --label tab:ventas --total -o tabla.tex
 ```
 
 Detecta el separador (`,` `;` tabulador) y si los números usan coma o punto
 decimal, alinea las columnas numéricas con `S`, iguala los decimales de cada
-columna y escapa `&`, `%`, `_` o comillas. Opciones útiles: `--columnas`,
-`--decimales`, `--larga` (`longtable`, necesita `\usepackage{longtable}`),
-`--posicion H`.
+columna y escapa `&`, `%`, `_` o comillas. Opciones útiles: `--columns`,
+`--decimals`, `--long` (`longtable`, necesita `\usepackage{longtable}`),
+`--position H`.
 
 ## Gráficos
 
 Para gráficos de datos usa `pgfplots` con `\usepackage{meowtex-charts}`:
-hereda la fuente del documento, usa la paleta (`mtxPrimario`, `mtxAcento`,
-`mtxSerie3`…`mtxSerie6`) y muestra los números con la coma decimal del
+hereda la fuente del documento, usa la paleta (`mtxPrimary`, `mtxAccent`,
+`mtxSeries3`…`mtxSeries6`) y muestra los números con la coma decimal del
 idioma. Lo más rápido es generarlo:
 
 ```bash
-python3 scripts/chart.py ventas.csv --tipo barras --ylabel "Miles de €" --leyenda "Ventas" -o grafico.tex
+python3 scripts/chart.py ventas.csv --type bars --ylabel "Miles de €" --caption "Ventas" -o grafico.tex
 ```
 
 | Mensaje | Tipo |
 |---|---|
-| Comparar categorías | `barras` (`barras-h` si los nombres son largos) |
-| Composición por categoría | `apiladas` |
-| Evolución en el tiempo | `lineas` (`area` si se suman) |
-| Partes de un total, hasta 6 | `tarta` |
-| Relación entre dos medidas | `dispersion` |
+| Comparar categorías | `bars` (`bars-h` si los nombres son largos) |
+| Composición por categoría | `stacked` |
+| Evolución en el tiempo | `lines` (`area` si se suman) |
+| Partes de un total, hasta 6 | `pie` |
+| Relación entre dos medidas | `scatter` |
 
 A mano, cada estilo es una clave del eje:
 
 ```latex
 \begin{tikzpicture}
-  \begin{axis}[mtx/lineas, xtick=data, xlabel={Año}, ylabel={Ingresos (M€)}]
+  \begin{axis}[mtx/lines, xtick=data, xlabel={Año}, ylabel={Ingresos (M€)}]
     \addplot coordinates {(2022,4.1) (2023,4.8) (2024,5.6)};
     \addplot coordinates {(2022,3.9) (2023,4.0) (2024,4.4)};
     \legend{Ingresos, Gastos}
@@ -90,7 +90,7 @@ A mano, cada estilo es una clave del eje:
 \end{tikzpicture}
 ```
 
-Estilos: `mtx/barras`, `mtx/barras-h`, `mtx/apiladas`, `mtx/lineas`,
-`mtx/dispersion`, `mtx/area`. Revisa siempre: ejes con unidades, leyenda que
+Estilos: `mtx/bars`, `mtx/bars-h`, `mtx/stacked`, `mtx/lines`,
+`mtx/scatter`, `mtx/area`. Revisa siempre: ejes con unidades, leyenda que
 no tape datos, como mucho 6 series y nada de 3D ni sombras. Galería en
 `examples/charts/`.

@@ -5,16 +5,16 @@
 %  Generic journal or conference style (for IEEE use templates/ieee-article):
 %  title, authors and abstract across both columns, numbered sections,
 %  wide figures with figure*, numeric citations. Change the citation
-%  style with citas=apa|ieee|vancouver|chicago|iso690|harvard|numerica.
+%  style with citations=apa|ieee|vancouver|chicago|iso690|harvard|numeric.
 % =============================================================
 \documentclass[10pt, twocolumn]{article}
-\usepackage[idioma=es, compacto, citas=numerica]{meowtex}
+\usepackage[language=es, compact, citations=numeric]{meowtex}
 \usepackage{meowtex-charts}
 \addbibresource{references.bib}
 \setlength{\columnsep}{7mm}
 
 \title{Previsión de la demanda hospitalaria con modelos híbridos}
-\titulocorto{Previsión de la demanda hospitalaria}
+\shorttitle{Previsión de la demanda hospitalaria}
 \author{Ana García López y Pablo Sanz Díaz}
 
 \begin{document}
@@ -22,24 +22,24 @@
 % Title block and abstract across both columns
 \twocolumn[{%
   \begin{center}
-    {\LARGE\bfseries\color{mtxTexto}Previsión de la demanda hospitalaria\\[2pt]
+    {\LARGE\bfseries\color{mtxText}Previsión de la demanda hospitalaria\\[2pt]
       con modelos híbridos\par}
     \vspace{0.8em}
     {\large Ana García López\textsuperscript{1} \quad Pablo Sanz Díaz\textsuperscript{2}\par}
     \vspace{0.3em}
-    {\small\color{mtxGris}\textsuperscript{1}Universidad de Ejemplo, Madrid \quad
+    {\small\color{mtxGray}\textsuperscript{1}Universidad de Ejemplo, Madrid \quad
       \textsuperscript{2}Instituto de Ejemplo, Lisboa\\
       \texttt{ana.garcia@ejemplo.edu}\par}
   \end{center}
   \vspace{0.6em}
   \begin{minipage}{\textwidth}
-    \small\noindent\textbf{\color{mtxPrimario}Resumen.}
+    \small\noindent\textbf{\color{mtxPrimary}Resumen.}
     Comparamos modelos estadísticos clásicos y redes neuronales para prever
     los ingresos diarios en urgencias de tres hospitales durante cinco años.
     Un modelo híbrido, que corrige con una red los residuos de un modelo
     estacional, reduce el error absoluto medio un 12\,\% respecto al mejor
     modelo individual y mantiene intervalos de predicción bien calibrados.
-    \palabrasclave{previsión, series temporales, redes neuronales, salud}
+    \keywords{previsión, series temporales, redes neuronales, salud}
   \end{minipage}
   \vspace{1.4em}
 }]
@@ -88,7 +88,7 @@ la figura~\ref{fig:serie} muestra la previsión del modelo híbrido.
 \begin{figure*}[tbp]
   \centering
   \begin{tikzpicture}
-    \begin{axis}[mtx/lineas, width=0.9\textwidth, height=0.26\textwidth,
+    \begin{axis}[mtx/lines, width=0.9\textwidth, height=0.26\textwidth,
         xlabel={Semana de 2023}, ylabel={Ingresos/día},
         legend style={at={(0.5,1.03)}, anchor=south}, legend columns=2]
       \addplot+[no marks] coordinates {(1,182) (5,176) (9,165) (13,158) (17,150)

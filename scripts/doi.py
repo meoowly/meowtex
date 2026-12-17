@@ -3,7 +3,7 @@
 
   scripts/doi.py 10.1038/nature14539
   scripts/doi.py https://doi.org/10.1109/CVPR.2016.90 --bib references.bib
-  scripts/doi.py --archivo dois.txt --bib references.bib --formato bibtex
+  scripts/doi.py --file dois.txt --bib references.bib --format bibtex
 
 Looks each DOI up (doi.org content negotiation, which covers Crossref,
 DataCite and other agencies; Crossref's API as a fallback) and writes a
@@ -13,15 +13,15 @@ a readable key such as lecun2015deep.
 
 Options:
   --bib FILE           append the entries to FILE (skips DOIs already there)
-  --archivo FILE       read DOIs from FILE (one per line, # for comments)
-  --formato biblatex   (default; for meowtex citas=...) or bibtex (IEEEtran,
+  --file FILE       read DOIs from FILE (one per line, # for comments)
+  --format biblatex   (default; for meowtex citations=...) or bibtex (IEEEtran,
                        natbib): journal/year/month instead of journaltitle/date
   --csl FILE           use CSL-JSON or Crossref JSON already downloaded
                        (works offline; also used by the tests)
-  --correo ADDRESS     sent to Crossref as mailto (its "polite pool"); also
+  --email ADDRESS     sent to Crossref as mailto (its "polite pool"); also
                        read from the MEOW_MAILTO environment variable
   --json               machine-readable result
-  --mensajes es|en|pt  language of the messages
+  --messages es|en|pt  language of the messages
 
 Needs network access to doi.org (and api.crossref.org for the fallback).
 """
@@ -38,31 +38,31 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-AGENTE = "meowTeX-doi/1.0 (LaTeX bibliography helper)"
+AGENT = "meowTeX-doi/1.0 (LaTeX bibliography helper)"
 
 UI = {
     "es": {"no_doi": "«{x}» no parece un DOI (debe empezar por 10.).",
            "red": "No pude consultar {doi}: {e}",
-           "no_existe": "El DOI {doi} no existe o no tiene metadatos.",
-           "ya": "{doi} ya está en {bib} (clave {clave}); no lo añado.",
-           "anadido": "Añadidas {n} entradas a {bib}.",
-           "ninguno": "No hay ningún DOI que buscar."},
+           "not_found": "El DOI {doi} no existe o no tiene metadatos.",
+           "already": "{doi} ya está en {bib} (clave {key}); no lo añado.",
+           "added": "Añadidas {n} entradas a {bib}.",
+           "none": "No hay ningún DOI que buscar."},
     "en": {"no_doi": "“{x}” does not look like a DOI (it must start with 10.).",
            "red": "Could not look up {doi}: {e}",
-           "no_existe": "DOI {doi} does not exist or has no metadata.",
-           "ya": "{doi} is already in {bib} (key {clave}); skipped.",
-           "anadido": "Added {n} entries to {bib}.",
-           "ninguno": "No DOI to look up."},
+           "not_found": "DOI {doi} does not exist or has no metadata.",
+           "already": "{doi} is already in {bib} (key {key}); skipped.",
+           "added": "Added {n} entries to {bib}.",
+           "none": "No DOI to look up."},
     "pt": {"no_doi": "«{x}» não parece um DOI (deve começar por 10.).",
            "red": "Não consegui consultar {doi}: {e}",
-           "no_existe": "O DOI {doi} não existe ou não tem metadados.",
-           "ya": "{doi} já está em {bib} (chave {clave}); não foi adicionado.",
-           "anadido": "{n} entradas adicionadas a {bib}.",
-           "ninguno": "Não há nenhum DOI para buscar."},
+           "not_found": "O DOI {doi} não existe ou não tem metadados.",
+           "already": "{doi} já está em {bib} (chave {key}); não foi adicionado.",
+           "added": "{n} entradas adicionadas a {bib}.",
+           "none": "Não há nenhum DOI para buscar."},
 }
 
 # CSL and Crossref types -> (biblatex, bibtex)
-TIPOS = {
+TYPES = {
     "article-journal": ("article", "article"), "journal-article": ("article", "article"),
     "article-magazine": ("article", "article"), "article-newspaper": ("article", "article"),
     "paper-conference": ("inproceedings", "inproceedings"),
@@ -77,50 +77,50 @@ TIPOS = {
     "posted-content": ("online", "misc"), "article": ("online", "misc"),  # preprints
     "standard": ("standard", "misc"),
 }
-MESES = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
-VACIAS = {"a", "an", "the", "on", "of", "in", "for", "and", "to", "with", "from", "by", "at",
+MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+STOPWORDS = {"a", "an", "the", "on", "of", "in", "for", "and", "to", "with", "from", "by", "at",
           "el", "la", "los", "las", "un", "una", "de", "del", "en", "y", "para", "por", "con",
           "o", "os", "as", "um", "uma", "do", "da", "dos", "das", "e", "le", "les", "des", "du",
           "der", "die", "das", "und", "ein", "eine", "il", "lo", "gli"}
 
 
-def normalizar_doi(texto: str) -> str | None:
-    t = texto.strip()
+def normalize_doi(text: str) -> str | None:
+    t = text.strip()
     t = re.sub(r"^(?:https?://)?(?:dx\.)?doi\.org/", "", t, flags=re.I)
     t = re.sub(r"^doi:\s*", "", t, flags=re.I)
     t = urllib.parse.unquote(t).strip().rstrip(".")
     return t if re.match(r"^10\.\d{4,9}/\S+$", t) else None
 
 
-def _get(url: str, aceptar: str) -> dict:
-    req = urllib.request.Request(url, headers={"Accept": aceptar, "User-Agent": AGENTE})
+def _get(url: str, accept: str) -> dict:
+    req = urllib.request.Request(url, headers={"Accept": accept, "User-Agent": AGENT})
     with urllib.request.urlopen(req, timeout=20) as r:
         return json.loads(r.read().decode("utf-8"))
 
 
-def consultar(doi: str, correo: str | None) -> dict:
+def query(doi: str, email: str | None) -> dict:
     """CSL-JSON for the DOI (doi.org first, Crossref API second)."""
-    seguro = urllib.parse.quote(doi, safe="/")
-    errores = []
+    safe = urllib.parse.quote(doi, safe="/")
+    errors = []
     try:
-        return _get(f"https://doi.org/{seguro}", "application/vnd.citationstyles.csl+json")
+        return _get(f"https://doi.org/{safe}", "application/vnd.citationstyles.csl+json")
     except (urllib.error.URLError, ValueError, TimeoutError) as e:
-        errores.append(e)
-    url = f"https://api.crossref.org/works/{seguro}"
-    if correo:
-        url += "?" + urllib.parse.urlencode({"mailto": correo})
+        errors.append(e)
+    url = f"https://api.crossref.org/works/{safe}"
+    if email:
+        url += "?" + urllib.parse.urlencode({"mailto": email})
     try:
         return _get(url, "application/json")
     except (urllib.error.URLError, ValueError, TimeoutError) as e:
-        errores.append(e)
-    raise errores[-1]
+        errors.append(e)
+    raise errors[-1]
 
 
-def csl(datos: dict) -> dict:
+def csl(data: dict) -> dict:
     """Accept CSL-JSON or a Crossref API answer; return CSL-like fields."""
-    if "message" in datos and isinstance(datos["message"], dict):
-        datos = datos["message"]
-    d = dict(datos)
+    if "message" in data and isinstance(data["message"], dict):
+        data = data["message"]
+    d = dict(data)
     for k in ("title", "container-title", "ISBN", "publisher-place", "subtitle"):
         if isinstance(d.get(k), list):
             d[k] = d[k][0] if d[k] else ""
@@ -135,40 +135,40 @@ def csl(datos: dict) -> dict:
 # ---------------------------------------------------------------------------
 # Text cleaning
 # ---------------------------------------------------------------------------
-ESPECIALES = {"&": r"\&", "%": r"\%", "#": r"\#", "$": r"\$", "_": r"\_"}
+SPECIAL_CHARS = {"&": r"\&", "%": r"\%", "#": r"\#", "$": r"\$", "_": r"\_"}
 
 
-def escapar(texto: str) -> str:
-    return "".join(ESPECIALES.get(c, c) for c in texto)
+def escape(text: str) -> str:
+    return "".join(SPECIAL_CHARS.get(c, c) for c in text)
 
 
-def marcado(texto: str) -> str:
+def markup(text: str) -> str:
     """HTML/JATS/MathML-ish markup in titles -> LaTeX."""
-    t = re.sub(r"\s+", " ", texto or "").strip()
+    t = re.sub(r"\s+", " ", text or "").strip()
     t = re.sub(r"</?(?:jats:)?(?:p|title|sc)[^>]*>", "", t)
-    partes = re.split(r"(<[^>]+>)", t)
-    salida, pila = [], []
-    mapa = {"i": r"\textit{", "italic": r"\textit{", "em": r"\emph{", "b": r"\textbf{", "bold": r"\textbf{",
+    parts = re.split(r"(<[^>]+>)", t)
+    output, stack = [], []
+    map = {"i": r"\textit{", "italic": r"\textit{", "em": r"\emph{", "b": r"\textbf{", "bold": r"\textbf{",
             "sub": r"\textsubscript{", "inf": r"\textsubscript{", "sup": r"\textsuperscript{"}
-    for p in partes:
+    for p in parts:
         mt = re.fullmatch(r"<(/?)(?:jats:|mml:)?([a-z]+)[^>]*>", p, re.I)
         if mt:
-            cerrar, nombre = mt.group(1), mt.group(2).lower()
-            if nombre in mapa:
-                if cerrar:
-                    if pila:
-                        pila.pop()
-                        salida.append("}")
+            close, name = mt.group(1), mt.group(2).lower()
+            if name in map:
+                if close:
+                    if stack:
+                        stack.pop()
+                        output.append("}")
                 else:
-                    pila.append(nombre)
-                    salida.append(mapa[nombre])
+                    stack.append(name)
+                    output.append(map[name])
             continue
-        salida.append(escapar(p.replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")))
-    salida += ["}"] * len(pila)
-    return "".join(salida)
+        output.append(escape(p.replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")))
+    output += ["}"] * len(stack)
+    return "".join(output)
 
 
-def proteger(titulo: str) -> str:
+def protect(title: str) -> str:
     """Brace words whose capitals must survive sentence-case styles (DNA, LaTeX, iPhone)."""
     def f(mt):
         w = mt.group(0)
@@ -176,120 +176,120 @@ def proteger(titulo: str) -> str:
             return "{" + w + "}"
         return w
     # only outside commands such as \textit
-    trozos = re.split(r"(\\[a-z]+\{)", titulo)
-    return "".join(t if t.startswith("\\") else re.sub(r"[A-Za-z][\w-]*", f, t) for t in trozos)
+    chunks = re.split(r"(\\[a-z]+\{)", title)
+    return "".join(t if t.startswith("\\") else re.sub(r"[A-Za-z][\w-]*", f, t) for t in chunks)
 
 
-def ascii(texto: str) -> str:
-    return unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode()
+def ascii(text: str) -> str:
+    return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
 
 
-def nombres(personas: list) -> str:
-    salida = []
-    for p in personas or []:
+def names(people: list) -> str:
+    output = []
+    for p in people or []:
         if p.get("family"):
-            nombre = escapar(p["family"])
+            name = escape(p["family"])
             if p.get("non-dropping-particle"):
-                nombre = escapar(p["non-dropping-particle"]) + " " + nombre
+                name = escape(p["non-dropping-particle"]) + " " + name
             if p.get("suffix"):
-                nombre += ", " + escapar(p["suffix"])
-            salida.append(nombre + (", " + escapar(p["given"]) if p.get("given") else ""))
+                name += ", " + escape(p["suffix"])
+            output.append(name + (", " + escape(p["given"]) if p.get("given") else ""))
         elif p.get("literal") or p.get("name"):
-            salida.append("{" + escapar(p.get("literal") or p.get("name")) + "}")
-    return " and ".join(salida)
+            output.append("{" + escape(p.get("literal") or p.get("name")) + "}")
+    return " and ".join(output)
 
 
-def fecha(d: dict) -> tuple[int | None, int | None, int | None]:
-    partes = ((d.get("issued") or {}).get("date-parts") or [[None]])[0] + [None, None]
+def date(d: dict) -> tuple[int | None, int | None, int | None]:
+    parts = ((d.get("issued") or {}).get("date-parts") or [[None]])[0] + [None, None]
     try:
-        return tuple(int(x) if x is not None else None for x in partes[:3])  # type: ignore
+        return tuple(int(x) if x is not None else None for x in parts[:3])  # type: ignore
     except (TypeError, ValueError):
         return (None, None, None)
 
 
-def clave(d: dict, usadas: set) -> str:
-    autores = d.get("author") or d.get("editor") or []
+def key(d: dict, used: set) -> str:
+    authors = d.get("author") or d.get("editor") or []
     base = "anon"
-    if autores:
-        base = autores[0].get("family") or autores[0].get("literal") or autores[0].get("name") or "anon"
+    if authors:
+        base = authors[0].get("family") or authors[0].get("literal") or authors[0].get("name") or "anon"
     base = re.sub(r"[^a-z]", "", ascii(base).lower()) or "anon"
-    anio = fecha(d)[0] or ""
-    palabra = ""
+    year = date(d)[0] or ""
+    word = ""
     for w in re.findall(r"[^\W\d_]+", re.sub(r"<[^>]+>", "", d.get("title") or "")):
-        if w.lower() not in VACIAS:
-            palabra = re.sub(r"[^a-z]", "", ascii(w).lower())
-            if palabra:
+        if w.lower() not in STOPWORDS:
+            word = re.sub(r"[^a-z]", "", ascii(w).lower())
+            if word:
                 break
-    k = f"{base}{anio}{palabra}"
+    k = f"{base}{year}{word}"
     final, n = k, 0
-    while final in usadas:
+    while final in used:
         final = k + "abcdefghijklmnopqrstuvwxyz"[n % 26]
         n += 1
-    usadas.add(final)
+    used.add(final)
     return final
 
 
-def entrada(d: dict, formato: str, usadas: set) -> tuple[str, str]:
-    tipo_csl = d.get("type", "")
-    bl, bt = TIPOS.get(tipo_csl, ("misc", "misc"))
-    tipo = bl if formato == "biblatex" else bt
-    k = clave(d, usadas)
-    anio, mes, dia = fecha(d)
-    campos: list[tuple[str, str]] = []
+def entry(d: dict, format: str, used: set) -> tuple[str, str]:
+    csl_type = d.get("type", "")
+    bl, bt = TYPES.get(csl_type, ("misc", "misc"))
+    type = bl if format == "biblatex" else bt
+    k = key(d, used)
+    year, month, day = date(d)
+    fields: list[tuple[str, str]] = []
 
-    def poner(nombre, valor):
-        if valor not in (None, "", []):
-            campos.append((nombre, str(valor)))
+    def put(name, value):
+        if value not in (None, "", []):
+            fields.append((name, str(value)))
 
-    poner("author", nombres(d.get("author")))
-    if tipo in ("incollection", "book") or not d.get("author"):
-        poner("editor", nombres(d.get("editor")))
-    titulo = marcado(d.get("title") or "")
+    put("author", names(d.get("author")))
+    if type in ("incollection", "book") or not d.get("author"):
+        put("editor", names(d.get("editor")))
+    title = markup(d.get("title") or "")
     if d.get("subtitle"):
-        titulo += ": " + marcado(d["subtitle"])
-    poner("title", proteger(titulo))
-    contenedor = marcado(d.get("container-title") or "")
-    if tipo == "article":
-        poner("journaltitle" if formato == "biblatex" else "journal", contenedor)
-    elif tipo in ("inproceedings", "incollection"):
-        poner("booktitle", contenedor)
-    poner("volume", d.get("volume"))
-    poner("number", d.get("issue") or (d.get("number") if tipo in ("report", "techreport") else None))
-    pagina = d.get("page") or d.get("article-number")
-    if pagina:
-        poner("pages", re.sub(r"\s*[-–—]+\s*", "--", str(pagina)))
-    editorial = escapar(d.get("publisher") or "")
-    if tipo in ("report", "techreport", "thesis", "phdthesis"):
-        poner("institution" if tipo != "phdthesis" else "school", editorial)
-    elif tipo in ("online", "misc", "dataset") and formato == "bibtex":
-        poner("howpublished", editorial)
-    elif tipo != "article":
-        poner("publisher", editorial)
-    if tipo in ("book", "incollection", "inproceedings"):
-        poner("location" if formato == "biblatex" else "address", escapar(d.get("publisher-place") or ""))
-        poner("isbn", d.get("ISBN"))
-        poner("edition", d.get("edition"))
-    if formato == "biblatex":
-        if anio:
-            poner("date", f"{anio}" + (f"-{mes:02d}" if mes else "") + (f"-{dia:02d}" if mes and dia else ""))
+        title += ": " + markup(d["subtitle"])
+    put("title", protect(title))
+    container = markup(d.get("container-title") or "")
+    if type == "article":
+        put("journaltitle" if format == "biblatex" else "journal", container)
+    elif type in ("inproceedings", "incollection"):
+        put("booktitle", container)
+    put("volume", d.get("volume"))
+    put("number", d.get("issue") or (d.get("number") if type in ("report", "techreport") else None))
+    page = d.get("page") or d.get("article-number")
+    if page:
+        put("pages", re.sub(r"\s*[-–—]+\s*", "--", str(page)))
+    editorial = escape(d.get("publisher") or "")
+    if type in ("report", "techreport", "thesis", "phdthesis"):
+        put("institution" if type != "phdthesis" else "school", editorial)
+    elif type in ("online", "misc", "dataset") and format == "bibtex":
+        put("howpublished", editorial)
+    elif type != "article":
+        put("publisher", editorial)
+    if type in ("book", "incollection", "inproceedings"):
+        put("location" if format == "biblatex" else "address", escape(d.get("publisher-place") or ""))
+        put("isbn", d.get("ISBN"))
+        put("edition", d.get("edition"))
+    if format == "biblatex":
+        if year:
+            put("date", f"{year}" + (f"-{month:02d}" if month else "") + (f"-{day:02d}" if month and day else ""))
     else:
-        poner("year", anio)
-        if mes:
-            campos.append(("month", MESES[mes - 1]))
-    poner("doi", d.get("DOI"))
-    if tipo in ("online", "misc", "dataset"):
-        poner("url", d.get("URL") or (f"https://doi.org/{d['DOI']}" if d.get("DOI") else ""))
-    ancho = max(len(c) for c, _ in campos) if campos else 0
-    lineas = [f"@{tipo}{{{k},"]
-    for c, v in campos:
-        valor = v if c == "month" else "{" + v + "}"
-        lineas.append(f"  {c.ljust(ancho)} = {valor},")
-    lineas[-1] = lineas[-1].rstrip(",")
-    lineas.append("}")
-    return k, "\n".join(lineas)
+        put("year", year)
+        if month:
+            fields.append(("month", MONTHS[month - 1]))
+    put("doi", d.get("DOI"))
+    if type in ("online", "misc", "dataset"):
+        put("url", d.get("URL") or (f"https://doi.org/{d['DOI']}" if d.get("DOI") else ""))
+    width = max(len(c) for c, _ in fields) if fields else 0
+    lines = [f"@{type}{{{k},"]
+    for c, v in fields:
+        value = v if c == "month" else "{" + v + "}"
+        lines.append(f"  {c.ljust(width)} = {value},")
+    lines[-1] = lines[-1].rstrip(",")
+    lines.append("}")
+    return k, "\n".join(lines)
 
 
-def idioma(arg: str | None) -> str:
+def language(arg: str | None) -> str:
     cand = arg or os.environ.get("MEOW_LANG") or os.environ.get("LANG", "es")[:2]
     return cand if cand in UI else ("en" if cand not in ("es", "pt", "gl", "ca") else "es")
 
@@ -297,84 +297,84 @@ def idioma(arg: str | None) -> str:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="doi.py", description="Crea entradas BibTeX/biblatex a partir de DOIs.")
     ap.add_argument("dois", nargs="*", help="DOIs o enlaces https://doi.org/...")
-    ap.add_argument("--archivo")
+    ap.add_argument("--file")
     ap.add_argument("--bib")
-    ap.add_argument("--formato", choices=["biblatex", "bibtex"], default="biblatex")
+    ap.add_argument("--format", choices=["biblatex", "bibtex"], default="biblatex")
     ap.add_argument("--csl", action="append", help="CSL-JSON o JSON de Crossref ya descargado (repetible)")
-    ap.add_argument("--correo", default=os.environ.get("MEOW_MAILTO"))
+    ap.add_argument("--email", default=os.environ.get("MEOW_MAILTO"))
     ap.add_argument("--json", action="store_true")
-    ap.add_argument("--mensajes", choices=sorted(UI))
+    ap.add_argument("--messages", choices=sorted(UI))
     args = ap.parse_args(argv)
-    ui = UI[idioma(args.mensajes)]
+    ui = UI[language(args.messages)]
 
-    pedidos = list(args.dois)
-    if args.archivo:
-        for linea in Path(args.archivo).read_text(encoding="utf-8").splitlines():
-            linea = linea.split("#", 1)[0].strip()
-            if linea:
-                pedidos.append(linea)
+    requested = list(args.dois)
+    if args.file:
+        for line in Path(args.file).read_text(encoding="utf-8").splitlines():
+            line = line.split("#", 1)[0].strip()
+            if line:
+                requested.append(line)
 
-    registros: list[dict] = []
-    for ruta in args.csl or []:
-        datos = json.loads(Path(ruta).read_text(encoding="utf-8"))
-        for d in (datos if isinstance(datos, list) else [datos]):
-            registros.append(csl(d))
-    fallos = 0
-    for p in pedidos:
-        doi = normalizar_doi(p)
+    records: list[dict] = []
+    for fpath in args.csl or []:
+        data = json.loads(Path(fpath).read_text(encoding="utf-8"))
+        for d in (data if isinstance(data, list) else [data]):
+            records.append(csl(d))
+    failures = 0
+    for p in requested:
+        doi = normalize_doi(p)
         if not doi:
             print(ui["no_doi"].format(x=p), file=sys.stderr)
-            fallos += 1
+            failures += 1
             continue
         try:
-            registros.append(csl(consultar(doi, args.correo)))
+            records.append(csl(query(doi, args.email)))
         except urllib.error.HTTPError as e:
-            msg = ui["no_existe"].format(doi=doi) if e.code == 404 else ui["red"].format(doi=doi, e=e)
+            msg = ui["not_found"].format(doi=doi) if e.code == 404 else ui["red"].format(doi=doi, e=e)
             print(msg, file=sys.stderr)
-            fallos += 1
+            failures += 1
         except (urllib.error.URLError, ValueError, TimeoutError, OSError) as e:
             print(ui["red"].format(doi=doi, e=getattr(e, "reason", e)), file=sys.stderr)
-            fallos += 1
-    if not registros:
-        if not fallos:
-            print(ui["ninguno"], file=sys.stderr)
+            failures += 1
+    if not records:
+        if not failures:
+            print(ui["none"], file=sys.stderr)
         return 1
 
-    existente = ""
+    existing = ""
     if args.bib and Path(args.bib).exists():
-        existente = Path(args.bib).read_text(encoding="utf-8")
-    usadas = set(re.findall(r"@\w+\s*\{\s*([^,\s]+)\s*,", existente))
+        existing = Path(args.bib).read_text(encoding="utf-8")
+    used = set(re.findall(r"@\w+\s*\{\s*([^,\s]+)\s*,", existing))
     # map DOI -> key of the entry that holds it
-    dois_previos = {}
-    for m in re.finditer(r"@\w+\s*\{\s*([^,\s]+)\s*,([\s\S]*?)\n\}", existente):
+    previous_dois = {}
+    for m in re.finditer(r"@\w+\s*\{\s*([^,\s]+)\s*,([\s\S]*?)\n\}", existing):
         md = re.search(r"\bdoi\s*=\s*[{\"]([^}\"]+)", m.group(2), re.I)
         if md:
-            dois_previos[md.group(1).strip().lower()] = m.group(1)
+            previous_dois[md.group(1).strip().lower()] = m.group(1)
 
-    nuevas, resultado = [], []
-    for d in registros:
+    new, result = [], []
+    for d in records:
         doi = (d.get("DOI") or "").lower()
-        if args.bib and doi and doi in dois_previos:
-            print(ui["ya"].format(doi=d.get("DOI"), bib=args.bib, clave=dois_previos[doi]), file=sys.stderr)
-            resultado.append({"doi": d.get("DOI"), "clave": dois_previos[doi], "nueva": False})
+        if args.bib and doi and doi in previous_dois:
+            print(ui["already"].format(doi=d.get("DOI"), bib=args.bib, key=previous_dois[doi]), file=sys.stderr)
+            result.append({"doi": d.get("DOI"), "key": previous_dois[doi], "nueva": False})
             continue
-        k, texto = entrada(d, args.formato, usadas)
-        nuevas.append(texto)
-        resultado.append({"doi": d.get("DOI"), "clave": k, "nueva": True, "entrada": texto})
+        k, text = entry(d, args.format, used)
+        new.append(text)
+        result.append({"doi": d.get("DOI"), "key": k, "nueva": True, "entry": text})
 
     if args.bib:
-        if nuevas:
+        if new:
             with open(args.bib, "a", encoding="utf-8") as fh:
-                if existente and not existente.endswith("\n\n"):
-                    fh.write("\n" if existente.endswith("\n") else "\n\n")
-                fh.write("\n\n".join(nuevas) + "\n")
+                if existing and not existing.endswith("\n\n"):
+                    fh.write("\n" if existing.endswith("\n") else "\n\n")
+                fh.write("\n\n".join(new) + "\n")
         if not args.json:
-            print(ui["anadido"].format(n=len(nuevas), bib=args.bib))
+            print(ui["added"].format(n=len(new), bib=args.bib))
     if args.json:
-        print(json.dumps({"entradas": resultado, "fallos": fallos}, ensure_ascii=False, indent=2))
+        print(json.dumps({"entries": result, "failures": failures}, ensure_ascii=False, indent=2))
     elif not args.bib:
-        print("\n\n".join(nuevas))
-    return 1 if fallos else 0
+        print("\n\n".join(new))
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":

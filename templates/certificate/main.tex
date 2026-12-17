@@ -2,21 +2,21 @@
 %  meowTeX · CERTIFICATE template (attendance or completion)
 %  Build:    scripts/compile.py templates/certificate/main.tex
 %  Merge:    scripts/merge.py templates/certificate/main.tex \
-%              templates/certificate/participants.csv --nombre "certificado-{codigo}"
+%              templates/certificate/participants.csv --name "certificado-{codigo}"
 %
-%  Each \dato{column} is filled from the data file, one certificate per
-%  row (or one PDF with all of them: --unir). The \datos line below only
+%  Each \field{column} is filled from the data file, one certificate per
+%  row (or one PDF with all of them: --merge). The \fields line below only
 %  gives sample values so the template compiles on its own.
-%  Optional text: \sidato{nota}{...}{...} prints the grade only when the
-%  row has one; \siigual{modalidad}{en línea}{...}{...} adapts the wording.
+%  Optional text: \iffield{nota}{...}{...} prints the grade only when the
+%  row has one; \iffieldis{modalidad}{en línea}{...}{...} adapts the wording.
 % =============================================================
 \documentclass[11pt,a4paper,landscape]{article}
-\usepackage[idioma=es, color=azul]{meowtex}
+\usepackage[language=es, color=blue]{meowtex}
 \usepackage{meowtex-dynamic}
 \newgeometry{margin=1.6cm}
 \pagestyle{empty}
 
-\datos{
+\fields{
   nombre    = Nombre Apellido Apellido,
   trato     = el alumno,
   curso     = Nombre del curso,
@@ -40,51 +40,51 @@
   \begin{minipage}[t]{0.36\linewidth}\centering
     \rule{0.85\linewidth}{0.4pt}\par\vspace{4pt}
     {\bfseries #1}\par
-    {\small\color{mtxGris}#2}
+    {\small\color{mtxGray}#2}
   \end{minipage}}
 
 \begin{document}
 \begin{tikzpicture}[remember picture, overlay]
   % Double frame
-  \draw[mtxPrimario, line width=1.6pt]
+  \draw[mtxPrimary, line width=1.6pt]
     ([shift={(0.9cm,0.9cm)}]current page.south west) rectangle
     ([shift={(-0.9cm,-0.9cm)}]current page.north east);
-  \draw[mtxPrimario!60, line width=0.5pt]
+  \draw[mtxPrimary!60, line width=0.5pt]
     ([shift={(1.1cm,1.1cm)}]current page.south west) rectangle
     ([shift={(-1.1cm,-1.1cm)}]current page.north east);
 \end{tikzpicture}%
 \centering
 \vspace*{0.6cm}
 
-{\large\scshape\color{mtxGris}\universidad}\par
+{\large\scshape\color{mtxGray}\universidad}\par
 \vspace{2pt}
-{\Large\bfseries\color{mtxPrimario}\escuela}\par
+{\Large\bfseries\color{mtxPrimary}\escuela}\par
 \vspace{1.1cm}
 
-{\fontsize{34}{40}\selectfont\scshape\color{mtxPrimario}Certificado}\par
+{\fontsize{34}{40}\selectfont\scshape\color{mtxPrimary}Certificado}\par
 \vspace{0.3cm}
-{\large\color{mtxGris}de aprovechamiento}\par
+{\large\color{mtxGray}de aprovechamiento}\par
 \vspace{0.9cm}
 
-{\large La \escuela{} certifica que \dato{trato}}\par
+{\large La \escuela{} certifica que \field{trato}}\par
 \vspace{0.45cm}
-{\fontsize{26}{32}\selectfont\itshape \dato{nombre}}\par
+{\fontsize{26}{32}\selectfont\itshape \field{nombre}}\par
 \vspace{0.2cm}
-{\color{mtxPrimario}\rule{0.45\linewidth}{0.6pt}}\par
+{\color{mtxPrimary}\rule{0.45\linewidth}{0.6pt}}\par
 \vspace{0.45cm}
 
 \begin{minipage}{0.74\linewidth}\centering\large\linespread{1.25}\selectfont
-  ha superado el curso \textbf{\dato{curso}}, de \dato{horas}~horas de duración,
-  impartido en modalidad \dato{modalidad}%
-  \siigual{modalidad}{en línea}{ a través del campus virtual}{}%
-  \sidato{nota}{, con una calificación final de \textbf{\dato{nota}}}{}.
+  ha superado el curso \textbf{\field{curso}}, de \field{horas}~horas de duración,
+  impartido en modalidad \field{modalidad}%
+  \iffieldis{modalidad}{en línea}{ a través del campus virtual}{}%
+  \iffield{nota}{, con una calificación final de \textbf{\field{nota}}}{}.
 \end{minipage}\par
 
 \vfill
-{\color{mtxGris}\dato{fecha}}\par
+{\color{mtxGray}\field{fecha}}\par
 \vspace{1.3cm}
 \firmacert{\firmauno}{\cargouno}\hspace{0.08\linewidth}\firmacert{\firmados}{\cargodos}\par
 \vspace{0.7cm}
-{\footnotesize\color{mtxGris}Código de verificación: \texttt{\dato{codigo}}}\par
+{\footnotesize\color{mtxGray}Código de verificación: \texttt{\field{codigo}}}\par
 \vspace*{0.2cm}
 \end{document}

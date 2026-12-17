@@ -1,38 +1,38 @@
 % meowtex-base.sty — understated colour palettes shared by all of meowTeX.
 %
-%   \mtxpaleta{azul|oceano|gris|verde|burdeos}   switches the active palette
+%   \mtxpalette{blue|ocean|gray|green|burgundy}   switches the active palette
 %
 % Colours available once a palette is selected:
-%   mtxTexto   body text              mtxPrimario  headings and links
-%   mtxAcento  occasional accents     mtxGris      secondary text
-%   mtxLinea   rules and borders      mtxFondo     light backgrounds
+%   mtxText   body text              mtxPrimary  headings and links
+%   mtxAccent  occasional accents     mtxGray      secondary text
+%   mtxRule   rules and borders      mtxBackground     light backgrounds
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{meowtex-base}[2026/12/17 v0.2 meowTeX: colour palettes]
 
 \RequirePackage{xcolor}
 
-\definecolor{mtxTexto}{HTML}{1A1A1A}
-\definecolor{mtxGris}{HTML}{5F6368}
-\definecolor{mtxLinea}{HTML}{C8CDD3}
-\definecolor{mtxFondo}{HTML}{F4F6F8}
+\definecolor{mtxText}{HTML}{1A1A1A}
+\definecolor{mtxGray}{HTML}{5F6368}
+\definecolor{mtxRule}{HTML}{C8CDD3}
+\definecolor{mtxBackground}{HTML}{F4F6F8}
 
-\newcommand{\mtxpaleta}[1]{%
-  \ifcsname mtx@paleta@#1\endcsname
-    \csname mtx@paleta@#1\endcsname
+\newcommand{\mtxpalette}[1]{%
+  \ifcsname mtx@palette@#1\endcsname
+    \csname mtx@palette@#1\endcsname
   \else
-    \PackageWarning{meowtex-base}{Paleta '#1' desconocida; uso 'azul'}%
-    \mtx@paleta@azul
+    \PackageWarning{meowtex-base}{Paleta '#1' desconocida; uso 'blue'}%
+    \mtx@palette@blue
   \fi}
-\newcommand{\mtx@paleta@azul}{%
-  \definecolor{mtxPrimario}{HTML}{1F3A5F}\definecolor{mtxAcento}{HTML}{2E6DA4}}
-\newcommand{\mtx@paleta@oceano}{%
-  \definecolor{mtxPrimario}{HTML}{14628F}\definecolor{mtxAcento}{HTML}{14628F}}
-\newcommand{\mtx@paleta@gris}{%
-  \definecolor{mtxPrimario}{HTML}{2B2B2B}\definecolor{mtxAcento}{HTML}{6B6B6B}}
-\newcommand{\mtx@paleta@verde}{%
-  \definecolor{mtxPrimario}{HTML}{1E4D3B}\definecolor{mtxAcento}{HTML}{3C7A5E}}
-\newcommand{\mtx@paleta@burdeos}{%
-  \definecolor{mtxPrimario}{HTML}{5C1A1B}\definecolor{mtxAcento}{HTML}{8C2F2F}}
-\mtx@paleta@azul
+\newcommand{\mtx@palette@blue}{%
+  \definecolor{mtxPrimary}{HTML}{1F3A5F}\definecolor{mtxAccent}{HTML}{2E6DA4}}
+\newcommand{\mtx@palette@ocean}{%
+  \definecolor{mtxPrimary}{HTML}{14628F}\definecolor{mtxAccent}{HTML}{14628F}}
+\newcommand{\mtx@palette@gray}{%
+  \definecolor{mtxPrimary}{HTML}{2B2B2B}\definecolor{mtxAccent}{HTML}{6B6B6B}}
+\newcommand{\mtx@palette@green}{%
+  \definecolor{mtxPrimary}{HTML}{1E4D3B}\definecolor{mtxAccent}{HTML}{3C7A5E}}
+\newcommand{\mtx@palette@burgundy}{%
+  \definecolor{mtxPrimary}{HTML}{5C1A1B}\definecolor{mtxAccent}{HTML}{8C2F2F}}
+\mtx@palette@blue
 
 \endinput

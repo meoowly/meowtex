@@ -1,23 +1,23 @@
 % Test document for meowtex-dynamic: fields, comparisons and switches.
-% scripts/test.sh compiles it with and without --definir extra.
+% scripts/test.sh compiles it with and without --define extra.
 \documentclass{article}
-\usepackage[idioma=es]{meowtex}
+\usepackage[language=es]{meowtex}
 \usepackage{meowtex-dynamic}
-\datos{nombre=Ana García, trato=Sra., curso = Cálculo}
-\ponerdato{vacio}{ }
+\fields{nombre=Ana García, trato=Sra., curso = Cálculo}
+\setfield{vacio}{ }
 \begin{document}
-Hola \dato{trato} \dato{nombre}, curso \dato{curso}. Falta: \dato{ciudad}.
-\siigual{trato}{Sra.}{[IGUAL]}{[DISTINTO]} \sidato{ciudad}{[HAY]}{[NOHAY]}
-\sidato{vacio}{[VACIO-LLENO]}{[VACIO-VACIO]}
-\activar{profesor}
-\cuando{profesor}{[PROF]} \cuandono{profesor}{[NOPROF]} \cuando{!profesor}{[NEG]}
-\siactivo{alumno}{[AL]}{[NOAL]} \cuando{extra}{[EXTRA]}
-\begin{variante}{extra}
+Hola \field{trato} \field{nombre}, curso \field{curso}. Falta: \field{ciudad}.
+\iffieldis{trato}{Sra.}{[IGUAL]}{[DISTINTO]} \iffield{ciudad}{[HAY]}{[NOHAY]}
+\iffield{vacio}{[VACIO-LLENO]}{[VACIO-VACIO]}
+\switchon{profesor}
+\when{profesor}{[PROF]} \whennot{profesor}{[NOPROF]} \when{!profesor}{[NEG]}
+\ifswitch{alumno}{[AL]}{[NOAL]} \when{extra}{[EXTRA]}
+\begin{variant}{extra}
 [VAR-EXTRA] \textbf{negrita}
 
 Párrafo dos.
-\end{variante}
-\begin{variante}{!extra}[VAR-NOEXTRA]\end{variante}
-\desactivar{profesor}\cuando{profesor}{[PROF2]}
-Texto: \datotexto{nombre}.
+\end{variant}
+\begin{variant}{!extra}[VAR-NOEXTRA]\end{variant}
+\switchoff{profesor}\when{profesor}{[PROF2]}
+Texto: \fieldtext{nombre}.
 \end{document}

@@ -47,8 +47,8 @@ escriben junto a cada pregunta y solo aparecen en el solucionario.
 ### Compilar las dos versiones
 
 ```bash
-python3 <skill>/scripts/compile.py exam/main.tex --nombre exam
-python3 <skill>/scripts/compile.py exam/main.tex --definir soluciones --nombre exam-solutions
+python3 <skill>/scripts/compile.py exam/main.tex --name exam
+python3 <skill>/scripts/compile.py exam/main.tex --define solutions --name exam-solutions
 ```
 
 Comprueba en la cabecera que el total coincide con lo pedido y que el
@@ -56,13 +56,13 @@ solucionario muestra «SOLUCIONES» y todas las respuestas.
 
 ## Tarea
 
-Plantilla `homework`: `\cabecera` con título, asignatura, autor y fecha;
-ejercicios con `ejercicio` y `solucion` (numeración 1, 2, 3). Copia el
+Plantilla `homework`: `\compactheader` con título, asignatura, autor y fecha;
+ejercicios con `exercise` y `solution` (numeración 1, 2, 3). Copia el
 enunciado tal cual y escribe la solución con los pasos que se esperarían del
 alumno.
 
 ## Apuntes
 
-Plantilla `notes` (opción `margen`): margen ancho para `\notamargen{…}`
+Plantilla `notes` (opción `marginnotes`): margen ancho para `\margintext{…}`
 con aclaraciones breves. Alterna definiciones, ejemplos, diagramas y
-recuadros `nota[Resumen]` al final de cada tema.
+recuadros `note[Resumen]` al final de cada tema.

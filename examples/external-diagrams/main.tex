@@ -2,12 +2,12 @@
 %  meowTeX · EXTERNAL DIAGRAMS gallery (Mermaid, Graphviz, PlantUML)
 %  Build:    scripts/compile.py examples/external-diagrams/main.tex
 %
-%  \diagramaexterno{file} includes file.pdf; compile.py generates it with
+%  \externaldiagram{file} includes file.pdf; compile.py generates it with
 %  scripts/diagram.py when it is missing or older than its source, in the
 %  document's palette and in Latin Modern.
 % =============================================================
 \documentclass[11pt]{article}
-\usepackage[idioma=es]{meowtex}
+\usepackage[language=es]{meowtex}
 \usepackage{meowtex-diagrams}
 
 \title{Diagramas desde Mermaid, Graphviz y PlantUML}
@@ -29,7 +29,7 @@ La figura~\ref{fig:flujo} resume la tramitación de una solicitud.
 
 \begin{figure}[H]
   \centering
-  \diagramaexterno{flow.mmd}
+  \externaldiagram{flow.mmd}
   \caption{Tramitación de una solicitud (\texttt{flow.mmd}).}
   \label{fig:flujo}
 \end{figure}
@@ -38,7 +38,7 @@ La figura~\ref{fig:flujo} resume la tramitación de una solicitud.
 
 \begin{figure}[H]
   \centering
-  \diagramaexterno{sequence.mmd}
+  \externaldiagram{sequence.mmd}
   \caption{Alta de una inscripción desde la web (\texttt{sequence.mmd}).}
   \label{fig:secuencia}
 \end{figure}
@@ -47,7 +47,7 @@ La figura~\ref{fig:flujo} resume la tramitación de una solicitud.
 
 \begin{figure}[H]
   \centering
-  \diagramaexterno{modules.dot}
+  \externaldiagram{modules.dot}
   \caption{Módulos de la aplicación (\texttt{modules.dot}).}
   \label{fig:modulos}
 \end{figure}
@@ -56,7 +56,7 @@ La figura~\ref{fig:flujo} resume la tramitación de una solicitud.
 
 \begin{figure}[H]
   \centering
-  \diagramaexterno[scale=0.9]{classes.puml}
+  \externaldiagram[scale=0.9]{classes.puml}
   \caption{Modelo de datos de la facturación (\texttt{classes.puml}).}
   \label{fig:clases}
 \end{figure}

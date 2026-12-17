@@ -11,7 +11,7 @@ meowTeX. `<skill>` es la carpeta de esta skill.
 ## Principios
 
 1. **Idioma:** escribe en el idioma que pida la persona o, si no lo dice, en
-   el que te escribe. Pásalo con `idioma=` para que fechas, «Figura»,
+   el que te escribe. Pásalo con `language=` para que fechas, «Figura»,
    «Teorema», «Pregunta», el pseudocódigo y los números se adapten solos.
 2. **Datos reales:** usa solo lo que te den. Nunca inventes experiencia,
    cifras ni referencias bibliográficas. Si falta algo imprescindible,
@@ -40,7 +40,7 @@ meowTeX. `<skill>` es la carpeta de esta skill.
 | Tablas, figuras, imágenes | dentro de cualquier flujo | `guides/tables-images.md` |
 | Tabla o gráfico a partir de un CSV, Excel o JSON | [Datos](#flujo-datos) | `guides/tables-images.md` |
 | Diagramas de flujo, grafos, árboles, autómatas | dentro de cualquier flujo | `guides/diagrams.md` |
-| Diagrama en Mermaid, Graphviz (`.dot`) o PlantUML | dentro de cualquier flujo (`\diagramaexterno`) | `guides/diagrams.md` |
+| Diagrama en Mermaid, Graphviz (`.dot`) o PlantUML | dentro de cualquier flujo (`\externaldiagram`) | `guides/diagrams.md` |
 | Matemáticas, teoremas, matrices paso a paso | dentro de cualquier flujo | `guides/math.md` |
 | Código, pseudocódigo, algoritmos | dentro de cualquier flujo | `guides/code.md` |
 | Documento en ruso, árabe, chino… o con varios idiomas | dentro de cualquier flujo | `guides/languages-fonts.md` |
@@ -53,7 +53,7 @@ meowTeX. `<skill>` es la carpeta de esta skill.
 | Formulario PDF rellenable (inscripción, encuesta, solicitud) | [Documento](#flujo-documento) con `form` | `guides/dynamic-documents.md` |
 | Versiones de un mismo archivo (alumno/profesor, corta/larga) | dentro de cualquier flujo | `guides/dynamic-documents.md` |
 | «Qué cambió entre estas versiones», PDF con cambios marcados | `scripts/diff.py` | `guides/dynamic-documents.md` |
-| PDF/A para archivo o depósito, PDF accesible | [Compilar](#compilar-y-revisar) con `--pdfa` / `--etiquetado` | `guides/pdf.md` |
+| PDF/A para archivo o depósito, PDF accesible | [Compilar](#compilar-y-revisar) con `--pdfa` / `--tagged` | `guides/pdf.md` |
 | Unir, extraer, comprimir, proteger o sellar un PDF | `scripts/pdf.py` | `guides/pdf.md` |
 
 `docs/reference.md` tiene todas las opciones y comandos de los paquetes.
@@ -66,12 +66,12 @@ copies los números a mano: genera el código con los scripts.
 
 1. Mira las columnas: `python3 <skill>/scripts/table.py datos.csv` muestra la
    tabla tal como la entiende (detecta `;` o `,`, coma o punto decimal).
-2. Tabla: `scripts/table.py datos.csv --leyenda "…" --etiqueta tab:x -o tabla.tex`
-   (`--total`, `--decimales N`, `--columnas A,B`, `--larga` para varias páginas,
-   `--hoja` para Excel).
-3. Gráfico: `scripts/chart.py datos.csv --tipo barras|barras-h|apiladas|lineas|dispersion|area|tarta
-   --leyenda "…" -o grafico.tex` (`--x`, `--y A,B`, `--xlabel`, `--ylabel`,
-   `--etiquetas`). Elige el tipo por el mensaje: comparar categorías → barras;
+2. Tabla: `scripts/table.py datos.csv --caption "…" --label tab:x -o tabla.tex`
+   (`--total`, `--decimals N`, `--columns A,B`, `--long` para varias páginas,
+   `--sheet` para Excel).
+3. Gráfico: `scripts/chart.py datos.csv --type bars|barras-h|apiladas|lineas|dispersion|area|tarta
+   --caption "…" -o grafico.tex` (`--x`, `--y A,B`, `--xlabel`, `--ylabel`,
+   `--labels`). Elige el tipo por el mensaje: comparar categorías → barras;
    evolución → líneas; partes de un total (≤ 6) → tarta; relación entre dos
    medidas → dispersión.
 4. Añade `\usepackage{meowtex-charts}` al documento e incluye con `\input{grafico}`.
@@ -83,13 +83,13 @@ copies los números a mano: genera el código con los scripts.
 Un documento por fila de un CSV, Excel o JSON (certificados, cartas, diplomas).
 
 1. Plantilla con `\usepackage{meowtex-dynamic}` (parte de `certificate` si es
-   un certificado) y `\dato{columna}` donde va cada valor; `\datos{…}` en el
+   un certificado) y `\field{columna}` donde va cada valor; `\fields{…}` en el
    preámbulo con valores de ejemplo para que compile sola.
-2. Texto que depende de la fila: `\sidato{col}{sí}{no}`, `\siigual{col}{valor}{sí}{no}`.
-3. Prueba con pocas filas: `scripts/merge.py main.tex datos.csv --filas 1-2`.
+2. Texto que depende de la fila: `\iffield{col}{sí}{no}`, `\iffieldis{col}{valor}{sí}{no}`.
+3. Prueba con pocas filas: `scripts/merge.py main.tex datos.csv --rows 1-2`.
    Revisa la fila con el texto más largo y una con celdas vacías.
-4. Tirada completa: `--nombre "certificado-{apellidos}"` (un PDF por fila) o
-   `--unir` (un PDF). Opción `estricto` del paquete para que un campo vacío
+4. Tirada completa: `--name "certificado-{apellidos}"` (un PDF por fila) o
+   `--merge` (un PDF). Opción `strict` del paquete para que un campo vacío
    sea un error.
 
 ## Flujo: documento
@@ -111,19 +111,19 @@ Un documento por fila de un CSV, Excel o JSON (certificados, cartas, diplomas).
    | libro, manual largo | `book` |
    | artículo a dos columnas (no IEEE) | `article-2col` |
    | informe o práctica de laboratorio | `lab-report` |
-   | factura, presupuesto | `invoice` (opción `presupuesto`) |
+   | factura, presupuesto | `invoice` (opción `quote`) |
    | ficha, resumen de proyecto en una página | `one-pager` |
    | chuleta, hoja de fórmulas, resumen | `cheatsheet`; `cheatsheet-exam` si debe caber todo; `refcard` para órdenes o atajos |
    | certificado, diploma | `certificate` (con datos: [Correspondencia](#flujo-correspondencia)) |
    | formulario para rellenar en pantalla o a mano | `form` |
 
    Si nada encaja, parte de `report`. Borrador o documento confidencial:
-   opción `marcadeagua=BORRADOR`. Tabla o figura muy ancha: `\begin{apaisada}`.
+   opción `watermark=BORRADOR`. Tabla o figura muy ancha: `\begin{landscapepage}`.
 
    ```bash
    <skill>/scripts/new.sh <plantilla> <carpeta-de-trabajo>
    ```
-2. **Opciones.** Ajusta `idioma=`, `citas=` y `formato=` en el `\usepackage`
+2. **Opciones.** Ajusta `language=`, `citations=` y `format=` en el `\usepackage`
    (ver `guides/citation-styles.md`).
 3. **Contenido.** Sustituye todo el texto de ejemplo. Escapa `& % $ # _ { } ~ ^ \`
    en el texto. Números con `\num{}`, unidades con `\SI{}{}`.
@@ -142,9 +142,9 @@ Un documento por fila de un CSV, Excel o JSON (certificados, cartas, diplomas).
 4. Compila y ejecuta el revisor:
 
    ```bash
-   python3 <skill>/scripts/check_ats.py <carpeta>/main.pdf --json [--oferta oferta.txt]
+   python3 <skill>/scripts/check_ats.py <carpeta>/main.pdf --json [--job oferta.txt]
    ```
-5. Corrige lo que marque como `error` o `aviso` y entrega.
+5. Corrige lo que marque como `error` o `warning` y entrega.
 
 ## Flujo: examen
 
@@ -153,8 +153,8 @@ Un documento por fila de un CSV, Excel o JSON (certificados, cartas, diplomas).
 3. Compila dos veces:
 
    ```bash
-   python3 <skill>/scripts/compile.py exam/main.tex --nombre exam
-   python3 <skill>/scripts/compile.py exam/main.tex --definir soluciones --nombre exam-solutions
+   python3 <skill>/scripts/compile.py exam/main.tex --name exam
+   python3 <skill>/scripts/compile.py exam/main.tex --define solutions --name exam-solutions
    ```
 4. Comprueba el total de puntos y entrega los dos PDF.
 
@@ -171,18 +171,18 @@ repasar el resultado y compila.
 
 Escaneos, fotos o manuscritos. Lee `guides/scanned-documents.md` antes de empezar.
 
-1. `scripts/transcribe.py preparar ORIGINAL --perfil general|apuntes|matematicas|empresa|legal`
-   (`--mitades` para letra a mano o pequeña).
-2. `scripts/transcribe.py estado CARPETA` → siguiente lote: mira sus imágenes y
+1. `scripts/transcribe.py prepare ORIGINAL --profile general|notes|math|business|legal`
+   (`--halves` para letra a mano o pequeña).
+2. `scripts/transcribe.py status CARPETA` → siguiente lote: mira sus imágenes y
    escribe la transcripción en `parts/batch-NN.tex`; borra la línea
-   `% meowtex: pendiente`. Un lote por paso.
-3. Fidelidad ante todo: `\dudoso{}` e `\ilegible[]` en vez de inventar.
+   `% meowtex: pending`. Un lote por paso.
+3. Fidelidad ante todo: `\doubtful{}` e `\unreadable[]` en vez de inventar.
 4. Compila, revisa con `review.py` (lista las marcas sin resolver) y entrega
-   la versión limpia: `compile.py main.tex --definir limpio --nombre final`.
+   la versión limpia: `compile.py main.tex --define clean --name final`.
 
 ## Flujo: depurar
 
-1. Compila con `--json` y lee `errores[]`: archivo, línea, explicación y solución.
+1. Compila con `--json` y lee `errors[]` (campos `file`, `line`, `explanation` y `solution`).
 2. Corrige **solo el primer error** y vuelve a compilar; los siguientes suelen
    ser consecuencia del primero.
 3. Si el error no está explicado, sigue `guides/errors.md`.
@@ -190,7 +190,7 @@ Escaneos, fotos o manuscritos. Lee `guides/scanned-documents.md` antes de empeza
 ## Compilar y revisar
 
 ```bash
-python3 <skill>/scripts/compile.py <carpeta>/main.tex --vista --json
+python3 <skill>/scripts/compile.py <carpeta>/main.tex --preview --json
 ```
 
 - El compilador elige pdfLaTeX, XeLaTeX o LuaLaTeX, y ejecuta Biber o BibTeX
@@ -207,7 +207,7 @@ python3 <skill>/scripts/compile.py <carpeta>/main.tex --vista --json
   ```
 
   Corrige todos los `error` (rompen la compilación o imprimen algo mal) y los
-  `aviso` que tengan sentido en el documento. Las `nota` son sugerencias.
+  `warning` que tengan sentido en el documento. Las `note` son sugerencias.
   `estadisticas` da palabras, palabras por sección, legibilidad y recuentos:
   úsalas si piden un límite de palabras.
 
@@ -226,7 +226,7 @@ scripts/review.py           revisión del .tex y estadísticas
 scripts/doi.py              entradas .bib a partir de DOI
 scripts/merge.py            un PDF por fila de datos (correspondencia)
 scripts/diff.py             PDF con los cambios entre dos versiones (latexdiff)
-scripts/pdf.py              unir, extraer, comprimir, proteger, sellar, PDF/A
+scripts/pdf.py              merge, extract, compress, protect, stamp, PDF/A
 scripts/transcribe.py       escaneos y manuscritos: páginas, lotes y estado
 scripts/diagram.py          Mermaid, Graphviz y PlantUML → PDF
 scripts/chart.py            CSV/Excel/JSON → gráfico pgfplots

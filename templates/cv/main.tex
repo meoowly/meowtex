@@ -2,52 +2,52 @@
 %  meowTeX · CV / RÉSUMÉ template
 %  Build:    scripts/compile.py templates/cv/main.tex
 %
-%  Language: idioma=es | en | pt | fr | de | it | ca ...
-%  Palette:  color=oceano (default) | azul | gris | verde | burdeos
-%  Font:     fuente=lmodern (Latin Modern, default) | termes (Times) | pagella | heros
+%  Language: language=es | en | pt | fr | de | it | ca ...
+%  Palette:  color=ocean (default) | blue | gray | green | burgundy
+%  Font:     font=lmodern (Latin Modern, default) | termes (Times) | pagella | heros
 % =============================================================
 \documentclass[10pt]{article}
-\usepackage[idioma=es]{meowtex-cv}
+\usepackage[language=es]{meowtex-cv}
 
 \begin{document}
 
-\cvcabecera{Lucía Martínez Ruiz}{Ingeniera de software}{%
+\cvheader{Lucía Martínez Ruiz}{Ingeniera de software}{%
   \href{mailto:lucia.martinez@ejemplo.com}{lucia.martinez@ejemplo.com}\cvsep
   +34 600 000 000\cvsep
   Madrid, España\cvsep
   \href{https://www.linkedin.com/}{linkedin.com/in/usuario}}
 
-\cvseccion{Perfil profesional}
+\cvsection{Perfil profesional}
 Ingeniera de software con seis años de experiencia en el desarrollo de
 aplicaciones web y en la automatización de procesos documentales. Experiencia
 en la coordinación de equipos pequeños y en la mejora de procesos de
 integración continua.
 
-\cvseccion{Experiencia}
-\cventrada{2022 -- actualidad}{Ingeniera de software sénior}{Empresa Ejemplo, S.\,A.}{Madrid}{%
+\cvsection{Experiencia}
+\cventry{2022 -- actualidad}{Ingeniera de software sénior}{Empresa Ejemplo, S.\,A.}{Madrid}{%
   \begin{itemize}
     \item Diseño de un servicio de generación de facturas que emite \num{40000} documentos al mes.
     \item Reducción del \SI{60}{\percent} en el tiempo de generación de informes.
     \item Mentoría de tres personas de nueva incorporación.
   \end{itemize}}
-\cventrada{2019 -- 2022}{Desarrolladora}{Consultora Digital, S.\,L.}{Valencia}{%
+\cventry{2019 -- 2022}{Desarrolladora}{Consultora Digital, S.\,L.}{Valencia}{%
   \begin{itemize}
     \item Mantenimiento de una plataforma de reservas con \num{200000} usuarios.
     \item Migración de la infraestructura a contenedores.
   \end{itemize}}
 
-\cvseccion{Formación}
-\cventrada{2015 -- 2019}{Grado en Ingeniería Informática}{Universidad de Ejemplo}{Madrid}{%
+\cvsection{Formación}
+\cventry{2015 -- 2019}{Grado en Ingeniería Informática}{Universidad de Ejemplo}{Madrid}{%
   Trabajo de fin de grado: \emph{Generación automática de documentos técnicos}.}
 
-\cvseccion{Competencias}
-\cvhabilidad{Lenguajes}{Python, TypeScript, Go, SQL, \LaTeX}
-\cvhabilidad{Herramientas}{Docker, GitHub Actions, PostgreSQL, Linux}
-\cvhabilidad{Metodologías}{Scrum, integración continua, revisión de código}
+\cvsection{Competencias}
+\cvskill{Lenguajes}{Python, TypeScript, Go, SQL, \LaTeX}
+\cvskill{Herramientas}{Docker, GitHub Actions, PostgreSQL, Linux}
+\cvskill{Metodologías}{Scrum, integración continua, revisión de código}
 
-\cvseccion{Idiomas}
-\cvnivel{Español}{5}{Nativo}
-\cvnivel{Inglés}{4}{C1}
-\cvnivel{Francés}{2}{A2}
+\cvsection{Idiomas}
+\cvlevel{Español}{5}{Nativo}
+\cvlevel{Inglés}{4}{C1}
+\cvlevel{Francés}{2}{A2}
 
 \end{document}

@@ -4,7 +4,7 @@
 # Usage:
 #   scripts/build.sh                 # every template -> build/
 #   scripts/build.sh report apa     # only the given templates
-#   scripts/build.sh --vista         # also PNG previews in build/vistas/
+#   scripts/build.sh --preview         # also PNG previews in build/vistas/
 #
 # Any argument starting with -- is passed through to scripts/compile.py.
 set -uo pipefail
@@ -13,32 +13,32 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="${MEOW_OUT:-$ROOT/build}"
 PY="${PYTHON:-python3}"
 
-opciones=(); plantillas=()
+options=(); templates=()
 for a in "$@"; do
-  if [[ "$a" == --* ]]; then opciones+=("$a"); else plantillas+=("$a"); fi
+  if [[ "$a" == --* ]]; then options+=("$a"); else templates+=("$a"); fi
 done
-if [[ ${#plantillas[@]} -eq 0 ]]; then
-  for d in "$ROOT"/templates/*/; do plantillas+=("$(basename "$d")"); done
+if [[ ${#templates[@]} -eq 0 ]]; then
+  for d in "$ROOT"/templates/*/; do templates+=("$(basename "$d")"); done
 fi
 
-fallos=()
-for p in "${plantillas[@]}"; do
+failures=()
+for p in "${templates[@]}"; do
   tex="$ROOT/templates/$p/main.tex"
   if [[ ! -f "$tex" ]]; then
-    echo "meowTeX: no existe la plantilla '$p'" >&2; fallos+=("$p"); continue
+    echo "meowTeX: no existe la plantilla '$p'" >&2; failures+=("$p"); continue
   fi
-  "$PY" "$ROOT/scripts/compile.py" "$tex" --salida "$OUT" --nombre "$p" "${opciones[@]}" \
-    || fallos+=("$p")
+  "$PY" "$ROOT/scripts/compile.py" "$tex" --output "$OUT" --name "$p" "${options[@]}" \
+    || failures+=("$p")
   # Exams: also build the answer key
   if grep -q "meowtex-exam" "$tex"; then
-    "$PY" "$ROOT/scripts/compile.py" "$tex" --salida "$OUT" --nombre "$p-solutions" \
-      --definir soluciones "${opciones[@]}" || fallos+=("$p-solutions")
+    "$PY" "$ROOT/scripts/compile.py" "$tex" --output "$OUT" --name "$p-solutions" \
+      --define solutions "${options[@]}" || failures+=("$p-solutions")
   fi
   echo
 done
 
-if [[ ${#fallos[@]} -gt 0 ]]; then
-  echo "Fallaron: ${fallos[*]}" >&2
+if [[ ${#failures[@]} -gt 0 ]]; then
+  echo "Fallaron: ${failures[*]}" >&2
   exit 1
 fi
-echo "Todas las plantillas compiladas en $OUT"
+echo "Todas las templates compiladas en $OUT"

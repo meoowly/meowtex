@@ -2,7 +2,7 @@
 
 ## Idioma
 
-`idioma=` en `meowtex`, `meowtex-cv`, `meowtex-language`, `meowtex-exam`,
+`language=` en `meowtex`, `meowtex-cv`, `meowtex-language`, `meowtex-exam`,
 `meowtex-letter` o `meowtex-poster`:
 
 `es, en, en-gb, en-us, pt, pt-br, fr, de, it, ca, gl, eu, nl, pl, ru, uk, el, ar, he`
@@ -12,7 +12,7 @@ Cambia: guionado, fechas (`\today`), «Figura/Tabla/Índice», nombres de
 teoremas, pseudocódigo, etiquetas de examen y carta, separador decimal de
 `\num` y comillas de `\enquote`.
 
-Varios idiomas: `otros=en/fr` y en el texto
+Varios idiomas: `secondary=en/fr` y en el texto
 `\begin{otherlanguage}{english} … \end{otherlanguage}` (frases sueltas:
 `\foreignlanguage{english}{…}`).
 
@@ -29,7 +29,7 @@ Varios idiomas: `otros=en/fr` y en el texto
 
 ## Fuentes
 
-| `fuente=` | Estilo | Cuándo |
+| `font=` | Estilo | Cuándo |
 |---|---|---|
 | `lmodern` (por defecto) | Latin Modern, el clásico de LaTeX | Siempre que no haya otra exigencia |
 | `termes` | Tipo Times | APA, IEEE, normas que pidan Times |

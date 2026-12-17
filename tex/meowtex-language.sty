@@ -1,13 +1,13 @@
 % meowtex-language.sty — language, typefaces and number formatting for meowTeX.
 %
 % Usage:
-%   \usepackage[idioma=es, fuente=pagella]{meowtex-language}
+%   \usepackage[language=es, font=pagella]{meowtex-language}
 %
 % Options:
-%   idioma=<code|babel name>       main language (default: es)
-%   otros=<a/b/...>                secondary languages, separated by "/"
-%                                  (e.g. otros=en/fr) for \foreignlanguage
-%   fuente=lmodern|termes|pagella|heros|<system font family>  (default: lmodern)
+%   language=<code|babel name>       main language (default: es)
+%   secondary=<a/b/...>                secondary languages, separated by "/"
+%                                  (e.g. secondary=en/fr) for \foreignlanguage
+%   font=lmodern|termes|pagella|heros|<system font family>  (default: lmodern)
 %   sans                           use the sans-serif family as the main font
 %
 % Recognised codes: es en en-gb en-us pt pt-br fr de it ca gl eu nl pl
@@ -18,12 +18,12 @@
 
 \RequirePackage{kvoptions}
 \SetupKeyvalOptions{family=mtxi, prefix=mtxi@}
-\DeclareStringOption[es]{idioma}
-\DeclareStringOption[]{otros}
-\DeclareStringOption[lmodern]{fuente}
+\DeclareStringOption[es]{language}
+\DeclareStringOption[]{secondary}
+\DeclareStringOption[lmodern]{font}
 \DeclareBoolOption{sans}
-% Backwards compatibility: [ingles] is the same as idioma=en
-\DeclareVoidOption{ingles}{\def\mtxi@idioma{en}}
+% Backwards compatibility: [english] is the same as language=en
+\DeclareVoidOption{english}{\def\mtxi@language{en}}
 \ProcessKeyvalOptions*
 
 \RequirePackage{iftex}
@@ -41,74 +41,74 @@
 \mtx@def{he}{hebrew}
 \def\mtx@babelname#1{\ifcsname mtx@babel@#1\endcsname\csname mtx@babel@#1\endcsname\else#1\fi}
 
-\edef\mtx@principal{\mtx@babelname{\mtxi@idioma}}
+\edef\mtx@main{\mtx@babelname{\mtxi@language}}
 % Secondary languages as babel names, comma separated
-\def\mtx@otros{}
-\def\mtx@addotro#1{\edef\mtx@otros{\mtx@otros\ifx\mtx@otros\@empty\else,\fi\mtx@babelname{#1}}}
-\def\mtx@parseotros#1/#2\@nil{%
-  \def\@tempa{#1}\ifx\@tempa\@empty\else\mtx@addotro{#1}\fi
-  \def\@tempa{#2}\ifx\@tempa\@empty\else\mtx@parseotros#2\@nil\fi}
-\ifx\mtxi@otros\@empty\else
-  \expandafter\mtx@parseotros\mtxi@otros/\@nil
+\def\mtx@secondary{}
+\def\mtx@addsecondary#1{\edef\mtx@secondary{\mtx@secondary\ifx\mtx@secondary\@empty\else,\fi\mtx@babelname{#1}}}
+\def\mtx@parsesecondary#1/#2\@nil{%
+  \def\@tempa{#1}\ifx\@tempa\@empty\else\mtx@addsecondary{#1}\fi
+  \def\@tempa{#2}\ifx\@tempa\@empty\else\mtx@parsesecondary#2\@nil\fi}
+\ifx\mtxi@secondary\@empty\else
+  \expandafter\mtx@parsesecondary\mtxi@secondary/\@nil
 \fi
-\let\mtxidioma\mtx@principal   % babel name of the main language, for users
+\let\mtxlanguage\mtx@main   % babel name of the main language, for users
 
 % Languages that only work with Unicode engines (loaded with \babelprovide)
-\def\mtx@soloUnicode{,arabic,hebrew,persian,hindi,thai,chinese,japanese,korean,}
-\def\mtx@esUnicode#1{\@expandtwoargs\in@{,#1,}{\mtx@soloUnicode}}
+\def\mtx@unicodeonly{,arabic,hebrew,persian,hindi,thai,chinese,japanese,korean,}
+\def\mtx@isUnicode#1{\@expandtwoargs\in@{,#1,}{\mtx@unicodeonly}}
 
 % ---------------------------------------------------------------
 % 2. Font encoding and babel
 % ---------------------------------------------------------------
-\def\mtx@cirilico{,russian,ukrainian,bulgarian,serbianc,}
-\def\mtx@griego{,greek,polutonikogreek,}
+\def\mtx@cyrillic{,russian,ukrainian,bulgarian,serbianc,}
+\def\mtx@greek{,greek,polutonikogreek,}
 \def\mtx@fontencs{T1}
 \def\mtx@checkenc#1{%
-  \@expandtwoargs\in@{,#1,}{\mtx@cirilico}%
+  \@expandtwoargs\in@{,#1,}{\mtx@cyrillic}%
   \ifin@\def\mtx@fontencs{T2A,T1}\fi
-  \@expandtwoargs\in@{,#1,}{\mtx@griego}%
+  \@expandtwoargs\in@{,#1,}{\mtx@greek}%
   \ifin@\def\mtx@fontencs{LGR,T1}\fi}
 
 \ifPDFTeX
-  \mtx@esUnicode{\mtx@principal}
+  \mtx@isUnicode{\mtx@main}
   \ifin@
-    \PackageError{meowtex-language}{El idioma '\mtx@principal' necesita XeLaTeX o LuaLaTeX}
+    \PackageError{meowtex-language}{El idioma '\mtx@main' necesita XeLaTeX o LuaLaTeX}
       {Anade '\@percentchar\space !TEX program = xelatex' en la primera linea del documento.}
   \fi
-  \mtx@checkenc{\mtx@principal}
-  \@for\mtx@x:=\mtx@otros\do{\expandafter\mtx@checkenc\expandafter{\mtx@x}}
+  \mtx@checkenc{\mtx@main}
+  \@for\mtx@x:=\mtx@secondary\do{\expandafter\mtx@checkenc\expandafter{\mtx@x}}
   \edef\mtx@tmp{\noexpand\RequirePackage[\mtx@fontencs]{fontenc}}\mtx@tmp
   \RequirePackage[utf8]{inputenc}
   % Spanish-specific options: "Tabla" instead of "Cuadro", no shorthands.
   % The last language in the list becomes the main one.
   \def\mtx@esopts{}
-  \def\@tempa{spanish}\ifx\mtx@principal\@tempa\def\mtx@esopts{,es-tabla,es-noshorthands}\fi
-  \edef\mtx@tmp{\noexpand\RequirePackage[\mtx@otros\ifx\mtx@otros\@empty\else,\fi\mtx@principal\mtx@esopts]{babel}}%
+  \def\@tempa{spanish}\ifx\mtx@main\@tempa\def\mtx@esopts{,es-tabla,es-noshorthands}\fi
+  \edef\mtx@tmp{\noexpand\RequirePackage[\mtx@secondary\ifx\mtx@secondary\@empty\else,\fi\mtx@main\mtx@esopts]{babel}}%
   \mtx@tmp
 \else
   \RequirePackage{fontspec}
   % Right-to-left scripts
   \def\mtx@rtl{,arabic,hebrew,persian,urdu,}
-  \@expandtwoargs\in@{,\mtx@principal,}{\mtx@rtl}
+  \@expandtwoargs\in@{,\mtx@main,}{\mtx@rtl}
   % LuaLaTeX is the recommended engine for RTL (bidi=basic); XeLaTeX works
   % with limitations in graphics and boxes (bidi=default).
   \ifin@\ifLuaTeX\PassOptionsToPackage{bidi=basic}{babel}\else\PassOptionsToPackage{bidi=default}{babel}\fi\fi
   % Languages with a classic .ldf are passed as options; the rest use \babelprovide.
   \def\mtx@ldf{}\def\mtx@ini{}
-  \def\mtx@clasificar#1{%
-    \mtx@esUnicode{#1}%
+  \def\mtx@classify#1{%
+    \mtx@isUnicode{#1}%
     \ifin@\edef\mtx@ini{\mtx@ini,#1}%
     \else\IfFileExists{#1.ldf}{\edef\mtx@ldf{\mtx@ldf,#1}}{\edef\mtx@ini{\mtx@ini,#1}}\fi}
-  \@for\mtx@x:=\mtx@otros\do{\expandafter\mtx@clasificar\expandafter{\mtx@x}}
-  \expandafter\mtx@clasificar\expandafter{\mtx@principal}
+  \@for\mtx@x:=\mtx@secondary\do{\expandafter\mtx@classify\expandafter{\mtx@x}}
+  \expandafter\mtx@classify\expandafter{\mtx@main}
   \def\mtx@esopts{}
-  \def\@tempa{spanish}\ifx\mtx@principal\@tempa\def\mtx@esopts{,es-tabla,es-noshorthands}\fi
+  \def\@tempa{spanish}\ifx\mtx@main\@tempa\def\mtx@esopts{,es-tabla,es-noshorthands}\fi
   \edef\mtx@tmp{\noexpand\RequirePackage[\expandafter\@gobble\mtx@ldf\mtx@esopts]{babel}}%
   \ifx\mtx@ldf\@empty\def\mtx@tmp{\RequirePackage{babel}}\fi
   \mtx@tmp
   \@for\mtx@x:=\mtx@ini\do{%
     \ifx\mtx@x\@empty\else
-      \ifx\mtx@x\mtx@principal
+      \ifx\mtx@x\mtx@main
         \edef\mtx@tmp{\noexpand\babelprovide[import,main]{\mtx@x}}%
       \else
         \edef\mtx@tmp{\noexpand\babelprovide[import]{\mtx@x}}%
@@ -124,14 +124,14 @@
 \def\mtx@f@pagella{pagella}\def\mtx@f@termes{termes}
 \def\mtx@f@lmodern{lmodern}\def\mtx@f@heros{heros}
 \ifPDFTeX
-  \ifx\mtxi@fuente\mtx@f@pagella
+  \ifx\mtxi@font\mtx@f@pagella
     \RequirePackage[sc]{mathpazo}\RequirePackage{tgpagella}\RequirePackage[scale=0.9]{tgheros}
-  \else\ifx\mtxi@fuente\mtx@f@termes
+  \else\ifx\mtxi@font\mtx@f@termes
     \RequirePackage{mathptmx}\RequirePackage{tgtermes}\RequirePackage[scale=0.9]{tgheros}
-  \else\ifx\mtxi@fuente\mtx@f@heros
+  \else\ifx\mtxi@font\mtx@f@heros
     \RequirePackage{lmodern}\RequirePackage{tgheros}\mtxi@sanstrue
   \else
-    \ifx\mtxi@fuente\mtx@f@lmodern\else
+    \ifx\mtxi@font\mtx@f@lmodern\else
       \PackageWarning{meowtex-language}{Con pdfLaTeX solo hay pagella, termes, lmodern
         y heros. Uso lmodern}%
     \fi
@@ -149,28 +149,28 @@
          ItalicFont=*-italic, BoldItalicFont=*-bolditalic, #3]}
       {\PackageWarning{meowtex-language}{No encuentro TeX Gyre #2 en OpenType
          (instala fonts-texgyre). Uso Latin Modern}}}
-  \newcommand{\mtx@mate}[1]{%
+  \newcommand{\mtx@math}[1]{%
     \IfFontExistsTF{#1}{\setmathfont{#1}}{\setmathfont{latinmodern-math.otf}}}
   \RequirePackage{amsmath}
   \RequirePackage{unicode-math}
-  \ifx\mtxi@fuente\mtx@f@pagella
+  \ifx\mtxi@font\mtx@f@pagella
     \mtx@gyre{\setmainfont}{pagella}{}
     \mtx@gyre{\setsansfont}{heros}{Scale=0.9}
-    \mtx@mate{texgyrepagella-math.otf}
-  \else\ifx\mtxi@fuente\mtx@f@termes
+    \mtx@math{texgyrepagella-math.otf}
+  \else\ifx\mtxi@font\mtx@f@termes
     \mtx@gyre{\setmainfont}{termes}{}
     \mtx@gyre{\setsansfont}{heros}{Scale=0.9}
-    \mtx@mate{texgyretermes-math.otf}
-  \else\ifx\mtxi@fuente\mtx@f@heros
+    \mtx@math{texgyretermes-math.otf}
+  \else\ifx\mtxi@font\mtx@f@heros
     \mtx@gyre{\setsansfont}{heros}{}
-    \mtx@mate{latinmodern-math.otf}\mtxi@sanstrue
-  \else\ifx\mtxi@fuente\mtx@f@lmodern
-    \mtx@mate{latinmodern-math.otf}
+    \mtx@math{latinmodern-math.otf}\mtxi@sanstrue
+  \else\ifx\mtxi@font\mtx@f@lmodern
+    \mtx@math{latinmodern-math.otf}
   \else
-    % Any font family installed on the system, e.g. fuente={Noto Serif}.
+    % Any font family installed on the system, e.g. font={Noto Serif}.
     % \babelfont also applies the script's features (Arabic, Hebrew...).
-    \babelfont{rm}{\mtxi@fuente}
-    \mtx@mate{latinmodern-math.otf}
+    \babelfont{rm}{\mtxi@font}
+    \mtx@math{latinmodern-math.otf}
   \fi\fi\fi\fi
 \fi
 \ifmtxi@sans\renewcommand{\familydefault}{\sfdefault}\fi
@@ -181,9 +181,9 @@
 \RequirePackage{siunitx}
 % Numbers outside formulas use the text font
 \sisetup{mode=match, reset-text-family=false, reset-text-series=false, reset-text-shape=false}
-\def\mtx@coma{,spanish,portuguese,brazilian,french,ngerman,german,italian,catalan,%
+\def\mtx@comma{,spanish,portuguese,brazilian,french,ngerman,german,italian,catalan,%
   galician,basque,dutch,polish,russian,ukrainian,greek,}
-\@expandtwoargs\in@{,\mtx@principal,}{\mtx@coma}
+\@expandtwoargs\in@{,\mtx@main,}{\mtx@comma}
 \ifin@
   \sisetup{output-decimal-marker={,}, group-separator={\,}, group-minimum-digits=4}
 \else
@@ -191,13 +191,13 @@
 \fi
 
 % ---------------------------------------------------------------
-% 5. meowTeX's own strings: \mtxtexto{key}
-%    Keys: nota (note), aviso (warning), idea (tip), clave (keywords), codigo (listings)
+% 5. meowTeX's own strings: \mtxstring{key}
+%    Keys: note, warning, tip, keywords, listing
 % ---------------------------------------------------------------
 \def\mtx@str#1#2#3#4#5#6{%
-  \@namedef{mtx@s@#1@nota}{#2}\@namedef{mtx@s@#1@aviso}{#3}%
-  \@namedef{mtx@s@#1@idea}{#4}\@namedef{mtx@s@#1@clave}{#5}%
-  \@namedef{mtx@s@#1@codigo}{#6}}
+  \@namedef{mtx@s@#1@note}{#2}\@namedef{mtx@s@#1@warning}{#3}%
+  \@namedef{mtx@s@#1@tip}{#4}\@namedef{mtx@s@#1@keywords}{#5}%
+  \@namedef{mtx@s@#1@listing}{#6}}
 \mtx@str{spanish}{Nota}{Importante}{Sugerencia}{Palabras clave}{C\'odigo}
 \mtx@str{english}{Note}{Important}{Tip}{Keywords}{Listing}
 \mtx@str{british}{Note}{Important}{Tip}{Keywords}{Listing}
@@ -212,16 +212,16 @@
 \mtx@str{dutch}{Opmerking}{Belangrijk}{Tip}{Trefwoorden}{Code}
 \mtx@str{russian}{Примечание}{Важно}{Совет}{Ключевые слова}{Листинг}
 \mtx@str{arabic}{ملاحظة}{مهم}{نصيحة}{الكلمات المفتاحية}{الشيفرة}
-\newcommand{\mtxtexto}[1]{%
+\newcommand{\mtxstring}[1]{%
   \ifcsname mtx@s@\languagename @#1\endcsname
     \csname mtx@s@\languagename @#1\endcsname
-  \else\ifcsname mtx@s@\mtx@principal @#1\endcsname
-    \csname mtx@s@\mtx@principal @#1\endcsname
+  \else\ifcsname mtx@s@\mtx@main @#1\endcsname
+    \csname mtx@s@\mtx@main @#1\endcsname
   \else
     \csname mtx@s@english@#1\endcsname
   \fi\fi}
 % Add or override translations:
-%   \mtxdefinirtextos{language}{note}{warning}{tip}{keywords}{listing}
-\newcommand{\mtxdefinirtextos}{\mtx@str}
+%   \mtxdefinestrings{language}{note}{warning}{tip}{keywords}{listing}
+\newcommand{\mtxdefinestrings}{\mtx@str}
 
 \endinput

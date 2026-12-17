@@ -3,72 +3,72 @@
 %
 % Usage:
 %   \usepackage{meowtex-dynamic}
-%   \usepackage[marcas=false, estricto]{meowtex-dynamic}
+%   \usepackage[marks=false, strict]{meowtex-dynamic}
 %
 % Options:
-%   marcas=true|false   show a grey box with the field name when a field has
+%   marks=true|false   show a grey box with the field name when a field has
 %                       no value (default true, handy while writing); with
 %                       false an empty field prints nothing
-%   estricto            stop with an error when a field has no value (use it
+%   strict            stop with an error when a field has no value (use it
 %                       for the final run of a mail merge)
 %
 % Fields (filled by hand or by scripts/merge.py from CSV/Excel/JSON):
-%   \ponerdato{campo}{valor}      set one field
-%   \datos{campo=valor, ...}      set several fields
-%   \dato{campo}                  print the value (or the grey placeholder)
-%   \datotexto{campo}             expandable value, for PDF metadata etc.
-%   \sidato{campo}{con valor}{sin valor}
-%   \siigual{campo}{valor}{si coincide}{si no}
-%   \registro, \totalregistros    record number and count during a merge
+%   \setfield{field}{value}      set one field
+%   \fields{field=value, ...}      set several fields
+%   \field{field}                  print the value (or the grey placeholder)
+%   \fieldtext{field}             expandable value, for PDF metadata etc.
+%   \iffield{field}{with value}{without value}
+%   \iffieldis{field}{value}{yes matches}{yes no}
+%   \recordnumber, \recordcount    record number and count during a merge
 %
 % Switches (version of a document from one source):
-%   \activar{nombre, ...}  \desactivar{nombre, ...}
-%   \siactivo{nombre}{si}{no}
-%   \cuando{nombre}{texto}        text only when the switch is on
-%   \cuandono{nombre}{texto}      text only when it is off
-%   \begin{variante}{nombre} ... \end{variante}   block, kept only when on;
-%                                 {!nombre} keeps it only when off
+%   \switchon{name, ...}  \switchoff{name, ...}
+%   \ifswitch{name}{yes}{no}
+%   \when{name}{text}        text only when the switch is on
+%   \whennot{name}{text}      text only when it is off
+%   \begin{variant}{name} ... \end{variant}   block, kept only when on;
+%                                 {!name} keeps it only when off
 % A switch is also on when the document is compiled with
-%   scripts/compile.py doc.tex --definir nombre
+%   scripts/compile.py doc.tex --define name
 % so the same file gives, e.g., the student and teacher versions.
-% Note: the body of `variante` is read as an argument, so it cannot hold
-% verbatim material (\verb, lstlisting); use \cuando around \input instead.
+% Note: the body of `variant` is read as an argument, so it cannot hold
+% verbatim material (\verb, lstlisting); use \when around \input instead.
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{meowtex-dynamic}[2026/12/17 v0.1 meowTeX: fields and switches]
 
 \RequirePackage{kvoptions}
 \SetupKeyvalOptions{family=mtxdyn, prefix=mtxdyn@}
-\DeclareBoolOption[true]{marcas}
-\DeclareBoolOption{estricto}
+\DeclareBoolOption[true]{marks}
+\DeclareBoolOption{strict}
 \ProcessKeyvalOptions*
 
 \RequirePackage{xcolor}
 
 \ExplSyntaxOn
 
-\prop_new:N \g_mtxdyn_datos_prop
-\prop_new:N \g_mtxdyn_activos_prop
-\int_new:N \g_mtxdyn_registro_int
+\prop_new:N \g_mtxdyn_fields_prop
+\prop_new:N \g_mtxdyn_switches_prop
+\int_new:N \g_mtxdyn_record_int
 \int_new:N \g_mtxdyn_total_int
 \tl_new:N \l__mtxdyn_tl
-\tl_new:N \l__mtxdyn_nombre_tl
-\bool_new:N \l__mtxdyn_negar_bool
+\tl_new:N \l__mtxdyn_name_tl
+\bool_new:N \l__mtxdyn_negate_bool
 
 % ---------------------------------------------------------------- fields
 % Values are stored globally so a field set inside a group (a table cell,
 % an environment) is still known later.
-\cs_new_protected:Npn \mtxdyn_poner:nn #1#2
-  { \prop_gput:Nen \g_mtxdyn_datos_prop { \tl_to_str:n {#1} } {#2} }
+\cs_new_protected:Npn \mtxdyn_set:nn #1#2
+  { \prop_gput:Nen \g_mtxdyn_fields_prop { \tl_to_str:n {#1} } {#2} }
 \cs_generate_variant:Nn \prop_gput:Nnn { Nen }
 
-\cs_new_protected:Npn \__mtxdyn_falta:n #1
+\cs_new_protected:Npn \__mtxdyn_missing:n #1
   {
-    \legacy_if:nTF { mtxdyn@estricto }
+    \legacy_if:nTF { mtxdyn@strict }
       {
-        \msg_error:nnn { meowtex-dynamic } { falta } {#1}
+        \msg_error:nnn { meowtex-dynamic } { missing } {#1}
       }
       {
-        \legacy_if:nT { mtxdyn@marcas }
+        \legacy_if:nT { mtxdyn@marks }
           {
             \group_begin:
             \fboxsep=1pt
@@ -79,45 +79,45 @@
       }
   }
 
-\msg_new:nnnn { meowtex-dynamic } { falta }
+\msg_new:nnnn { meowtex-dynamic } { missing }
   { El~campo~'#1'~no~tiene~valor~(field~'#1'~has~no~value). }
-  { Dale~un~valor~con~\token_to_str:N \ponerdato \c_space_tl o~revisa~
+  { Dale~un~valor~con~\token_to_str:N \setfield \c_space_tl o~revisa~
     la~columna~en~los~datos~de~scripts/merge.py. }
 
-\NewDocumentCommand \ponerdato { m +m } { \mtxdyn_poner:nn {#1} {#2} }
-\NewDocumentCommand \mtxponerdato { m +m } { \mtxdyn_poner:nn {#1} {#2} }
+\NewDocumentCommand \setfield { m +m } { \mtxdyn_set:nn {#1} {#2} }
+\NewDocumentCommand \mtxsetfield { m +m } { \mtxdyn_set:nn {#1} {#2} }
 
-\NewDocumentCommand \datos { +m }
-  { \keyval_parse:nnn { \__mtxdyn_sin_valor:n } { \mtxdyn_poner:nn } {#1} }
-\cs_new_protected:Npn \__mtxdyn_sin_valor:n #1 { \mtxdyn_poner:nn {#1} { } }
+\NewDocumentCommand \fields { +m }
+  { \keyval_parse:nnn { \__mtxdyn_no_value:n } { \mtxdyn_set:nn } {#1} }
+\cs_new_protected:Npn \__mtxdyn_no_value:n #1 { \mtxdyn_set:nn {#1} { } }
 
-\NewDocumentCommand \dato { m }
+\NewDocumentCommand \field { m }
   {
-    \prop_get:NeNTF \g_mtxdyn_datos_prop { \tl_to_str:n {#1} } \l__mtxdyn_tl
+    \prop_get:NeNTF \g_mtxdyn_fields_prop { \tl_to_str:n {#1} } \l__mtxdyn_tl
       {
         \tl_if_blank:VTF \l__mtxdyn_tl
-          { \__mtxdyn_falta:n {#1} }
+          { \__mtxdyn_missing:n {#1} }
           { \tl_use:N \l__mtxdyn_tl }
       }
-      { \__mtxdyn_falta:n {#1} }
+      { \__mtxdyn_missing:n {#1} }
   }
 \cs_generate_variant:Nn \prop_get:NnNTF { Ne }
 
-\NewExpandableDocumentCommand \datotexto { m }
-  { \prop_item:Ne \g_mtxdyn_datos_prop { \tl_to_str:n {#1} } }
+\NewExpandableDocumentCommand \fieldtext { m }
+  { \prop_item:Ne \g_mtxdyn_fields_prop { \tl_to_str:n {#1} } }
 \cs_generate_variant:Nn \prop_item:Nn { Ne }
 
-\prg_new_protected_conditional:Npnn \mtxdyn_si_dato:n #1 { TF }
+\prg_new_protected_conditional:Npnn \mtxdyn_if_field:n #1 { TF }
   {
-    \prop_get:NeNTF \g_mtxdyn_datos_prop { \tl_to_str:n {#1} } \l__mtxdyn_tl
+    \prop_get:NeNTF \g_mtxdyn_fields_prop { \tl_to_str:n {#1} } \l__mtxdyn_tl
       { \tl_if_blank:VTF \l__mtxdyn_tl { \prg_return_false: } { \prg_return_true: } }
       { \prg_return_false: }
   }
-\NewDocumentCommand \sidato { m +m +m } { \mtxdyn_si_dato:nTF {#1} {#2} {#3} }
+\NewDocumentCommand \iffield { m +m +m } { \mtxdyn_if_field:nTF {#1} {#2} {#3} }
 
-\NewDocumentCommand \siigual { m m +m +m }
+\NewDocumentCommand \iffieldis { m m +m +m }
   {
-    \prop_get:NeNTF \g_mtxdyn_datos_prop { \tl_to_str:n {#1} } \l__mtxdyn_tl
+    \prop_get:NeNTF \g_mtxdyn_fields_prop { \tl_to_str:n {#1} } \l__mtxdyn_tl
       {
         \tl_set:Ne \l__mtxdyn_tl { \tl_trim_spaces:o { \l__mtxdyn_tl } }
         \str_if_eq:eeTF { \tl_to_str:V \l__mtxdyn_tl } { \tl_trim_spaces:n {#2} } {#3} {#4}
@@ -128,59 +128,59 @@
 % Called by merge.py at the start of each record. Every column is set for
 % every record (blank cells as empty), so no value leaks from the previous
 % row, while fields set by hand in the preamble are kept.
-\NewDocumentCommand \mtxiniciarregistro { m m }
+\NewDocumentCommand \mtxstartrecord { m m }
   {
-    \int_gset:Nn \g_mtxdyn_registro_int {#1}
+    \int_gset:Nn \g_mtxdyn_record_int {#1}
     \int_gset:Nn \g_mtxdyn_total_int {#2}
   }
-\NewExpandableDocumentCommand \registro { } { \int_use:N \g_mtxdyn_registro_int }
-\NewExpandableDocumentCommand \totalregistros { } { \int_use:N \g_mtxdyn_total_int }
+\NewExpandableDocumentCommand \recordnumber { } { \int_use:N \g_mtxdyn_record_int }
+\NewExpandableDocumentCommand \recordcount { } { \int_use:N \g_mtxdyn_total_int }
 
 % ---------------------------------------------------------------- switches
-\cs_new_protected:Npn \mtxdyn_activar:nn #1#2
+\cs_new_protected:Npn \mtxdyn_switch:nn #1#2
   {
     \clist_map_inline:nn {#1}
-      { \prop_gput:Nen \g_mtxdyn_activos_prop { \tl_to_str:n {##1} } {#2} }
+      { \prop_gput:Nen \g_mtxdyn_switches_prop { \tl_to_str:n {##1} } {#2} }
   }
-\NewDocumentCommand \activar { m } { \mtxdyn_activar:nn {#1} { 1 } }
-\NewDocumentCommand \desactivar { m } { \mtxdyn_activar:nn {#1} { 0 } }
+\NewDocumentCommand \switchon { m } { \mtxdyn_switch:nn {#1} { 1 } }
+\NewDocumentCommand \switchoff { m } { \mtxdyn_switch:nn {#1} { 0 } }
 
-% "nombre" or "!nombre"
-\prg_new_protected_conditional:Npnn \mtxdyn_si_activo:n #1 { TF }
+% "name" or "!name"
+\prg_new_protected_conditional:Npnn \mtxdyn_if_switch:n #1 { TF }
   {
-    \tl_set:Ne \l__mtxdyn_nombre_tl { \tl_trim_spaces:n {#1} }
-    \bool_set_false:N \l__mtxdyn_negar_bool
-    \tl_if_head_eq_charcode:VNT \l__mtxdyn_nombre_tl !
+    \tl_set:Ne \l__mtxdyn_name_tl { \tl_trim_spaces:n {#1} }
+    \bool_set_false:N \l__mtxdyn_negate_bool
+    \tl_if_head_eq_charcode:VNT \l__mtxdyn_name_tl !
       {
-        \bool_set_true:N \l__mtxdyn_negar_bool
-        \tl_set:Ne \l__mtxdyn_nombre_tl { \tl_tail:V \l__mtxdyn_nombre_tl }
+        \bool_set_true:N \l__mtxdyn_negate_bool
+        \tl_set:Ne \l__mtxdyn_name_tl { \tl_tail:V \l__mtxdyn_name_tl }
       }
     \bool_if:nTF
       {
         \bool_xor_p:nn
           {
             \str_if_eq_p:ee
-              { \prop_item:Ne \g_mtxdyn_activos_prop { \tl_to_str:V \l__mtxdyn_nombre_tl } }
+              { \prop_item:Ne \g_mtxdyn_switches_prop { \tl_to_str:V \l__mtxdyn_name_tl } }
               { 1 }
           }
-          { \l__mtxdyn_negar_bool }
+          { \l__mtxdyn_negate_bool }
       }
       { \prg_return_true: } { \prg_return_false: }
   }
 \cs_generate_variant:Nn \tl_if_head_eq_charcode:nNT { V }
 
-\NewDocumentCommand \siactivo { m +m +m } { \mtxdyn_si_activo:nTF {#1} {#2} {#3} }
-\NewDocumentCommand \cuando { m +m } { \mtxdyn_si_activo:nTF {#1} {#2} { } }
-\NewDocumentCommand \cuandono { m +m } { \mtxdyn_si_activo:nTF {#1} { } {#2} }
-\NewDocumentEnvironment { variante } { m +b }
-  { \mtxdyn_si_activo:nTF {#1} {#2} { } } { }
+\NewDocumentCommand \ifswitch { m +m +m } { \mtxdyn_if_switch:nTF {#1} {#2} {#3} }
+\NewDocumentCommand \when { m +m } { \mtxdyn_if_switch:nTF {#1} {#2} { } }
+\NewDocumentCommand \whennot { m +m } { \mtxdyn_if_switch:nTF {#1} { } {#2} }
+\NewDocumentEnvironment { variant } { m +b }
+  { \mtxdyn_if_switch:nTF {#1} {#2} { } } { }
 
-% Switches given on the command line: compile.py --definir X defines \X and
-% lists it in \mtxdefinidos. A macro defined in the document (e.g.
-% \def\soluciones{}) before this package is loaded counts too, for the
+% Switches given on the command line: compile.py --define X defines \X and
+% lists it in \mtxdefined. A macro defined in the document (e.g.
+% \def\solutions{}) before this package is loaded counts too, for the
 % names in the list only.
-\cs_if_exist:NT \mtxdefinidos
-  { \exp_args:No \mtxdyn_activar:nn { \mtxdefinidos } { 1 } }
+\cs_if_exist:NT \mtxdefined
+  { \exp_args:No \mtxdyn_switch:nn { \mtxdefined } { 1 } }
 
 \ExplSyntaxOff
 \endinput

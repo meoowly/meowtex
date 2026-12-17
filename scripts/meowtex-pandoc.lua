@@ -1,13 +1,13 @@
 -- meowtex-pandoc.lua — Pandoc Lua filter used by scripts/convert.py.
 -- Maps Markdown and Word constructs to meowTeX environments:
---   fenced code blocks       -> codigo / terminal / salida / codigotexto
---   GitHub alerts ([!NOTE])  -> nota / idea / aviso boxes
---   ::: nota / aviso / idea  -> the same boxes (fenced divs)
---   ::: teorema, definicion, ejemplo, ... -> meowtex-math environments
+--   fenced code blocks       -> code / terminal / codeoutput / codetext
+--   GitHub alerts ([!NOTE])  -> note / tip / warning boxes
+--   ::: note / warning / tip -> the same boxes (fenced divs)
+--   ::: theorem, definition, example, ... -> meowtex-math environments
 --   ```mermaid               -> left as plain code with a warning comment
 
 -- Fenced-code language names -> listings / meowtex-code language names.
-local LENGUAJES = {
+local LANGUAGES = {
   python = "Python", py = "Python", python3 = "Python",
   javascript = "JavaScript", js = "JavaScript", jsx = "JavaScript", node = "JavaScript",
   typescript = "TypeScript", ts = "TypeScript", tsx = "TypeScript",
@@ -26,30 +26,37 @@ local LENGUAJES = {
   assembly = "[x86masm]Assembler", asm = "[x86masm]Assembler",
 }
 local TERMINAL = { console = true, terminal = true, ["shell-session"] = true, shellsession = true }
-local SALIDA = { output = true, salida = true, out = true }
-local CAJAS = { nota = "nota", note = "nota", aviso = "aviso", warning = "aviso",
-  important = "aviso", caution = "aviso", idea = "idea", tip = "idea" }
-local MATE = { teorema = true, lema = true, proposicion = true, corolario = true,
-  definicion = true, ejemplo = true, ejercicio = true, observacion = true,
-  demostracion = true, solucion = true }
+local OUTPUT = { output = true, salida = true, out = true }
+-- Box names, also in Spanish and Portuguese, -> meowtex environments
+local BOXES = { note = "note", nota = "note", warning = "warning", aviso = "warning",
+  important = "warning", caution = "warning", tip = "tip", idea = "tip" }
+-- Theorem-like divs (English, Spanish and Portuguese names) -> meowtex-math environments
+local MATH = { theorem = "theorem", teorema = "theorem", lemma = "lemma", lema = "lemma",
+  proposition = "proposition", proposicion = "proposition", proposicao = "proposition",
+  corollary = "corollary", corolario = "corollary", definition = "definition",
+  definicion = "definition", definicao = "definition", example = "example", ejemplo = "example",
+  exemplo = "example", exercise = "exercise", ejercicio = "exercise", exercicio = "exercise",
+  remark = "remark", observacion = "remark", observacao = "remark", proof = "proof",
+  demostracion = "proof", demonstracao = "proof", solution = "solution", solucion = "solution",
+  solucao = "solution" }
 
 local function raw(s) return pandoc.RawBlock("latex", s) end
 
 function CodeBlock(el)
   local lang = el.classes[1] and el.classes[1]:lower() or nil
   local code = el.text
-  if lang and LENGUAJES[lang] then
-    return raw("\\begin{codigo}{" .. LENGUAJES[lang] .. "}\n" .. code .. "\n\\end{codigo}")
+  if lang and LANGUAGES[lang] then
+    return raw("\\begin{code}{" .. LANGUAGES[lang] .. "}\n" .. code .. "\n\\end{code}")
   elseif lang and TERMINAL[lang] then
     return raw("\\begin{terminal}\n" .. code .. "\n\\end{terminal}")
-  elseif lang and SALIDA[lang] then
-    return raw("\\begin{salida}\n" .. code .. "\n\\end{salida}")
+  elseif lang and OUTPUT[lang] then
+    return raw("\\begin{codeoutput}\n" .. code .. "\n\\end{codeoutput}")
   elseif lang == "mermaid" then
     return {
       raw("% meowTeX: mermaid diagram kept as text; redraw it with meowtex-diagrams."),
-      raw("\\begin{codigotexto}\n" .. code .. "\n\\end{codigotexto}") }
+      raw("\\begin{codetext}\n" .. code .. "\n\\end{codetext}") }
   else
-    return raw("\\begin{codigotexto}\n" .. code .. "\n\\end{codigotexto}")
+    return raw("\\begin{codetext}\n" .. code .. "\n\\end{codetext}")
   end
 end
 
@@ -58,44 +65,44 @@ function BlockQuote(el)
   local first = el.content[1]
   if first and (first.t == "Para" or first.t == "Plain") and first.content[1]
      and first.content[1].t == "Str" then
-    local tipo = first.content[1].text:match("^%[!(%a+)%]$")
-    local caja = tipo and CAJAS[tipo:lower()]
-    if caja then
-      local resto = pandoc.List(first.content)
-      resto:remove(1)
-      while resto[1] and (resto[1].t == "SoftBreak" or resto[1].t == "LineBreak"
-                          or resto[1].t == "Space") do
-        resto:remove(1)
+    local kind = first.content[1].text:match("^%[!(%a+)%]$")
+    local box = kind and BOXES[kind:lower()]
+    if box then
+      local rest = pandoc.List(first.content)
+      rest:remove(1)
+      while rest[1] and (rest[1].t == "SoftBreak" or rest[1].t == "LineBreak"
+                          or rest[1].t == "Space") do
+        rest:remove(1)
       end
-      local bloques = pandoc.List({})
-      if #resto > 0 then bloques:insert(pandoc.Para(resto)) end
-      for i = 2, #el.content do bloques:insert(el.content[i]) end
-      local out = pandoc.List({ raw("\\begin{" .. caja .. "}") })
-      out:extend(bloques)
-      out:insert(raw("\\end{" .. caja .. "}"))
+      local blocks = pandoc.List({})
+      if #rest > 0 then blocks:insert(pandoc.Para(rest)) end
+      for i = 2, #el.content do blocks:insert(el.content[i]) end
+      local out = pandoc.List({ raw("\\begin{" .. box .. "}") })
+      out:extend(blocks)
+      out:insert(raw("\\end{" .. box .. "}"))
       return out
     end
   end
 end
 
--- Fenced divs: ::: nota  /  ::: {.teorema title="Pitágoras"}
+-- Fenced divs: ::: note  /  ::: {.theorem title="Pythagoras"}
 function Div(el)
-  local clase = el.classes[1] and el.classes[1]:lower() or nil
-  if not clase then return nil end
-  local entorno = CAJAS[clase] or (MATE[clase] and clase) or nil
-  if not entorno then return nil end
-  local titulo = el.attributes["title"] or el.attributes["titulo"]
-  local inicio = "\\begin{" .. entorno .. "}"
-  if titulo then inicio = inicio .. "[" .. titulo .. "]" end
-  local out = pandoc.List({ raw(inicio) })
+  local class = el.classes[1] and el.classes[1]:lower() or nil
+  if not class then return nil end
+  local env = BOXES[class] or MATH[class]
+  if not env then return nil end
+  local title = el.attributes["title"] or el.attributes["titulo"]
+  local start = "\\begin{" .. env .. "}"
+  if title then start = start .. "[" .. title .. "]" end
+  local out = pandoc.List({ raw(start) })
   out:extend(el.content)
-  out:insert(raw("\\end{" .. entorno .. "}"))
+  out:insert(raw("\\end{" .. env .. "}"))
   return out
 end
 
 -- Images without an explicit size: natural size, shrunk to the line width
--- when wider (\mtxajustar is defined in the preamble convert.py writes).
+-- when wider (\mtxfit is defined in the preamble convert.py writes).
 function Image(el)
   if el.attributes["width"] or el.attributes["height"] then return nil end
-  return pandoc.RawInline("latex", "\\mtxajustar{\\includegraphics{" .. el.src .. "}}")
+  return pandoc.RawInline("latex", "\\mtxfit{\\includegraphics{" .. el.src .. "}}")
 end

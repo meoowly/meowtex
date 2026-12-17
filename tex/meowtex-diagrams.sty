@@ -4,31 +4,31 @@
 % Usage:  \usepackage{meowtex-diagrams}   (after meowtex, meowtex-language or alone)
 %
 % Flowcharts (nodes are stacked top to bottom and joined automatically):
-%   \begin{flujo} ... \end{flujo}
-%   \inicio{id}{text}  \proceso{id}{text}  \decision{id}{text}
-%   \es{id}{text} (input/output)  \subrutina{id}{text}  \fin{id}{text}
-%   Optional first argument: a TikZ position, e.g. \proceso[right=of d1]{p}{...}.
+%   \begin{flowchart} ... \end{flowchart}
+%   \startnode{id}{text}  \processnode{id}{text}  \decisionnode{id}{text}
+%   \ionode{id}{text} (input/output)  \subroutinenode{id}{text}  \endnode{id}{text}
+%   Optional first argument: a TikZ position, e.g. \processnode[right=of d1]{p}{...}.
 %   Nodes placed with a position, and nodes after a decision, are not joined
 %   automatically: connect them with
-%   \conecta[label]{a}{b}   \conectasi{a}{b}   \conectano{a}{b}
-%   \conectacodo[label]{a}{b}       (horizontal first, then vertical)
-%   \conectaretorno[label]{a}{b}    (loop back along the left side)
+%   \connect[label]{a}{b}   \connectyes{a}{b}   \connectno{a}{b}
+%   \connectelbow[label]{a}{b}       (horizontal first, then vertical)
+%   \connectback[label]{a}{b}    (loop back along the left side)
 %
 % Graphs:
-%   \begin{grafo} \vertice{id}{(x,y)}{label} \arista[w]{a}{b} \arco[w]{a}{b} \end{grafo}
-%   \grafocircular[dirigido, radio=2cm]{A,B,C}{A-B/3, B-C, C-A}
+%   \begin{graphdiagram} \vertex{id}{(x,y)}{label} \edge[w]{a}{b} \arc[w]{a}{b} \end{graphdiagram}
+%   \circulargraph[directed, radius=2cm]{A,B,C}{A-B/3, B-C, C-A}
 %
 % Trees (forest syntax):
-%   \arbol{[Root [Child] [Child [Leaf]]]}       boxes, for hierarchies
-%   \arbolbinario{[8 [3 [1] [6]] [10]]}         circles, for data structures
+%   \tree{[Root [Child] [Child [Leaf]]]}       boxes, for hierarchies
+%   \binarytree{[8 [3 [1] [6]] [10]]}         circles, for data structures
 %
 % Automata:
-%   \begin{automata} \estado[inicial]{q0}{$q_0$}
-%                    \estado[final, right=of q0]{q1}{$q_1$}
-%                    \transicion{q0}{q1}{a}  \bucle{q1}{b} \end{automata}
+%   \begin{automaton} \state[initial]{q0}{$q_0$}
+%                    \state[final, right=of q0]{q1}{$q_1$}
+%                    \transition{q0}{q1}{a}  \stateloop{q1}{b} \end{automaton}
 %
 % Mermaid, Graphviz and PlantUML:
-%   \diagramaexterno[includegraphics options]{flow.mmd}   (.mmd, .dot/.gv, .puml)
+%   \externaldiagram[includegraphics options]{flow.mmd}   (.mmd, .dot/.gv, .puml)
 %   Includes flow.pdf, which scripts/compile.py builds (or rebuilds when the
 %   source changed) with scripts/diagram.py before running LaTeX. Without
 %   options it is shown at natural size, shrunk to the line width and to
@@ -45,16 +45,16 @@
 % ---------------------------------------------------------------
 % Yes/No labels in the active language
 % ---------------------------------------------------------------
-\def\mtx@sino#1#2#3{\@namedef{mtx@si@#1}{#2}\@namedef{mtx@no@#1}{#3}}
-\mtx@sino{spanish}{Sí}{No}       \mtx@sino{english}{Yes}{No}
-\mtx@sino{american}{Yes}{No}     \mtx@sino{british}{Yes}{No}
-\mtx@sino{portuguese}{Sim}{Não}  \mtx@sino{brazilian}{Sim}{Não}
-\mtx@sino{french}{Oui}{Non}      \mtx@sino{ngerman}{Ja}{Nein}
-\mtx@sino{italian}{Sì}{No}       \mtx@sino{catalan}{Sí}{No}
-\mtx@sino{galician}{Si}{Non}     \mtx@sino{dutch}{Ja}{Nee}
-\mtx@sino{russian}{Да}{Нет}
-\newcommand{\mtxsi}{\ifcsname mtx@si@\languagename\endcsname
-  \csname mtx@si@\languagename\endcsname\else Yes\fi}
+\def\mtx@yesno#1#2#3{\@namedef{mtx@yes@#1}{#2}\@namedef{mtx@no@#1}{#3}}
+\mtx@yesno{spanish}{Sí}{No}       \mtx@yesno{english}{Yes}{No}
+\mtx@yesno{american}{Yes}{No}     \mtx@yesno{british}{Yes}{No}
+\mtx@yesno{portuguese}{Sim}{Não}  \mtx@yesno{brazilian}{Sim}{Não}
+\mtx@yesno{french}{Oui}{Non}      \mtx@yesno{ngerman}{Ja}{Nein}
+\mtx@yesno{italian}{Sì}{No}       \mtx@yesno{catalan}{Sí}{No}
+\mtx@yesno{galician}{Si}{Non}     \mtx@yesno{dutch}{Ja}{Nee}
+\mtx@yesno{russian}{Да}{Нет}
+\newcommand{\mtxyes}{\ifcsname mtx@yes@\languagename\endcsname
+  \csname mtx@yes@\languagename\endcsname\else Yes\fi}
 \newcommand{\mtxno}{\ifcsname mtx@no@\languagename\endcsname
   \csname mtx@no@\languagename\endcsname\else No\fi}
 
@@ -62,169 +62,169 @@
 % Styles (all under the mtx/ prefix so they never clash)
 % ---------------------------------------------------------------
 \tikzset{
-  mtx/base/.style={draw=mtxPrimario, line width=0.7pt, font=\small,
-    align=center, text=mtxTexto},
-  mtx/inicio/.style={mtx/base, rounded rectangle, fill=mtxPrimario!12,
+  mtx/base/.style={draw=mtxPrimary, line width=0.7pt, font=\small,
+    align=center, text=mtxText},
+  mtx/start/.style={mtx/base, rounded rectangle, fill=mtxPrimary!12,
     minimum height=7mm, minimum width=22mm},
-  mtx/fin/.style={mtx/inicio},
-  mtx/proceso/.style={mtx/base, rectangle, fill=white,
+  mtx/stop/.style={mtx/start},
+  mtx/process/.style={mtx/base, rectangle, fill=white,
     minimum height=8mm, minimum width=28mm, text width=34mm},
-  mtx/subrutina/.style={mtx/proceso, double, double distance=1.2pt},
-  mtx/decision/.style={mtx/base, diamond, aspect=2.2, fill=mtxAcento!8,
+  mtx/subroutine/.style={mtx/process, double, double distance=1.2pt},
+  mtx/decision/.style={mtx/base, diamond, aspect=2.2, fill=mtxAccent!8,
     inner sep=1.5pt, text width=24mm},
-  mtx/es/.style={mtx/base, trapezium, trapezium left angle=72,
-    trapezium right angle=108, trapezium stretches body, fill=mtxFondo,
+  mtx/io/.style={mtx/base, trapezium, trapezium left angle=72,
+    trapezium right angle=108, trapezium stretches body, fill=mtxBackground,
     minimum height=8mm, text width=28mm},
-  mtx/flecha/.style={-{Stealth[length=2.3mm]}, draw=mtxGris, line width=0.6pt},
-  mtx/etiqueta/.style={font=\scriptsize, text=mtxGris, fill=white, inner sep=1.5pt},
+  mtx/arrow/.style={-{Stealth[length=2.3mm]}, draw=mtxGray, line width=0.6pt},
+  mtx/label/.style={font=\scriptsize, text=mtxGray, fill=white, inner sep=1.5pt},
   % graphs
-  mtx/vertice/.style={circle, draw=mtxPrimario, fill=mtxPrimario!10,
-    line width=0.7pt, minimum size=7mm, inner sep=1pt, font=\small, text=mtxTexto},
-  mtx/arista/.style={draw=mtxGris, line width=0.7pt},
-  mtx/arco/.style={mtx/arista, -{Stealth[length=2.3mm]}},
-  mtx/peso/.style={font=\scriptsize, text=mtxAcento, fill=white, inner sep=1pt},
+  mtx/vertex/.style={circle, draw=mtxPrimary, fill=mtxPrimary!10,
+    line width=0.7pt, minimum size=7mm, inner sep=1pt, font=\small, text=mtxText},
+  mtx/edge/.style={draw=mtxGray, line width=0.7pt},
+  mtx/arc/.style={mtx/edge, -{Stealth[length=2.3mm]}},
+  mtx/weight/.style={font=\scriptsize, text=mtxAccent, fill=white, inner sep=1pt},
   % automata
-  mtx/estado/.style={state, draw=mtxPrimario, fill=mtxPrimario!10,
-    line width=0.7pt, minimum size=9mm, font=\small, text=mtxTexto},
-  mtx/transicion/.style={-{Stealth[length=2.3mm]}, draw=mtxGris, line width=0.6pt},
+  mtx/state/.style={state, draw=mtxPrimary, fill=mtxPrimary!10,
+    line width=0.7pt, minimum size=9mm, font=\small, text=mtxText},
+  mtx/transition/.style={-{Stealth[length=2.3mm]}, draw=mtxGray, line width=0.6pt},
 }
 
 % ---------------------------------------------------------------
 % Flowcharts
 % ---------------------------------------------------------------
-\newif\ifmtx@unir
-\NewDocumentEnvironment{flujo}{O{}}
+\newif\ifmtx@join
+\NewDocumentEnvironment{flowchart}{O{}}
   {\begin{tikzpicture}[node distance=7mm and 14mm,
-     start chain=mtxflujo going below, #1]
-   \global\mtx@unirfalse}
+     start chain=mtxflow going below, #1]
+   \global\mtx@joinfalse}
   {\end{tikzpicture}}
 
 % #1 type, #2 position (empty = next on the chain), #3 id, #4 text
-\newcommand{\mtx@nodo}[4]{%
+\newcommand{\mtx@node}[4]{%
   \if\relax\detokenize{#2}\relax
-    \ifmtx@unir
-      \node[mtx/#1, on chain=mtxflujo, join=by mtx/flecha] (#3) {#4};
+    \ifmtx@join
+      \node[mtx/#1, on chain=mtxflow, join=by mtx/arrow] (#3) {#4};
     \else
-      \node[mtx/#1, on chain=mtxflujo] (#3) {#4};
+      \node[mtx/#1, on chain=mtxflow] (#3) {#4};
     \fi
     % After a decision the next arrow needs a yes/no label: do not auto-join.
     \def\@tempa{#1}\def\@tempb{decision}%
-    \ifx\@tempa\@tempb\global\mtx@unirfalse\else\global\mtx@unirtrue\fi
+    \ifx\@tempa\@tempb\global\mtx@joinfalse\else\global\mtx@jointrue\fi
   \else
     \node[mtx/#1, #2] (#3) {#4};
   \fi}
-\NewDocumentCommand{\inicio}{O{} m m}{\mtx@nodo{inicio}{#1}{#2}{#3}}
-\NewDocumentCommand{\proceso}{O{} m m}{\mtx@nodo{proceso}{#1}{#2}{#3}}
-\NewDocumentCommand{\subrutina}{O{} m m}{\mtx@nodo{subrutina}{#1}{#2}{#3}}
-\NewDocumentCommand{\decision}{O{} m m}{\mtx@nodo{decision}{#1}{#2}{#3}}
-\NewDocumentCommand{\es}{O{} m m}{\mtx@nodo{es}{#1}{#2}{#3}}
-\NewDocumentCommand{\fin}{O{} m m}{\mtx@nodo{fin}{#1}{#2}{#3}}
+\NewDocumentCommand{\startnode}{O{} m m}{\mtx@node{start}{#1}{#2}{#3}}
+\NewDocumentCommand{\processnode}{O{} m m}{\mtx@node{process}{#1}{#2}{#3}}
+\NewDocumentCommand{\subroutinenode}{O{} m m}{\mtx@node{subroutine}{#1}{#2}{#3}}
+\NewDocumentCommand{\decisionnode}{O{} m m}{\mtx@node{decision}{#1}{#2}{#3}}
+\NewDocumentCommand{\ionode}{O{} m m}{\mtx@node{io}{#1}{#2}{#3}}
+\NewDocumentCommand{\endnode}{O{} m m}{\mtx@node{stop}{#1}{#2}{#3}}
 
 % TikZ does not expand \if inside a path, so the optional label is turned
 % into a node specification beforehand.
-\newcommand{\mtx@etq}[2]{% #1 label, #2 node options
+\newcommand{\mtx@lbl}[2]{% #1 label, #2 node options
   \if\relax\detokenize{#1}\relax\def\mtx@n{}\else
-  \def\mtx@n{node[mtx/etiqueta, #2] {#1}}\fi}
-\NewDocumentCommand{\conecta}{O{} m m}{%
-  \mtx@etq{#1}{midway}\edef\mtx@tmp{\noexpand\draw[mtx/flecha] (#2) -- \unexpanded\expandafter{\mtx@n} (#3);}\mtx@tmp}
-\NewDocumentCommand{\conectasi}{m m}{\conecta[\mtxsi]{#1}{#2}}
-\NewDocumentCommand{\conectano}{m m}{\conecta[\mtxno]{#1}{#2}}
-\NewDocumentCommand{\conectacodo}{O{} m m}{%
-  \mtx@etq{#1}{pos=0.25}\edef\mtx@tmp{\noexpand\draw[mtx/flecha] (#2) -| \unexpanded\expandafter{\mtx@n} (#3);}\mtx@tmp}
-\NewDocumentCommand{\conectaretorno}{O{} m m}{%
-  \mtx@etq{#1}{midway, above}\edef\mtx@tmp{\noexpand\draw[mtx/flecha] (#2.west) -- ++(-9mm,0) \unexpanded\expandafter{\mtx@n} |- (#3.west);}\mtx@tmp}
+  \def\mtx@n{node[mtx/label, #2] {#1}}\fi}
+\NewDocumentCommand{\connect}{O{} m m}{%
+  \mtx@lbl{#1}{midway}\edef\mtx@tmp{\noexpand\draw[mtx/arrow] (#2) -- \unexpanded\expandafter{\mtx@n} (#3);}\mtx@tmp}
+\NewDocumentCommand{\connectyes}{m m}{\connect[\mtxyes]{#1}{#2}}
+\NewDocumentCommand{\connectno}{m m}{\connect[\mtxno]{#1}{#2}}
+\NewDocumentCommand{\connectelbow}{O{} m m}{%
+  \mtx@lbl{#1}{pos=0.25}\edef\mtx@tmp{\noexpand\draw[mtx/arrow] (#2) -| \unexpanded\expandafter{\mtx@n} (#3);}\mtx@tmp}
+\NewDocumentCommand{\connectback}{O{} m m}{%
+  \mtx@lbl{#1}{midway, above}\edef\mtx@tmp{\noexpand\draw[mtx/arrow] (#2.west) -- ++(-9mm,0) \unexpanded\expandafter{\mtx@n} |- (#3.west);}\mtx@tmp}
 
 % ---------------------------------------------------------------
 % Graphs
 % ---------------------------------------------------------------
-\NewDocumentEnvironment{grafo}{O{}}{\begin{tikzpicture}[#1]}{\end{tikzpicture}}
-% \vertice[options]{id}{(x,y)}{label}
-\NewDocumentCommand{\vertice}{O{} m m m}{\node[mtx/vertice, #1] (#2) at #3 {#4};}
-% \arista[weight][tikz options]{a}{b}; \arco is the directed version
-\NewDocumentCommand{\arista}{O{} O{} m m}{%
-  \def\mtx@n{}\if\relax\detokenize{#1}\relax\else\def\mtx@n{node[mtx/peso, midway] {#1}}\fi
-  \edef\mtx@tmp{\noexpand\draw[mtx/arista, \unexpanded{#2}] (#3) to \unexpanded\expandafter{\mtx@n} (#4);}\mtx@tmp}
-\NewDocumentCommand{\arco}{O{} O{} m m}{%
-  \def\mtx@n{}\if\relax\detokenize{#1}\relax\else\def\mtx@n{node[mtx/peso, midway] {#1}}\fi
-  \edef\mtx@tmp{\noexpand\draw[mtx/arco, \unexpanded{#2}] (#3) to \unexpanded\expandafter{\mtx@n} (#4);}\mtx@tmp}
-% \buclegrafo[weight]{a}: self-loop above a vertex
-\NewDocumentCommand{\buclegrafo}{O{} m}{%
-  \def\mtx@n{}\if\relax\detokenize{#1}\relax\else\def\mtx@n{node[mtx/peso, above] {#1}}\fi
-  \edef\mtx@tmp{\noexpand\draw[mtx/arco] (#2) to[out=60, in=120, looseness=6] \unexpanded\expandafter{\mtx@n} (#2);}\mtx@tmp}
+\NewDocumentEnvironment{graphdiagram}{O{}}{\begin{tikzpicture}[#1]}{\end{tikzpicture}}
+% \vertex[options]{id}{(x,y)}{label}
+\NewDocumentCommand{\vertex}{O{} m m m}{\node[mtx/vertex, #1] (#2) at #3 {#4};}
+% \edge[weight][tikz options]{a}{b}; \arc is the directed version
+\NewDocumentCommand{\edge}{O{} O{} m m}{%
+  \def\mtx@n{}\if\relax\detokenize{#1}\relax\else\def\mtx@n{node[mtx/weight, midway] {#1}}\fi
+  \edef\mtx@tmp{\noexpand\draw[mtx/edge, \unexpanded{#2}] (#3) to \unexpanded\expandafter{\mtx@n} (#4);}\mtx@tmp}
+\NewDocumentCommand{\arc}{O{} O{} m m}{%
+  \def\mtx@n{}\if\relax\detokenize{#1}\relax\else\def\mtx@n{node[mtx/weight, midway] {#1}}\fi
+  \edef\mtx@tmp{\noexpand\draw[mtx/arc, \unexpanded{#2}] (#3) to \unexpanded\expandafter{\mtx@n} (#4);}\mtx@tmp}
+% \graphloop[weight]{a}: self-loop above a vertex
+\NewDocumentCommand{\graphloop}{O{} m}{%
+  \def\mtx@n{}\if\relax\detokenize{#1}\relax\else\def\mtx@n{node[mtx/weight, above] {#1}}\fi
+  \edef\mtx@tmp{\noexpand\draw[mtx/arc] (#2) to[out=60, in=120, looseness=6] \unexpanded\expandafter{\mtx@n} (#2);}\mtx@tmp}
 
-% \grafocircular[options]{A,B,C}{A-B/3, B-C}: vertices on a circle.
-% Options: dirigido (directed edges), radio=<length>.
-\newif\ifmtx@dirigido
-\pgfkeys{/mtx/grafo/.cd,
-  dirigido/.code={\mtx@dirigidotrue}, radio/.store in=\mtx@radio, radio=1.8cm}
-\NewDocumentCommand{\grafocircular}{O{} m m}{%
+% \circulargraph[options]{A,B,C}{A-B/3, B-C}: vertices on a circle.
+% Options: directed (directed edges), radius=<length>.
+\newif\ifmtx@directed
+\pgfkeys{/mtx/graph/.cd,
+  directed/.code={\mtx@directedtrue}, radius/.store in=\mtx@radius, radius=1.8cm}
+\NewDocumentCommand{\circulargraph}{O{} m m}{%
   \begingroup
-  \mtx@dirigidofalse\pgfkeys{/mtx/grafo/.cd, #1}%
+  \mtx@directedfalse\pgfkeys{/mtx/graph/.cd, #1}%
   \begin{tikzpicture}
     \foreach \v [count=\n] in {#2} {\xdef\mtx@total{\n}}
     \foreach \v [count=\n] in {#2} {
-      \node[mtx/vertice] (\v) at ({90 - 360*(\n-1)/\mtx@total}:\mtx@radio) {\v};
+      \node[mtx/vertex] (\v) at ({90 - 360*(\n-1)/\mtx@total}:\mtx@radius) {\v};
     }
     \foreach \a/\p in {#3} {
-      \mtx@aristatexto{\a}{\p}
+      \mtx@edgetext{\a}{\p}
     }
   \end{tikzpicture}%
   \endgroup}
 % Splits "A-B" (with an optional weight after "/") and draws the edge.
-\def\mtx@aristatexto#1#2{%
+\def\mtx@edgetext#1#2{%
   \edef\mtx@w{#2}\edef\mtx@e{#1}%
   % pgffor repeats the edge in \p when there is no "/weight"
   \ifx\mtx@w\mtx@e\def\mtx@w{}\fi
-  \expandafter\mtx@partir\mtx@e\@nil}
-\def\mtx@partir#1-#2\@nil{%
-  \ifmtx@dirigido\def\mtx@estilo{mtx/arco}\else\def\mtx@estilo{mtx/arista}\fi
+  \expandafter\mtx@split\mtx@e\@nil}
+\def\mtx@split#1-#2\@nil{%
+  \ifmtx@directed\def\mtx@style{mtx/arc}\else\def\mtx@style{mtx/edge}\fi
   \ifx\mtx@w\@empty
-    \draw[\mtx@estilo] (#1) -- (#2);
+    \draw[\mtx@style] (#1) -- (#2);
   \else
-    \draw[\mtx@estilo] (#1) -- node[mtx/peso, midway] {\mtx@w} (#2);
+    \draw[\mtx@style] (#1) -- node[mtx/weight, midway] {\mtx@w} (#2);
   \fi}
 
 % ---------------------------------------------------------------
 % Trees
 % ---------------------------------------------------------------
 \forestset{
-  mtx arbol/.style={for tree={draw=mtxPrimario, line width=0.7pt,
-    fill=mtxPrimario!8, rounded corners=2pt, font=\small, align=center,
+  mtx tree/.style={for tree={draw=mtxPrimary, line width=0.7pt,
+    fill=mtxPrimary!8, rounded corners=2pt, font=\small, align=center,
     inner xsep=5pt, inner ysep=3pt, parent anchor=south, child anchor=north,
-    edge={draw=mtxGris, line width=0.6pt}, l sep=7mm, s sep=4mm}},
-  mtx binario/.style={for tree={circle, draw=mtxPrimario, line width=0.7pt,
-    fill=mtxPrimario!10, minimum size=7mm, inner sep=1pt, font=\small,
-    edge={draw=mtxGris, line width=0.6pt}, l sep=5mm, s sep=6mm}},
+    edge={draw=mtxGray, line width=0.6pt}, l sep=7mm, s sep=4mm}},
+  mtx binary/.style={for tree={circle, draw=mtxPrimary, line width=0.7pt,
+    fill=mtxPrimary!10, minimum size=7mm, inner sep=1pt, font=\small,
+    edge={draw=mtxGray, line width=0.6pt}, l sep=5mm, s sep=6mm}},
 }
-\NewDocumentCommand{\arbol}{O{} m}{\Forest{mtx arbol, #1 #2}}
-\NewDocumentCommand{\arbolbinario}{O{} m}{\Forest{mtx binario, #1 #2}}
+\NewDocumentCommand{\tree}{O{} m}{\Forest{mtx tree, #1 #2}}
+\NewDocumentCommand{\binarytree}{O{} m}{\Forest{mtx binary, #1 #2}}
 
 % ---------------------------------------------------------------
 % Automata
 % ---------------------------------------------------------------
-\NewDocumentEnvironment{automata}{O{}}
+\NewDocumentEnvironment{automaton}{O{}}
   {\begin{tikzpicture}[node distance=24mm, auto,
-     inicial/.style={initial, initial text={}, initial where=left},
+     every initial by arrow/.style={}, initial text={}, initial where=left,
      final/.style={accepting}, #1]}
   {\end{tikzpicture}}
-\NewDocumentCommand{\estado}{O{} m m}{\node[mtx/estado, #1] (#2) {#3};}
-% \transicion[tikz edge options, e.g. bend left]{a}{b}{symbols}
-\NewDocumentCommand{\transicion}{O{} m m m}{%
-  \path[mtx/transicion] (#2) edge[#1] node[font=\small] {#4} (#3);}
-% \bucle[above|below|left|right]{a}{symbols}
-\NewDocumentCommand{\bucle}{O{above} m m}{%
-  \path[mtx/transicion] (#2) edge[loop #1] node[font=\small] {#3} (#2);}
+\NewDocumentCommand{\state}{O{} m m}{\node[mtx/state, #1] (#2) {#3};}
+% \transition[tikz edge options, e.g. bend left]{a}{b}{symbols}
+\NewDocumentCommand{\transition}{O{} m m m}{%
+  \path[mtx/transition] (#2) edge[#1] node[font=\small] {#4} (#3);}
+% \stateloop[above|below|left|right]{a}{symbols}
+\NewDocumentCommand{\stateloop}{O{above} m m}{%
+  \path[mtx/transition] (#2) edge[loop #1] node[font=\small] {#3} (#2);}
 
 % ---------------------------------------------------------------
 % External diagrams (Mermaid, Graphviz, PlantUML) built by compile.py
 % ---------------------------------------------------------------
 \RequirePackage{graphicx}
 % Placeholder when the PDF is missing (the document still compiles)
-\newcommand{\mtx@diagramaext@falta}[1]{%
+\newcommand{\mtx@extdiagram@missing}[1]{%
   \fbox{\parbox{0.6\linewidth}{\centering\small\sffamily
-    \textcolor{mtxGris}{\detokenize{#1}}\\[2pt]
+    \textcolor{mtxGray}{\detokenize{#1}}\\[2pt]
     \textcolor{red!65!black}{PDF? \textrightarrow\ scripts/diagram.py}}}}
-\NewDocumentCommand{\diagramaexterno}{o m}{%
+\NewDocumentCommand{\externaldiagram}{o m}{%
   \begingroup
   \filename@parse{#2}%
   \edef\mtx@dx@pdf{\filename@area\filename@base.pdf}%
@@ -237,7 +237,7 @@
         \includegraphics[height=0.45\textheight, keepaspectratio]{\mtx@dx@pdf}%
       \else\usebox\z@\fi\fi}%
       {\includegraphics[#1]{\mtx@dx@pdf}}}%
-    {\mtx@diagramaext@falta{#2}}%
+    {\mtx@extdiagram@missing{#2}}%
   \endgroup}
 
 \endinput

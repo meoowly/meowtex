@@ -2,24 +2,24 @@
 \begin{figure}[H]
   \centering
   \begin{tikzpicture}[font=\small]
-    \fill[mtxPrimario, draw=white, line width=1pt] (0,0) -- (90.000:2.2) arc[start angle=90.000, end angle=-141.120, radius=2.2] -- cycle;
+    \fill[mtxPrimary, draw=white, line width=1pt] (0,0) -- (90.000:2.2) arc[start angle=90.000, end angle=-141.120, radius=2.2] -- cycle;
     \node[text=white, font=\footnotesize\bfseries] at (-25.560:1.36) {\pgfmathprintnumber[fixed, precision=1]{64.2000}\,\%};
-    \fill[mtxAcento!70, draw=white, line width=1pt] (0,0) -- (-141.120:2.2) arc[start angle=-141.120, end angle=-209.880, radius=2.2] -- cycle;
-    \node[text=mtxTexto, font=\footnotesize\bfseries] at (-175.500:1.36) {\pgfmathprintnumber[fixed, precision=1]{19.1000}\,\%};
-    \fill[mtxSerie3, draw=white, line width=1pt] (0,0) -- (-209.880:2.2) arc[start angle=-209.880, end angle=-228.960, radius=2.2] -- cycle;
-    \fill[mtxSerie4, draw=white, line width=1pt] (0,0) -- (-228.960:2.2) arc[start angle=-228.960, end angle=-240.120, radius=2.2] -- cycle;
-    \fill[mtxSerie5, draw=white, line width=1pt] (0,0) -- (-240.120:2.2) arc[start angle=-240.120, end angle=-270.000, radius=2.2] -- cycle;
+    \fill[mtxAccent!70, draw=white, line width=1pt] (0,0) -- (-141.120:2.2) arc[start angle=-141.120, end angle=-209.880, radius=2.2] -- cycle;
+    \node[text=mtxText, font=\footnotesize\bfseries] at (-175.500:1.36) {\pgfmathprintnumber[fixed, precision=1]{19.1000}\,\%};
+    \fill[mtxSeries3, draw=white, line width=1pt] (0,0) -- (-209.880:2.2) arc[start angle=-209.880, end angle=-228.960, radius=2.2] -- cycle;
+    \fill[mtxSeries4, draw=white, line width=1pt] (0,0) -- (-228.960:2.2) arc[start angle=-228.960, end angle=-240.120, radius=2.2] -- cycle;
+    \fill[mtxSeries5, draw=white, line width=1pt] (0,0) -- (-240.120:2.2) arc[start angle=-240.120, end angle=-270.000, radius=2.2] -- cycle;
     \node[text=white, font=\footnotesize\bfseries] at (-255.060:1.67) {\pgfmathprintnumber[fixed, precision=1]{8.3000}\,\%};
-    \fill[mtxPrimario] (3.0,1.15) rectangle ++(0.26,0.26);
-    \node[anchor=west, text=mtxTexto] at (3.35,1.28) {Chrome \textcolor{mtxGris}{(\pgfmathprintnumber{64.2})}};
-    \fill[mtxAcento!70] (3.0,0.51) rectangle ++(0.26,0.26);
-    \node[anchor=west, text=mtxTexto] at (3.35,0.64) {Safari \textcolor{mtxGris}{(\pgfmathprintnumber{19.1})}};
-    \fill[mtxSerie3] (3.0,-0.13) rectangle ++(0.26,0.26);
-    \node[anchor=west, text=mtxTexto] at (3.35,0.00) {Edge \textcolor{mtxGris}{(\pgfmathprintnumber{5.3})}};
-    \fill[mtxSerie4] (3.0,-0.77) rectangle ++(0.26,0.26);
-    \node[anchor=west, text=mtxTexto] at (3.35,-0.64) {Firefox \textcolor{mtxGris}{(\pgfmathprintnumber{3.1})}};
-    \fill[mtxSerie5] (3.0,-1.41) rectangle ++(0.26,0.26);
-    \node[anchor=west, text=mtxTexto] at (3.35,-1.28) {Otros \textcolor{mtxGris}{(\pgfmathprintnumber{8.3})}};
+    \fill[mtxPrimary] (3.0,1.15) rectangle ++(0.26,0.26);
+    \node[anchor=west, text=mtxText] at (3.35,1.28) {Chrome \textcolor{mtxGray}{(\pgfmathprintnumber{64.2})}};
+    \fill[mtxAccent!70] (3.0,0.51) rectangle ++(0.26,0.26);
+    \node[anchor=west, text=mtxText] at (3.35,0.64) {Safari \textcolor{mtxGray}{(\pgfmathprintnumber{19.1})}};
+    \fill[mtxSeries3] (3.0,-0.13) rectangle ++(0.26,0.26);
+    \node[anchor=west, text=mtxText] at (3.35,0.00) {Edge \textcolor{mtxGray}{(\pgfmathprintnumber{5.3})}};
+    \fill[mtxSeries4] (3.0,-0.77) rectangle ++(0.26,0.26);
+    \node[anchor=west, text=mtxText] at (3.35,-0.64) {Firefox \textcolor{mtxGray}{(\pgfmathprintnumber{3.1})}};
+    \fill[mtxSeries5] (3.0,-1.41) rectangle ++(0.26,0.26);
+    \node[anchor=west, text=mtxText] at (3.35,-1.28) {Otros \textcolor{mtxGray}{(\pgfmathprintnumber{8.3})}};
   \end{tikzpicture}
   \caption{Tarta: cuota de navegadores (\%)}
 \end{figure}

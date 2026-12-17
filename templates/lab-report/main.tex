@@ -8,17 +8,17 @@
 %  scripts/table.py and scripts/chart.py write the table and the plot.
 % =============================================================
 \documentclass[11pt]{article}
-\usepackage[idioma=es, compacto]{meowtex}
+\usepackage[language=es, compact]{meowtex}
 \usepackage{meowtex-charts}
 
 \title{Determinación de \(g\) con un péndulo simple}
-\subtitulo{Práctica 3 · Física I}
+\subtitle{Práctica 3 · Física I}
 \author{Grupo B2}
 \date{17 de diciembre de 2026}
-\institucion{Laboratorio de Física · Grado en Ingeniería}
+\institution{Laboratorio de Física · Grado en Ingeniería}
 
 \begin{document}
-\cabecera
+\compactheader
 
 \noindent
 \begin{tabularx}{\linewidth}{@{}X l l@{}}
@@ -85,7 +85,7 @@ figura~\ref{fig:ajuste} el ajuste de \(T^{2}\) frente a \(L\).
 \begin{figure}[htbp]
   \centering
   \begin{tikzpicture}
-    \begin{axis}[mtx/dispersion, width=0.75\linewidth, height=0.45\linewidth,
+    \begin{axis}[mtx/scatter, width=0.75\linewidth, height=0.45\linewidth,
         xlabel={\(L\) (\unit{\metre})}, ylabel={\(T^{2}\) (\unit{\second\squared})},
         legend pos=north west]
       \addplot table[x=L, y=T2] {
@@ -97,7 +97,7 @@ figura~\ref{fig:ajuste} el ajuste de \(T^{2}\) frente a \(L\).
         0.900 3.629
       };
       \addlegendentry{Medidas}
-      \addplot[mtxAcento, thick, no marks] table[x=L, y={create col/linear regression={y=T2}}] {
+      \addplot[mtxAccent, thick, no marks] table[x=L, y={create col/linear regression={y=T2}}] {
         L     T2
         0.300 1.214
         0.450 1.817

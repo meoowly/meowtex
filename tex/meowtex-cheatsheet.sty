@@ -2,42 +2,42 @@
 % formula sheets, exam crib sheets and command reference cards.
 %
 % Usage:  \documentclass{article}
-%         \usepackage[idioma=es, columnas=3, apaisado]{meowtex-cheatsheet}
+%         \usepackage[language=es, columns=3, landscape]{meowtex-cheatsheet}
 %
 % Options:
-%   columnas=N            number of columns (default 3)
-%   apaisado              landscape page (default portrait)
-%   equilibrado           balance the columns (for content shorter than a
+%   columns=N            number of columns (default 3)
+%   landscape              landscape page (default portrait)
+%   balanced           balance the columns (for content shorter than a
 %                         page; blocks then never break across columns)
-%   denso                 smallest type (7 pt), tight spacing, plain blocks:
+%   dense                 smallest type (7 pt), tight spacing, plain blocks:
 %                         for exam crib sheets where every millimetre counts
-%   color=azul|oceano|gris|verde|burdeos   palette
-%   papel=a4|carta        paper size
-%   (idioma, fuente... go to meowtex-language)
+%   color=blue|ocean|gray|green|burgundy   palette
+%   paper=a4|letter        paper size
+%   (language, font... go to meowtex-language)
 %
 % Commands:
-%   \cabecerachuleta{Title}{Subtitle}   one-line header across the columns
-%   \begin{bloque}{Title} ... \end{bloque}   titled block (breaks across columns)
-%   \begin{claves}[width] \clave{key}{description} ... \end{claves}
+%   \sheetheader{Title}{Subtitle}   one-line header across the columns
+%   \begin{block}{Title} ... \end{block}   titled block (breaks across columns)
+%   \begin{keylist}[width] \keyitem{key}{description} ... \end{keylist}
 %                         two-column table of commands, shortcuts or terms
 %   \formula{name}{\( maths \)}          labelled formula on one line
-%   \pie{text}            small footer line at the end
+%   \sheetfooter{text}            small footer line at the end
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{meowtex-cheatsheet}[2026/12/17 v0.7 meowTeX: cheat sheets]
 
 \RequirePackage{kvoptions}
 \SetupKeyvalOptions{family=mtxch, prefix=mtxch@}
-\DeclareStringOption[3]{columnas}
-\DeclareStringOption[azul]{color}
-\DeclareStringOption[a4]{papel}
-\DeclareBoolOption{apaisado}
-\DeclareBoolOption{denso}
-\DeclareBoolOption{equilibrado}
+\DeclareStringOption[3]{columns}
+\DeclareStringOption[blue]{color}
+\DeclareStringOption[a4]{paper}
+\DeclareBoolOption{landscape}
+\DeclareBoolOption{dense}
+\DeclareBoolOption{balanced}
 \DeclareDefaultOption{\PassOptionsToPackage{\CurrentOption}{meowtex-language}}
 \ProcessKeyvalOptions*
 
 \RequirePackage{meowtex-base}
-\mtxpaleta{\mtxch@color}
+\mtxpalette{\mtxch@color}
 \RequirePackage{meowtex-language}
 \RequirePackage{microtype}
 % "--" in commands (git --global) must stay two hyphens
@@ -45,9 +45,9 @@
 \RequirePackage{amsmath}
 \ifPDFTeX\RequirePackage{amssymb}\fi
 
-\def\mtxch@carta{carta}
-\edef\mtxch@geo{\ifx\mtxch@papel\mtxch@carta letterpaper\else a4paper\fi
-  ,\ifmtxch@apaisado landscape,\fi margin=\ifmtxch@denso 0.7cm\else 1.1cm\fi}
+\def\mtxch@letter{letter}
+\edef\mtxch@geo{\ifx\mtxch@paper\mtxch@letter letterpaper\else a4paper\fi
+  ,\ifmtxch@landscape landscape,\fi margin=\ifmtxch@dense 0.7cm\else 1.1cm\fi}
 \expandafter\RequirePackage\expandafter[\mtxch@geo]{geometry}
 
 \RequirePackage{multicol}
@@ -56,69 +56,69 @@
 \RequirePackage{enumitem}
 \RequirePackage[most]{tcolorbox}
 \RequirePackage{hyperref}
-\hypersetup{colorlinks=true, linkcolor=mtxPrimario, urlcolor=mtxAcento, pdfcreator={meowTeX}}
+\hypersetup{colorlinks=true, linkcolor=mtxPrimary, urlcolor=mtxAccent, pdfcreator={meowTeX}}
 
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.2em}
-\ifmtxch@denso\AtBeginDocument{\raggedright}\fi
-\setlength{\columnsep}{\ifmtxch@denso 3mm\else 6mm\fi}
-\setlength{\columnseprule}{\ifmtxch@denso 0.2pt\else 0pt\fi}
-\def\columnseprulecolor{\color{mtxLinea}}
+\ifmtxch@dense\AtBeginDocument{\raggedright}\fi
+\setlength{\columnsep}{\ifmtxch@dense 3mm\else 6mm\fi}
+\setlength{\columnseprule}{\ifmtxch@dense 0.2pt\else 0pt\fi}
+\def\columnseprulecolor{\color{mtxRule}}
 \setlist{nosep, leftmargin=1.1em}
-\setlist[itemize]{label={\color{mtxPrimario}\textbullet}}
+\setlist[itemize]{label={\color{mtxPrimary}\textbullet}}
 
 % Type size: 7 pt dense, 8.5 pt standard
 \AtBeginDocument{%
-  \ifmtxch@denso\fontsize{7}{8.2}\selectfont\else\fontsize{8.5}{10.2}\selectfont\fi
+  \ifmtxch@dense\fontsize{7}{8.2}\selectfont\else\fontsize{8.5}{10.2}\selectfont\fi
   \setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}%
   \setlength{\abovedisplayshortskip}{1pt}\setlength{\belowdisplayshortskip}{1pt}}
 
 % Everything after \begin{document} runs in columns, filled one after the
-% other; with `equilibrado`, balanced (multicol cannot balance breakable boxes)
-\ifmtxch@equilibrado
-  \def\mtxch@abrir{\begin{multicols}{\mtxch@columnas}}
-  \def\mtxch@cerrar{\end{multicols}}
-  \tcbset{mtxch/partir/.style={}}
+% other; with `balanced`, balanced (multicol cannot balance breakable boxes)
+\ifmtxch@balanced
+  \def\mtxch@open{\begin{multicols}{\mtxch@columns}}
+  \def\mtxch@close{\end{multicols}}
+  \tcbset{mtxch/split/.style={}}
 \else
-  \def\mtxch@abrir{\begin{multicols*}{\mtxch@columnas}\raggedcolumns}
-  \def\mtxch@cerrar{\end{multicols*}}
-  \tcbset{mtxch/partir/.style={breakable}}
+  \def\mtxch@open{\begin{multicols*}{\mtxch@columns}\raggedcolumns}
+  \def\mtxch@close{\end{multicols*}}
+  \tcbset{mtxch/split/.style={breakable}}
 \fi
-\AtBeginDocument{\mtxch@abrir}
-\AtEndDocument{\mtxch@cerrar}
+\AtBeginDocument{\mtxch@open}
+\AtEndDocument{\mtxch@close}
 
-\newcommand{\cabecerachuleta}[2]{%
-  \mtxch@cerrar
+\newcommand{\sheetheader}[2]{%
+  \mtxch@close
   \begingroup
-  \noindent{\ifmtxch@denso\large\else\Large\fi\bfseries\color{mtxPrimario}#1}%
-  \ifx\relax#2\relax\else\hfill{\small\color{mtxGris}#2}\fi\par
-  \vspace{2pt}{\color{mtxLinea}\hrule height 0.6pt}\vspace{\ifmtxch@denso 3pt\else 6pt\fi}%
+  \noindent{\ifmtxch@dense\large\else\Large\fi\bfseries\color{mtxPrimary}#1}%
+  \ifx\relax#2\relax\else\hfill{\small\color{mtxGray}#2}\fi\par
+  \vspace{2pt}{\color{mtxRule}\hrule height 0.6pt}\vspace{\ifmtxch@dense 3pt\else 6pt\fi}%
   \endgroup
-  \mtxch@abrir}
+  \mtxch@open}
 
-\ifmtxch@denso
-  \newtcolorbox{bloque}[1]{mtxch/partir, enhanced, blankest, halign=flush left,
+\ifmtxch@dense
+  \newtcolorbox{block}[1]{mtxch/split, enhanced, blankest, halign=flush left,
     before skip=3pt, after skip=3pt,
-    title={#1}, fonttitle=\bfseries\color{mtxPrimario},
+    title={#1}, fonttitle=\bfseries\color{mtxPrimary},
     attach title to upper={\ }}
 \else
-  \newtcolorbox{bloque}[1]{mtxch/partir, enhanced, arc=0pt, boxrule=0pt,
-    colback=mtxPrimario!4!white, colframe=mtxPrimario, toprule=1.2pt,
+  \newtcolorbox{block}[1]{mtxch/split, enhanced, arc=0pt, boxrule=0pt,
+    colback=mtxPrimary!4!white, colframe=mtxPrimary, toprule=1.2pt,
     left=4pt, right=4pt, top=3pt, bottom=3pt, before skip=5pt, after skip=5pt,
-    title={#1}, fonttitle=\bfseries\small, coltitle=mtxPrimario,
-    colbacktitle=mtxPrimario!4!white, titlerule=0pt, toptitle=2pt, bottomtitle=0pt,
+    title={#1}, fonttitle=\bfseries\small, coltitle=mtxPrimary,
+    colbacktitle=mtxPrimary!4!white, titlerule=0pt, toptitle=2pt, bottomtitle=0pt,
     boxsep=1pt}
 \fi
 
 % Key / description table
-\newenvironment{claves}[1][0.36\linewidth]{%
+\newenvironment{keylist}[1][0.36\linewidth]{%
   \par\noindent\renewcommand{\arraystretch}{1.12}%
   \tabularx{\linewidth}{@{}>{\raggedright\arraybackslash}p{#1}@{\hspace{4pt}}X@{}}}
   {\endtabularx\par}
-\newcommand{\clave}[2]{\leavevmode{\ttfamily\color{mtxPrimario}#1} & #2 \\}
+\newcommand{\keyitem}[2]{\leavevmode{\ttfamily\color{mtxPrimary}#1} & #2 \\}
 
-\newcommand{\formula}[2]{\par\noindent{\color{mtxGris}#1}\hfill #2\par}
-\newcommand{\pie}[1]{\par\medskip\noindent{\scriptsize\color{mtxGris}#1}\par}
+\newcommand{\formula}[2]{\par\noindent{\color{mtxGray}#1}\hfill #2\par}
+\newcommand{\sheetfooter}[1]{\par\medskip\noindent{\scriptsize\color{mtxGray}#1}\par}
 
 \endinput

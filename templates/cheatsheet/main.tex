@@ -4,45 +4,45 @@
 %
 %  A4 landscape, three columns, one block per topic. Other layouts:
 %  templates/cheatsheet-exam (dense crib sheet) and templates/refcard
-%  (command reference card). Options: columnas=N, apaisado, denso,
-%  color=..., papel=a4|carta, idioma=...
+%  (command reference card). Options: columns=N, landscape, dense,
+%  color=..., paper=a4|letter, language=...
 % =============================================================
 \documentclass{article}
-\usepackage[idioma=es, columnas=3, apaisado]{meowtex-cheatsheet}
+\usepackage[language=es, columns=3, landscape]{meowtex-cheatsheet}
 
 \begin{document}
-\cabecerachuleta{Cálculo diferencial e integral}{Resumen de fórmulas · Curso 2026/27}
+\sheetheader{Cálculo diferencial e integral}{Resumen de fórmulas · Curso 2026/27}
 
-\begin{bloque}{Límites notables}
+\begin{block}{Límites notables}
 \formula{Seno}{\(\displaystyle\lim_{x\to0}\frac{\sin x}{x}=1\)}
 \formula{Número \(e\)}{\(\displaystyle\lim_{n\to\infty}\Bigl(1+\frac1n\Bigr)^{n}=e\)}
 \formula{Exponencial}{\(\displaystyle\lim_{x\to0}\frac{e^{x}-1}{x}=1\)}
 \formula{Logaritmo}{\(\displaystyle\lim_{x\to0}\frac{\ln(1+x)}{x}=1\)}
 L'Hôpital: si el límite es \(\tfrac00\) o \(\tfrac\infty\infty\),
 \(\lim \frac{f}{g}=\lim\frac{f'}{g'}\) cuando este existe.
-\end{bloque}
+\end{block}
 
-\begin{bloque}{Reglas de derivación}
+\begin{block}{Reglas de derivación}
 \formula{Suma}{\((f+g)'=f'+g'\)}
 \formula{Producto}{\((fg)'=f'g+fg'\)}
 \formula{Cociente}{\(\bigl(\frac fg\bigr)'=\frac{f'g-fg'}{g^{2}}\)}
 \formula{Cadena}{\((f\circ g)'(x)=f'(g(x))\,g'(x)\)}
 \formula{Inversa}{\((f^{-1})'(y)=\frac{1}{f'(x)}\)}
-\end{bloque}
+\end{block}
 
-\begin{bloque}{Derivadas inmediatas}
-\begin{claves}[0.42\linewidth]
-\clave{\(x^{n}\)}{\(n\,x^{n-1}\)}
-\clave{\(e^{x}\), \(a^{x}\)}{\(e^{x}\), \(a^{x}\ln a\)}
-\clave{\(\ln x\), \(\log_a x\)}{\(\frac1x\), \(\frac{1}{x\ln a}\)}
-\clave{\(\sin x\), \(\cos x\)}{\(\cos x\), \(-\sin x\)}
-\clave{\(\tan x\)}{\(1+\tan^{2}x=\sec^{2}x\)}
-\clave{\(\arcsin x\)}{\(\frac{1}{\sqrt{1-x^{2}}}\)}
-\clave{\(\arctan x\)}{\(\frac{1}{1+x^{2}}\)}
-\end{claves}
-\end{bloque}
+\begin{block}{Derivadas inmediatas}
+\begin{keylist}[0.42\linewidth]
+\keyitem{\(x^{n}\)}{\(n\,x^{n-1}\)}
+\keyitem{\(e^{x}\), \(a^{x}\)}{\(e^{x}\), \(a^{x}\ln a\)}
+\keyitem{\(\ln x\), \(\log_a x\)}{\(\frac1x\), \(\frac{1}{x\ln a}\)}
+\keyitem{\(\sin x\), \(\cos x\)}{\(\cos x\), \(-\sin x\)}
+\keyitem{\(\tan x\)}{\(1+\tan^{2}x=\sec^{2}x\)}
+\keyitem{\(\arcsin x\)}{\(\frac{1}{\sqrt{1-x^{2}}}\)}
+\keyitem{\(\arctan x\)}{\(\frac{1}{1+x^{2}}\)}
+\end{keylist}
+\end{block}
 
-\begin{bloque}{Estudio de una función}
+\begin{block}{Estudio de una función}
 \begin{enumerate}
   \item Dominio, simetrías y cortes con los ejes.
   \item Asíntotas: verticales, horizontales y oblicuas
@@ -50,21 +50,21 @@ L'Hôpital: si el límite es \(\tfrac00\) o \(\tfrac\infty\infty\),
   \item Monotonía: signo de \(f'\). Extremos donde \(f'=0\) y cambia de signo.
   \item Curvatura: signo de \(f''\). Inflexión donde \(f''\) cambia de signo.
 \end{enumerate}
-\end{bloque}
+\end{block}
 
-\begin{bloque}{Integrales inmediatas}
-\begin{claves}[0.42\linewidth]
-\clave{\(\int x^{n}\,dx\)}{\(\frac{x^{n+1}}{n+1}+C\), \(n\neq-1\)}
-\clave{\(\int \frac1x\,dx\)}{\(\ln|x|+C\)}
-\clave{\(\int e^{x}\,dx\)}{\(e^{x}+C\)}
-\clave{\(\int \sin x\,dx\)}{\(-\cos x+C\)}
-\clave{\(\int \cos x\,dx\)}{\(\sin x+C\)}
-\clave{\(\int \frac{dx}{1+x^{2}}\)}{\(\arctan x+C\)}
-\clave{\(\int \frac{dx}{\sqrt{1-x^{2}}}\)}{\(\arcsin x+C\)}
-\end{claves}
-\end{bloque}
+\begin{block}{Integrales inmediatas}
+\begin{keylist}[0.42\linewidth]
+\keyitem{\(\int x^{n}\,dx\)}{\(\frac{x^{n+1}}{n+1}+C\), \(n\neq-1\)}
+\keyitem{\(\int \frac1x\,dx\)}{\(\ln|x|+C\)}
+\keyitem{\(\int e^{x}\,dx\)}{\(e^{x}+C\)}
+\keyitem{\(\int \sin x\,dx\)}{\(-\cos x+C\)}
+\keyitem{\(\int \cos x\,dx\)}{\(\sin x+C\)}
+\keyitem{\(\int \frac{dx}{1+x^{2}}\)}{\(\arctan x+C\)}
+\keyitem{\(\int \frac{dx}{\sqrt{1-x^{2}}}\)}{\(\arcsin x+C\)}
+\end{keylist}
+\end{block}
 
-\begin{bloque}{Métodos de integración}
+\begin{block}{Métodos de integración}
 \textbf{Por partes:} \(\int u\,dv=uv-\int v\,du\). Elige \(u\) según ALPES:
 arcos, logaritmos, polinomios, exponenciales, senos.
 
@@ -73,33 +73,33 @@ arcos, logaritmos, polinomios, exponenciales, senos.
 \textbf{Racionales:} divide si el grado del numerador es mayor o igual y
 descompón en fracciones simples:
 \[\frac{P(x)}{(x-a)(x-b)}=\frac{A}{x-a}+\frac{B}{x-b}\]
-\end{bloque}
+\end{block}
 
-\begin{bloque}{Integral definida}
+\begin{block}{Integral definida}
 \formula{Barrow}{\(\int_a^b f(x)\,dx=F(b)-F(a)\)}
 \formula{Área entre curvas}{\(\int_a^b|f(x)-g(x)|\,dx\)}
 \formula{Volumen de revolución}{\(\pi\int_a^b f(x)^{2}\,dx\)}
 \formula{Valor medio}{\(\frac{1}{b-a}\int_a^b f(x)\,dx\)}
-\end{bloque}
+\end{block}
 
-\begin{bloque}{Series de Taylor en \(x=0\)}
+\begin{block}{Series de Taylor en \(x=0\)}
 \formula{\(e^{x}\)}{\(1+x+\frac{x^{2}}{2!}+\frac{x^{3}}{3!}+\cdots\)}
 \formula{\(\sin x\)}{\(x-\frac{x^{3}}{3!}+\frac{x^{5}}{5!}-\cdots\)}
 \formula{\(\cos x\)}{\(1-\frac{x^{2}}{2!}+\frac{x^{4}}{4!}-\cdots\)}
 \formula{\(\ln(1+x)\)}{\(x-\frac{x^{2}}{2}+\frac{x^{3}}{3}-\cdots\)}
 \formula{\(\frac{1}{1-x}\)}{\(1+x+x^{2}+\cdots\), \(|x|<1\)}
-\end{bloque}
+\end{block}
 
-\begin{bloque}{Trigonometría}
+\begin{block}{Trigonometría}
 \formula{Fundamental}{\(\sin^{2}x+\cos^{2}x=1\)}
 \formula{Ángulo doble}{\(\sin 2x=2\sin x\cos x\)}
 \formula{}{\(\cos 2x=\cos^{2}x-\sin^{2}x\)}
 \formula{Suma}{\(\sin(a\pm b)=\sin a\cos b\pm\cos a\sin b\)}
 \formula{}{\(\cos(a\pm b)=\cos a\cos b\mp\sin a\sin b\)}
 \formula{Potencias}{\(\sin^{2}x=\frac{1-\cos 2x}{2}\), \(\cos^{2}x=\frac{1+\cos 2x}{2}\)}
-\end{bloque}
+\end{block}
 
-\begin{bloque}{Teoremas de funciones continuas}
+\begin{block}{Teoremas de funciones continuas}
 \textbf{Bolzano:} \(f\) continua en \([a,b]\) y \(f(a)f(b)<0\)
 \(\Rightarrow\) existe \(c\in(a,b)\) con \(f(c)=0\).
 
@@ -110,16 +110,16 @@ mínimo absolutos.
 
 \textbf{Valor medio:} existe \(c\in(a,b)\) con
 \(f'(c)=\frac{f(b)-f(a)}{b-a}\).
-\end{bloque}
+\end{block}
 
-\begin{bloque}{Optimización}
+\begin{block}{Optimización}
 \begin{enumerate}
   \item Escribe la magnitud que se optimiza en función de una variable.
   \item Deriva, iguala a cero y resuelve.
   \item Comprueba con \(f''\) o con el signo de \(f'\), y compara con los
         extremos del intervalo.
 \end{enumerate}
-\end{bloque}
+\end{block}
 
-\pie{Hecho con meowTeX · revisa siempre las condiciones de cada fórmula.}
+\sheetfooter{Hecho con meowTeX · revisa siempre las condiciones de cada fórmula.}
 \end{document}

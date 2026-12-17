@@ -1,31 +1,31 @@
 #!/usr/bin/env python3
 """meowTeX · CSV, Excel or JSON data -> pgfplots chart in the meowTeX style.
 
-  scripts/chart.py ventas.csv --tipo barras --leyenda "Ventas por trimestre"
-  scripts/chart.py series.xlsx --tipo lineas --x Año --y Ingresos,Gastos
-  scripts/chart.py cuota.csv --tipo tarta -o cuota.tex
-  scripts/chart.py datos.json --tipo dispersion --documento -o grafico.tex
+  scripts/chart.py ventas.csv --type bars --caption "Ventas por trimestre"
+  scripts/chart.py series.xlsx --type lines --x Año --y Ingresos,Gastos
+  scripts/chart.py cuota.csv --type pie -o cuota.tex
+  scripts/chart.py datos.json --type scatter --document -o grafico.tex
 
 The first column (or --x) gives the categories or x values; every other
 numeric column (or the ones listed in --y) is a series.
 
 Types:
-  barras      grouped vertical bars        barras-h   horizontal bars
-  apiladas    stacked bars                 lineas     lines with markers
-  dispersion  scatter plot (numeric x)     area       stacked areas
-  tarta       pie chart (one series; drawn in TikZ with percentages)
+  bars        grouped vertical bars        bars-h     horizontal bars
+  stacked     stacked bars                 lines      lines with markers
+  scatter     scatter plot (numeric x)     area       stacked areas
+  pie         pie chart (one series; drawn in TikZ with percentages)
 
 Options:
   --x COL / --y A,B     columns for the x axis and for the series
-  --titulo TEXT         title above the plot
+  --title TEXT         title above the plot
   --xlabel / --ylabel   axis labels
-  --ancho / --alto      size, e.g. 0.9\\linewidth or 8cm
-  --etiquetas           print the value on every bar or point
-  --sin-leyenda         no legend even with several series
-  --leyenda TEXT        figure caption (wraps the chart in a figure)
-  --etiqueta KEY        \\label of the figure
-  --posicion SPEC       float placement (default htbp; H = exactly here)
-  --documento           write a complete document that compiles on its own
+  --width / --height      size, e.g. 0.9\\linewidth or 8cm
+  --labels           print the value on every bar or point
+  --no-legend         no legend even with several series
+  --caption TEXT        figure caption (wraps the chart in a figure)
+  --label KEY        \\label of the figure
+  --position SPEC       float placement (default htbp; H = exactly here)
+  --document           write a complete document that compiles on its own
   -o FILE               write to FILE instead of stdout
 
 The chart needs \\usepackage{meowtex-charts}. Numbers follow the document
@@ -39,193 +39,193 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from data import columna_coma, es_numerica, escapar, formato, leer, numero  # noqa: E402
+from data import column_comma, is_numeric, escape, format, read, number  # noqa: E402
 
-TIPOS = ("barras", "barras-h", "apiladas", "lineas", "dispersion", "area", "tarta")
-COLORES = ["mtxPrimario", "mtxAcento!70", "mtxSerie3", "mtxSerie4", "mtxSerie5", "mtxSerie6"]
+TYPES = ("bars", "bars-h", "stacked", "lines", "scatter", "area", "pie")
+COLORS = ["mtxPrimary", "mtxAccent!70", "mtxSeries3", "mtxSeries4", "mtxSeries5", "mtxSeries6"]
 
 
-def lista_tex(nombres: list[str]) -> str:
+def list_tex(names: list[str]) -> str:
     """Comma list for pgfplots keys; braces protect commas inside a name."""
-    return ",".join("{" + escapar(n) + "}" for n in nombres)
+    return ",".join("{" + escape(n) + "}" for n in names)
 
 
-def tarta(categorias: list[str], valores: list[float], args) -> list[str]:
-    total = math.fsum(valores)
+def pie(categories: list[str], values: list[float], args) -> list[str]:
+    total = math.fsum(values)
     r = 2.2
     out = [r"\begin{tikzpicture}[font=\small]"]
-    angulo = 90.0  # start at twelve o'clock, go clockwise
-    for i, (cat, v) in enumerate(zip(categorias, valores)):
-        color = COLORES[i % len(COLORES)]
-        if i >= len(COLORES):
-            color = COLORES[i % len(COLORES)].split("!")[0] + "!55"
-        paso = 360.0 * v / total
-        fin = angulo - paso
-        out.append(rf"  \fill[{color}, draw=white, line width=1pt] (0,0) -- ({angulo:.3f}:{r}) "
-                   rf"arc[start angle={angulo:.3f}, end angle={fin:.3f}, radius={r}] -- cycle;")
+    angle = 90.0  # start at twelve o'clock, go clockwise
+    for i, (cat, v) in enumerate(zip(categories, values)):
+        color = COLORS[i % len(COLORS)]
+        if i >= len(COLORS):
+            color = COLORS[i % len(COLORS)].split("!")[0] + "!55"
+        step = 360.0 * v / total
+        end = angle - step
+        out.append(rf"  \fill[{color}, draw=white, line width=1pt] (0,0) -- ({angle:.3f}:{r}) "
+                   rf"arc[start angle={angle:.3f}, end angle={end:.3f}, radius={r}] -- cycle;")
         pct = 100.0 * v / total
         if pct >= 7:
-            medio = (angulo + fin) / 2
-            texto = "white" if i % len(COLORES) in (0, 4, 5) else "mtxTexto"
-            out.append(rf"  \node[text={texto}, font=\footnotesize\bfseries] at ({medio:.3f}:{r * (0.62 if pct >= 12 else 0.76):.2f}) "
+            mean = (angle + end) / 2
+            text = "white" if i % len(COLORS) in (0, 4, 5) else "mtxText"
+            out.append(rf"  \node[text={text}, font=\footnotesize\bfseries] at ({mean:.3f}:{r * (0.62 if pct >= 12 else 0.76):.2f}) "
                        rf"{{\pgfmathprintnumber[fixed, precision=1]{{{pct:.4f}}}\,\%}};")
-        angulo = fin
+        angle = end
     # Legend on the right: colour square, name and value
-    y0 = 0.32 * (len(categorias) - 1)
-    for i, (cat, v) in enumerate(zip(categorias, valores)):
-        color = COLORES[i % len(COLORES)] if i < len(COLORES) else COLORES[i % len(COLORES)].split("!")[0] + "!55"
+    y0 = 0.32 * (len(categories) - 1)
+    for i, (cat, v) in enumerate(zip(categories, values)):
+        color = COLORS[i % len(COLORS)] if i < len(COLORS) else COLORS[i % len(COLORS)].split("!")[0] + "!55"
         y = y0 - 0.64 * i
         out.append(rf"  \fill[{color}] ({r + 0.8},{y - 0.13:.2f}) rectangle ++(0.26,0.26);")
-        valor = rf"\pgfmathprintnumber{{{formato(v)}}}"
-        out.append(rf"  \node[anchor=west, text=mtxTexto] at ({r + 1.15},{y:.2f}) "
-                   rf"{{{escapar(cat)} \textcolor{{mtxGris}}{{({valor})}}}};")
-    if args.titulo:
-        out.append(rf"  \node[font=\small\bfseries, text=mtxTexto] at (0,{r + 0.5}) {{{escapar(args.titulo)}}};")
+        value = rf"\pgfmathprintnumber{{{format(v)}}}"
+        out.append(rf"  \node[anchor=west, text=mtxText] at ({r + 1.15},{y:.2f}) "
+                   rf"{{{escape(cat)} \textcolor{{mtxGray}}{{({value})}}}};")
+    if args.title:
+        out.append(rf"  \node[font=\small\bfseries, text=mtxText] at (0,{r + 0.5}) {{{escape(args.title)}}};")
     out.append(r"\end{tikzpicture}")
     return out
 
 
-def ejes(cab, filas, ix, iys, comas, args) -> list[str]:
-    tipo = args.tipo
-    xs_texto = [f[ix] for f in filas]
-    x_numerica = es_numerica(xs_texto) and tipo not in ("barras", "barras-h", "apiladas")
-    if tipo == "dispersion" and not x_numerica:
+def axes(header_row, rows, ix, iys, commas, args) -> list[str]:
+    type = args.type
+    xs_text = [f[ix] for f in rows]
+    x_numeric = is_numeric(xs_text) and type not in ("bars", "bars-h", "stacked")
+    if type == "scatter" and not x_numeric:
         raise ValueError("un gráfico de dispersión necesita una columna x numérica")
-    coma_x = columna_coma(xs_texto)
-    xs = [numero(t, coma_x) for t in xs_texto] if x_numerica else list(range(1, len(filas) + 1))
+    comma_x = column_comma(xs_text)
+    xs = [number(t, comma_x) for t in xs_text] if x_numeric else list(range(1, len(rows) + 1))
     n_series = len(iys)
 
-    opciones = [f"mtx/{tipo}", f"width={args.ancho}", f"height={args.alto}"]
-    if args.titulo:
-        opciones.append("title={" + escapar(args.titulo) + "}")
+    options = [f"mtx/{type}", f"width={args.width}", f"height={args.height}"]
+    if args.title:
+        options.append("title={" + escape(args.title) + "}")
     if args.xlabel:
-        opciones.append("xlabel={" + escapar(args.xlabel) + "}")
+        options.append("xlabel={" + escape(args.xlabel) + "}")
     if args.ylabel:
-        opciones.append("ylabel={" + escapar(args.ylabel) + "}")
-    horizontal = tipo == "barras-h"
-    if not x_numerica:
-        eje = "y" if horizontal else "x"
-        opciones.append(f"{eje}tick={{1,...,{len(filas)}}}")
-        opciones.append(f"{eje}ticklabels={{{lista_tex(xs_texto)}}}")
-        largas = max((len(t) for t in xs_texto), default=0)
-        if not horizontal and (len(filas) > 8 or largas * len(filas) > 70):
-            opciones.append("x tick label style={rotate=40, anchor=north east, inner sep=1pt}")
+        options.append("ylabel={" + escape(args.ylabel) + "}")
+    horizontal = type == "bars-h"
+    if not x_numeric:
+        axis = "y" if horizontal else "x"
+        options.append(f"{axis}tick={{1,...,{len(rows)}}}")
+        options.append(f"{axis}ticklabels={{{list_tex(xs_text)}}}")
+        long = max((len(t) for t in xs_text), default=0)
+        if not horizontal and (len(rows) > 8 or long * len(rows) > 70):
+            options.append("x tick label style={rotate=40, anchor=north east, inner sep=1pt}")
     elif all(float(x).is_integer() for x in xs if x is not None):
         # Years and other integer x values: no thousands separator
-        opciones.append("x tick label style={/pgf/number format/1000 sep={}}")
-        if len(filas) <= 12:
-            opciones.append("xtick=data")
-    if tipo in ("barras", "barras-h"):
-        grupo = n_series
-        ancho = min(0.7 / grupo, 0.45)
-        opciones.append(f"bar width={ancho:.3f}")
-    elif tipo == "apiladas":
-        opciones.append("bar width=0.55")
-    if args.etiquetas:
-        opciones.append("nodes near coords")
-        if tipo == "apiladas":
-            opciones.append("every node near coord/.append style={font=\\tiny, text=white, anchor=center}")
-    if n_series < 2 or args.sin_leyenda:
-        opciones.append("legend style={draw=none}")
+        options.append("x tick label style={/pgf/number format/1000 sep={}}")
+        if len(rows) <= 12:
+            options.append("xtick=data")
+    if type in ("bars", "bars-h"):
+        group = n_series
+        width = min(0.7 / group, 0.45)
+        options.append(f"bar width={width:.3f}")
+    elif type == "stacked":
+        options.append("bar width=0.55")
+    if args.labels:
+        options.append("nodes near coords")
+        if type == "stacked":
+            options.append("every node near coord/.append style={font=\\tiny, text=white, anchor=center}")
+    if n_series < 2 or args.no_legend:
+        options.append("legend style={draw=none}")
 
-    out = [r"\begin{tikzpicture}", r"  \begin{axis}[", "    " + ",\n    ".join(opciones), "  ]"]
+    out = [r"\begin{tikzpicture}", r"  \begin{axis}[", "    " + ",\n    ".join(options), "  ]"]
     for k, iy in enumerate(iys):
-        puntos = []
-        for r, f in enumerate(filas):
-            v = numero(f[iy], comas[iy])
+        points = []
+        for r, f in enumerate(rows):
+            v = number(f[iy], commas[iy])
             if v is None or xs[r] is None:
                 continue
-            x = formato(xs[r])
-            puntos.append(f"({formato(v)},{x})" if horizontal else f"({x},{formato(v)})")
-        cierre = r" \closedcycle" if tipo == "area" else ""
-        out.append("    \\addplot coordinates {" + " ".join(puntos) + "}" + cierre + ";")
-    if n_series >= 2 and not args.sin_leyenda:
-        out.append(r"    \legend{" + lista_tex([cab[i] for i in iys]) + "}")
+            x = format(xs[r])
+            points.append(f"({format(v)},{x})" if horizontal else f"({x},{format(v)})")
+        closing = r" \closedcycle" if type == "area" else ""
+        out.append("    \\addplot coordinates {" + " ".join(points) + "}" + closing + ";")
+    if n_series >= 2 and not args.no_legend:
+        out.append(r"    \legend{" + list_tex([header_row[i] for i in iys]) + "}")
     out += [r"  \end{axis}", r"\end{tikzpicture}"]
     return out
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Crea un gráfico pgfplots a partir de CSV, Excel o JSON.")
-    ap.add_argument("datos", help="archivo .csv, .tsv, .xlsx o .json ('-' para stdin)")
-    ap.add_argument("--tipo", choices=TIPOS, default="barras")
-    ap.add_argument("--hoja")
+    ap.add_argument("data", help="archivo .csv, .tsv, .xlsx o .json ('-' para stdin)")
+    ap.add_argument("--type", choices=TYPES, default="bars")
+    ap.add_argument("--sheet")
     ap.add_argument("--x")
     ap.add_argument("--y")
-    ap.add_argument("--titulo")
+    ap.add_argument("--title")
     ap.add_argument("--xlabel")
     ap.add_argument("--ylabel")
-    ap.add_argument("--ancho", default=r"0.85\linewidth")
-    ap.add_argument("--alto", default=r"0.5\linewidth")
-    ap.add_argument("--etiquetas", action="store_true")
-    ap.add_argument("--sin-leyenda", action="store_true")
-    ap.add_argument("--leyenda")
-    ap.add_argument("--etiqueta")
-    ap.add_argument("--posicion", default="htbp", help="colocación del flotante (htbp, H...)")
-    ap.add_argument("--documento", action="store_true")
-    ap.add_argument("--idioma", default="es", help="idioma del documento con --documento")
-    ap.add_argument("-o", "--salida")
+    ap.add_argument("--width", default=r"0.85\linewidth")
+    ap.add_argument("--height", default=r"0.5\linewidth")
+    ap.add_argument("--labels", action="store_true")
+    ap.add_argument("--no-legend", action="store_true")
+    ap.add_argument("--caption")
+    ap.add_argument("--label")
+    ap.add_argument("--position", default="htbp", help="colocación del flotante (htbp, H...)")
+    ap.add_argument("--document", action="store_true")
+    ap.add_argument("--language", default="es", help="idioma del documento con --document")
+    ap.add_argument("-o", "--output")
     args = ap.parse_args(argv)
 
     try:
-        cab, filas = leer(args.datos, args.hoja)
+        header_row, rows = read(args.data, args.sheet)
     except (OSError, ValueError, KeyError) as e:
-        print(f"No puedo leer {args.datos}: {e}", file=sys.stderr)
+        print(f"No puedo leer {args.data}: {e}", file=sys.stderr)
         return 2
-    if not cab or not filas:
+    if not header_row or not rows:
         print("El archivo no tiene datos.", file=sys.stderr)
         return 2
 
-    def indice(nombre: str) -> int:
-        if nombre not in cab:
-            raise KeyError(f"la columna «{nombre}» no existe. Hay: {', '.join(cab)}")
-        return cab.index(nombre)
+    def index(name: str) -> int:
+        if name not in header_row:
+            raise KeyError(f"la columna «{name}» no existe. Hay: {', '.join(header_row)}")
+        return header_row.index(name)
 
     try:
-        ix = indice(args.x) if args.x else 0
-        columnas = [[f[i] for f in filas] for i in range(len(cab))]
-        comas = [columna_coma(c) for c in columnas]
+        ix = index(args.x) if args.x else 0
+        columns = [[f[i] for f in rows] for i in range(len(header_row))]
+        commas = [column_comma(c) for c in columns]
         if args.y:
-            iys = [indice(c.strip()) for c in args.y.split(",")]
-            malas = [cab[i] for i in iys if not es_numerica(columnas[i])]
-            if malas:
-                raise ValueError(f"estas columnas no son numéricas: {', '.join(malas)}")
+            iys = [index(c.strip()) for c in args.y.split(",")]
+            bad = [header_row[i] for i in iys if not is_numeric(columns[i])]
+            if bad:
+                raise ValueError(f"estas columnas no son numéricas: {', '.join(bad)}")
         else:
-            iys = [i for i in range(len(cab)) if i != ix and es_numerica(columnas[i])]
+            iys = [i for i in range(len(header_row)) if i != ix and is_numeric(columns[i])]
         if not iys:
             raise ValueError("no hay ninguna columna numérica para dibujar")
-        if args.tipo == "tarta":
-            valores = [numero(f[iys[0]], comas[iys[0]]) or 0.0 for f in filas]
-            if any(v < 0 for v in valores) or math.fsum(valores) <= 0:
+        if args.type == "pie":
+            values = [number(f[iys[0]], commas[iys[0]]) or 0.0 for f in rows]
+            if any(v < 0 for v in values) or math.fsum(values) <= 0:
                 raise ValueError("un gráfico de tarta necesita valores positivos")
-            cuerpo = tarta([f[ix] for f in filas], valores, args)
+            body = pie([f[ix] for f in rows], values, args)
         else:
-            cuerpo = ejes(cab, filas, ix, iys, comas, args)
+            body = axes(header_row, rows, ix, iys, commas, args)
     except (KeyError, ValueError) as e:
         print(f"meowTeX: {e.args[0]}", file=sys.stderr)
         return 2
 
-    out = [f"% Generated by scripts/chart.py from {Path(args.datos).name}"]
-    if args.leyenda or args.etiqueta:
-        out += [rf"\begin{{figure}}[{args.posicion}]", r"  \centering"]
-        out += ["  " + l for l in cuerpo]
-        if args.leyenda:
-            out.append(r"  \caption{" + escapar(args.leyenda) + "}")
-        if args.etiqueta:
-            out.append(r"  \label{" + args.etiqueta + "}")
+    out = [f"% Generated by scripts/chart.py from {Path(args.data).name}"]
+    if args.caption or args.label:
+        out += [rf"\begin{{figure}}[{args.position}]", r"  \centering"]
+        out += ["  " + l for l in body]
+        if args.caption:
+            out.append(r"  \caption{" + escape(args.caption) + "}")
+        if args.label:
+            out.append(r"  \label{" + args.label + "}")
         out.append(r"\end{figure}")
     else:
-        out += [r"\begin{center}"] + cuerpo + [r"\end{center}"]
-    if args.documento:
-        out = ([rf"\documentclass[11pt]{{article}}", rf"\usepackage[idioma={args.idioma}]{{meowtex}}",
+        out += [r"\begin{center}"] + body + [r"\end{center}"]
+    if args.document:
+        out = ([rf"\documentclass[11pt]{{article}}", rf"\usepackage[language={args.language}]{{meowtex}}",
                 r"\usepackage{meowtex-charts}", r"\pagestyle{empty}", r"\begin{document}"]
                + out + [r"\end{document}"])
 
-    texto = "\n".join(out) + "\n"
-    if args.salida:
-        Path(args.salida).write_text(texto, encoding="utf-8")
+    text = "\n".join(out) + "\n"
+    if args.output:
+        Path(args.output).write_text(text, encoding="utf-8")
     else:
-        sys.stdout.write(texto)
+        sys.stdout.write(text)
     return 0
 
 

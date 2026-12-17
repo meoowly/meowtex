@@ -10,7 +10,7 @@ defectos. Repasa esta lista **antes de compilar** y otra vez sobre la vista prev
    Regla práctica: no más de una lista por sección y nunca dos seguidas.
 2. **Secciones clónicas.** Si todas las secciones son «párrafo + lista +
    tabla», el lector se aburre. Alterna prosa, una figura, una tabla, un
-   recuadro `nota` o un ejemplo cuando el contenido lo pida.
+   recuadro `note` o un ejemplo cuando el contenido lo pida.
 3. **`\newpage` por todas partes.** Deja que LaTeX pagine. `\chapter` ya
    empieza página; usa `\clearpage` solo antes de apéndices o bibliografía.
 4. **Figuras gigantes o clavadas.** Ancho entre `0.6\linewidth` y

@@ -2,26 +2,26 @@
 %  meowTeX · HOMEWORK template (problem set with solutions)
 %  Build:    scripts/compile.py templates/homework/main.tex
 %
-%  Language: idioma=es | en | pt | fr | de | it | ca | gl
+%  Language: language=es | en | pt | fr | de | it | ca | gl
 %            ("Ejercicio", "Solución", "Demostración" follow the language)
-%  Each problem: \begin{ejercicio}[optional title] ... \end{ejercicio}
-%  followed by \begin{solucion} ... \end{solucion}.
+%  Each problem: \begin{exercise}[optional title] ... \end{exercise}
+%  followed by \begin{solution} ... \end{solution}.
 % =============================================================
 \documentclass[11pt]{article}
-\usepackage[idioma=es, compacto]{meowtex}
-\usepackage[continua]{meowtex-math}
+\usepackage[language=es, compact]{meowtex}
+\usepackage[continuous]{meowtex-math}
 \usepackage{meowtex-diagrams}
 
 \title{Tarea 3: Sistemas lineales y grafos}
-\subtitulo{Matemática discreta y álgebra lineal}
+\subtitle{Matemática discreta y álgebra lineal}
 \author{Nombre Apellido · Grupo B}
 \date{Entrega: 20 de marzo de 2026}
-\institucion{Universidad de Ejemplo}
+\institution{Universidad de Ejemplo}
 
 \begin{document}
-\cabecera
+\compactheader
 
-\begin{ejercicio}[Sistema de ecuaciones]
+\begin{exercise}[Sistema de ecuaciones]
   Resuelve el sistema
   \[
     \begin{cases}
@@ -29,38 +29,38 @@
       3x - y = 1
     \end{cases}
   \]
-\end{ejercicio}
+\end{exercise}
 
-\begin{solucion}
+\begin{solution}
   Partimos de la matriz aumentada y aplicamos eliminación de Gauss:
   \[
-    \aumentada{1}{1 & 2 & 5 \\ 3 & -1 & 1}
-    \opfilas{F_2 \to F_2 - 3F_1}
-    \aumentada{1}{1 & 2 & 5 \\ 0 & -7 & -14}
+    \augmented{1}{1 & 2 & 5 \\ 3 & -1 & 1}
+    \rowops{F_2 \to F_2 - 3F_1}
+    \augmented{1}{1 & 2 & 5 \\ 0 & -7 & -14}
   \]
   De la segunda fila, $y = 2$; sustituyendo en la primera, $x = 1$.
-\end{solucion}
+\end{solution}
 
-\begin{ejercicio}
+\begin{exercise}
   Demuestra que en todo grafo la suma de los grados de los vértices es par.
-\end{ejercicio}
+\end{exercise}
 
-\begin{demostracion}
+\begin{proof}
   Cada arista $\{u, v\}$ aporta exactamente $1$ al grado de $u$ y $1$ al grado
   de $v$. Por tanto $\sum_{v} \deg(v) = 2\,|E|$, que es par.
-\end{demostracion}
+\end{proof}
 
-\begin{ejercicio}[Grafo ponderado]
+\begin{exercise}[Grafo ponderado]
   Calcula el camino más corto de $A$ a $B$ en el grafo de la figura.
   \begin{center}
-    \grafocircular[radio=1.4cm]{A,B,C,D}{A-B/5, A-D/1, D-C/2, C-B/1, A-C/4}
+    \circulargraph[radius=1.4cm]{A,B,C,D}{A-B/5, A-D/1, D-C/2, C-B/1, A-C/4}
   \end{center}
-\end{ejercicio}
+\end{exercise}
 
-\begin{solucion}
+\begin{solution}
   Con el algoritmo de Dijkstra desde $A$: $d(D) = 1$, $d(C) = \min(4,\, 1 + 2) = 3$
   y $d(B) = \min(5,\, 3 + 1) = 4$. El camino más corto es
   $A \to D \to C \to B$, de longitud $4$.
-\end{solucion}
+\end{solution}
 
 \end{document}

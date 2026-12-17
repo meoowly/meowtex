@@ -7,34 +7,34 @@
 ## Código
 
 ```latex
-\begin{codigo}[archivo=busqueda.py, leyenda={Búsqueda binaria.}]{python}
+\begin{code}[file=busqueda.py, caption={Búsqueda binaria.}]{python}
 def buscar(lista, x):
     ...
-\end{codigo}
+\end{code}
 ```
 
 | Necesidad | Usa |
 |---|---|
-| Fragmento con resaltado | `codigo` con el lenguaje |
-| Sin lenguaje (configuración, pseudotexto) | `codigotexto` |
+| Fragmento con resaltado | `code` con el lenguaje |
+| Sin lenguaje (configuración, pseudotexto) | `codetext` |
 | Comandos de consola | `terminal` |
-| Lo que imprime un programa | `salida` |
-| Código en una frase | `\cod{x = 1}` (no en títulos ni notas al pie: ahí `\texttt{}`) |
-| Código de un archivo | `\codigoarchivo[lineas=10-30]{python}{src/main.py}` |
+| Lo que imprime un programa | `codeoutput` |
+| Código en una frase | `\inlinecode{x = 1}` (no en títulos ni notas al pie: ahí `\texttt{}`) |
+| Código de un archivo | `\codefile[lines=10-30]{python}{src/main.py}` |
 
-Claves: `archivo=` (título del recuadro), `leyenda=` (numerada),
-`desde=` (primer número de línea), `lineas=`, `sinnumeros`.
+Claves: `file=` (título del recuadro), `caption=` (numerada),
+`from=` (primer número de línea), `lines=`, `nonumbers`.
 
 ## Explicar código
 
 Marca líneas con llamadas numeradas y explícalas debajo:
 
 ```latex
-\begin{codigo}{python}
-total = sum(xs)      (*@\llamada{1}@*)
-media = total / n    (*@\llamada{2}@*)
-\end{codigo}
-\begin{enumerate}[label=\protect\llamada{\arabic*}]
+\begin{code}{python}
+total = sum(xs)      (*@\callout{1}@*)
+media = total / n    (*@\callout{2}@*)
+\end{code}
+\begin{enumerate}[label=\protect\callout{\arabic*}]
   \item Suma todos los elementos.
   \item Divide entre el número de elementos.
 \end{enumerate}
@@ -46,7 +46,7 @@ Para el flujo general, un diagrama de flujo (ver `guides/diagrams.md`).
 ## Pseudocódigo
 
 ```latex
-\begin{algoritmo}[Búsqueda binaria][alg:bb]
+\begin{algo}[Búsqueda binaria][alg:bb]
   \Require vector ordenado $A$, valor $x$
   \Ensure posición de $x$ o $-1$
   \Function{Buscar}{$A, x$}
@@ -60,14 +60,14 @@ Para el flujo general, un diagrama de flujo (ver `guides/diagrams.md`).
     \EndWhile
     \State \Return $-1$
   \EndFunction
-\end{algoritmo}
+\end{algo}
 ```
 
 - Las palabras clave («mientras», «si», «devolver»…) se traducen solas:
   no las escribas a mano. Para otra palabra con el mismo estilo: `\kw{hasta}`.
 - Asignación con `\gets`, comentarios con `\Comment{…}`.
-- Sin flotante (en una diapositiva o un recuadro): `pseudocodigo`.
-- Estilo sin «fin si / fin mientras»: opción `sinfin` del paquete.
+- Sin flotante (en una diapositiva o un recuadro): `pseudocode`.
+- Estilo sin «fin si / fin mientras»: opción `noend` del paquete.
 
 ## Buenas prácticas
 

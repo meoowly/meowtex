@@ -4,28 +4,28 @@
 Prepares the work so that Claude (or a person) can transcribe the pages in
 small batches, looking at each page image, and keeps track of what is left.
 
-  scripts/transcribe.py preparar notes.pdf --perfil matematicas
-  scripts/transcribe.py preparar photo1.jpg photo2.jpg --perfil general --idioma en
-  scripts/transcribe.py preparar contract.pdf --perfil legal -o contract-latex
-  scripts/transcribe.py estado notes-latex [--json]
+  scripts/transcribe.py prepare notes.pdf --profile math
+  scripts/transcribe.py prepare photo1.jpg photo2.jpg --profile general --language en
+  scripts/transcribe.py prepare contract.pdf --profile legal -o contract-latex
+  scripts/transcribe.py status notes-latex [--json]
 
-preparar
+prepare
   * renders every PDF page to pages/pNNN.png (input images are copied);
-    --mitades also writes the top and bottom halves (pNNNa/pNNNb) at the
+    --halves also writes the top and bottom halves (pNNNa/pNNNb) at the
     same resolution, which helps with small handwriting;
   * saves the text layer of digital PDFs to pages/pNNN.txt as a draft;
   * splits the pages into batches (parts/batch-NN.tex), each with the list
     of its images and the rules of the profile, marked as pending;
   * writes main.tex (meowTeX + meowtex-transcription) that \\input's every
     batch, and manifest.json.
-  Profiles: general, apuntes (handwritten notes), matematicas, empresa,
-  legal. Options: -o FOLDER, --idioma, --lote N, --dpi N, --mitades,
-  --gris, --titulo, --json, --mensajes.
+  Profiles: general, notes (handwritten notes), math, business,
+  legal. Options: -o FOLDER, --language, --batch N, --dpi N, --halves,
+  --gray, --title, --json, --messages.
 
-estado
+status
   Lists done and pending batches (a batch is done when its
-  "% meowtex: pendiente" line is gone), the next batch with its images,
-  and how many \\dudoso and \\ilegible marks remain.
+  "% meowtex: pending" line is gone), the next batch with its images,
+  and how many \\doubtful and \\unreadable marks remain.
 """
 from __future__ import annotations
 
@@ -38,106 +38,106 @@ import subprocess
 import sys
 from pathlib import Path
 
-PENDIENTE = "% meowtex: pendiente"
-IMAGENES = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".webp", ".gif", ".bmp"}
+PENDING = "% meowtex: pending"
+IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".webp", ".gif", ".bmp"}
 
 UI = {
-    "es": {"no_existe": "No existe {x}.",
-           "tipo": "{x} no es un PDF ni una imagen.",
-           "falta": "Falta pdftoppm (poppler-utils) para leer PDF.",
-           "existe": "{x} ya existe y no está vacía; usa otra carpeta con -o.",
-           "listo": "Páginas: {p}. Lotes: {l}. Carpeta: {dir}.",
-           "texto": "{n} de {p} páginas tienen texto digital (pages/pNNN.txt): úsalo como borrador y compruébalo con la imagen.",
-           "siguiente": "Siguiente: {lote} (páginas {pags}). Imágenes: {imgs}",
-           "fin": "Todos los lotes están transcritos. Compila main.tex y revisa las marcas.",
-           "marcas": "Marcas por revisar: {d} \\dudoso, {i} \\ilegible.",
-           "resumen": "Lotes transcritos: {hechos} de {total}.",
-           "sin_manifiesto": "{x} no tiene manifest.json: prepárala con 'transcribe.py preparar'."},
-    "en": {"no_existe": "{x} does not exist.",
-           "tipo": "{x} is neither a PDF nor an image.",
-           "falta": "pdftoppm (poppler-utils) is needed to read PDFs.",
-           "existe": "{x} already exists and is not empty; choose another folder with -o.",
-           "listo": "Pages: {p}. Batches: {l}. Folder: {dir}.",
-           "texto": "{n} of {p} pages have a digital text layer (pages/pNNN.txt): use it as a draft and check it against the image.",
-           "siguiente": "Next: {lote} (pages {pags}). Images: {imgs}",
-           "fin": "Every batch is transcribed. Compile main.tex and check the marks.",
-           "marcas": "Marks to check: {d} \\dudoso, {i} \\ilegible.",
-           "resumen": "Batches transcribed: {hechos} of {total}.",
-           "sin_manifiesto": "{x} has no manifest.json: prepare it with 'transcribe.py preparar'."},
-    "pt": {"no_existe": "{x} não existe.",
-           "tipo": "{x} não é um PDF nem uma imagem.",
-           "falta": "Falta o pdftoppm (poppler-utils) para ler PDF.",
-           "existe": "{x} já existe e não está vazia; escolha outra pasta com -o.",
-           "listo": "Páginas: {p}. Lotes: {l}. Pasta: {dir}.",
-           "texto": "{n} de {p} páginas têm texto digital (pages/pNNN.txt): use-o como rascunho e confirme com a imagem.",
-           "siguiente": "Seguinte: {lote} (páginas {pags}). Imagens: {imgs}",
-           "fin": "Todos os lotes estão transcritos. Compile o main.tex e reveja as marcas.",
-           "marcas": "Marcas por rever: {d} \\dudoso, {i} \\ilegible.",
-           "resumen": "Lotes transcritos: {hechos} de {total}.",
-           "sin_manifiesto": "{x} não tem manifest.json: prepare-a com 'transcribe.py preparar'."},
+    "es": {"not_found": "No existe {x}.",
+           "type": "{x} no es un PDF ni una imagen.",
+           "missing": "Falta pdftoppm (poppler-utils) para leer PDF.",
+           "exists": "{x} ya existe y no está vacía; usa otra carpeta con -o.",
+           "ready": "Páginas: {p}. Lotes: {l}. Carpeta: {dir}.",
+           "text": "{n} de {p} páginas tienen texto digital (pages/pNNN.txt): úsalo como borrador y compruébalo con la imagen.",
+           "next": "Siguiente: {batch} (páginas {pages}). Imágenes: {imgs}",
+           "all_done": "Todos los lotes están transcritos. Compila main.tex y revisa las marcas.",
+           "marks": "Marcas por revisar: {d} \\doubtful, {i} \\unreadable.",
+           "summary": "Lotes transcritos: {done} de {total}.",
+           "no_manifest": "{x} no tiene manifest.json: prepárala con 'transcribe.py prepare'."},
+    "en": {"not_found": "{x} does not exist.",
+           "type": "{x} is neither a PDF nor an image.",
+           "missing": "pdftoppm (poppler-utils) is needed to read PDFs.",
+           "exists": "{x} already exists and is not empty; choose another folder with -o.",
+           "ready": "Pages: {p}. Batches: {l}. Folder: {dir}.",
+           "text": "{n} of {p} pages have a digital text layer (pages/pNNN.txt): use it as a draft and check it against the image.",
+           "next": "Next: {batch} (pages {pages}). Images: {imgs}",
+           "all_done": "Every batch is transcribed. Compile main.tex and check the marks.",
+           "marks": "Marks to check: {d} \\doubtful, {i} \\unreadable.",
+           "summary": "Batches transcribed: {done} of {total}.",
+           "no_manifest": "{x} has no manifest.json: prepare it with 'transcribe.py prepare'."},
+    "pt": {"not_found": "{x} não existe.",
+           "type": "{x} não é um PDF nem uma imagem.",
+           "missing": "Falta o pdftoppm (poppler-utils) para ler PDF.",
+           "exists": "{x} já existe e não está vazia; escolha outra pasta com -o.",
+           "ready": "Páginas: {p}. Lotes: {l}. Pasta: {dir}.",
+           "text": "{n} de {p} páginas têm texto digital (pages/pNNN.txt): use-o como rascunho e confirme com a imagem.",
+           "next": "Seguinte: {batch} (páginas {pages}). Imagens: {imgs}",
+           "all_done": "Todos os lotes estão transcritos. Compile o main.tex e reveja as marcas.",
+           "marks": "Marcas por rever: {d} \\doubtful, {i} \\unreadable.",
+           "summary": "Lotes transcritos: {done} de {total}.",
+           "no_manifest": "{x} não tem manifest.json: prepare-a com 'transcribe.py prepare'."},
 }
 
 # Per profile: default batch size, extra packages, document class and the
 # rules repeated at the top of every batch file (in Spanish, like the guides).
-PERFILES = {
+PROFILES = {
     "general": {
-        "lote": 5, "clase": "article", "paquetes": [],
-        "reglas": [
+        "batch": 5, "doc_class": "article", "packages": [],
+        "rules": [
             "Transcribe el texto tal cual: no resumas, no corrijas el estilo, no completes huecos.",
             "Respeta títulos, listas, tablas y notas al pie con sus equivalentes LaTeX.",
-            "Lectura insegura: \\dudoso{texto}. Ilegible: \\ilegible o \\ilegible[conjetura].",
+            "Lectura insegura: \\doubtful{text}. Ilegible: \\unreadable o \\unreadable[conjetura].",
             "Figuras o fotos: \\begin{figure} con una descripción en \\caption y % FIGURA: qué muestra.",
         ]},
-    "apuntes": {
-        "lote": 3, "clase": "article", "paquetes": ["meowtex-math"],
-        "reglas": [
+    "notes": {
+        "batch": 3, "doc_class": "article", "packages": ["meowtex-math"],
+        "rules": [
             "Apuntes a mano: conserva la estructura (títulos subrayados -> \\section, recuadros -> nota).",
-            "Fórmulas en entornos de amsmath; flechas y llaves del margen como \\notatranscripcion.",
+            "Fórmulas en entornos de amsmath; flechas y llaves del margen como \\transcribernote.",
             "Abreviaturas del autor (q, xq, tb...): transcríbelas como están salvo que pidan desarrollarlas.",
-            "Lo tachado no se copia, salvo que importe: \\tachado{...}.",
-            "Lectura insegura: \\dudoso{...}. Ilegible: \\ilegible[conjetura].",
+            "Lo tachado no se copia, salvo que importe: \\struckout{...}.",
+            "Lectura insegura: \\doubtful{...}. Ilegible: \\unreadable[conjetura].",
         ]},
-    "matematicas": {
-        "lote": 3, "clase": "article", "paquetes": ["meowtex-math"],
-        "reglas": [
+    "math": {
+        "batch": 3, "doc_class": "article", "packages": ["meowtex-math"],
+        "rules": [
             "Cada fórmula exactamente como en la imagen: índices, primas, signos, límites.",
             "Displays en equation/align (con la misma numeración si el original numera).",
             "Teoremas, definiciones y demostraciones con teorema/definicion/demostracion de meowtex-math.",
             "Matrices con pmatrix/bmatrix según los delimitadores del original.",
-            "Símbolo dudoso: \\dudoso{$...$}; nunca inventes un paso que no está.",
+            "Símbolo dudoso: \\doubtful{$...$}; nunca inventes un paso que no está.",
         ]},
-    "empresa": {
-        "lote": 5, "clase": "article", "paquetes": [],
-        "reglas": [
+    "business": {
+        "batch": 5, "doc_class": "article", "packages": [],
+        "rules": [
             "Tablas con booktabs; cifras con \\num{} y columnas S alineadas en la coma decimal.",
-            "Comprueba que los totales de cada tabla suman; si no cuadran, \\notatranscripcion{no suma}.",
+            "Comprueba que los totales de cada tabla suman; si no cuadran, \\transcribernote{no suma}.",
             "Fechas, importes, nombres y referencias: copia carácter a carácter.",
             "Membretes y sellos: % MEMBRETE / % SELLO con su texto, sin imitar el logotipo.",
         ]},
     "legal": {
-        "lote": 4, "clase": "article", "paquetes": [],
-        "reglas": [
+        "batch": 4, "doc_class": "article", "packages": [],
+        "rules": [
             "Texto literal: ni una palabra cambiada, ni ortografía modernizada, ni resumen.",
             "Conserva la numeración del original (artículos, cláusulas, apartados) como texto, no automática.",
             "Firmas, sellos y rúbricas: [Firma], [Sello: texto legible], sin reproducirlos.",
-            "Notas manuscritas al margen: \\notatranscripcion{Nota manuscrita: ...}.",
-            "Cualquier lectura insegura se marca con \\dudoso: aquí una letra cambia el sentido.",
+            "Notas manuscritas al margen: \\transcribernote{Nota manuscrita: ...}.",
+            "Cualquier lectura insegura se marca con \\doubtful: aquí una letra cambia el sentido.",
         ]},
 }
 
 
-def idioma(forzado: str | None) -> str:
-    if forzado:
-        return forzado
+def language(forced: str | None) -> str:
+    if forced:
+        return forced
     lang = (os.environ.get("MEOW_LANG") or os.environ.get("LANG") or "es")[:2].lower()
     return lang if lang in UI else "es"
 
 
-class Fallo(Exception):
+class Failure(Exception):
     pass
 
 
-def paginas_pdf(pdf: Path) -> tuple[int, float, float]:
+def pages_pdf(pdf: Path) -> tuple[int, float, float]:
     p = subprocess.run(["pdfinfo", str(pdf)], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                        text=True, errors="replace")
     n = re.search(r"^Pages:\s+(\d+)", p.stdout, re.M)
@@ -146,7 +146,7 @@ def paginas_pdf(pdf: Path) -> tuple[int, float, float]:
             float(t.group(1)) if t else 595.0, float(t.group(2)) if t else 842.0)
 
 
-def texto_pagina(pdf: Path, i: int) -> str:
+def text_page(pdf: Path, i: int) -> str:
     if not shutil.which("pdftotext"):
         return ""
     p = subprocess.run(["pdftotext", "-layout", "-f", str(i), "-l", str(i), str(pdf), "-"],
@@ -154,181 +154,181 @@ def texto_pagina(pdf: Path, i: int) -> str:
     return p.stdout
 
 
-def preparar(a, ui) -> dict:
-    entradas = []
-    for e in a.entradas:
+def prepare(a, ui) -> dict:
+    inputs = []
+    for e in a.inputs:
         p = Path(e).resolve()
         if p.is_dir():
-            entradas += sorted(x for x in p.iterdir() if x.suffix.lower() in IMAGENES)
+            inputs += sorted(x for x in p.iterdir() if x.suffix.lower() in IMAGE_EXTS)
         elif not p.exists():
-            raise Fallo(ui["no_existe"].format(x=e))
-        elif p.suffix.lower() == ".pdf" or p.suffix.lower() in IMAGENES:
-            entradas.append(p)
+            raise Failure(ui["not_found"].format(x=e))
+        elif p.suffix.lower() == ".pdf" or p.suffix.lower() in IMAGE_EXTS:
+            inputs.append(p)
         else:
-            raise Fallo(ui["tipo"].format(x=e))
-    if any(p.suffix.lower() == ".pdf" for p in entradas) and not shutil.which("pdftoppm"):
-        raise Fallo(ui["falta"])
+            raise Failure(ui["type"].format(x=e))
+    if any(p.suffix.lower() == ".pdf" for p in inputs) and not shutil.which("pdftoppm"):
+        raise Failure(ui["missing"])
 
-    perfil = PERFILES[a.perfil]
-    destino = Path(a.salida).resolve() if a.salida else entradas[0].with_name(entradas[0].stem + "-latex")
-    if destino.exists() and any(destino.iterdir()):
-        raise Fallo(ui["existe"].format(x=destino))
-    (destino / "pages").mkdir(parents=True, exist_ok=True)
-    (destino / "parts").mkdir(exist_ok=True)
+    profile = PROFILES[a.profile]
+    target = Path(a.output).resolve() if a.output else inputs[0].with_name(inputs[0].stem + "-latex")
+    if target.exists() and any(target.iterdir()):
+        raise Failure(ui["exists"].format(x=target))
+    (target / "pages").mkdir(parents=True, exist_ok=True)
+    (target / "parts").mkdir(exist_ok=True)
 
-    paginas = []  # one dict per page of the original
-    for e in entradas:
+    pages = []  # one dict per page of the original
+    for e in inputs:
         if e.suffix.lower() == ".pdf":
-            n, w, h = paginas_pdf(e)
+            n, w, h = pages_pdf(e)
             for i in range(1, n + 1):
-                k = len(paginas) + 1
-                base = destino / "pages" / f"p{k:03d}"
+                k = len(pages) + 1
+                base = target / "pages" / f"p{k:03d}"
                 cmd = ["pdftoppm", "-r", str(a.dpi), "-f", str(i), "-l", str(i), "-png", "-singlefile"]
-                if a.gris:
+                if a.gray:
                     cmd.append("-gray")
                 subprocess.run(cmd + [str(e), str(base)], check=True)
-                imagenes = [f"pages/p{k:03d}.png"]
-                if a.mitades:
+                images = [f"pages/p{k:03d}.png"]
+                if a.halves:
                     # Top and bottom 55 % of the page, so a line cut in the
                     # middle appears whole in one of them.
-                    ancho = round(w / 72 * a.dpi)
-                    alto = round(h / 72 * a.dpi)
-                    mitad = round(alto * 0.55)
-                    for sufijo, y in (("a", 0), ("b", alto - mitad)):
-                        subprocess.run(cmd + ["-x", "0", "-y", str(y), "-W", str(ancho), "-H", str(mitad),
-                                              str(e), f"{base}{sufijo}"], check=True)
-                        imagenes.append(f"pages/p{k:03d}{sufijo}.png")
-                texto = texto_pagina(e, i)
-                tiene_texto = len(re.sub(r"\s", "", texto)) >= 80
-                if tiene_texto:
-                    (destino / "pages" / f"p{k:03d}.txt").write_text(texto, encoding="utf-8")
-                paginas.append({"n": k, "origen": f"{e.name}#{i}", "imagenes": imagenes,
-                                "texto": f"pages/p{k:03d}.txt" if tiene_texto else None})
+                    width = round(w / 72 * a.dpi)
+                    height = round(h / 72 * a.dpi)
+                    half = round(height * 0.55)
+                    for suffix, y in (("a", 0), ("b", height - half)):
+                        subprocess.run(cmd + ["-x", "0", "-y", str(y), "-W", str(width), "-H", str(half),
+                                              str(e), f"{base}{suffix}"], check=True)
+                        images.append(f"pages/p{k:03d}{suffix}.png")
+                text = text_page(e, i)
+                has_text = len(re.sub(r"\s", "", text)) >= 80
+                if has_text:
+                    (target / "pages" / f"p{k:03d}.txt").write_text(text, encoding="utf-8")
+                pages.append({"n": k, "origin": f"{e.name}#{i}", "images": images,
+                                "text": f"pages/p{k:03d}.txt" if has_text else None})
         else:
-            k = len(paginas) + 1
-            nombre = f"p{k:03d}{e.suffix.lower()}"
-            shutil.copy2(e, destino / "pages" / nombre)
-            paginas.append({"n": k, "origen": e.name, "imagenes": [f"pages/{nombre}"], "texto": None})
+            k = len(pages) + 1
+            name = f"p{k:03d}{e.suffix.lower()}"
+            shutil.copy2(e, target / "pages" / name)
+            pages.append({"n": k, "origin": e.name, "images": [f"pages/{name}"], "text": None})
 
-    lote = a.lote or perfil["lote"]
-    lotes = []
-    for j in range(0, len(paginas), lote):
-        grupo = paginas[j:j + lote]
-        nombre = f"batch-{len(lotes) + 1:02d}"
-        rango = f"{grupo[0]['n']}-{grupo[-1]['n']}" if len(grupo) > 1 else str(grupo[0]["n"])
-        lineas = [
-            f"% Batch {len(lotes) + 1}: original pages {rango}. Profile: {a.perfil}.",
-            PENDIENTE + "  (delete this line when the batch is transcribed)",
+    batch = a.batch or profile["batch"]
+    batches = []
+    for j in range(0, len(pages), batch):
+        group = pages[j:j + batch]
+        name = f"batch-{len(batches) + 1:02d}"
+        span = f"{group[0]['n']}-{group[-1]['n']}" if len(group) > 1 else str(group[0]["n"])
+        lines = [
+            f"% Batch {len(batches) + 1}: original pages {span}. Profile: {a.profile}.",
+            PENDING + "  (delete this line when the batch is transcribed)",
             "%",
             "% Reglas del perfil:",
-            *[f"%   - {r}" for r in perfil["reglas"]],
+            *[f"%   - {r}" for r in profile["rules"]],
             "%",
         ]
-        for pg in grupo:
-            lineas.append(f"% Página {pg['n']}: {', '.join(pg['imagenes'])}"
-                          + (f"  (texto digital: {pg['texto']})" if pg["texto"] else ""))
-        lineas.append("")
-        for pg in grupo:
-            lineas += [f"\\paginaoriginal{{{pg['n']}}}", f"% TODO: transcribir la página {pg['n']}.", ""]
-        (destino / "parts" / f"{nombre}.tex").write_text("\n".join(lineas), encoding="utf-8")
-        lotes.append({"nombre": nombre, "archivo": f"parts/{nombre}.tex",
-                      "paginas": [pg["n"] for pg in grupo]})
+        for pg in group:
+            lines.append(f"% Página {pg['n']}: {', '.join(pg['images'])}"
+                          + (f"  (texto digital: {pg['text']})" if pg["text"] else ""))
+        lines.append("")
+        for pg in group:
+            lines += [f"\\originalpage{{{pg['n']}}}", f"% TODO: transcribir la página {pg['n']}.", ""]
+        (target / "parts" / f"{name}.tex").write_text("\n".join(lines), encoding="utf-8")
+        batches.append({"name": name, "file": f"parts/{name}.tex",
+                      "pages": [pg["n"] for pg in group]})
 
-    paquetes = "".join(f"\\usepackage{{{p}}}\n" for p in perfil["paquetes"])
-    titulo = (a.titulo or entradas[0].stem).replace("_", " ")
+    packages = "".join(f"\\usepackage{{{p}}}\n" for p in profile["packages"])
+    title = (a.title or inputs[0].stem).replace("_", " ")
     main = (
-        f"% Transcription of {', '.join(e.name for e in entradas)} (profile: {a.perfil}).\n"
+        f"% Transcription of {', '.join(e.name for e in inputs)} (profile: {a.profile}).\n"
         "% Working version with marks; final version:\n"
-        "%   scripts/compile.py main.tex --definir limpio --nombre final\n"
-        f"\\documentclass[11pt]{{{perfil['clase']}}}\n"
-        f"\\usepackage[idioma={a.idioma}, margen]{{meowtex}}\n"
-        f"{paquetes}"
+        "%   scripts/compile.py main.tex --define clean --name final\n"
+        f"\\documentclass[11pt]{{{profile['doc_class']}}}\n"
+        f"\\usepackage[language={a.language}, marginnotes]{{meowtex}}\n"
+        f"{packages}"
         "\\usepackage{meowtex-transcription}\n\n"
-        f"\\title{{{titulo}}}\n\\author{{}}\n\\date{{}}\n\n"
+        f"\\title{{{title}}}\n\\author{{}}\n\\date{{}}\n\n"
         "\\begin{document}\n\\maketitle\n\n"
-        + "".join(f"\\input{{parts/{l['nombre']}}}\n" for l in lotes)
+        + "".join(f"\\input{{parts/{l['name']}}}\n" for l in batches)
         + "\n\\end{document}\n")
-    (destino / "main.tex").write_text(main, encoding="utf-8")
+    (target / "main.tex").write_text(main, encoding="utf-8")
 
-    manifiesto = {"perfil": a.perfil, "idioma": a.idioma, "dpi": a.dpi,
-                  "entradas": [str(e) for e in entradas], "paginas": paginas, "lotes": lotes}
-    (destino / "manifest.json").write_text(json.dumps(manifiesto, ensure_ascii=False, indent=2),
+    manifest = {"profile": a.profile, "language": a.language, "dpi": a.dpi,
+                  "inputs": [str(e) for e in inputs], "pages": pages, "batches": batches}
+    (target / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2),
                                            encoding="utf-8")
-    con_texto = sum(1 for p in paginas if p["texto"])
-    msg = ui["listo"].format(p=len(paginas), l=len(lotes), dir=destino)
-    if con_texto:
-        msg += "\n" + ui["texto"].format(n=con_texto, p=len(paginas))
-    est = estado(destino, ui)
-    msg += "\n" + est["mensaje"]
-    return {"ok": True, "carpeta": str(destino), "paginas": len(paginas), "lotes": len(lotes),
-            "con_texto": con_texto, "siguiente": est.get("siguiente"), "mensaje": msg}
+    with_text = sum(1 for p in pages if p["text"])
+    msg = ui["ready"].format(p=len(pages), l=len(batches), dir=target)
+    if with_text:
+        msg += "\n" + ui["text"].format(n=with_text, p=len(pages))
+    est = status(target, ui)
+    msg += "\n" + est["message"]
+    return {"ok": True, "folder": str(target), "pages": len(pages), "batches": len(batches),
+            "with_text": with_text, "next": est.get("next"), "message": msg}
 
 
-def estado(carpeta: Path, ui) -> dict:
-    man = carpeta / "manifest.json"
+def status(folder: Path, ui) -> dict:
+    man = folder / "manifest.json"
     if not man.exists():
-        raise Fallo(ui["sin_manifiesto"].format(x=carpeta))
-    datos = json.loads(man.read_text(encoding="utf-8"))
-    paginas = {p["n"]: p for p in datos["paginas"]}
-    hechos, pendientes = [], []
-    dudosos = ilegibles = 0
-    for l in datos["lotes"]:
-        f = carpeta / l["archivo"]
-        texto = f.read_text(encoding="utf-8") if f.exists() else PENDIENTE
-        sin_comentarios = "\n".join(x.split("%", 1)[0] for x in texto.splitlines())
-        dudosos += len(re.findall(r"\\dudoso\b", sin_comentarios))
-        ilegibles += len(re.findall(r"\\ilegible\b", sin_comentarios))
-        (pendientes if PENDIENTE in texto else hechos).append(l)
-    res = {"ok": True, "carpeta": str(carpeta), "hechos": [l["nombre"] for l in hechos],
-           "pendientes": [l["nombre"] for l in pendientes], "dudosos": dudosos, "ilegibles": ilegibles}
-    lineas = [ui["resumen"].format(hechos=len(hechos), total=len(datos["lotes"]))]
-    if pendientes:
-        sig = pendientes[0]
-        imgs = [img for n in sig["paginas"] for img in paginas[n]["imagenes"]]
-        pags = f"{sig['paginas'][0]}-{sig['paginas'][-1]}" if len(sig["paginas"]) > 1 else str(sig["paginas"][0])
-        res["siguiente"] = {"lote": sig["nombre"], "archivo": sig["archivo"], "paginas": sig["paginas"],
-                            "imagenes": imgs,
-                            "textos": [paginas[n]["texto"] for n in sig["paginas"] if paginas[n]["texto"]]}
-        lineas.append(ui["siguiente"].format(lote=sig["archivo"], pags=pags, imgs=", ".join(imgs)))
+        raise Failure(ui["no_manifest"].format(x=folder))
+    data = json.loads(man.read_text(encoding="utf-8"))
+    pages = {p["n"]: p for p in data["pages"]}
+    done, pending = [], []
+    doubtful = unreadable = 0
+    for l in data["batches"]:
+        f = folder / l["file"]
+        text = f.read_text(encoding="utf-8") if f.exists() else PENDING
+        uncommented = "\n".join(x.split("%", 1)[0] for x in text.splitlines())
+        doubtful += len(re.findall(r"\\doubtful\b", uncommented))
+        unreadable += len(re.findall(r"\\unreadable\b", uncommented))
+        (pending if PENDING in text else done).append(l)
+    res = {"ok": True, "folder": str(folder), "done": [l["name"] for l in done],
+           "pending": [l["name"] for l in pending], "doubtful": doubtful, "unreadable": unreadable}
+    lines = [ui["summary"].format(done=len(done), total=len(data["batches"]))]
+    if pending:
+        sig = pending[0]
+        imgs = [img for n in sig["pages"] for img in pages[n]["images"]]
+        span = f"{sig['pages'][0]}-{sig['pages'][-1]}" if len(sig["pages"]) > 1 else str(sig["pages"][0])
+        res["next"] = {"batch": sig["name"], "file": sig["file"], "pages": sig["pages"],
+                            "images": imgs,
+                            "texts": [pages[n]["text"] for n in sig["pages"] if pages[n]["text"]]}
+        lines.append(ui["next"].format(batch=sig["file"], pages=span, imgs=", ".join(imgs)))
     else:
-        lineas.append(ui["fin"])
-    if dudosos or ilegibles:
-        lineas.append(ui["marcas"].format(d=dudosos, i=ilegibles))
-    res["mensaje"] = "\n".join(lineas)
+        lines.append(ui["all_done"])
+    if doubtful or unreadable:
+        lines.append(ui["marks"].format(d=doubtful, i=unreadable))
+    res["message"] = "\n".join(lines)
     return res
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="meowTeX · de escaneos o manuscritos a LaTeX")
-    comun = argparse.ArgumentParser(add_help=False)
-    comun.add_argument("--json", action="store_true")
-    comun.add_argument("--mensajes", choices=sorted(UI))
-    sub = ap.add_subparsers(dest="comando", required=True)
-    p = sub.add_parser("preparar", parents=[comun])
-    p.add_argument("entradas", nargs="+")
-    p.add_argument("-o", "--salida")
-    p.add_argument("--perfil", choices=sorted(PERFILES), default="general")
-    p.add_argument("--idioma", default="es")
-    p.add_argument("--lote", type=int)
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--json", action="store_true")
+    common.add_argument("--messages", choices=sorted(UI))
+    sub = ap.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("prepare", parents=[common])
+    p.add_argument("inputs", nargs="+")
+    p.add_argument("-o", "--output")
+    p.add_argument("--profile", choices=sorted(PROFILES), default="general")
+    p.add_argument("--language", default="es")
+    p.add_argument("--batch", type=int)
     p.add_argument("--dpi", type=int, default=150)
-    p.add_argument("--mitades", action="store_true")
-    p.add_argument("--gris", action="store_true")
-    p.add_argument("--titulo")
-    e = sub.add_parser("estado", parents=[comun])
-    e.add_argument("carpeta")
+    p.add_argument("--halves", action="store_true")
+    p.add_argument("--gray", action="store_true")
+    p.add_argument("--title")
+    e = sub.add_parser("status", parents=[common])
+    e.add_argument("folder")
     a = ap.parse_args(argv)
-    ui = UI[idioma(a.mensajes)]
+    ui = UI[language(a.messages)]
     try:
-        res = preparar(a, ui) if a.comando == "preparar" else estado(Path(a.carpeta).resolve(), ui)
-        codigo = 0
-    except (Fallo, subprocess.CalledProcessError) as f:
-        res = {"ok": False, "mensaje": str(f)}
-        codigo = 2
+        res = prepare(a, ui) if a.command == "prepare" else status(Path(a.folder).resolve(), ui)
+        code = 0
+    except (Failure, subprocess.CalledProcessError) as f:
+        res = {"ok": False, "message": str(f)}
+        code = 2
     if a.json:
         print(json.dumps(res, ensure_ascii=False, indent=2))
     else:
-        print(res["mensaje"], file=sys.stderr if codigo else sys.stdout)
-    return codigo
+        print(res["message"], file=sys.stderr if code else sys.stdout)
+    return code
 
 
 if __name__ == "__main__":

@@ -1,49 +1,49 @@
 % meowtex-citations.sty — citation styles with biblatex + biber.
 %
-% Usage:  \usepackage[norma=apa]{meowtex-citations}
+% Usage:  \usepackage[style=apa]{meowtex-citations}
 %         \addbibresource{references.bib}
 %         ... \textcite{key}, \parencite{key}, \cite{key} ...
 %         \printbibliography
 %
-% Styles (norma=):
+% Styles (style=):
 %   apa        APA 7th edition (author-year)          biblatex-apa
 %   ieee       IEEE (numeric, square brackets)        biblatex-ieee
 %   vancouver  Vancouver / ICMJE (health sciences)    biblatex-vancouver
 %   chicago    Chicago author-date                    biblatex-chicago
 %   iso690     ISO 690 (basis of many national norms) biblatex-iso690
 %   harvard    generic author-year
-%   numerica   generic compressed numeric
+%   numeric   generic compressed numeric
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{meowtex-citations}[2026/12/17 v0.2 meowTeX: citation styles]
 
 \RequirePackage{kvoptions}
 \SetupKeyvalOptions{family=mtxc, prefix=mtxc@}
-\DeclareStringOption[apa]{norma}
+\DeclareStringOption[apa]{style}
 \ProcessKeyvalOptions*
 
 \def\mtx@n@apa{apa}\def\mtx@n@ieee{ieee}\def\mtx@n@vancouver{vancouver}
 \def\mtx@n@chicago{chicago}\def\mtx@n@iso{iso690}\def\mtx@n@harvard{harvard}
-\def\mtx@n@numerica{numerica}
+\def\mtx@n@numeric{numeric}
 
-\ifx\mtxc@norma\mtx@n@apa
+\ifx\mtxc@style\mtx@n@apa
   \RequirePackage[backend=biber, style=apa]{biblatex}
-\else\ifx\mtxc@norma\mtx@n@ieee
+\else\ifx\mtxc@style\mtx@n@ieee
   \RequirePackage[backend=biber, style=ieee]{biblatex}
-\else\ifx\mtxc@norma\mtx@n@vancouver
+\else\ifx\mtxc@style\mtx@n@vancouver
   \RequirePackage[backend=biber, style=vancouver]{biblatex}
-\else\ifx\mtxc@norma\mtx@n@chicago
+\else\ifx\mtxc@style\mtx@n@chicago
   % biblatex-chicago is loaded through its own wrapper package
   \RequirePackage[authordate, backend=biber]{biblatex-chicago}
-\else\ifx\mtxc@norma\mtx@n@iso
+\else\ifx\mtxc@style\mtx@n@iso
   \RequirePackage[backend=biber, style=iso-authoryear]{biblatex}
-\else\ifx\mtxc@norma\mtx@n@harvard
+\else\ifx\mtxc@style\mtx@n@harvard
   \RequirePackage[backend=biber, style=authoryear, maxcitenames=2, uniquename=false]{biblatex}
-\else\ifx\mtxc@norma\mtx@n@numerica
+\else\ifx\mtxc@style\mtx@n@numeric
   \RequirePackage[backend=biber, style=numeric-comp, sorting=none]{biblatex}
 \else
-  \PackageError{meowtex-citations}{Norma '\mtxc@norma' desconocida}
-    {Usa apa, ieee, vancouver, chicago, iso690, harvard o numerica.}
+  \PackageError{meowtex-citations}{Norma '\mtxc@style' desconocida}
+    {Usa apa, ieee, vancouver, chicago, iso690, harvard o numeric.}
 \fi\fi\fi\fi\fi\fi\fi
 
-\let\mtxnorma\mtxc@norma
+\let\mtxcitestyle\mtxc@style
 \endinput

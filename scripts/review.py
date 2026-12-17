@@ -3,19 +3,19 @@
 
   scripts/review.py main.tex                  # problems + statistics
   scripts/review.py main.tex --json           # machine-readable report
-  scripts/review.py main.tex --estadisticas   # statistics only
-  scripts/review.py main.tex --estricto       # warnings also fail (exit 1)
+  scripts/review.py main.tex --statistics   # statistics only
+  scripts/review.py main.tex --strict       # warnings also fail (exit 1)
 
 Follows \\input and \\include. Three severities:
 
   error   the document will not compile or will print something wrong
           (unescaped % _ & # ^, undefined \\ref, \\cite without a .bib entry,
           duplicate labels or keys, packages that are not installed)
-  aviso   it compiles, but it is a typographic or structural mistake
+  warning it compiles, but it is a typographic or structural mistake
           (no ~ before \\ref/\\cite, straight quotes, \\\\ between paragraphs,
           $$...$$, eqnarray, \\bf and friends, \\label before \\caption,
           floats without caption, .bib entries missing fields, obsolete packages)
-  nota    worth a look (unused labels, uncited entries, repeated words,
+  note    worth a look (unused labels, uncited entries, repeated words,
           TODO/FIXME left in the text, very long sentences)
 
 Statistics: words (body text, without commands or maths), words per section,
@@ -24,7 +24,7 @@ English: Flesch), floats, equations, footnotes and citations.
 
 A line ending in "% review: ignore" (or "% revisar: ignorar") is not checked.
 
-Exit status: 0 = no errors, 1 = errors (or warnings with --estricto),
+Exit status: 0 = no errors, 1 = errors (or warnings with --strict),
 2 = the file could not be read.
 """
 from __future__ import annotations
@@ -40,13 +40,13 @@ import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent
 
 # ---------------------------------------------------------------------------
 # Messages (es, en, pt)
 # ---------------------------------------------------------------------------
 M = {
-    "porcentaje": {
+    "percent": {
         "es": "«{x}%» empieza un comentario: el resto de la línea desaparece. Escribe {x}\\%.",
         "en": "“{x}%” starts a comment: the rest of the line is lost. Write {x}\\%.",
         "pt": "«{x}%» inicia um comentário: o resto da linha desaparece. Escreva {x}\\%."},
@@ -54,63 +54,63 @@ M = {
         "es": "«&» fuera de una tabla o alineación. Escribe \\& para el símbolo.",
         "en": "“&” outside a table or alignment. Write \\& for the symbol.",
         "pt": "«&» fora de uma tabela ou alinhamento. Escreva \\& para o símbolo."},
-    "subrayado": {
+    "underscore": {
         "es": "«_» en texto normal (solo vale en matemáticas). Escribe \\_ o pon la expresión entre \\( \\).",
         "en": "“_” in running text (only valid in maths). Write \\_ or wrap the expression in \\( \\).",
         "pt": "«_» em texto normal (só vale em matemática). Escreva \\_ ou use \\( \\)."},
-    "circunflejo": {
+    "caret": {
         "es": "«^» en texto normal (solo vale en matemáticas). Usa \\textsuperscript{} o \\( \\).",
         "en": "“^” in running text (only valid in maths). Use \\textsuperscript{} or \\( \\).",
         "pt": "«^» em texto normal (só vale em matemática). Use \\textsuperscript{} ou \\( \\)."},
-    "almohadilla": {
+    "hash": {
         "es": "«#» en texto normal. Escribe \\#.",
         "en": "“#” in running text. Write \\#.",
         "pt": "«#» em texto normal. Escreva \\#."},
-    "ref_indefinida": {
+    "undefined_ref": {
         "es": "\\ref{{{x}}} apunta a una etiqueta que no existe.",
         "en": "\\ref{{{x}}} points to a label that does not exist.",
         "pt": "\\ref{{{x}}} aponta para um rótulo que não existe."},
-    "etiqueta_duplicada": {
-        "es": "La etiqueta «{x}» está definida más de una vez (también en {otra}).",
-        "en": "Label “{x}” is defined more than once (also in {otra}).",
-        "pt": "O rótulo «{x}» está definido mais de uma vez (também em {otra})."},
-    "cita_sin_entrada": {
+    "duplicate_label": {
+        "es": "La etiqueta «{x}» está definida más de una vez (también en {other}).",
+        "en": "Label “{x}” is defined more than once (also in {other}).",
+        "pt": "O rótulo «{x}» está definido mais de uma vez (também em {other})."},
+    "citation_without_entry": {
         "es": "\\cite{{{x}}}: no hay ninguna entrada «{x}» en {bib}.",
         "en": "\\cite{{{x}}}: there is no entry “{x}” in {bib}.",
         "pt": "\\cite{{{x}}}: não há nenhuma entrada «{x}» em {bib}."},
-    "cita_sin_bib": {
+    "citation_without_bib": {
         "es": "Hay citas pero ningún archivo .bib (\\addbibresource o \\bibliography).",
         "en": "There are citations but no .bib file (\\addbibresource or \\bibliography).",
         "pt": "Há citações mas nenhum arquivo .bib (\\addbibresource ou \\bibliography)."},
-    "bib_no_existe": {
+    "bib_not_found": {
         "es": "No encuentro el archivo de bibliografía «{x}».",
         "en": "Bibliography file “{x}” not found.",
         "pt": "Não encontro o arquivo de bibliografia «{x}»."},
-    "clave_duplicada": {
+    "duplicate_key": {
         "es": "La clave «{x}» aparece dos veces en {bib}.",
         "en": "Key “{x}” appears twice in {bib}.",
         "pt": "A chave «{x}» aparece duas vezes em {bib}."},
-    "paquete_falta": {
-        "es": "El paquete «{x}» no está instalado. {consejo}",
-        "en": "Package “{x}” is not installed. {consejo}",
-        "pt": "O pacote «{x}» não está instalado. {consejo}"},
-    "clase_falta": {
-        "es": "La clase «{x}» no está instalada. {consejo}",
-        "en": "Class “{x}” is not installed. {consejo}",
-        "pt": "A classe «{x}» não está instalada. {consejo}"},
+    "missing_package": {
+        "es": "El paquete «{x}» no está instalado. {tip}",
+        "en": "Package “{x}” is not installed. {tip}",
+        "pt": "O pacote «{x}» não está instalado. {tip}"},
+    "missing_class": {
+        "es": "La clase «{x}» no está instalada. {tip}",
+        "en": "Class “{x}” is not installed. {tip}",
+        "pt": "A classe «{x}» não está instalada. {tip}"},
     "tilde": {
         "es": "Falta «~» antes de \\{cmd}: «{x}~\\{cmd}» evita que el número quede solo a principio de línea.",
         "en": "Missing “~” before \\{cmd}: “{x}~\\{cmd}” keeps the number from starting a line alone.",
         "pt": "Falta «~» antes de \\{cmd}: «{x}~\\{cmd}» evita que o número fique sozinho no início da linha."},
-    "comillas": {
+    "quotes": {
         "es": "Comillas rectas \"…\". Usa «…» (español), ``…'' o \\enquote{{…}} (paquete csquotes).",
         "en": "Straight quotes \"…\". Use ``…'' or \\enquote{{…}} (csquotes package).",
         "pt": "Aspas retas \"…\". Use «…», ``…'' ou \\enquote{{…}} (pacote csquotes)."},
-    "barras_parrafo": {
+    "backslash_paragraph": {
         "es": "«\\\\» para separar párrafos. Deja una línea en blanco (y ajusta \\parskip si quieres espacio).",
         "en": "“\\\\” used to separate paragraphs. Leave a blank line instead (set \\parskip for spacing).",
         "pt": "«\\\\» para separar parágrafos. Deixe uma linha em branco."},
-    "dolares_dobles": {
+    "double_dollars": {
         "es": "$$…$$ es sintaxis de TeX antiguo (espaciado incorrecto). Usa \\[…\\] o equation.",
         "en": "$$…$$ is plain-TeX syntax (wrong spacing). Use \\[…\\] or equation.",
         "pt": "$$…$$ é sintaxe antiga do TeX (espaçamento incorreto). Use \\[…\\] ou equation."},
@@ -118,364 +118,364 @@ M = {
         "es": "eqnarray deja espacios incorrectos alrededor de «=». Usa align (amsmath).",
         "en": "eqnarray spaces “=” badly. Use align (amsmath).",
         "pt": "eqnarray espaça mal o «=». Use align (amsmath)."},
-    "fuente_antigua": {
-        "es": "\\{x} es un comando obsoleto. Usa \\{nuevo}{{…}}.",
-        "en": "\\{x} is obsolete. Use \\{nuevo}{{…}}.",
-        "pt": "\\{x} é obsoleto. Use \\{nuevo}{{…}}."},
-    "label_antes_caption": {
+    "old_font": {
+        "es": "\\{x} es un comando obsoleto. Usa \\{new}{{…}}.",
+        "en": "\\{x} is obsolete. Use \\{new}{{…}}.",
+        "pt": "\\{x} é obsoleto. Use \\{new}{{…}}."},
+    "label_before_caption": {
         "es": "En este flotante \\label va antes de \\caption: \\ref mostrará el número de sección. Pon \\label después.",
         "en": "In this float \\label comes before \\caption: \\ref will print the section number. Move \\label after it.",
         "pt": "Neste flutuante \\label vem antes de \\caption: \\ref mostrará o número da seção. Coloque \\label depois."},
-    "flotante_sin_caption": {
+    "float_without_caption": {
         "es": "{x} sin \\caption: no tendrá número ni se podrá citar.",
         "en": "{x} without \\caption: it will have no number and cannot be referenced.",
         "pt": "{x} sem \\caption: não terá número nem poderá ser citado."},
-    "flotante_sin_label": {
+    "float_without_label": {
         "es": "{x} sin \\label: no se puede citar con \\ref.",
         "en": "{x} without \\label: it cannot be cited with \\ref.",
         "pt": "{x} sem \\label: não pode ser citado com \\ref."},
-    "bib_campo": {
-        "es": "La entrada «{x}» (@{tipo}) no tiene {campos}.",
-        "en": "Entry “{x}” (@{tipo}) has no {campos}.",
-        "pt": "A entrada «{x}» (@{tipo}) não tem {campos}."},
-    "paquete_obsoleto": {
-        "es": "El paquete «{x}» está obsoleto: usa {nuevo}.",
-        "en": "Package “{x}” is obsolete: use {nuevo}.",
-        "pt": "O pacote «{x}» está obsoleto: use {nuevo}."},
-    "espacio_nota": {
+    "bib_field": {
+        "es": "La entrada «{x}» (@{type}) no tiene {fields}.",
+        "en": "Entry “{x}” (@{type}) has no {fields}.",
+        "pt": "A entrada «{x}» (@{type}) não tem {fields}."},
+    "obsolete_package": {
+        "es": "El paquete «{x}» está obsoleto: usa {new}.",
+        "en": "Package “{x}” is obsolete: use {new}.",
+        "pt": "O pacote «{x}» está obsoleto: use {new}."},
+    "space_before_footnote": {
         "es": "Espacio antes de \\footnote: la llamada quedará separada de la palabra. Pégala o usa «%» al final de la línea.",
         "en": "Space before \\footnote: the marker will be detached from the word. Remove the space.",
         "pt": "Espaço antes de \\footnote: a chamada ficará separada da palavra. Remova o espaço."},
-    "etiqueta_sin_uso": {
+    "unused_label": {
         "es": "La etiqueta «{x}» no se cita en ningún sitio.",
         "en": "Label “{x}” is never referenced.",
         "pt": "O rótulo «{x}» não é citado em nenhum lugar."},
-    "entrada_sin_citar": {
+    "uncited_entry": {
         "es": "La entrada «{x}» de {bib} no se cita (no saldrá en la bibliografía).",
         "en": "Entry “{x}” in {bib} is never cited (it will not be listed).",
         "pt": "A entrada «{x}» de {bib} não é citada (não aparecerá na bibliografia)."},
-    "palabra_repetida": {
+    "repeated_word": {
         "es": "Palabra repetida: «{x} {x}».",
         "en": "Repeated word: “{x} {x}”.",
         "pt": "Palavra repetida: «{x} {x}»."},
-    "pendiente": {
+    "pending": {
         "es": "Queda un «{x}» pendiente.",
         "en": "A “{x}” is left in the document.",
         "pt": "Resta um «{x}» pendente."},
-    "marca_transcripcion": {
+    "transcription_mark": {
         "es": "\\{x} sin resolver: compruébalo con el original antes de la versión final.",
         "en": "Unresolved \\{x}: check it against the original before the final version.",
         "pt": "\\{x} por resolver: confirme com o original antes da versão final."},
-    "frase_larga": {
+    "long_sentence": {
         "es": "Frase de {n} palabras: considera dividirla.",
         "en": "Sentence of {n} words: consider splitting it.",
         "pt": "Frase de {n} palavras: considere dividi-la."},
-    "archivo_falta": {
+    "missing_file": {
         "es": "\\input{{{x}}}: el archivo no existe.",
         "en": "\\input{{{x}}}: file not found.",
         "pt": "\\input{{{x}}}: o arquivo não existe."},
 }
 
 UI = {
-    "es": {"titulo": "Revisión de {doc}", "errores": "errores", "avisos": "avisos", "notas": "notas",
-           "sin_problemas": "Sin problemas.", "error": "error", "aviso": "aviso", "nota": "nota",
-           "estadisticas": "Estadísticas", "palabras": "Palabras", "frases": "Frases",
-           "media": "Media de palabras por frase", "parrafos": "Párrafos", "lectura": "Tiempo de lectura",
-           "min": "min", "legibilidad": "Legibilidad", "figuras": "Figuras", "tablas": "Tablas",
-           "ecuaciones": "Ecuaciones numeradas", "notas_pie": "Notas al pie", "citas": "Obras citadas",
-           "entradas": "Entradas en el .bib", "secciones": "Palabras por sección",
-           "faciles": ["muy difícil", "difícil", "algo difícil", "normal", "bastante fácil", "fácil", "muy fácil"],
-           "mas": "y {n} más del mismo tipo", "instalar": "Instálalo con: tlmgr install {p} (o el paquete texlive-* de tu sistema).",
-           "resumen": "{e} errores, {a} avisos, {n} notas"},
-    "en": {"titulo": "Review of {doc}", "errores": "errors", "avisos": "warnings", "notas": "notes",
-           "sin_problemas": "No problems found.", "error": "error", "aviso": "warning", "nota": "note",
-           "estadisticas": "Statistics", "palabras": "Words", "frases": "Sentences",
-           "media": "Average words per sentence", "parrafos": "Paragraphs", "lectura": "Reading time",
-           "min": "min", "legibilidad": "Readability", "figuras": "Figures", "tablas": "Tables",
-           "ecuaciones": "Numbered equations", "notas_pie": "Footnotes", "citas": "Works cited",
-           "entradas": "Entries in the .bib", "secciones": "Words per section",
-           "faciles": ["very difficult", "difficult", "fairly difficult", "standard", "fairly easy", "easy", "very easy"],
-           "mas": "and {n} more of the same kind", "instalar": "Install it with: tlmgr install {p} (or your system's texlive-* package).",
-           "resumen": "{e} errors, {a} warnings, {n} notes"},
-    "pt": {"titulo": "Revisão de {doc}", "errores": "erros", "avisos": "avisos", "notas": "notas",
-           "sin_problemas": "Sem problemas.", "error": "erro", "aviso": "aviso", "nota": "nota",
-           "estadisticas": "Estatísticas", "palabras": "Palavras", "frases": "Frases",
-           "media": "Média de palavras por frase", "parrafos": "Parágrafos", "lectura": "Tempo de leitura",
-           "min": "min", "legibilidad": "Legibilidade", "figuras": "Figuras", "tablas": "Tabelas",
-           "ecuaciones": "Equações numeradas", "notas_pie": "Notas de rodapé", "citas": "Obras citadas",
-           "entradas": "Entradas no .bib", "secciones": "Palavras por seção",
-           "faciles": ["muito difícil", "difícil", "um pouco difícil", "normal", "bastante fácil", "fácil", "muito fácil"],
-           "mas": "e mais {n} do mesmo tipo", "instalar": "Instale com: tlmgr install {p} (ou o pacote texlive-* do sistema).",
-           "resumen": "{e} erros, {a} avisos, {n} notas"},
+    "es": {"title": "Revisión de {doc}", "errors": "errors", "warnings": "warnings", "notes": "notes",
+           "no_problems": "Sin problemas.", "error": "error", "warning": "warning", "note": "note",
+           "statistics": "Estadísticas", "words": "Palabras", "sentences": "Frases",
+           "media": "Media de palabras por frase", "paragraphs": "Párrafos", "reading": "Tiempo de lectura",
+           "min": "min", "readability": "Legibilidad", "figures": "Figuras", "tables": "Tablas",
+           "equations": "Ecuaciones numeradas", "footnotes": "Notas al pie", "citations": "Obras citadas",
+           "entries": "Entradas en el .bib", "sections": "Palabras por sección",
+           "easy": ["muy difícil", "difícil", "algo difícil", "normal", "bastante fácil", "fácil", "muy fácil"],
+           "more": "y {n} más del mismo tipo", "install": "Instálalo con: tlmgr install {p} (o el paquete texlive-* de tu sistema).",
+           "summary": "{e} errores, {a} avisos, {n} notas"},
+    "en": {"title": "Review of {doc}", "errors": "errors", "warnings": "warnings", "notes": "notes",
+           "no_problems": "No problems found.", "error": "error", "warning": "warning", "note": "note",
+           "statistics": "Statistics", "words": "Words", "sentences": "Sentences",
+           "media": "Average words per sentence", "paragraphs": "Paragraphs", "reading": "Reading time",
+           "min": "min", "readability": "Readability", "figures": "Figures", "tables": "Tables",
+           "equations": "Numbered equations", "footnotes": "Footnotes", "citations": "Works cited",
+           "entries": "Entries in the .bib", "sections": "Words per section",
+           "easy": ["very difficult", "difficult", "fairly difficult", "standard", "fairly easy", "easy", "very easy"],
+           "more": "and {n} more of the same kind", "install": "Install it with: tlmgr install {p} (or your system's texlive-* package).",
+           "summary": "{e} errors, {a} warnings, {n} notes"},
+    "pt": {"title": "Revisão de {doc}", "errors": "erros", "warnings": "warnings", "notes": "notes",
+           "no_problems": "Sem problemas.", "error": "erro", "warning": "warning", "note": "note",
+           "statistics": "Estatísticas", "words": "Palavras", "sentences": "Frases",
+           "media": "Média de palavras por frase", "paragraphs": "Parágrafos", "reading": "Tempo de leitura",
+           "min": "min", "readability": "Legibilidade", "figures": "Figuras", "tables": "Tabelas",
+           "equations": "Equações numeradas", "footnotes": "Notas de rodapé", "citations": "Obras citadas",
+           "entries": "Entradas no .bib", "sections": "Palavras por seção",
+           "easy": ["muito difícil", "difícil", "um pouco difícil", "normal", "bastante fácil", "fácil", "muito fácil"],
+           "more": "e mais {n} do mesmo tipo", "install": "Instale com: tlmgr install {p} (ou o pacote texlive-* do sistema).",
+           "summary": "{e} erros, {a} avisos, {n} notas"},
 }
 
 # ---------------------------------------------------------------------------
 # Tokenizer: marks which characters are running text
 # ---------------------------------------------------------------------------
-VERBATIM = {"verbatim", "verbatim*", "Verbatim", "lstlisting", "minted", "codigo", "codigotexto",
-            "terminal", "salida", "comment", "filecontents", "filecontents*", "alltt"}
+VERBATIM = {"verbatim", "verbatim*", "Verbatim", "lstlisting", "minted", "code", "codetext",
+            "terminal", "output", "comment", "filecontents", "filecontents*", "alltt"}
 # Environments whose content is not prose (drawing code, key=value lists)
-CODIGO = {"tikzpicture", "axis", "pgfpicture", "forest", "circuitikz", "scope"}
-MATES = {"equation", "equation*", "align", "align*", "gather", "gather*", "multline", "multline*",
+CODE = {"tikzpicture", "axis", "pgfpicture", "forest", "circuitikz", "scope"}
+MATH = {"equation", "equation*", "align", "align*", "gather", "gather*", "multline", "multline*",
          "flalign", "flalign*", "alignat", "alignat*", "eqnarray", "eqnarray*", "math", "displaymath",
          "dmath", "dmath*", "subequations"}
-ALINEA = re.compile(r"tab|array|align|matrix|cases|split|gather|eqnarray|tblr|cuadro")
+ALIGN = re.compile(r"tab|array|align|matrix|cases|split|gather|eqnarray|tblr|cuadro")
 # Commands whose arguments are not prose (paths, keys, URLs, definitions)
-SIN_TEXTO = {"label", "ref", "eqref", "pageref", "autoref", "cref", "Cref", "nameref", "url", "href",
+NO_TEXT = {"label", "ref", "eqref", "pageref", "autoref", "cref", "Cref", "nameref", "url", "href",
              "path", "nolinkurl", "includegraphics", "input", "include", "includeonly", "bibliography",
              "addbibresource", "bibliographystyle", "usepackage", "RequirePackage", "documentclass",
              "begin", "end", "newcommand", "renewcommand", "providecommand", "newenvironment",
              "renewenvironment", "NewDocumentCommand", "RenewDocumentCommand", "DeclareMathOperator",
              "def", "edef", "gdef", "let", "definecolor", "colorlet", "hypersetup", "setlength",
              "addtolength", "setcounter", "addtocounter", "usetikzlibrary", "tikzset", "pgfplotsset",
-             "sisetup", "lstset", "lstinputlisting", "codigoarchivo", "cod", "verb", "lstinline",
+             "sisetup", "lstset", "lstinputlisting", "codefile", "inlinecode", "verb", "lstinline",
              "graphicspath", "pagestyle", "thispagestyle", "pagenumbering", "num", "si", "SI", "qty",
              "unit", "ang", "color", "textcolor", "pagecolor", "geometry", "newgeometry", "bibitem",
              "fontspec", "setmainfont", "setsansfont", "setmonofont", "newfontfamily", "selectlanguage",
-             "foreignlanguage", "hyphenation", "nocite", "mtxdefinirpseudocodigo", "contacto"}
+             "foreignlanguage", "hyphenation", "nocite", "mtxdefinepseudocode", "contact"}
 
 
 @dataclass
-class Problema:
-    tipo: str      # error | aviso | nota
-    codigo: str
-    archivo: str
-    linea: int | None
-    mensaje: str
+class Problem:
+    type: str      # error | warning | note
+    code: str
+    file: str
+    line: int | None
+    message: str
 
 
 @dataclass
-class Fuente:
-    ruta: Path
-    texto: str
-    mascara: list[str] = field(default_factory=list)  # per char: t (text) m (math) c (comment) v (verbatim) a (argument/code)
-    cuerpo_desde: int = 0
+class SourceFile:
+    fpath: Path
+    text: str
+    mask: list[str] = field(default_factory=list)  # per char: t (text) m (math) c (comment) v (verbatim) a (argument/code)
+    body_start: int = 0
     nl: list[int] = field(default_factory=list)
 
-    def linea(self, pos: int) -> int:
+    def line(self, pos: int) -> int:
         return bisect.bisect_right(self.nl, pos) + 1
 
 
-def _llave(texto: str, i: int) -> int:
+def _brace(text: str, i: int) -> int:
     """Index after the balanced group starting at texto[i] ('{' or '[')."""
-    abre = texto[i]
-    cierra = "}" if abre == "{" else "]"
+    opens = text[i]
+    closes = "}" if opens == "{" else "]"
     prof = 0
     j = i
-    while j < len(texto):
-        c = texto[j]
+    while j < len(text):
+        c = text[j]
         if c == "\\":
             j += 2
             continue
-        if c == abre:
+        if c == opens:
             prof += 1
-        elif c == cierra:
+        elif c == closes:
             prof -= 1
             if prof == 0:
                 return j + 1
         j += 1
-    return len(texto)
+    return len(text)
 
 
-def analizar(f: Fuente, problemas: list[Problema], lang: str) -> None:
-    t = f.texto
+def parse(f: SourceFile, problems: list[Problem], lang: str) -> None:
+    t = f.text
     n = len(t)
     m = ["t"] * n
-    pila: list[str] = []
-    mate = None  # None, "$", "$$", "\\(", "\\["
+    stack: list[str] = []
+    math = None  # None, "$", "$$", "\\(", "\\["
     i = 0
-    rel = str(f.ruta)
+    rel = str(f.fpath)
 
-    def poner(a: int, b: int, k: str):
+    def put(a: int, b: int, k: str):
         for x in range(a, min(b, n)):
             if t[x] != "\n":
                 m[x] = k
 
-    def prob(tipo, cod, pos, **kw):
-        problemas.append(Problema(tipo, cod, rel, f.linea(pos), M[cod][lang].format(**kw)))
+    def prob(type, cod, pos, **kw):
+        problems.append(Problem(type, cod, rel, f.line(pos), M[cod][lang].format(**kw)))
 
     while i < n:
         c = t[i]
         if c == "%":
             fin = t.find("\n", i)
             fin = n if fin < 0 else fin
-            poner(i, fin, "c")
-            if i > 0 and t[i - 1].isdigit() and mate is None and i >= f.cuerpo_desde \
-                    and not any(e in CODIGO for e in pila):
+            put(i, fin, "c")
+            if i > 0 and t[i - 1].isdigit() and math is None and i >= f.body_start \
+                    and not any(e in CODE for e in stack):
                 k = i - 1
                 while k > 0 and (t[k - 1].isdigit() or t[k - 1] in ".,"):
                     k -= 1
-                prob("error", "porcentaje", i, x=t[k:i])
+                prob("error", "percent", i, x=t[k:i])
             i = fin
             continue
         if c == "\\":
             if t.startswith("\\begin{", i):
                 fin = t.find("}", i)
-                nombre = t[i + 7:fin]
-                if nombre in VERBATIM:
-                    cierre = t.find("\\end{" + nombre + "}", fin)
-                    cierre = n if cierre < 0 else cierre
-                    poner(i, cierre, "v")
-                    i = cierre + len(nombre) + 6
+                name = t[i + 7:fin]
+                if name in VERBATIM:
+                    closing = t.find("\\end{" + name + "}", fin)
+                    closing = n if closing < 0 else closing
+                    put(i, closing, "v")
+                    i = closing + len(name) + 6
                     continue
-                if nombre in ("eqnarray", "eqnarray*"):
-                    prob("aviso", "eqnarray", i)
-                pila.append(nombre)
-                poner(i, fin + 1, "a")
+                if name in ("eqnarray", "eqnarray*"):
+                    prob("warning", "eqnarray", i)
+                stack.append(name)
+                put(i, fin + 1, "a")
                 i = fin + 1
                 # optional/mandatory arguments of the environment are not prose
                 while i < n and t[i] in "[{":
-                    j = _llave(t, i)
-                    poner(i, j, "a")
+                    j = _brace(t, i)
+                    put(i, j, "a")
                     i = j
                 continue
             if t.startswith("\\end{", i):
                 fin = t.find("}", i)
-                nombre = t[i + 5:fin]
-                if nombre in pila:
-                    while pila and pila.pop() != nombre:
+                name = t[i + 5:fin]
+                if name in stack:
+                    while stack and stack.pop() != name:
                         pass
-                poner(i, fin + 1, "a")
+                put(i, fin + 1, "a")
                 i = fin + 1
                 continue
             sig = t[i + 1] if i + 1 < n else ""
-            if sig in "([" and mate is None:
-                mate = "\\" + sig
-                poner(i, i + 2, "m")
+            if sig in "([" and math is None:
+                math = "\\" + sig
+                put(i, i + 2, "m")
                 i += 2
                 continue
-            if sig in ")]" and mate == "\\" + {")": "(", "]": "["}[sig]:
-                mate = None
-                poner(i, i + 2, "m")
+            if sig in ")]" and math == "\\" + {")": "(", "]": "["}[sig]:
+                math = None
+                put(i, i + 2, "m")
                 i += 2
                 continue
             mt = re.match(r"\\([A-Za-z@]+)\*?", t[i:])
             if mt:
-                nombre = mt.group(1)
+                name = mt.group(1)
                 j = i + mt.end()
-                if nombre in ("verb", "lstinline", "cod") and j < n:
+                if name in ("verb", "lstinline", "inlinecode") and j < n:
                     delim = t[j]
                     if delim == "{":
-                        fin = _llave(t, j)
+                        fin = _brace(t, j)
                     else:
                         fin = t.find(delim, j + 1) + 1 or n
-                    poner(i, fin, "v")
+                    put(i, fin, "v")
                     i = fin
                     continue
-                poner(i, j, "a")
-                if nombre in SIN_TEXTO or "cite" in nombre.lower() or nombre.endswith("ref"):
+                put(i, j, "a")
+                if name in NO_TEXT or "cite" in name.lower() or name.endswith("ref"):
                     while j < n and t[j] in " \t" and j + 1 < n and t[j + 1] in "[{":
                         j += 1
                     while j < n and t[j] in "[{":
-                        k = _llave(t, j)
-                        poner(j, k, "a")
+                        k = _brace(t, j)
+                        put(j, k, "a")
                         j = k
                 i = j
                 continue
             # escaped character: \% \& \_ \\ ...
-            poner(i, i + 2, "a")
+            put(i, i + 2, "a")
             i += 2
             continue
         if c == "$":
-            doble = t.startswith("$$", i)
-            if mate is None:
-                mate = "$$" if doble else "$"
-                if doble and i >= f.cuerpo_desde:
-                    prob("aviso", "dolares_dobles", i)
-            elif mate == ("$$" if doble else "$"):
-                mate = None
-            poner(i, i + (2 if doble else 1), "m")
-            i += 2 if doble else 1
+            double = t.startswith("$$", i)
+            if math is None:
+                math = "$$" if double else "$"
+                if double and i >= f.body_start:
+                    prob("warning", "double_dollars", i)
+            elif math == ("$$" if double else "$"):
+                math = None
+            put(i, i + (2 if double else 1), "m")
+            i += 2 if double else 1
             continue
-        en_mate = mate is not None or any(e in MATES for e in pila)
-        en_codigo = any(e in CODIGO for e in pila)
-        if en_mate:
+        in_math = math is not None or any(e in MATH for e in stack)
+        in_code = any(e in CODE for e in stack)
+        if in_math:
             m[i] = "m"
-        elif en_codigo:
+        elif in_code:
             m[i] = "a"
-        elif i >= f.cuerpo_desde:
-            if c == "&" and not any(ALINEA.search(e) for e in pila):
+        elif i >= f.body_start:
+            if c == "&" and not any(ALIGN.search(e) for e in stack):
                 prob("error", "ampersand", i)
             elif c == "_":
-                prob("error", "subrayado", i)
+                prob("error", "underscore", i)
             elif c == "^":
-                prob("error", "circunflejo", i)
+                prob("error", "caret", i)
             elif c == "#":
-                prob("error", "almohadilla", i)
+                prob("error", "hash", i)
         i += 1
-    f.mascara = m
+    f.mask = m
 
 
-def texto_visible(f: Fuente, cortes: bool = False) -> str:
+def visible_text(f: SourceFile, cuts: bool = False) -> str:
     """Body text with maths, comments, verbatim and command arguments blanked.
     With cortes=True, headings, list items, line breaks and environment
     boundaries become blank lines, so they also end sentences."""
-    v = [ch if (k == "t" or ch == "\n") else " " for ch, k in zip(f.texto, f.mascara)]
-    if cortes:
-        for mt in CORTE.finditer(f.texto):
-            if f.mascara[mt.start()] == "a":
+    v = [ch if (k == "t" or ch == "\n") else " " for ch, k in zip(f.text, f.mask)]
+    if cuts:
+        for mt in CUT.finditer(f.text):
+            if f.mask[mt.start()] == "a":
                 v[mt.start()] = "\n"
                 if mt.start() + 1 < len(v):
                     v[mt.start() + 1] = "\n"
     return "".join(v)
 
 
-CORTE = re.compile(r"\\(?:part|chapter|section|subsection|subsubsection|paragraph|item|caption|"
+CUT = re.compile(r"\\(?:part|chapter|section|subsection|subsubsection|paragraph|item|caption|"
                    r"begin|end|title|maketitle|cv[A-Za-z]*|block|question|part|choice)\b|\\\\")
 
 
 # ---------------------------------------------------------------------------
 # Reading the document tree
 # ---------------------------------------------------------------------------
-def cargar(ruta: Path, problemas: list[Problema], lang: str, vistos: set) -> list[Fuente]:
-    ruta = ruta.resolve()
-    if ruta in vistos:
+def load(fpath: Path, problems: list[Problem], lang: str, seen: set) -> list[SourceFile]:
+    fpath = fpath.resolve()
+    if fpath in seen:
         return []
-    vistos.add(ruta)
-    texto = ruta.read_text(encoding="utf-8", errors="replace")
-    f = Fuente(ruta, texto)
-    f.nl = [k for k, ch in enumerate(texto) if ch == "\n"]
-    inicio = texto.find("\\begin{document}")
-    f.cuerpo_desde = inicio if inicio >= 0 else 0
-    fuentes = [f]
-    sin_coment = re.sub(r"(?<!\\)%.*", "", texto)
-    for mt in re.finditer(r"\\(?:input|include|subfile)\{([^}]+)\}", sin_coment):
-        nombre = mt.group(1).strip()
-        cand = (ruta.parent / nombre)
+    seen.add(fpath)
+    text = fpath.read_text(encoding="utf-8", errors="replace")
+    f = SourceFile(fpath, text)
+    f.nl = [k for k, ch in enumerate(text) if ch == "\n"]
+    start = text.find("\\begin{document}")
+    f.body_start = start if start >= 0 else 0
+    sources = [f]
+    uncommented = re.sub(r"(?<!\\)%.*", "", text)
+    for mt in re.finditer(r"\\(?:input|include|subfile)\{([^}]+)\}", uncommented):
+        name = mt.group(1).strip()
+        cand = (fpath.parent / name)
         if cand.suffix != ".tex":
             cand = cand.with_name(cand.name + ".tex") if not cand.exists() else cand
         if cand.exists() and cand.is_file():
-            fuentes += cargar(cand, problemas, lang, vistos)
+            sources += load(cand, problems, lang, seen)
         else:
-            linea = sin_coment.count("\n", 0, mt.start()) + 1
-            problemas.append(Problema("error", "archivo_falta", str(ruta), linea,
-                                      M["archivo_falta"][lang].format(x=nombre)))
-    return fuentes
+            line = uncommented.count("\n", 0, mt.start()) + 1
+            problems.append(Problem("error", "missing_file", str(fpath), line,
+                                      M["missing_file"][lang].format(x=name)))
+    return sources
 
 
-def leer_bib(ruta: Path) -> tuple[dict, list[str]]:
+def read_bib(fpath: Path) -> tuple[dict, list[str]]:
     """{key: (type, {field: value}, line)} and duplicate keys."""
-    texto = ruta.read_text(encoding="utf-8", errors="replace")
-    entradas: dict = {}
-    duplicadas = []
-    for mt in re.finditer(r"@(\w+)\s*\{\s*([^,\s]+)\s*,", texto):
-        tipo = mt.group(1).lower()
-        if tipo in ("comment", "preamble", "string"):
+    text = fpath.read_text(encoding="utf-8", errors="replace")
+    entries: dict = {}
+    duplicates = []
+    for mt in re.finditer(r"@(\w+)\s*\{\s*([^,\s]+)\s*,", text):
+        type = mt.group(1).lower()
+        if type in ("comment", "preamble", "string"):
             continue
-        clave = mt.group(2)
-        abre = texto.find("{", mt.start())
-        fin = _llave(texto, abre)
-        cuerpo = texto[abre + 1:fin - 1]
-        campos = {c.lower() for c in re.findall(r"(?:^|,)\s*([A-Za-z-]+)\s*=", cuerpo)}
-        linea = texto.count("\n", 0, mt.start()) + 1
-        if clave in entradas:
-            duplicadas.append(clave)
-        entradas[clave] = (tipo, campos, linea)
-    return entradas, duplicadas
+        key = mt.group(2)
+        opens = text.find("{", mt.start())
+        fin = _brace(text, opens)
+        body = text[opens + 1:fin - 1]
+        fields = {c.lower() for c in re.findall(r"(?:^|,)\s*([A-Za-z-]+)\s*=", body)}
+        line = text.count("\n", 0, mt.start()) + 1
+        if key in entries:
+            duplicates.append(key)
+        entries[key] = (type, fields, line)
+    return entries, duplicates
 
 
 # Required fields (alternatives separated by |), biblatex and BibTeX names
-REQUERIDOS = {
+REQUIRED = {
     "article": ["author", "title", "journaltitle|journal", "date|year"],
     "book": ["author|editor", "title", "date|year"],
     "inbook": ["author", "title", "booktitle", "date|year"],
@@ -490,62 +490,62 @@ REQUERIDOS = {
     "online": ["title", "url|doi"],
     "misc": ["title"],
 }
-OBSOLETOS = {"subfigure": "subcaption", "subfig": "subcaption", "epsfig": "graphicx",
+OBSOLETE = {"subfigure": "subcaption", "subfig": "subcaption", "epsfig": "graphicx",
              "times": "newtxtext/newtxmath", "mathptm": "newtxmath", "palatino": "newpxtext",
              "a4wide": "geometry", "fullpage": "geometry", "doublespace": "setspace",
              "scrpage2": "scrlayer-scrpage", "caption2": "caption", "isolatin1": "inputenc",
              "t1enc": "fontenc", "psfig": "graphicx", "glossary": "glossaries", "algorithmic": "algpseudocode"}
-FUENTES_VIEJAS = {"bf": "textbf", "it": "textit", "rm": "textrm", "sc": "textsc", "tt": "texttt",
+OLD_FONTS = {"bf": "textbf", "it": "textit", "rm": "textrm", "sc": "textsc", "tt": "texttt",
                   "sl": "textsl", "sf": "textsf"}
-CITA = re.compile(r"\\(?:[A-Za-z]*cite[A-Za-z]*|nocite)\*?(?:\s*\[[^\]]*\]){0,2}\s*\{([^}]*)\}")
+CITATION = re.compile(r"\\(?:[A-Za-z]*cite[A-Za-z]*|nocite)\*?(?:\s*\[[^\]]*\]){0,2}\s*\{([^}]*)\}")
 REF = re.compile(r"\\(ref|eqref|pageref|autoref|cref|Cref|nameref|vref)\*?\{([^}]*)\}")
 
 
-def instalado(nombre: str, ext: str, dirs: list[Path]) -> bool | None:
+def installed(name: str, ext: str, dirs: list[Path]) -> bool | None:
     for d in dirs:
-        if (d / f"{nombre}.{ext}").exists():
+        if (d / f"{name}.{ext}").exists():
             return True
-    if (RAIZ / "tex" / f"{nombre}.{ext}").exists():
+    if (ROOT / "tex" / f"{name}.{ext}").exists():
         return True
     if not shutil.which("kpsewhich"):
         return None
-    r = subprocess.run(["kpsewhich", f"{nombre}.{ext}"], capture_output=True, text=True)
+    r = subprocess.run(["kpsewhich", f"{name}.{ext}"], capture_output=True, text=True)
     return bool(r.stdout.strip())
 
 
 # ---------------------------------------------------------------------------
 # Statistics
 # ---------------------------------------------------------------------------
-PALABRA = re.compile(r"[^\W\d_]+(?:['’-][^\W\d_]+)*")  # words with letters (numbers not counted)
+WORD = re.compile(r"[^\W\d_]+(?:['’-][^\W\d_]+)*")  # words with letters (numbers not counted)
 
 
-def silabas(palabra: str) -> int:
-    return max(1, len(re.findall(r"[aeiouyáéíóúüàèìòùâêîôûãõ]+", palabra.lower())))
+def syllables(word: str) -> int:
+    return max(1, len(re.findall(r"[aeiouyáéíóúüàèìòùâêîôûãõ]+", word.lower())))
 
 
-def legibilidad(lang: str, palabras: list[str], frases: int) -> float | None:
-    if not palabras or not frases:
+def readability(lang: str, words: list[str], sentences: int) -> float | None:
+    if not words or not sentences:
         return None
-    s = sum(silabas(p) for p in palabras if not p[0].isdigit())
+    s = sum(syllables(p) for p in words if not p[0].isdigit())
     if lang.startswith("es"):   # Fernández Huerta
-        return 206.84 - 0.60 * (100 * s / len(palabras)) - 1.02 * (100 * frases / len(palabras))
+        return 206.84 - 0.60 * (100 * s / len(words)) - 1.02 * (100 * sentences / len(words))
     if lang.startswith("en"):   # Flesch reading ease
-        return 206.835 - 1.015 * (len(palabras) / frases) - 84.6 * (s / len(palabras))
+        return 206.835 - 1.015 * (len(words) / sentences) - 84.6 * (s / len(words))
     if lang.startswith("pt"):   # Flesch adapted by Martins et al.
-        return 248.835 - 1.015 * (len(palabras) / frases) - 84.6 * (s / len(palabras))
+        return 248.835 - 1.015 * (len(words) / sentences) - 84.6 * (s / len(words))
     return None
 
 
-def nivel(valor: float) -> int:
+def level(value: float) -> int:
     for k, lim in enumerate((30, 50, 60, 70, 80, 90)):
-        if valor < lim:
+        if value < lim:
             return k
     return 6
 
 
-def idioma_documento(texto: str) -> str:
-    mt = re.search(r"idioma\s*=\s*([a-z-]+)", texto) or \
-        re.search(r"\\usepackage\[([^\]]*)\]\{babel\}", texto)
+def document_language(text: str) -> str:
+    mt = re.search(r"language\s*=\s*([a-z-]+)", text) or \
+        re.search(r"\\usepackage\[([^\]]*)\]\{babel\}", text)
     if not mt:
         return "es"
     v = mt.group(1).split(",")[-1].strip()
@@ -556,307 +556,307 @@ def idioma_documento(texto: str) -> str:
 # ---------------------------------------------------------------------------
 # Review
 # ---------------------------------------------------------------------------
-def revisar(principal: Path, lang: str, paquetes: bool = True) -> dict:
-    problemas: list[Problema] = []
-    fuentes = cargar(principal, problemas, lang, set())
-    for f in fuentes:
-        analizar(f, problemas, lang)
+def review(primary: Path, lang: str, packages: bool = True) -> dict:
+    problems: list[Problem] = []
+    sources = load(primary, problems, lang, set())
+    for f in sources:
+        parse(f, problems, lang)
 
-    def prob(tipo, cod, f: Fuente | None, pos, **kw):
-        problemas.append(Problema(tipo, cod, str(f.ruta) if f else str(principal),
-                                  f.linea(pos) if f and pos is not None else None,
+    def prob(type, cod, f: SourceFile | None, pos, **kw):
+        problems.append(Problem(type, cod, str(f.fpath) if f else str(primary),
+                                  f.line(pos) if f and pos is not None else None,
                                   M[cod][lang].format(**kw)))
 
-    etiquetas: dict[str, tuple] = {}
+    labels: dict[str, tuple] = {}
     refs: list[tuple] = []
-    citas: list[tuple] = []
+    citations: list[tuple] = []
     bibs: list[Path] = []
-    stats = {"figuras": 0, "tablas": 0, "ecuaciones": 0, "notas_pie": 0}
-    todo_visible = []
-    secciones: list[list] = []
-    preambulo_txt = ""
+    stats = {"figures": 0, "tables": 0, "equations": 0, "footnotes": 0}
+    all_visible = []
+    sections: list[list] = []
+    preamble_txt = ""
 
-    for f in fuentes:
-        t = f.texto
-        sin_com = "".join(" " if k == "c" else ch for ch, k in zip(t, f.mascara))
-        if f is fuentes[0]:
-            preambulo_txt = sin_com[:f.cuerpo_desde]
+    for f in sources:
+        t = f.text
+        uncommented = "".join(" " if k == "c" else ch for ch, k in zip(t, f.mask))
+        if f is sources[0]:
+            preamble_txt = uncommented[:f.body_start]
         # labels, refs and citations (anywhere except comments/verbatim)
         # \label anywhere but in comments (code listings use (*@\label{..}@*)),
-        # plus the label argument of meowTeX's algoritmo environment
-        nuevas = [(m_.group(1), m_.start()) for m_ in re.finditer(r"\\label\{([^}]*)\}", sin_com)
-                  if f.mascara[m_.start()] != "c"]
-        nuevas += [(m_.group(1), m_.start()) for m_ in
-                   re.finditer(r"\\begin\{algoritmo\}\[[^\]]*\]\[([^\]]+)\]", sin_com)]
-        for k, inicio in nuevas:
-            pos_label = inicio
-            if k in etiquetas:
-                otra = f"{Path(etiquetas[k][0].ruta).name}:{etiquetas[k][0].linea(etiquetas[k][1])}"
-                prob("error", "etiqueta_duplicada", f, pos_label, x=k, otra=otra)
+        # plus the label argument of meowTeX's algo environment
+        new = [(m_.group(1), m_.start()) for m_ in re.finditer(r"\\label\{([^}]*)\}", uncommented)
+                  if f.mask[m_.start()] != "c"]
+        new += [(m_.group(1), m_.start()) for m_ in
+                   re.finditer(r"\\begin\{algo\}\[[^\]]*\]\[([^\]]+)\]", uncommented)]
+        for k, start in new:
+            pos_label = start
+            if k in labels:
+                other = f"{Path(labels[k][0].fpath).name}:{labels[k][0].line(labels[k][1])}"
+                prob("error", "duplicate_label", f, pos_label, x=k, other=other)
             else:
-                etiquetas[k] = (f, pos_label)
-        for mt in REF.finditer(sin_com):
-            if f.mascara[mt.start()] == "v":
+                labels[k] = (f, pos_label)
+        for mt in REF.finditer(uncommented):
+            if f.mask[mt.start()] == "v":
                 continue
             for k in mt.group(2).split(","):
                 refs.append((k.strip(), f, mt.start()))
-        for mt in CITA.finditer(sin_com):
-            if f.mascara[mt.start()] == "v":
+        for mt in CITATION.finditer(uncommented):
+            if f.mask[mt.start()] == "v":
                 continue
             for k in mt.group(1).split(","):
                 if k.strip():
-                    citas.append((k.strip(), f, mt.start()))
-        for mt in re.finditer(r"\\(?:addbibresource(?:\[[^\]]*\])?|bibliography)\{([^}]+)\}", sin_com):
+                    citations.append((k.strip(), f, mt.start()))
+        for mt in re.finditer(r"\\(?:addbibresource(?:\[[^\]]*\])?|bibliography)\{([^}]+)\}", uncommented):
             for b in mt.group(1).split(","):
                 b = b.strip()
-                p = f.ruta.parent / (b if b.endswith(".bib") else b + ".bib")
+                p = f.fpath.parent / (b if b.endswith(".bib") else b + ".bib")
                 bibs.append(p)
         # packages and class
-        if paquetes:
-            for mt in re.finditer(r"\\(usepackage|RequirePackage)(?:\[[^\]]*\])?\{([^}]+)\}", sin_com):
+        if packages:
+            for mt in re.finditer(r"\\(usepackage|RequirePackage)(?:\[[^\]]*\])?\{([^}]+)\}", uncommented):
                 for p in mt.group(2).split(","):
                     p = p.strip()
                     if not p:
                         continue
-                    if p in OBSOLETOS:
-                        prob("aviso", "paquete_obsoleto", f, mt.start(), x=p, nuevo=OBSOLETOS[p])
-                    if instalado(p, "sty", [f.ruta.parent]) is False:
-                        prob("error", "paquete_falta", f, mt.start(), x=p,
-                             consejo=UI[lang]["instalar"].format(p=p))
-            mt = re.search(r"\\documentclass(?:\[[^\]]*\])?\{([^}]+)\}", sin_com)
-            if mt and instalado(mt.group(1).strip(), "cls", [f.ruta.parent]) is False:
+                    if p in OBSOLETE:
+                        prob("warning", "obsolete_package", f, mt.start(), x=p, new=OBSOLETE[p])
+                    if installed(p, "sty", [f.fpath.parent]) is False:
+                        prob("error", "missing_package", f, mt.start(), x=p,
+                             tip=UI[lang]["install"].format(p=p))
+            mt = re.search(r"\\documentclass(?:\[[^\]]*\])?\{([^}]+)\}", uncommented)
+            if mt and installed(mt.group(1).strip(), "cls", [f.fpath.parent]) is False:
                 p = mt.group(1).strip()
-                prob("error", "clase_falta", f, mt.start(), x=p, consejo=UI[lang]["instalar"].format(p=p))
+                prob("error", "missing_class", f, mt.start(), x=p, tip=UI[lang]["install"].format(p=p))
 
-        visible = texto_visible(f)
-        cuerpo = visible[f.cuerpo_desde:]
-        desde = f.cuerpo_desde
+        visible = visible_text(f)
+        body = visible[f.body_start:]
+        from_pos = f.body_start
 
         # Missing ~ before references and citations
         for mt in re.finditer(r"([^\W\d_]+\.?)[ \t]+(\\(ref|eqref|pageref|cite|autoref|cref)\b)",
-                              sin_com[desde:]):
-            pos = desde + mt.start(2)
-            if f.mascara[pos] in "cv" or f.mascara[desde + mt.start(1)] != "t":
+                              uncommented[from_pos:]):
+            pos = from_pos + mt.start(2)
+            if f.mask[pos] in "cv" or f.mask[from_pos + mt.start(1)] != "t":
                 continue
-            prob("aviso", "tilde", f, pos, x=mt.group(1), cmd=mt.group(3))
+            prob("warning", "tilde", f, pos, x=mt.group(1), cmd=mt.group(3))
         # Straight double quotes around words
-        for mt in re.finditer(r'(?<![\w"])"[^"\n]{1,80}?"(?![\w"])', cuerpo):
-            prob("aviso", "comillas", f, desde + mt.start())
+        for mt in re.finditer(r'(?<![\w"])"[^"\n]{1,80}?"(?![\w"])', body):
+            prob("warning", "quotes", f, from_pos + mt.start())
         # \\ used to separate paragraphs
-        for mt in re.finditer(r"\\\\[ \t]*(?:%[^\n]*)?\n[ \t]*\n", t[desde:]):
-            pos = desde + mt.start()
-            if f.mascara[pos] in "cv":
+        for mt in re.finditer(r"\\\\[ \t]*(?:%[^\n]*)?\n[ \t]*\n", t[from_pos:]):
+            pos = from_pos + mt.start()
+            if f.mask[pos] in "cv":
                 continue
-            entorno = t[:pos]
+            environment = t[:pos]
             # inside tabular-like environments \\ ends a row: skip
-            abiertos = re.findall(r"\\(begin|end)\{([^}]*)\}", entorno)
-            pila = []
-            for be, nom in abiertos:
+            opened = re.findall(r"\\(begin|end)\{([^}]*)\}", environment)
+            stack = []
+            for be, nom in opened:
                 if be == "begin":
-                    pila.append(nom)
-                elif nom in pila:
-                    while pila and pila.pop() != nom:
+                    stack.append(nom)
+                elif nom in stack:
+                    while stack and stack.pop() != nom:
                         pass
-            if any(ALINEA.search(e) or e in MATES for e in pila):
+            if any(ALIGN.search(e) or e in MATH for e in stack):
                 continue
-            prob("aviso", "barras_parrafo", f, pos)
+            prob("warning", "backslash_paragraph", f, pos)
         # Old font switches
-        for mt in re.finditer(r"\\(bf|it|rm|sc|tt|sl|sf)(?![A-Za-z@])", t[desde:]):
-            pos = desde + mt.start()
-            if f.mascara[pos] in "cv":
+        for mt in re.finditer(r"\\(bf|it|rm|sc|tt|sl|sf)(?![A-Za-z@])", t[from_pos:]):
+            pos = from_pos + mt.start()
+            if f.mask[pos] in "cv":
                 continue
-            prob("aviso", "fuente_antigua", f, pos, x=mt.group(1), nuevo=FUENTES_VIEJAS[mt.group(1)])
+            prob("warning", "old_font", f, pos, x=mt.group(1), new=OLD_FONTS[mt.group(1)])
         # Space before \footnote
-        for mt in re.finditer(r"\w[ \t]+\\footnote\b", t[desde:]):
-            pos = desde + mt.start() + 1
-            if f.mascara[pos] in "cv":
+        for mt in re.finditer(r"\w[ \t]+\\footnote\b", t[from_pos:]):
+            pos = from_pos + mt.start() + 1
+            if f.mask[pos] in "cv":
                 continue
-            prob("aviso", "espacio_nota", f, pos)
+            prob("warning", "space_before_footnote", f, pos)
         # Floats: caption and label
         for mt in re.finditer(r"\\begin\{(figure|table|figure\*|table\*)\}(.*?)\\end\{\1\}", t, re.S):
-            if f.mascara[mt.start()] in "cv":
+            if f.mask[mt.start()] in "cv":
                 continue
-            interior = re.sub(r"(?<!\\)%.*", "", mt.group(2))
-            tipo = "figure" if mt.group(1).startswith("figure") else "table"
-            stats["figuras" if tipo == "figure" else "tablas"] += 1
-            cap = interior.find("\\caption")
-            lab = interior.find("\\label")
-            nombre = {"es": {"figure": "Figura", "table": "Tabla"},
+            inner = re.sub(r"(?<!\\)%.*", "", mt.group(2))
+            type = "figure" if mt.group(1).startswith("figure") else "table"
+            stats["figures" if type == "figure" else "tables"] += 1
+            cap = inner.find("\\caption")
+            lab = inner.find("\\label")
+            name = {"es": {"figure": "Figura", "table": "Tabla"},
                       "en": {"figure": "Figure", "table": "Table"},
-                      "pt": {"figure": "Figura", "table": "Tabela"}}[lang][tipo]
+                      "pt": {"figure": "Figura", "table": "Tabela"}}[lang][type]
             if cap < 0:
-                prob("aviso", "flotante_sin_caption", f, mt.start(), x=nombre)
+                prob("warning", "float_without_caption", f, mt.start(), x=name)
             elif lab < 0:
-                prob("nota", "flotante_sin_label", f, mt.start(), x=nombre)
+                prob("note", "float_without_label", f, mt.start(), x=name)
             elif lab < cap:
                 # a \label inside the \caption argument is fine
-                prob("aviso", "label_antes_caption", f, mt.start() + len(mt.group(1)) + 8 + lab)
-        stats["ecuaciones"] += len(re.findall(r"\\begin\{(equation|align|gather|multline|flalign|alignat)\}", t[desde:]))
-        stats["notas_pie"] += len(re.findall(r"\\footnote\b", sin_com[desde:]))
+                prob("warning", "label_before_caption", f, mt.start() + len(mt.group(1)) + 8 + lab)
+        stats["equations"] += len(re.findall(r"\\begin\{(equation|align|gather|multline|flalign|alignat)\}", t[from_pos:]))
+        stats["footnotes"] += len(re.findall(r"\\footnote\b", uncommented[from_pos:]))
         # Repeated words
-        for mt in re.finditer(r"\b([^\W\d_]{2,})\s+\1\b", cuerpo, re.I):
+        for mt in re.finditer(r"\b([^\W\d_]{2,})\s+\1\b", body, re.I):
             if mt.group(1).lower() in ("nous", "vous", "had", "that", "is", "do"):
                 continue
-            prob("nota", "palabra_repetida", f, desde + mt.start(), x=mt.group(1))
+            prob("note", "repeated_word", f, from_pos + mt.start(), x=mt.group(1))
         # TODO / FIXME
-        for mt in re.finditer(r"\b(TODO|FIXME|XXX|PENDIENTE)\b", t[desde:]):
-            prob("nota", "pendiente", f, desde + mt.start(), x=mt.group(1))
+        for mt in re.finditer(r"\b(TODO|FIXME|XXX|PENDIENTE)\b", t[from_pos:]):
+            prob("note", "pending", f, from_pos + mt.start(), x=mt.group(1))
 
         # Transcription marks (meowtex-transcription) still in the text
-        for mt in re.finditer(r"\\(dudoso|ilegible)\b", sin_com[desde:]):
-            prob("nota", "marca_transcripcion", f, desde + mt.start(), x=mt.group(1))
+        for mt in re.finditer(r"\\(doubtful|unreadable)\b", uncommented[from_pos:]):
+            prob("note", "transcription_mark", f, from_pos + mt.start(), x=mt.group(1))
 
         # Sections for statistics: blank everything but text, keep titles
-        for mt in re.finditer(r"\\(part|chapter|section)\*?(?:\[[^\]]*\])?\{([^}]*)\}", t[desde:]):
-            secciones.append([f, desde + mt.start(), mt.group(2)])
-        todo_visible.append((f, texto_visible(f, cortes=True), desde))
+        for mt in re.finditer(r"\\(part|chapter|section)\*?(?:\[[^\]]*\])?\{([^}]*)\}", t[from_pos:]):
+            sections.append([f, from_pos + mt.start(), mt.group(2)])
+        all_visible.append((f, visible_text(f, cuts=True), from_pos))
 
     # References and labels
-    usadas = set()
+    used = set()
     for k, f, pos in refs:
-        usadas.add(k)
-        if k not in etiquetas and "#" not in k:
-            prob("error", "ref_indefinida", f, pos, x=k)
-    for k, (f, pos) in etiquetas.items():
-        if k not in usadas:
-            prob("nota", "etiqueta_sin_uso", f, pos, x=k)
+        used.add(k)
+        if k not in labels and "#" not in k:
+            prob("error", "undefined_ref", f, pos, x=k)
+    for k, (f, pos) in labels.items():
+        if k not in used:
+            prob("note", "unused_label", f, pos, x=k)
 
     # Citations against the .bib files
-    entradas: dict = {}
+    entries: dict = {}
     for b in bibs:
         if not b.exists():
-            prob("error", "bib_no_existe", None, None, x=str(b))
+            prob("error", "bib_not_found", None, None, x=str(b))
             continue
-        e, dup = leer_bib(b)
+        e, dup = read_bib(b)
         for k in dup:
-            problemas.append(Problema("error", "clave_duplicada", str(b), e[k][2],
-                                      M["clave_duplicada"][lang].format(x=k, bib=b.name)))
-        for k, (tipo, campos, linea) in e.items():
-            faltan = [r.split("|")[0] for r in REQUERIDOS.get(tipo, [])
-                      if not any(a in campos for a in r.split("|"))]
-            if faltan:
-                problemas.append(Problema("aviso", "bib_campo", str(b), linea,
-                                          M["bib_campo"][lang].format(x=k, tipo=tipo, campos=", ".join(faltan))))
-            entradas[k] = (b, linea)
-    claves_citadas = {k for k, _, _ in citas}
-    if citas and not bibs and "thebibliography" not in "".join(f.texto for f in fuentes):
-        prob("error", "cita_sin_bib", fuentes[0], citas[0][2])
+            problems.append(Problem("error", "duplicate_key", str(b), e[k][2],
+                                      M["duplicate_key"][lang].format(x=k, bib=b.name)))
+        for k, (type, fields, line) in e.items():
+            missing = [r.split("|")[0] for r in REQUIRED.get(type, [])
+                      if not any(a in fields for a in r.split("|"))]
+            if missing:
+                problems.append(Problem("warning", "bib_field", str(b), line,
+                                          M["bib_field"][lang].format(x=k, type=type, fields=", ".join(missing))))
+            entries[k] = (b, line)
+    keys_cited = {k for k, _, _ in citations}
+    if citations and not bibs and "thebibliography" not in "".join(f.text for f in sources):
+        prob("error", "citation_without_bib", sources[0], citations[0][2])
     elif bibs:
-        nombres_bib = ", ".join(b.name for b in bibs)
-        vistas = set()
-        for k, f, pos in citas:
-            if k == "*" or k in vistas:
+        names_bib = ", ".join(b.name for b in bibs)
+        previews = set()
+        for k, f, pos in citations:
+            if k == "*" or k in previews:
                 continue
-            vistas.add(k)
-            if k not in entradas:
-                prob("error", "cita_sin_entrada", f, pos, x=k, bib=nombres_bib)
-        if "*" not in claves_citadas:
-            for k, (b, linea) in entradas.items():
-                if k not in claves_citadas:
-                    problemas.append(Problema("nota", "entrada_sin_citar", str(b), linea,
-                                              M["entrada_sin_citar"][lang].format(x=k, bib=b.name)))
+            previews.add(k)
+            if k not in entries:
+                prob("error", "citation_without_entry", f, pos, x=k, bib=names_bib)
+        if "*" not in keys_cited:
+            for k, (b, line) in entries.items():
+                if k not in keys_cited:
+                    problems.append(Problem("note", "uncited_entry", str(b), line,
+                                              M["uncited_entry"][lang].format(x=k, bib=b.name)))
 
     # Statistics over the body text
-    idioma = idioma_documento(fuentes[0].texto)
-    palabras: list[str] = []
-    frases = 0
-    parrafos = 0
-    por_seccion: list[dict] = []
-    largas = 0
-    for f, visible, desde in todo_visible:
-        cuerpo = visible[desde:]
-        cuerpo = re.sub(r"\\[A-Za-z@]+\*?|[{}\[\]~]", " ", cuerpo)
-        ws = PALABRA.findall(cuerpo)
-        palabras += ws
-        for p in re.split(r"\n[ \t]*\n", cuerpo):
-            if PALABRA.search(p):
-                parrafos += 1
-        for fr in re.split(r"(?<=[.!?…:;])\s+(?=[\"«“¿¡(]?[A-ZÁÉÍÓÚÑÇ])|\n[ \t]*\n", cuerpo):
-            n_ws = len(PALABRA.findall(fr))
+    language = document_language(sources[0].text)
+    words: list[str] = []
+    sentences = 0
+    paragraphs = 0
+    by_section: list[dict] = []
+    long = 0
+    for f, visible, from_pos in all_visible:
+        body = visible[from_pos:]
+        body = re.sub(r"\\[A-Za-z@]+\*?|[{}\[\]~]", " ", body)
+        ws = WORD.findall(body)
+        words += ws
+        for p in re.split(r"\n[ \t]*\n", body):
+            if WORD.search(p):
+                paragraphs += 1
+        for fr in re.split(r"(?<=[.!?…:;])\s+(?=[\"«“¿¡(]?[A-ZÁÉÍÓÚÑÇ])|\n[ \t]*\n", body):
+            n_ws = len(WORD.findall(fr))
             if n_ws >= 3:
-                frases += 1
+                sentences += 1
                 if n_ws > 45:
-                    largas += 1
-                    pos = desde + visible[desde:].find(fr.strip()[:20]) if fr.strip() else desde
-                    prob("nota", "frase_larga", f, max(pos, desde), n=n_ws)
-    for idx, (f, pos, titulo) in enumerate(secciones):
-        fin = len(f.texto)
-        if idx + 1 < len(secciones) and secciones[idx + 1][0] is f:
-            fin = secciones[idx + 1][1]
-        vis = next(v for g, v, _ in todo_visible if g is f)[pos:fin]
+                    long += 1
+                    pos = from_pos + visible[from_pos:].find(fr.strip()[:20]) if fr.strip() else from_pos
+                    prob("note", "long_sentence", f, max(pos, from_pos), n=n_ws)
+    for idx, (f, pos, title) in enumerate(sections):
+        fin = len(f.text)
+        if idx + 1 < len(sections) and sections[idx + 1][0] is f:
+            fin = sections[idx + 1][1]
+        vis = next(v for g, v, _ in all_visible if g is f)[pos:fin]
         vis = re.sub(r"\\[A-Za-z@]+\*?|[{}\[\]~]", " ", vis)
-        por_seccion.append({"seccion": titulo, "palabras": len(PALABRA.findall(vis))})
-    leg = legibilidad(idioma, palabras, frases)
+        by_section.append({"section": title, "words": len(WORD.findall(vis))})
+    leg = readability(language, words, sentences)
     estad = {
-        "palabras": len(palabras), "frases": frases,
-        "media_frase": round(len(palabras) / frases, 1) if frases else 0,
-        "parrafos": parrafos, "lectura_min": max(1, round(len(palabras) / 230)) if palabras else 0,
-        "legibilidad": round(min(100.0, max(0.0, leg)), 1) if leg is not None else None, "idioma": idioma,
-        "frases_largas": largas, **stats,
-        "citas": len(claves_citadas - {"*"}), "entradas_bib": len(entradas),
-        "secciones": por_seccion,
+        "words": len(words), "sentences": sentences,
+        "mean_sentence": round(len(words) / sentences, 1) if sentences else 0,
+        "paragraphs": paragraphs, "reading_min": max(1, round(len(words) / 230)) if words else 0,
+        "readability": round(min(100.0, max(0.0, leg)), 1) if leg is not None else None, "language": language,
+        "sentences_long": long, **stats,
+        "citations": len(keys_cited - {"*"}), "entries_bib": len(entries),
+        "sections": by_section,
     }
     # Lines marked "% review: ignore" (or "% revisar: ignorar") are skipped
-    ignorar = set()
-    for f in fuentes:
-        for k, linea in enumerate(f.texto.split("\n"), 1):
-            if re.search(r"%.*\b(review:\s*ignore|revisar:\s*ignorar)", linea):
-                ignorar.add((str(f.ruta), k))
-    problemas = [p for p in problemas if (p.archivo, p.linea) not in ignorar]
-    orden = {"error": 0, "aviso": 1, "nota": 2}
-    problemas.sort(key=lambda p: (orden[p.tipo], p.archivo, p.linea or 0))
-    return {"documento": str(principal), "problemas": [asdict(p) for p in problemas],
-            "estadisticas": estad,
-            "resumen": {t: sum(1 for p in problemas if p.tipo == t) for t in orden}}
+    ignore = set()
+    for f in sources:
+        for k, line in enumerate(f.text.split("\n"), 1):
+            if re.search(r"%.*\b(review:\s*ignore|revisar:\s*ignorar)", line):
+                ignore.add((str(f.fpath), k))
+    problems = [p for p in problems if (p.file, p.line) not in ignore]
+    order = {"error": 0, "warning": 1, "note": 2}
+    problems.sort(key=lambda p: (order[p.type], p.file, p.line or 0))
+    return {"document": str(primary), "problems": [asdict(p) for p in problems],
+            "statistics": estad,
+            "summary": {t: sum(1 for p in problems if p.type == t) for t in order}}
 
 
-def imprimir(r: dict, lang: str, solo_estadisticas: bool, nivel_min: str, base: Path) -> None:
+def report(r: dict, lang: str, only_statistics: bool, level_min: str, base: Path) -> None:
     ui = UI[lang]
-    if not solo_estadisticas:
-        print("== " + ui["titulo"].format(doc=Path(r["documento"]).name))
-        incluir = {"error": ["error"], "aviso": ["error", "aviso"],
-                   "nota": ["error", "aviso", "nota"]}[nivel_min]
-        mostrados = [p for p in r["problemas"] if p["tipo"] in incluir]
-        if not mostrados:
-            print("  " + ui["sin_problemas"])
-        por_codigo: dict[str, int] = {}
-        for p in mostrados:
-            por_codigo[p["codigo"]] = por_codigo.get(p["codigo"], 0) + 1
-            if por_codigo[p["codigo"]] > 8:
+    if not only_statistics:
+        print("== " + ui["title"].format(doc=Path(r["document"]).name))
+        include = {"error": ["error"], "warning": ["error", "warning"],
+                   "note": ["error", "warning", "note"]}[level_min]
+        shown = [p for p in r["problems"] if p["type"] in include]
+        if not shown:
+            print("  " + ui["no_problems"])
+        by_code: dict[str, int] = {}
+        for p in shown:
+            by_code[p["code"]] = by_code.get(p["code"], 0) + 1
+            if by_code[p["code"]] > 8:
                 continue
             try:
-                arch = os.path.relpath(p["archivo"], base)
+                arch = os.path.relpath(p["file"], base)
             except ValueError:
-                arch = p["archivo"]
-            donde = f"{arch}:{p['linea']}" if p["linea"] else arch
-            marca = {"error": "✗", "aviso": "!", "nota": "·"}[p["tipo"]]
-            print(f"  {marca} {donde}: {p['mensaje']}")
-        for cod, cuantos in por_codigo.items():
-            if cuantos > 8:
-                print("    … " + ui["mas"].format(n=cuantos - 8) + f" ({cod})")
-        s = r["resumen"]
-        print("  " + ui["resumen"].format(e=s["error"], a=s["aviso"], n=s["nota"]))
+                arch = p["file"]
+            where = f"{arch}:{p['line']}" if p["line"] else arch
+            mark = {"error": "✗", "warning": "!", "note": "·"}[p["type"]]
+            print(f"  {mark} {where}: {p['message']}")
+        for cod, how_many in by_code.items():
+            if how_many > 8:
+                print("    … " + ui["more"].format(n=how_many - 8) + f" ({cod})")
+        s = r["summary"]
+        print("  " + ui["summary"].format(e=s["error"], a=s["warning"], n=s["note"]))
         print()
-    e = r["estadisticas"]
-    print("== " + ui["estadisticas"])
-    filas = [(ui["palabras"], e["palabras"]), (ui["frases"], e["frases"]),
-             (ui["media"], e["media_frase"]), (ui["parrafos"], e["parrafos"]),
-             (ui["lectura"], f"{e['lectura_min']} {ui['min']}")]
-    if e["legibilidad"] is not None:
-        filas.append((ui["legibilidad"], f"{e['legibilidad']} ({ui['faciles'][nivel(e['legibilidad'])]})"))
-    filas += [(ui["figuras"], e["figuras"]), (ui["tablas"], e["tablas"]),
-              (ui["ecuaciones"], e["ecuaciones"]), (ui["notas_pie"], e["notas_pie"]),
-              (ui["citas"], e["citas"]), (ui["entradas"], e["entradas_bib"])]
-    ancho = max(len(a) for a, _ in filas)
-    for a, b in filas:
-        print(f"  {a.ljust(ancho)}  {b}")
-    if e["secciones"]:
-        print("  " + ui["secciones"] + ":")
-        for s in e["secciones"]:
-            print(f"    {s['palabras']:>6}  {s['seccion']}")
+    e = r["statistics"]
+    print("== " + ui["statistics"])
+    rows = [(ui["words"], e["words"]), (ui["sentences"], e["sentences"]),
+             (ui["media"], e["mean_sentence"]), (ui["paragraphs"], e["paragraphs"]),
+             (ui["reading"], f"{e['reading_min']} {ui['min']}")]
+    if e["readability"] is not None:
+        rows.append((ui["readability"], f"{e['readability']} ({ui['easy'][level(e['readability'])]})"))
+    rows += [(ui["figures"], e["figures"]), (ui["tables"], e["tables"]),
+              (ui["equations"], e["equations"]), (ui["footnotes"], e["footnotes"]),
+              (ui["citations"], e["citations"]), (ui["entries"], e["entries_bib"])]
+    width = max(len(a) for a, _ in rows)
+    for a, b in rows:
+        print(f"  {a.ljust(width)}  {b}")
+    if e["sections"]:
+        print("  " + ui["sections"] + ":")
+        for s in e["sections"]:
+            print(f"    {s['words']:>6}  {s['section']}")
 
 
-def idioma_mensajes(arg: str | None) -> str:
+def message_language(arg: str | None) -> str:
     cand = arg or os.environ.get("MEOW_LANG") or os.environ.get("LANG", "es")[:2]
     return cand if cand in UI else ("en" if cand not in ("es", "pt", "gl", "ca") else "es")
 
@@ -865,31 +865,31 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="review.py",
                                  description="Revisa un documento LaTeX: errores frecuentes, "
                                              "referencias, citas, paquetes y estadísticas.")
-    ap.add_argument("documento", help="archivo .tex principal (o la carpeta que contiene main.tex)")
+    ap.add_argument("document", help="archivo .tex principal (o la carpeta que contiene main.tex)")
     ap.add_argument("--json", action="store_true", help="informe en JSON")
-    ap.add_argument("--estadisticas", action="store_true", help="solo las estadísticas")
-    ap.add_argument("--nivel", choices=["error", "aviso", "nota"], default="nota",
+    ap.add_argument("--statistics", action="store_true", help="solo las estadísticas")
+    ap.add_argument("--level", choices=["error", "warning", "note"], default="note",
                     help="muestra desde este nivel (por defecto, todo)")
-    ap.add_argument("--estricto", action="store_true", help="los avisos también hacen fallar")
-    ap.add_argument("--sin-paquetes", action="store_true", help="no comprueba si los paquetes están instalados")
-    ap.add_argument("--mensajes", choices=sorted(UI), help="idioma de los mensajes (es, en, pt)")
+    ap.add_argument("--strict", action="store_true", help="los avisos también hacen fallar")
+    ap.add_argument("--no-packages", action="store_true", help="no comprueba si los paquetes están instalados")
+    ap.add_argument("--messages", choices=sorted(UI), help="idioma de los mensajes (es, en, pt)")
     args = ap.parse_args(argv)
-    lang = idioma_mensajes(args.mensajes)
+    lang = message_language(args.messages)
 
-    ruta = Path(args.documento)
-    if ruta.is_dir():
-        ruta = ruta / "main.tex"
-    if not ruta.exists():
-        print({"es": f"No existe {ruta}", "en": f"{ruta} does not exist",
-               "pt": f"{ruta} não existe"}[lang], file=sys.stderr)
+    fpath = Path(args.document)
+    if fpath.is_dir():
+        fpath = fpath / "main.tex"
+    if not fpath.exists():
+        print({"es": f"No existe {fpath}", "en": f"{fpath} does not exist",
+               "pt": f"{fpath} não existe"}[lang], file=sys.stderr)
         return 2
-    r = revisar(ruta, lang, paquetes=not args.sin_paquetes)
+    r = review(fpath, lang, packages=not args.no_packages)
     if args.json:
         print(json.dumps(r, ensure_ascii=False, indent=2))
     else:
-        imprimir(r, lang, args.estadisticas, args.nivel, Path.cwd())
-    s = r["resumen"]
-    return 1 if s["error"] or (args.estricto and s["aviso"]) else 0
+        report(r, lang, args.statistics, args.level, Path.cwd())
+    s = r["summary"]
+    return 1 if s["error"] or (args.strict and s["warning"]) else 0
 
 
 if __name__ == "__main__":

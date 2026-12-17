@@ -21,7 +21,7 @@ propósito, termínala con `% review: ignore`.
 3. Si no lo encuentras, divide: comenta la mitad del cuerpo con
    `\iffalse ... \fi`, compila, y repite en la mitad que falla.
 4. Borra los auxiliares si el error persiste tras corregirlo:
-   compila con `--limpiar` y vuelve a compilar (un `.aux` dañado repite errores antiguos).
+   compila con `--clean` y vuelve a compilar (un `.aux` dañado repite errores antiguos).
 
 ## Errores frecuentes
 
@@ -48,5 +48,5 @@ propósito, termínala con `% review: ignore`.
 - **Figura en otra página:** es un flotante; está bien salvo que quede muy lejos.
 - **Acentos raros en la bibliografía:** `.bib` no está en UTF-8.
 - **Cuadros vacíos en vez de letras:** la fuente no tiene esos caracteres.
-  El aviso `glifo` lo indica; usa `fuente=` con una fuente que los cubra.
+  El aviso `glifo` lo indica; usa `font=` con una fuente que los cubra.
 - **Guiones de más o de menos:** `-` guion, `--` rango (2020--2024), `---` raya.

@@ -2,36 +2,36 @@
 %  meowTeX · EXAM template (exam class) with answer key
 %  Student version:  scripts/compile.py templates/exam/main.tex
 %  Answer key:       scripts/compile.py templates/exam/main.tex \
-%                      --definir soluciones --nombre main-solutions
-%  (or add the `soluciones` option below)
+%                      --define solutions --name main-solutions
+%  (or add the `solutions` option below)
 %
-%  Language: idioma=es | en | en-gb | pt | fr | de | it | ca | gl
+%  Language: language=es | en | en-gb | pt | fr | de | it | ca | gl
 %  Question types: \question[points], parts, choices/checkboxes with
 %  (\bonusquestion also works; its points are not added to the total)
 %  \CorrectChoice, \fillin[answer], solution / solutionorlines.
 % =============================================================
 \documentclass[11pt,a4paper]{exam}
-\usepackage[idioma=es]{meowtex-exam}
+\usepackage[language=es]{meowtex-exam}
 \usepackage{meowtex-code}
 
-\institucion{Universidad de Ejemplo · Facultad de Ciencias}
-\asignatura{Álgebra lineal y programación}
+\institution{Universidad de Ejemplo · Facultad de Ciencias}
+\course{Álgebra lineal y programación}
 \title{Examen parcial}
 \date{15 de marzo de 2026}
-\duracion{90 minutos}
+\duration{90 minutos}
 
 \begin{document}
 
-\cabeceraexamen
-\camposalumno
+\examheader
+\studentfields
 
-\begin{instrucciones}
+\begin{instructions}
   \item Responde en el espacio reservado; no se corregirá lo escrito fuera de él.
   \item No se permite calculadora. Justifica todas las respuestas.
   \item En las preguntas de opción múltiple solo hay una respuesta correcta.
-\end{instrucciones}
+\end{instructions}
 
-\tablanotas
+\scoretable
 
 \begin{questions}
 
@@ -67,12 +67,12 @@ $A = \begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}$?
 \end{parts}
 
 \question[1] ¿Qué imprime el siguiente programa? Justifica la respuesta.
-\begin{codigo}[sinnumeros]{python}
+\begin{code}[nonumbers]{python}
 x = [1, 2, 3]
 y = x
 y.append(4)
 print(len(x))
-\end{codigo}
+\end{code}
 \begin{solutionorlines}[2cm]
   Imprime \texttt{4}: \texttt{y} y \texttt{x} apuntan a la misma lista, así
   que \texttt{append} modifica ambas.

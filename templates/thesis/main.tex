@@ -2,25 +2,25 @@
 %  meowTeX · THESIS / DISSERTATION template
 %  Build:     scripts/compile.py templates/thesis/main.tex
 %
-%  Citations: citas=apa | ieee | vancouver | chicago | iso690 | harvard | numerica
-%  Language:  idioma=es (main) and otros=en (for the abstract)
+%  Citations: citations=apa | ieee | vancouver | chicago | iso690 | harvard | numeric
+%  Language:  language=es (main) and secondary=en (for the abstract)
 % =============================================================
 \documentclass[11pt,openany]{report}
-\usepackage[idioma=es, otros=en, citas=apa, color=azul, fuente=lmodern]{meowtex}
+\usepackage[language=es, secondary=en, citations=apa, color=blue, font=lmodern]{meowtex}
 \addbibresource{references.bib}
 \onehalfspacing
 
 \title{Título de la tesis: una frase clara y concreta}
-\subtitulo{Trabajo de Fin de Grado}
+\subtitle{Trabajo de Fin de Grado}
 \author{Nombre Apellido Apellido}
-\institucion{Universidad de Ejemplo · Facultad de Ciencias}
-\datosportada{Grado en Ingeniería Informática\\
+\institution{Universidad de Ejemplo · Facultad de Ciencias}
+\titlepageinfo{Grado en Ingeniería Informática\\
               Director: Dr. Nombre Apellido}
 \date{Junio de \the\year}
 
 \begin{document}
 
-\mtxportada
+\mtxtitlepage
 
 % ---------- Front matter ----------
 \pagenumbering{roman}
@@ -32,13 +32,13 @@ Texto de agradecimientos.
 \addcontentsline{toc}{chapter}{\abstractname}
 Resumen de entre 200 y 300 palabras: problema, método, resultados
 principales y conclusión.
-\palabrasclave{tipografía, documentación, automatización}
+\keywords{tipografía, documentación, automatización}
 
 \begin{otherlanguage}{english}
 \chapter*{\abstractname}
 \addcontentsline{toc}{chapter}{\abstractname}
 The same summary in English.
-\palabrasclave{typography, documentation, automation}
+\keywords{typography, documentation, automation}
 \end{otherlanguage}
 
 \tableofcontents
@@ -92,7 +92,7 @@ La ecuación~\eqref{eq:bayes} es el teorema de Bayes \parencite{bayes1763}.
 
 \begin{figure}[htbp]
   \centering
-  \fbox{\parbox[c][3cm][c]{0.6\textwidth}{\centering\color{mtxGris}
+  \fbox{\parbox[c][3cm][c]{0.6\textwidth}{\centering\color{mtxGray}
     Sustituye este recuadro por \texttt{\textbackslash includegraphics\{figura\}}}}
   \caption{Figura de ejemplo.}
   \label{fig:ejemplo}

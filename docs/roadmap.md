@@ -10,7 +10,7 @@ meowTeX.
 
 - Motor de compilación con errores **explicados en es/en/pt** y detección de
   motor por idioma y escritura (el original solo detecta CJK).
-- Normas de citación y formato (`formato=apa`, siete normas de citas) al crear el documento.
+- Normas de citación y formato (`format=apa`, siete normas de citas) al crear el documento.
 - Revisor ATS con puntuación y cobertura de palabras clave de una oferta.
 - Pasos de matrices con aritmética exacta, pseudocódigo traducido,
   examen con solucionario del mismo archivo, conversor de Word sin pandoc.

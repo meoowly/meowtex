@@ -19,6 +19,11 @@ de citación (APA, IEEE, Vancouver, Chicago, ISO 690…) listas para usar y una
 
 ---
 
+> Las opciones de los paquetes, los comandos, los entornos y los flags de los
+> scripts están en inglés (`language=es`, `\cventry`, `\begin{code}`,
+> `--output`). Los documentos se escriben en cualquier idioma y los scripts
+> responden en español, inglés o portugués (`--messages`).
+
 ## Plantillas
 
 | Plantilla | Para qué sirve | Base |
@@ -41,11 +46,11 @@ de citación (APA, IEEE, Vancouver, Chicago, ISO 690…) listas para usar y una
 | [`article-2col`](templates/article-2col/main.tex) | Artículo genérico a dos columnas, con resumen a todo el ancho y figuras anchas. | `article` + `meowtex` |
 | [`lab-report`](templates/lab-report/main.tex) | Informe de laboratorio: objetivo, método, tabla de datos, gráfica con ajuste por mínimos cuadrados, incertidumbres y conclusiones. | `article` + `meowtex-charts` |
 | [`cv-academic`](templates/cv-academic/main.tex) | CV académico: publicaciones con tu nombre en negrita, proyectos, docencia, dirección y ponencias. | `meowtex-cv` |
-| [`cover-letter`](templates/cover-letter/main.tex) | Carta de presentación para un empleo con la misma cabecera y paleta que los CV. | `meowtex-letter` con `membrete=cv` |
+| [`cover-letter`](templates/cover-letter/main.tex) | Carta de presentación para un empleo con la misma cabecera y paleta que los CV. | `meowtex-letter` con `letterhead=cv` |
 | [`invoice`](templates/invoice/main.tex) | Factura o presupuesto con **importes, IVA, retención y total calculados por LaTeX**. | `meowtex-invoice` |
 | [`one-pager`](templates/one-pager/main.tex) | Ficha de una página de un proyecto o producto: franja de título, cifras clave y un gráfico. | `article` + `meowtex` |
 | [`cheatsheet`](templates/cheatsheet/main.tex) | Hoja de fórmulas en tres columnas apaisadas con bloques por tema. | `meowtex-cheatsheet` |
-| [`cheatsheet-exam`](templates/cheatsheet-exam/main.tex) | Chuleta de examen densa: letra de 7 pt y tres columnas equilibradas. | `meowtex-cheatsheet` con `denso` |
+| [`cheatsheet-exam`](templates/cheatsheet-exam/main.tex) | Chuleta de examen densa: letra de 7 pt y tres columnas equilibradas. | `meowtex-cheatsheet` con `dense` |
 | [`refcard`](templates/refcard/main.tex) | Tarjeta de referencia de órdenes (p. ej., Git) con tablas de clave y descripción. | `meowtex-cheatsheet` |
 | [`certificate`](templates/certificate/main.tex) | Certificado de asistencia o aprovechamiento, listo para **combinar** con una lista de personas. | `meowtex-dynamic` |
 | [`form`](templates/form/main.tex) | **Formulario PDF rellenable** (inscripción, solicitud, encuesta) o su versión en papel. | `meowtex-forms` |
@@ -116,20 +121,20 @@ sustituye a `latexmk` y añade lo que normalmente se hace a mano:
 
 | Qué hace | Cómo |
 |---|---|
-| **Elige el motor** | Lee el documento: `% !TEX program`, paquetes (`fontspec`, `polyglossia`, `luacode`…), el `idioma` y la `fuente` de meowTeX y la escritura del texto (CJK, árabe, hebreo…). Árabe y hebreo van a LuaLaTeX; otras escrituras no latinas, a XeLaTeX; el resto, a pdfLaTeX. |
+| **Elige el motor** | Lee el documento: `% !TEX program`, paquetes (`fontspec`, `polyglossia`, `luacode`…), el `language` y la `font` de meowTeX y la escritura del texto (CJK, árabe, hebreo…). Árabe y hebreo van a LuaLaTeX; otras escrituras no latinas, a XeLaTeX; el resto, a pdfLaTeX. |
 | **Bibliografía e índices** | Tras la primera pasada mira qué generó LaTeX: `.bcf` → Biber, `\bibdata` → BibTeX, `.idx` → makeindex, `.glo` → makeglossaries. |
 | **Pasadas justas** | Repite hasta que el `.aux`, el índice y la bibliografía dejan de cambiar (máximo configurable). Si no hay nada que resolver, se detiene en una pasada. |
 | **Errores explicados en tu idioma** | Traduce los errores habituales (comando desconocido, `$` que falta, llaves, entornos, `&`, paquetes que faltan, caracteres Unicode, fuentes…) a una explicación y una solución, con archivo, línea y el fragmento de código. |
 | **Avisos útiles** | Resume referencias y citas sin definir, líneas que se salen del margen, **caracteres que la fuente no tiene** y **idiomas sin patrones de separación silábica**. |
 | **Recuperación automática** | Si los auxiliares están dañados, los borra y repite; si pdfLaTeX no admite un carácter, reintenta con XeLaTeX; si la caché de Biber está rota, la limpia. Nunca modifica tus archivos. |
-| **Vistas previas** | `--vista` genera PNG de las páginas (`--vista-dpi`, `--vista-paginas 1-3`) para revisarlas sin abrir el PDF. |
-| **PDF de archivo y accesible** | `--pdfa` genera PDF/A-2b (o 1b, 2u, 3b, 3u) y `--etiquetado`, un PDF etiquetado para lectores de pantalla, sin tocar el documento. |
+| **Vistas previas** | `--preview` genera PNG de las páginas (`--preview-dpi`, `--preview-pages 1-3`) para revisarlas sin abrir el PDF. |
+| **PDF de archivo y accesible** | `--pdfa` genera PDF/A-2b (o 1b, 2u, 3b, 3u) y `--tagged`, un PDF etiquetado para lectores de pantalla, sin tocar el documento. |
 | **Salida para agentes** | `--json` devuelve motor, pasadas, páginas, errores y avisos en JSON. |
 
 ```bash
-python3 scripts/compile.py thesis/main.tex --vista          # PDF + vistas previas
-python3 scripts/compile.py articulo.tex --mensajes en      # mensajes en inglés (es, en, pt)
-python3 scripts/compile.py doc.tex --motor lualatex --json # forzar motor y salida JSON
+python3 scripts/compile.py thesis/main.tex --preview          # PDF + vistas previas
+python3 scripts/compile.py articulo.tex --messages en      # mensajes en inglés (es, en, pt)
+python3 scripts/compile.py doc.tex --engine lualatex --json # forzar motor y salida JSON
 python3 scripts/compile.py tesis/main.tex --pdfa          # PDF/A para el repositorio
 ```
 
@@ -163,7 +168,7 @@ indica los problemas con archivo y línea antes de compilar o entregar:
 
 ```bash
 python3 scripts/review.py tesis/main.tex                  # informe + estadísticas
-python3 scripts/review.py tesis/main.tex --estadisticas   # solo el recuento
+python3 scripts/review.py tesis/main.tex --statistics   # solo el recuento
 ```
 
 ## CV aptos para ATS
@@ -172,16 +177,16 @@ Muchas empresas filtran los CV con un ATS (*applicant tracking system*) que
 lee el texto del PDF. La opción `ats` de `meowtex-cv` genera un diseño que
 estos sistemas leen bien: una sola columna, nombres de sección estándar, sin
 tablas ni iconos, separadores de texto, sin ligaduras ni guiones y con el
-texto mapeado a Unicode. Los mismos comandos (`\cventrada`, `\cvhabilidad`…)
+texto mapeado a Unicode. Los mismos comandos (`\cventry`, `\cvskill`…)
 sirven para el diseño normal y para el ATS.
 
 `scripts/check_ats.py` comprueba el PDF como lo haría un ATS y da una
 puntuación: texto extraíble, fuentes, caracteres raros, contacto, secciones
-estándar, posibles columnas, imágenes, páginas y fechas. Con `--oferta` compara
+estándar, posibles columnas, imágenes, páginas y fechas. Con `--job` compara
 el CV con el texto de una oferta y lista las palabras clave que faltan.
 
 ```bash
-python3 scripts/check_ats.py mi-cv.pdf --oferta oferta.txt
+python3 scripts/check_ats.py mi-cv.pdf --job oferta.txt
 ```
 
 ```
@@ -199,21 +204,21 @@ Puntuación: 100/100
 
 `meowtex-diagrams` dibuja con comandos cortos y la paleta de meowTeX:
 
-- **Diagramas de flujo** para explicar código: `\inicio`, `\proceso`,
-  `\decision`, `\es` (entrada/salida), `\subrutina`, `\fin`. Los nodos se
-  apilan y se unen solos; `\conectasi`, `\conectano`, `\conectacodo` y
-  `\conectaretorno` resuelven ramas y bucles, con «Sí/No» en el idioma del documento.
-- **Grafos:** `\vertice`, `\arista[peso]`, `\arco` (dirigido) y
-  `\grafocircular{A,B,C}{A-B/3, B-C}`, que coloca los vértices solo.
-- **Árboles:** `\arbol{[Raíz [Hijo] [Hijo]]}` para jerarquías y `\arbolbinario` para estructuras de datos.
-- **Autómatas:** `\estado[inicial, final]`, `\transicion` y `\bucle`.
+- **Diagramas de flujo** para explicar código: `\startnode`, `\processnode`,
+  `\decisionnode`, `\ionode` (entrada/salida), `\subroutinenode`, `\endnode`. Los nodos se
+  apilan y se unen solos; `\connectyes`, `\connectno`, `\connectelbow` y
+  `\connectback` resuelven ramas y bucles, con «Sí/No» en el idioma del documento.
+- **Grafos:** `\vertex`, `\edge[peso]`, `\arc` (dirigido) y
+  `\circulargraph{A,B,C}{A-B/3, B-C}`, que coloca los vértices solo.
+- **Árboles:** `\tree{[Raíz [Hijo] [Hijo]]}` para jerarquías y `\binarytree` para estructuras de datos.
+- **Autómatas:** `\state[initial, final]`, `\transition` y `\stateloop`.
 
 <img src="docs/img/diagrams.png" width="420" alt="Diagrama de flujo de una búsqueda lineal">
 
 Galería completa en [`examples/diagrams/`](examples/diagrams/main.tex).
 
 Los diagramas que ya existen en **Mermaid, Graphviz o PlantUML** se incluyen
-tal cual: `\diagramaexterno{flujo.mmd}` (también `.dot` y `.puml`), y el
+tal cual: `\externaldiagram{flujo.mmd}` (también `.dot` y `.puml`), y el
 compilador genera el PDF con `scripts/diagram.py` cuando cambia la fuente, en
 Latin Modern y con el color del documento. Galería en
 [`examples/external-diagrams/`](examples/external-diagrams/main.tex).
@@ -223,19 +228,19 @@ Latin Modern y con el color del documento. Galería en
 ## Matemáticas
 
 `meowtex-math` añade entornos de teoremas **traducidos al idioma del
-documento** (`teorema`, `lema`, `proposicion`, `corolario`, `definicion`,
-`ejemplo`, `ejercicio`, `observacion`, `demostracion`, `solucion`), con una
-línea de color o en recuadros (`recuadros`), y notación para matrices:
-`\matriz`, `\determinante`, `\aumentada` (con barra), `\opfilas` (flecha con
-operaciones de fila) y `\pivote`.
+documento** (`theorem`, `lemma`, `proposition`, `corollary`, `definition`,
+`example`, `exercise`, `remark`, `proof`, `solution`), con una
+línea de color o en recuadros (`boxed`), y notación para matrices:
+`\mat`, `\determinant`, `\augmented` (con barra), `\rowops` (flecha con
+operaciones de fila) y `\pivot`.
 
 `scripts/matrices.py` hace las cuentas **con fracciones exactas** y escribe el
 LaTeX de cada paso: eliminación de Gauss, Gauss-Jordan, inversa y
 determinante. Así los pasos no tienen errores aritméticos.
 
 ```bash
-python3 scripts/matrices.py gauss-jordan "2 1 -1 8; -3 -1 2 -11; -2 1 2 -3" --aumentada 1
-python3 scripts/matrices.py determinante "0 2 3; 4 5 6; 7 8 10" --idioma en
+python3 scripts/matrices.py gauss-jordan "2 1 -1 8; -3 -1 2 -11; -2 1 2 -3" --augmented 1
+python3 scripts/matrices.py determinant "0 2 3; 4 5 6; 7 8 10" --language en
 ```
 
 <img src="docs/img/math.png" width="420" alt="Reducción de Gauss-Jordan paso a paso">
@@ -245,13 +250,13 @@ python3 scripts/matrices.py determinante "0 2 3; 4 5 6; 7 8 10" --idioma en
 `meowtex-code` (lo carga `meowtex`) da listados de código en LaTeX puro, sin
 Pygments ni `--shell-escape`, así que compila en cualquier sitio:
 
-- `\begin{codigo}[archivo=main.py, leyenda=..., desde=10]{python}`: recuadro
+- `\begin{code}[file=main.py, caption=..., from=10]{python}`: recuadro
   con nombre de archivo, números de línea y leyenda numerada («Código 1»,
-  «Listing 1», «Quelltext 1»… según el idioma). `\codigoarchivo` lo lee de un archivo.
-- **Llamadas** `(*@\llamada{1}@*)` dentro del código para explicarlo después
+  «Listing 1», «Quelltext 1»… según el idioma). `\codefile` lo lee de un archivo.
+- **Llamadas** `(*@\callout{1}@*)` dentro del código para explicarlo después
   sin llenarlo de comentarios, y `(*@\label{lin:x}@*)` para citar líneas con `\ref`.
-- `terminal` para sesiones de consola, `salida` para la salida de un programa
-  y `\cod{...}` para código en el texto.
+- `terminal` para sesiones de consola, `codeoutput` para la salida de un programa
+  y `\inlinecode{...}` para código en el texto.
 - Además de los lenguajes de `listings` (Python, C, C++, Java, SQL, bash, R,
   MATLAB…): JavaScript, TypeScript, Go, Rust, Kotlin, Swift, JSON y YAML.
 
@@ -263,13 +268,13 @@ el idioma del documento: «mientras … hacer / fin mientras», «pour tout … 
 «solange … tue»…
 
 ```latex
-\begin{algoritmo}[Algoritmo de Euclides][alg:euclides]
+\begin{algo}[Algoritmo de Euclides][alg:euclides]
   \Require enteros $a \ge b \ge 0$
   \Function{Euclides}{$a, b$}
     \While{$b \neq 0$} \State $(a, b) \gets (b, a \bmod b)$ \EndWhile
     \State \Return $a$
   \EndFunction
-\end{algoritmo}
+\end{algo}
 ```
 
 <img src="docs/img/pseudocode.png" width="420" alt="Algoritmo de Euclides con palabras clave en español">
@@ -283,19 +288,19 @@ Galería completa en [`examples/code/`](examples/code/main.tex).
 
   ```bash
   python3 scripts/compile.py exam.tex                                   # alumnos
-  python3 scripts/compile.py exam.tex --definir soluciones --nombre exam-solutions
+  python3 scripts/compile.py exam.tex --define solutions --name exam-solutions
   ```
 
   Admite opción múltiple, casillas, huecos para completar, apartados y
   líneas para responder. «Pregunta», «puntos», «Solución», «Página 1 de 2» y
   la tabla de notas salen en el idioma del documento.
-- **Tarea:** `\cabecera` (título, asignatura, alumno y fecha en un bloque) y
-  ejercicios con `ejercicio` + `solucion`, numerados 1, 2, 3 (`continua`).
-- **Apuntes:** opción `margen` de `meowtex` para un margen ancho con
-  `\notamargen{...}`.
+- **Tarea:** `\compactheader` (título, asignatura, alumno y fecha en un bloque) y
+  ejercicios con `exercise` + `solution`, numerados 1, 2, 3 (`continuous`).
+- **Apuntes:** opción `marginnotes` de `meowtex` para un margen ancho con
+  `\margintext{...}`.
 - **Carta formal:** membrete discreto, lugar y fecha en el idioma de la carta,
   «Asunto», despedida, firma, anexos y copias.
-- **Póster:** tema sobrio para `tikzposter`; `escalado` permite usar
+- **Póster:** tema sobrio para `tikzposter`; `scaled` permite usar
   diagramas y tablas pensados para un artículo sin que se descuadren.
 
 ## Tablas y gráficos desde datos
@@ -304,8 +309,8 @@ Dale un CSV, un Excel o un JSON y escribe el LaTeX por ti, sin copiar
 números a mano:
 
 ```bash
-python3 scripts/table.py ventas.csv --total --leyenda "Ventas por región" -o tabla.tex
-python3 scripts/chart.py ventas.csv --tipo barras --ylabel "Miles de €" -o grafico.tex
+python3 scripts/table.py ventas.csv --total --caption "Ventas por región" -o tabla.tex
+python3 scripts/chart.py ventas.csv --type bars --ylabel "Miles de €" -o grafico.tex
 ```
 
 - Detecta el separador y si los números van como `1.234,5` o `1,234.5`
@@ -323,20 +328,20 @@ Galería en [`examples/charts/`](examples/charts/main.tex).
 
 ## Documentos dinámicos
 
-- **Combinación de correspondencia.** Escribe `\dato{nombre}` en una plantilla
+- **Combinación de correspondencia.** Escribe `\field{nombre}` en una plantilla
   y obtén un PDF por cada fila de un CSV, un Excel o un JSON, o uno solo con
-  todas. El texto puede depender de la fila (`\sidato`, `\siigual`).
+  todas. El texto puede depender de la fila (`\iffield`, `\iffieldis`).
 
   ```bash
   python3 scripts/merge.py templates/certificate/main.tex templates/certificate/participants.csv \
-    --nombre "certificado-{codigo}"
+    --name "certificado-{codigo}"
   ```
-- **Varias versiones de un archivo.** `\cuando{profesor}{…}` y
-  `\begin{variante}{larga}…\end{variante}` se activan en el documento o con
-  `compile.py --definir profesor`.
+- **Varias versiones de un archivo.** `\when{profesor}{…}` y
+  `\begin{variant}{larga}…\end{variant}` se activan en el documento o con
+  `compile.py --define profesor`.
 - **Formularios PDF rellenables.** Campos de texto, áreas, casillas, botones de
   opción y listas desplegables con la etiqueta encima, y una versión para
-  imprimir desde el mismo archivo (`--definir imprimir`).
+  imprimir desde el mismo archivo (`--define printable`).
 - **Control de cambios.** `scripts/diff.py antiguo.tex nuevo.tex` (o
   `--git HEAD~3`) genera un PDF con lo añadido subrayado y lo borrado tachado,
   con `latexdiff`.
@@ -347,15 +352,15 @@ Galería en [`examples/charts/`](examples/charts/main.tex).
 mensajes tan claros como los del compilador:
 
 ```bash
-python3 scripts/pdf.py unir portada.pdf tesis.pdf anexos.pdf -o completo.pdf
-python3 scripts/pdf.py extraer tesis.pdf 1-3,10-z -o extracto.pdf
-python3 scripts/pdf.py comprimir informe.pdf --calidad pantalla     # para el correo
-python3 scripts/pdf.py proteger contrato.pdf --clave "…" --sin-copiar
-python3 scripts/pdf.py sellar informe.pdf --texto BORRADOR
+python3 scripts/pdf.py merge portada.pdf tesis.pdf anexos.pdf -o completo.pdf
+python3 scripts/pdf.py extract tesis.pdf 1-3,10-z -o extracto.pdf
+python3 scripts/pdf.py compress informe.pdf --quality screen     # para el correo
+python3 scripts/pdf.py protect contrato.pdf --password "…" --no-copy
+python3 scripts/pdf.py stamp informe.pdf --text BORRADOR
 python3 scripts/pdf.py pdfa escaneado.pdf                          # PDF/A-2b
 ```
 
-También `dividir`, `rotar`, `desproteger` e `info`. La salida nunca
+También `split`, `rotate`, `unprotect` e `info`. La salida nunca
 sobrescribe la entrada, la compresión nunca devuelve un archivo mayor y las
 contraseñas no aparecen en la lista de procesos.
 
@@ -364,62 +369,62 @@ contraseñas no aparecen en la lista de procesos.
 Para PDF escaneados, fotos o apuntes a mano, `scripts/transcribe.py` prepara
 las páginas para que Claude las lea y transcriba en lotes pequeños, con
 perfiles para texto general, apuntes, matemáticas, documentos de empresa y
-textos legales. Las lecturas dudosas se marcan (`\dudoso`, `\ilegible`) en
+textos legales. Las lecturas dudosas se marcan (`\doubtful`, `\unreadable`) en
 vez de adivinarse, se cuentan al final de la versión de trabajo y desaparecen
 en la final.
 
 ```bash
-python3 scripts/transcribe.py preparar apuntes.pdf --perfil matematicas --mitades
-python3 scripts/transcribe.py estado apuntes-latex     # siguiente lote y sus imágenes
-python3 scripts/compile.py apuntes-latex/main.tex --definir limpio --nombre final
+python3 scripts/transcribe.py prepare apuntes.pdf --profile math --halves
+python3 scripts/transcribe.py status apuntes-latex     # siguiente lote y sus imágenes
+python3 scripts/compile.py apuntes-latex/main.tex --define clean --name final
 ```
 
 ## De Markdown o Word a LaTeX
 
 `scripts/convert.py` convierte un `.md` o un `.docx` en un documento meowTeX
 completo: títulos, listas, tablas con `booktabs`, imágenes, enlaces, notas al
-pie, fórmulas, bloques de código (`codigo`, `terminal`, `salida`) y avisos.
-Las alertas de GitHub (`> [!NOTE]`, `> [!WARNING]`) y los bloques `::: nota`
-se convierten en los recuadros `nota`, `aviso` e `idea`.
+pie, fórmulas, bloques de código (`code`, `terminal`, `codeoutput`) y avisos.
+Las alertas de GitHub (`> [!NOTE]`, `> [!WARNING]`) y los bloques `::: note`
+se convierten en los recuadros `note`, `warning` y `tip`.
 
 ```bash
-python3 scripts/convert.py apuntes.md --compilar           # apuntes.tex + PDF
-python3 scripts/convert.py informe.docx -o salida/ --portada  # imágenes en salida/img/
+python3 scripts/convert.py apuntes.md --compile           # apuntes.tex + PDF
+python3 scripts/convert.py informe.docx -o salida/ --title-page  # imágenes en salida/img/
 ```
 
 Usa pandoc si está instalado (lee también `.odt`, `.html`, `.rtf`, `.epub` y
 las ecuaciones de Word con total fidelidad). Si no, recurre a un conversor
 propio, solo con la biblioteca estándar de Python, que cubre lo habitual de
 Markdown y Word, ecuaciones incluidas. El idioma se detecta del texto
-(`--idioma` para fijarlo).
+(`--language` para fijarlo).
 
 ## Idiomas
 
-Todas las plantillas aceptan `idioma=`: `es`, `en`, `en-gb`, `pt`, `pt-br`,
+Todas las plantillas aceptan `language=`: `es`, `en`, `en-gb`, `pt`, `pt-br`,
 `fr`, `de`, `it`, `ca`, `gl`, `eu`, `nl`, `pl`, `ru`, `uk`, `el`, `ar`, `he`, o
 cualquier nombre de idioma de `babel`. meowTeX ajusta la separación silábica,
 los nombres («Tabla», «Índice», «Referencias»…), las fechas, las comillas, la
 **coma o el punto decimal** de `siunitx` y sus propios textos (recuadros,
-palabras clave). Con `otros=en/fr` puedes mezclar idiomas en un mismo
+palabras clave). Con `secondary=en/fr` puedes mezclar idiomas en un mismo
 documento, por ejemplo para el *abstract* de una tesis.
 
 <img src="docs/img/languages.png" alt="El mismo informe en francés, ruso y árabe">
 
 En [`examples/languages/`](examples/languages/) hay el mismo informe en ocho idiomas.
 Para escrituras no latinas basta con elegir una fuente que las cubra
-(`fuente={DejaVu Serif}`, `fuente={Noto Naskh Arabic}`…).
+(`font={DejaVu Serif}`, `font={Noto Naskh Arabic}`…).
 
 ## Normas de citación y formato
 
 ```latex
-\usepackage[idioma=es, citas=apa]{meowtex}     % citas y bibliografía
+\usepackage[language=es, citations=apa]{meowtex}     % citas y bibliografía
 \addbibresource{references.bib}
 ...
 \textcite{knuth1984} · \parencite{lamport1994}
 \printbibliography
 ```
 
-| `citas=` | Norma | Uso habitual |
+| `citations=` | Norma | Uso habitual |
 |---|---|---|
 | `apa` | APA 7.ª ed. | Psicología, educación, ciencias sociales |
 | `ieee` | IEEE | Ingeniería, informática |
@@ -427,9 +432,9 @@ Para escrituras no latinas basta con elegir una fuente que las cubra
 | `chicago` | Chicago autor-fecha | Humanidades, historia |
 | `iso690` | ISO 690 | Normas nacionales basadas en ISO |
 | `harvard` | Autor-año genérico | Negocios, economía |
-| `numerica` | Numérica compacta | Ciencias en general |
+| `numeric` | Numérica compacta | Ciencias en general |
 
-Además, `formato=apa` aplica el **formato de página APA 7** (Times 12 pt, doble
+Además, `format=apa` aplica el **formato de página APA 7** (Times 12 pt, doble
 espacio, márgenes de 2,54 cm, sangría, encabezados por niveles y portada de
 estudiante), y la plantilla `ieee-article` usa la clase oficial del IEEE.
 
@@ -446,10 +451,10 @@ python3 scripts/doi.py 10.1038/nature14539 10.1109/CVPR.2016.90 --bib references
 - **Tipografía:** Latin Modern, la clásica de LaTeX (por defecto, también en
   CV y diapositivas), TeX Gyre Termes (tipo Times), Pagella (tipo Palatino) o
   Heros (sin serifa), con matemáticas a juego. Con XeLaTeX o LuaLaTeX
-  puedes usar cualquier fuente del sistema: `fuente={Source Serif 4}`.
-- **Color:** paletas discretas `azul`, `oceano` (la de los CV), `gris`, `verde` y `burdeos`
-  (`color=gris` para documentos en blanco y negro).
-- **Opciones:** `compacto` (márgenes de 2 cm), `sans` (texto sin serifa).
+  puedes usar cualquier fuente del sistema: `font={Source Serif 4}`.
+- **Color:** paletas discretas `blue`, `ocean` (la de los CV), `gray`, `green` y `burgundy`
+  (`color=gray` para documentos en blanco y negro).
+- **Opciones:** `compact` (márgenes de 2 cm), `sans` (texto sin serifa).
 
 La referencia completa de opciones y comandos está en
 [`docs/reference.md`](docs/reference.md).
@@ -512,7 +517,7 @@ meowtex/
 │   ├── chart.py             CSV, Excel o JSON → gráfico pgfplots
 │   ├── merge.py             correspondencia: un PDF por fila de datos
 │   ├── diff.py              PDF con los cambios entre dos versiones
-│   ├── pdf.py               unir, extraer, comprimir, proteger, sellar, PDF/A
+│   ├── pdf.py               merge, extract, compress, protect, stamp, PDF/A
 │   ├── transcribe.py        escaneos y manuscritos: páginas, lotes y estado
 │   ├── diagram.py           Mermaid, Graphviz y PlantUML → PDF
 │   ├── build.sh             compila todas las plantillas en build/

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """meowTeX · CSV, Excel or JSON data -> booktabs table in LaTeX.
 
-  scripts/table.py ventas.csv --leyenda "Ventas por región" --etiqueta tab:ventas
-  scripts/table.py datos.xlsx --hoja Resumen --columnas Región,Total --total
-  scripts/table.py resultados.json --decimales 2 --larga > tabla.tex
+  scripts/table.py ventas.csv --caption "Ventas por región" --label tab:ventas
+  scripts/table.py datos.xlsx --sheet Resumen --columns Región,Total --total
+  scripts/table.py resultados.json --decimals 2 --long > tabla.tex
 
 Numeric columns become siunitx S columns aligned on the decimal marker (which
 then follows the document language); text columns are left-aligned, or X
@@ -11,22 +11,22 @@ columns of tabularx when they hold long text. Numbers may be written as
 1,234.5 or 1.234,5, with %, currency symbols or spaces.
 
 Options:
-  --hoja NAME|N        sheet of an .xlsx file (default: first)
-  --columnas A,B       keep only these columns, in this order
-  --decimales N        round numeric columns to N decimals
+  --sheet NAME|N        sheet of an .xlsx file (default: first)
+  --columns A,B       keep only these columns, in this order
+  --decimals N        round numeric columns to N decimals
   --total              add a total row (sums of numeric columns)
-  --leyenda TEXT       caption (escaped unless --leyenda-latex)
-  --etiqueta KEY       \\label
-  --posicion SPEC      float placement (default htbp; H = exactly here)
-  --larga              longtable (spans pages) instead of a floating table
-  --ancho              force tabularx at full width
-  --idioma LANG        language of the "Total" row and, with --documento,
+  --caption TEXT       caption (escaped unless --caption-latex)
+  --label KEY       \\label
+  --position SPEC      float placement (default htbp; H = exactly here)
+  --long              longtable (spans pages) instead of a floating table
+  --width              force tabularx at full width
+  --language LANG        language of the "Total" row and, with --document,
                        of the document (default es)
-  --documento          write a complete document that compiles on its own
+  --document          write a complete document that compiles on its own
   -o FILE              write to FILE instead of stdout
 
 The output needs \\usepackage{meowtex} (booktabs, siunitx and tabularx are
-loaded there) and, for --larga, \\usepackage{longtable}.
+loaded there) and, for --long, \\usepackage{longtable}.
 """
 from __future__ import annotations
 
@@ -36,156 +36,156 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from data import columna_coma, es_numerica, escapar, formato, leer, numero  # noqa: E402
+from data import column_comma, is_numeric, escape, format, read, number  # noqa: E402
 
 TOTAL = {"es": "Total", "en": "Total", "pt": "Total", "fr": "Total", "de": "Summe",
          "it": "Totale", "ca": "Total", "gl": "Total"}
 
 
-def formato_s(valores: list[float], decimales: int | None) -> str:
+def format_s(values: list[float], decimals: int | None) -> str:
     """siunitx table-format for a column: [-]I.D"""
-    enteros = max((len(str(int(abs(v)))) for v in valores), default=1)
-    if decimales is not None:
-        dec = decimales
+    integers = max((len(str(int(abs(v)))) for v in values), default=1)
+    if decimals is not None:
+        dec = decimals
     else:
         dec = 0
-        for v in valores:
-            s = formato(v)
+        for v in values:
+            s = format(v)
             if "." in s and "e" not in s:
                 dec = max(dec, len(s.split(".")[1]))
-    signo = "-" if any(v < 0 for v in valores) else ""
-    return f"{signo}{enteros}.{dec}" if dec else f"{signo}{enteros}"
+    signo = "-" if any(v < 0 for v in values) else ""
+    return f"{signo}{integers}.{dec}" if dec else f"{signo}{integers}"
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Convierte CSV, Excel o JSON en una tabla booktabs.")
-    ap.add_argument("datos", help="archivo .csv, .tsv, .xlsx o .json ('-' para stdin)")
-    ap.add_argument("--hoja")
-    ap.add_argument("--columnas")
-    ap.add_argument("--decimales", type=int)
+    ap.add_argument("data", help="archivo .csv, .tsv, .xlsx o .json ('-' para stdin)")
+    ap.add_argument("--sheet")
+    ap.add_argument("--columns")
+    ap.add_argument("--decimals", type=int)
     ap.add_argument("--total", action="store_true")
-    ap.add_argument("--leyenda")
-    ap.add_argument("--leyenda-latex", action="store_true", help="la leyenda ya es LaTeX: no la escapes")
-    ap.add_argument("--etiqueta")
-    ap.add_argument("--posicion", default="htbp", help="colocación del flotante (htbp, H...)")
-    ap.add_argument("--larga", action="store_true")
-    ap.add_argument("--ancho", action="store_true")
-    ap.add_argument("--idioma", default="es")
-    ap.add_argument("--documento", action="store_true")
-    ap.add_argument("-o", "--salida")
+    ap.add_argument("--caption")
+    ap.add_argument("--caption-latex", action="store_true", help="la leyenda ya es LaTeX: no la escapes")
+    ap.add_argument("--label")
+    ap.add_argument("--position", default="htbp", help="colocación del flotante (htbp, H...)")
+    ap.add_argument("--long", action="store_true")
+    ap.add_argument("--width", action="store_true")
+    ap.add_argument("--language", default="es")
+    ap.add_argument("--document", action="store_true")
+    ap.add_argument("-o", "--output")
     args = ap.parse_args(argv)
 
     try:
-        cab, filas = leer(args.datos, args.hoja)
+        cab, rows = read(args.data, args.sheet)
     except (OSError, ValueError, KeyError) as e:
-        print(f"No puedo leer {args.datos}: {e}", file=sys.stderr)
+        print(f"No puedo leer {args.data}: {e}", file=sys.stderr)
         return 2
     if not cab:
         print("El archivo no tiene datos.", file=sys.stderr)
         return 2
-    if args.columnas:
-        pedidas = [c.strip() for c in args.columnas.split(",")]
-        faltan = [c for c in pedidas if c not in cab]
-        if faltan:
-            print(f"Columnas que no existen: {', '.join(faltan)}. Hay: {', '.join(cab)}", file=sys.stderr)
+    if args.columns:
+        requested = [c.strip() for c in args.columns.split(",")]
+        missing = [c for c in requested if c not in cab]
+        if missing:
+            print(f"Columnas que no existen: {', '.join(missing)}. Hay: {', '.join(cab)}", file=sys.stderr)
             return 2
-        idx = [cab.index(c) for c in pedidas]
-        cab = pedidas
-        filas = [[f[i] for i in idx] for f in filas]
+        idx = [cab.index(c) for c in requested]
+        cab = requested
+        rows = [[f[i] for i in idx] for f in rows]
 
     n = len(cab)
-    columnas = [[f[i] for f in filas] for i in range(n)]
-    numerica = [es_numerica(c) for c in columnas]
-    comas = [columna_coma(c) for c in columnas]
-    valores = [[numero(v, comas[i]) for v in columnas[i]] if numerica[i] else [] for i in range(n)]
-    largo = any(not numerica[i] and max((len(v) for v in columnas[i]), default=0) > 35 for i in range(n))
-    tabularx = (args.ancho or largo) and not args.larga
+    columns = [[f[i] for f in rows] for i in range(n)]
+    numeric = [is_numeric(c) for c in columns]
+    commas = [column_comma(c) for c in columns]
+    values = [[number(v, commas[i]) for v in columns[i]] if numeric[i] else [] for i in range(n)]
+    long = any(not numeric[i] and max((len(v) for v in columns[i]), default=0) > 35 for i in range(n))
+    tabularx = (args.width or long) and not args.long
 
     # Same number of decimals in the whole column, so siunitx aligns them
     # (integer columns such as counts or years stay integers)
-    decs = [args.decimales for _ in range(n)]
+    decs = [args.decimals for _ in range(n)]
     for i in range(n):
-        if numerica[i] and all(float(v).is_integer() for v in valores[i] if v is not None):
+        if numeric[i] and all(float(v).is_integer() for v in values[i] if v is not None):
             decs[i] = 0
     for i in range(n):
-        if numerica[i] and decs[i] is None:
-            fmt = formato_s([v for v in valores[i] if v is not None], None)
+        if numeric[i] and decs[i] is None:
+            fmt = format_s([v for v in values[i] if v is not None], None)
             decs[i] = int(fmt.split(".")[1]) if "." in fmt else 0
 
-    espec = []
+    col_specs = []
     for i in range(n):
-        if numerica[i]:
-            llenos = [v for v in valores[i] if v is not None]
+        if numeric[i]:
+            filled = [v for v in values[i] if v is not None]
             if args.total:
-                llenos.append(math.fsum(llenos))
-            espec.append(f"S[table-format={formato_s(llenos, decs[i])}]")
-        elif tabularx and max((len(v) for v in columnas[i]), default=0) > 35:
-            espec.append("X")
+                filled.append(math.fsum(filled))
+            col_specs.append(f"S[table-format={format_s(filled, decs[i])}]")
+        elif tabularx and max((len(v) for v in columns[i]), default=0) > 35:
+            col_specs.append("X")
         else:
-            espec.append("l")
+            col_specs.append("l")
 
-    def celda(i: int, texto: str, v: float | None) -> str:
-        if numerica[i]:
-            return formato(v, decs[i]) if v is not None else "{--}"
-        return escapar(texto)
+    def cell(i: int, text: str, v: float | None) -> str:
+        if numeric[i]:
+            return format(v, decs[i]) if v is not None else "{--}"
+        return escape(text)
 
-    lineas_cuerpo = []
-    for r, f in enumerate(filas):
-        lineas_cuerpo.append(" & ".join(celda(i, f[i], valores[i][r] if numerica[i] else None)
+    lines_body = []
+    for r, f in enumerate(rows):
+        lines_body.append(" & ".join(cell(i, f[i], values[i][r] if numeric[i] else None)
                                         for i in range(n)) + r" \\")
-    cabecera = " & ".join("{" + escapar(c) + "}" if numerica[i] else escapar(c)
+    header = " & ".join("{" + escape(c) + "}" if numeric[i] else escape(c)
                           for i, c in enumerate(cab)) + r" \\"
     total = None
     if args.total:
-        partes = []
+        parts = []
         for i in range(n):
-            if numerica[i]:
-                partes.append(formato(math.fsum(v for v in valores[i] if v is not None), decs[i]))
+            if numeric[i]:
+                parts.append(format(math.fsum(v for v in values[i] if v is not None), decs[i]))
             else:
-                partes.append(r"\textbf{" + TOTAL.get(args.idioma, "Total") + "}" if i == 0 else "")
-        total = " & ".join(partes) + r" \\"
+                parts.append(r"\textbf{" + TOTAL.get(args.language, "Total") + "}" if i == 0 else "")
+        total = " & ".join(parts) + r" \\"
 
-    leyenda = None
-    if args.leyenda:
-        leyenda = args.leyenda if args.leyenda_latex else escapar(args.leyenda)
-    etiqueta = rf"\label{{{args.etiqueta}}}" if args.etiqueta else ""
-    especificacion = " ".join(espec)
+    caption = None
+    if args.caption:
+        caption = args.caption if args.caption_latex else escape(args.caption)
+    label = rf"\label{{{args.label}}}" if args.label else ""
+    spec = " ".join(col_specs)
 
-    out: list[str] = [f"% Generated by scripts/table.py from {Path(args.datos).name}"]
-    if args.larga:
-        out.append(rf"\begin{{longtable}}{{{especificacion}}}")
-        if leyenda:
-            out.append(rf"  \caption{{{leyenda}}}{etiqueta} \\")
-        out += [r"  \toprule", "  " + cabecera, r"  \midrule", r"  \endfirsthead",
-                r"  \toprule", "  " + cabecera, r"  \midrule", r"  \endhead",
+    out: list[str] = [f"% Generated by scripts/table.py from {Path(args.data).name}"]
+    if args.long:
+        out.append(rf"\begin{{longtable}}{{{spec}}}")
+        if caption:
+            out.append(rf"  \caption{{{caption}}}{label} \\")
+        out += [r"  \toprule", "  " + header, r"  \midrule", r"  \endfirsthead",
+                r"  \toprule", "  " + header, r"  \midrule", r"  \endhead",
                 r"  \bottomrule", r"  \endlastfoot"]
-        out += ["  " + l for l in lineas_cuerpo]
+        out += ["  " + l for l in lines_body]
         if total:
             out += [r"  \midrule", "  " + total]
         out.append(r"\end{longtable}")
     else:
-        entorno = "tabularx" if tabularx else "tabular"
-        ancho = r"{\linewidth}" if tabularx else ""
-        out += [rf"\begin{{table}}[{args.posicion}]", r"  \centering"]
-        if leyenda:
-            out.append(rf"  \caption{{{leyenda}}}{etiqueta}")
-        out += [rf"  \begin{{{entorno}}}{ancho}{{{especificacion}}}", r"    \toprule",
-                "    " + cabecera, r"    \midrule"]
-        out += ["    " + l for l in lineas_cuerpo]
+        environment = "tabularx" if tabularx else "tabular"
+        width = r"{\linewidth}" if tabularx else ""
+        out += [rf"\begin{{table}}[{args.position}]", r"  \centering"]
+        if caption:
+            out.append(rf"  \caption{{{caption}}}{label}")
+        out += [rf"  \begin{{{environment}}}{width}{{{spec}}}", r"    \toprule",
+                "    " + header, r"    \midrule"]
+        out += ["    " + l for l in lines_body]
         if total:
             out += [r"    \midrule", "    " + total]
-        out += [r"    \bottomrule", rf"  \end{{{entorno}}}", r"\end{table}"]
+        out += [r"    \bottomrule", rf"  \end{{{environment}}}", r"\end{table}"]
 
-    if args.documento:
-        paquetes = [r"\usepackage{longtable}"] if args.larga else []
-        out = ([r"\documentclass[11pt]{article}", rf"\usepackage[idioma={args.idioma}]{{meowtex}}"]
-               + paquetes + [r"\pagestyle{empty}", r"\begin{document}"] + out + [r"\end{document}"])
+    if args.document:
+        packages = [r"\usepackage{longtable}"] if args.long else []
+        out = ([r"\documentclass[11pt]{article}", rf"\usepackage[language={args.language}]{{meowtex}}"]
+               + packages + [r"\pagestyle{empty}", r"\begin{document}"] + out + [r"\end{document}"])
 
-    texto = "\n".join(out) + "\n"
-    if args.salida:
-        Path(args.salida).write_text(texto, encoding="utf-8")
+    text = "\n".join(out) + "\n"
+    if args.output:
+        Path(args.output).write_text(text, encoding="utf-8")
     else:
-        sys.stdout.write(texto)
+        sys.stdout.write(text)
     return 0
 
 

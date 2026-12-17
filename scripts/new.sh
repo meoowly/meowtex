@@ -6,23 +6,23 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-plantilla="${1:-}"; destino="${2:-}"
+template="${1:-}"; target="${2:-}"
 
-if [[ -z "$plantilla" || -z "$destino" ]]; then
+if [[ -z "$template" || -z "$target" ]]; then
   echo "Uso: $0 <plantilla> <carpeta-destino>"
   echo "Plantillas disponibles:"
   for d in "$ROOT"/templates/*/; do echo "  - $(basename "$d")"; done
   exit 1
 fi
-if [[ ! -d "$ROOT/templates/$plantilla" ]]; then
-  echo "meowTeX: la plantilla '$plantilla' no existe." >&2; exit 1
+if [[ ! -d "$ROOT/templates/$template" ]]; then
+  echo "meowTeX: la plantilla '$template' no existe." >&2; exit 1
 fi
-if [[ -e "$destino" ]]; then
-  echo "meowTeX: '$destino' ya existe; elige otra carpeta." >&2; exit 1
+if [[ -e "$target" ]]; then
+  echo "meowTeX: '$target' ya existe; elige otra carpeta." >&2; exit 1
 fi
 
-mkdir -p "$destino"
-cp -R "$ROOT/templates/$plantilla/." "$destino/"
-rm -rf "$destino/.meowtex-aux"
-echo "meowTeX: documento creado en $destino"
-echo "Compílalo con:  python3 $ROOT/scripts/compile.py $destino/main.tex"
+mkdir -p "$target"
+cp -R "$ROOT/templates/$template/." "$target/"
+rm -rf "$target/.meowtex-aux"
+echo "meowTeX: documento creado en $target"
+echo "Compílalo con:  python3 $ROOT/scripts/compile.py $target/main.tex"

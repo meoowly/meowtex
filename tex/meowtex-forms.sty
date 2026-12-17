@@ -3,270 +3,270 @@
 % paper. Built on hyperref's form fields.
 %
 % Usage:
-%   \usepackage[idioma=es]{meowtex}      % or any meowTeX package
+%   \usepackage[language=es]{meowtex}      % or any meowTeX package
 %   \usepackage{meowtex-forms}
-%   \usepackage[imprimir]{meowtex-forms} % paper version: frames, no fields
+%   \usepackage[printable]{meowtex-forms} % paper version: frames, no fields
 %
 % Options:
-%   imprimir    draw empty frames and boxes but no interactive fields (for
+%   printable    draw empty frames and boxes but no interactive fields (for
 %               forms that will be printed and filled in by hand); also
-%               turned on by  scripts/compile.py form.tex --definir imprimir
+%               turned on by  scripts/compile.py form.tex --define printable
 %
-% Commands (all fields go inside \begin{formulario} ... \end{formulario}):
-%   \campotexto[keys]{name}{Label}
-%   \campoarea[keys]{name}{Label}             multi-line text
-%   \casilla[keys]{name}{Text next to the box}
-%   \opciones[keys]{name}{Label}{Option A, Option B, ...}   radio buttons
-%   \desplegable[keys]{name}{Label}{Option A, Option B, ...} drop-down list
-%   \seccionformulario{Title}                 numbered-free section heading
-%   \botonesformulario                        "Clear" and "Print" buttons
+% Commands (all fields go inside \begin{form} ... \end{form}):
+%   \textfield[keys]{name}{Label}
+%   \areafield[keys]{name}{Label}             multi-line text
+%   \checkfield[keys]{name}{Text next to the box}
+%   \radiofield[keys]{name}{Label}{Option A, Option B, ...}   radio buttons
+%   \menufield[keys]{name}{Label}{Option A, Option B, ...} drop-down list
+%   \formsection{Title}                 numbered-free section heading
+%   \formbuttons                        "Clear" and "Print" buttons
 % Keys:
-%   ancho=<length>     width of the field block (default \linewidth)
-%   lineas=<n>         height of \campoarea in lines (default 4)
-%   valor=<text>       initial value
-%   obligatorio        marks the label with * and the field as required
-%   max=<n>            maximum number of characters (\campotexto)
-%   ayuda=<text>       small grey hint under the field
+%   width=<length>     width of the field block (default \linewidth)
+%   lines=<n>         height of \areafield in lines (default 4)
+%   value=<text>       initial value
+%   required        marks the label with * and the field as required
+%   max=<n>            maximum number of characters (\textfield)
+%   help=<text>       small grey hint under the field
 % Fields of different widths can share a line:
-%   \campotexto[ancho=0.48\linewidth]{nombre}{Nombre}\hfill
-%   \campotexto[ancho=0.48\linewidth]{apellidos}{Apellidos}\par
+%   \textfield[width=0.48\linewidth]{name}{Nombre}\hfill
+%   \textfield[width=0.48\linewidth]{apellidos}{Apellidos}\par
 % Field names must be unique; they are the keys a program reads the data by.
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{meowtex-forms}[2026/12/17 v0.1 meowTeX: fillable PDF forms]
 
 \RequirePackage{kvoptions}
 \SetupKeyvalOptions{family=mtxfo, prefix=mtxfo@}
-\DeclareBoolOption{imprimir}
+\DeclareBoolOption{printable}
 \ProcessKeyvalOptions*
-\ifdefined\imprimir \mtxfo@imprimirtrue \fi
+\ifdefined\printable \mtxfo@printabletrue \fi
 
 \RequirePackage{xcolor}
 \RequirePackage{hyperref}
-\@ifundefined{color@mtxLinea}{\definecolor{mtxLinea}{HTML}{C8CDD3}}{}
-\@ifundefined{color@mtxFondo}{\definecolor{mtxFondo}{HTML}{F4F6F8}}{}
-\@ifundefined{color@mtxGris}{\definecolor{mtxGris}{HTML}{5F6368}}{}
-\@ifundefined{color@mtxPrimario}{\definecolor{mtxPrimario}{HTML}{1F3A5F}}{}
+\@ifundefined{color@mtxRule}{\definecolor{mtxRule}{HTML}{C8CDD3}}{}
+\@ifundefined{color@mtxBackground}{\definecolor{mtxBackground}{HTML}{F4F6F8}}{}
+\@ifundefined{color@mtxGray}{\definecolor{mtxGray}{HTML}{5F6368}}{}
+\@ifundefined{color@mtxPrimary}{\definecolor{mtxPrimary}{HTML}{1F3A5F}}{}
 
 \ExplSyntaxOn
 
-\dim_new:N \l_mtxfo_ancho_dim
-\int_new:N \l_mtxfo_lineas_int
-\tl_new:N \l_mtxfo_valor_tl
-\tl_new:N \l_mtxfo_ayuda_tl
+\dim_new:N \l_mtxfo_width_dim
+\int_new:N \l_mtxfo_lines_int
+\tl_new:N \l_mtxfo_value_tl
+\tl_new:N \l_mtxfo_help_tl
 \tl_new:N \l_mtxfo_max_tl
-\bool_new:N \l_mtxfo_obligatorio_bool
-\tl_new:N \l__mtxfo_opciones_tl
+\bool_new:N \l_mtxfo_required_bool
+\tl_new:N \l__mtxfo_options_tl
 \tl_new:N \l__mtxfo_extra_tl
-\int_new:N \g__mtxfo_campos_int
+\int_new:N \g__mtxfo_fields_int
 
 \keys_define:nn { mtxfo }
   {
-    ancho       .dim_set:N   = \l_mtxfo_ancho_dim ,
-    lineas      .int_set:N   = \l_mtxfo_lineas_int ,
-    valor       .tl_set:N    = \l_mtxfo_valor_tl ,
-    ayuda       .tl_set:N    = \l_mtxfo_ayuda_tl ,
+    width       .dim_set:N   = \l_mtxfo_width_dim ,
+    lines       .int_set:N   = \l_mtxfo_lines_int ,
+    value       .tl_set:N    = \l_mtxfo_value_tl ,
+    help        .tl_set:N    = \l_mtxfo_help_tl ,
     max         .tl_set:N    = \l_mtxfo_max_tl ,
-    obligatorio .bool_set:N  = \l_mtxfo_obligatorio_bool ,
-    obligatorio .default:n   = true ,
+    required    .bool_set:N  = \l_mtxfo_required_bool ,
+    required    .default:n   = true ,
   }
 
-\cs_new_protected:Npn \__mtxfo_iniciar:n #1
+\cs_new_protected:Npn \__mtxfo_init:n #1
   {
-    \dim_set:Nn \l_mtxfo_ancho_dim { \linewidth }
-    \int_set:Nn \l_mtxfo_lineas_int { 4 }
-    \tl_clear:N \l_mtxfo_valor_tl
-    \tl_clear:N \l_mtxfo_ayuda_tl
+    \dim_set:Nn \l_mtxfo_width_dim { \linewidth }
+    \int_set:Nn \l_mtxfo_lines_int { 4 }
+    \tl_clear:N \l_mtxfo_value_tl
+    \tl_clear:N \l_mtxfo_help_tl
     \tl_clear:N \l_mtxfo_max_tl
-    \bool_set_false:N \l_mtxfo_obligatorio_bool
+    \bool_set_false:N \l_mtxfo_required_bool
     \keys_set:nn { mtxfo } {#1}
-    \int_gincr:N \g__mtxfo_campos_int
+    \int_gincr:N \g__mtxfo_fields_int
   }
 
 % Field height: one line of normal text plus a little air.
-\dim_new:N \l_mtxfo_alto_dim
-\cs_new:Npn \__mtxfo_alto_linea: { 1.55\normalbaselineskip }
+\dim_new:N \l_mtxfo_height_dim
+\cs_new:Npn \__mtxfo_line_height: { 1.55\normalbaselineskip }
 
 % Label above a field: small, bold, with * when required.
-\cs_new_protected:Npn \__mtxfo_etiqueta:n #1
+\cs_new_protected:Npn \__mtxfo_label:n #1
   {
     \tl_if_blank:nF {#1}
       {
-        { \small \bfseries \color{mtxTexto!90!black} \strut #1
-          \bool_if:NT \l_mtxfo_obligatorio_bool { \, \textcolor{red!65!black}{*} } }
+        { \small \bfseries \color{mtxText!90!black} \strut #1
+          \bool_if:NT \l_mtxfo_required_bool { \, \textcolor{red!65!black}{*} } }
         \par \nointerlineskip \vskip 3pt
       }
   }
-\cs_new_protected:Npn \__mtxfo_ayuda:
+\cs_new_protected:Npn \__mtxfo_help:
   {
-    \tl_if_empty:NF \l_mtxfo_ayuda_tl
-      { \par \nointerlineskip \vskip 2pt { \footnotesize \color{mtxGris} \l_mtxfo_ayuda_tl } }
+    \tl_if_empty:NF \l_mtxfo_help_tl
+      { \par \nointerlineskip \vskip 2pt { \footnotesize \color{mtxGray} \l_mtxfo_help_tl } }
   }
-\@ifundefined{color@mtxTexto}{\definecolor{mtxTexto}{HTML}{1A1A1A}}{}
+\@ifundefined{color@mtxText}{\definecolor{mtxText}{HTML}{1A1A1A}}{}
 
 % Frame drawn by TeX, so print and screen match and every viewer shows it;
 % the interactive field sits on top of it with no border of its own.
-\cs_new_protected:Npn \__mtxfo_marco:nn #1#2
+\cs_new_protected:Npn \__mtxfo_frame:nn #1#2
   {
     \group_begin:
     \fboxsep = 0pt \fboxrule = 0.5pt
-    \fcolorbox{mtxLinea}{mtxFondo}
+    \fcolorbox{mtxRule}{mtxBackground}
       { \hbox_to_wd:nn { \dim_eval:n {#1 - 1pt} } { \vrule width 0pt height #2 \hfil } }
     \group_end:
   }
 
 % Block for one field: a top-aligned minipage of the requested width.
-\cs_new_protected:Npn \__mtxfo_bloque:n #1
+\cs_new_protected:Npn \__mtxfo_block:n #1
   {
     \leavevmode
-    \begin{minipage}[t]{\l_mtxfo_ancho_dim}
-      \raggedright #1 \__mtxfo_ayuda:
+    \begin{minipage}[t]{\l_mtxfo_width_dim}
+      \raggedright #1 \__mtxfo_help:
     \end{minipage}
   }
 
 % Common hyperref options for an inner field (no border: the frame is ours).
-\tl_const:Nn \c__mtxfo_comun_tl
+\tl_const:Nn \c__mtxfo_common_tl
   { borderwidth = 0 , backgroundcolor = {} , bordercolor = {} , color = 0~0~0 , print }
 
 % ------------------------------------------------------------ text fields
-\NewDocumentCommand \campotexto { O{} m m }
+\NewDocumentCommand \textfield { O{} m m }
   {
     \group_begin:
-    \__mtxfo_iniciar:n {#1}
-    \__mtxfo_bloque:n
+    \__mtxfo_init:n {#1}
+    \__mtxfo_block:n
       {
-        \__mtxfo_etiqueta:n {#3}
-        \__mtxfo_campo_texto:nn {#2} { \__mtxfo_alto_linea: }
+        \__mtxfo_label:n {#3}
+        \__mtxfo_text_field:nn {#2} { \__mtxfo_line_height: }
       }
     \group_end:
   }
 
-\NewDocumentCommand \campoarea { O{} m m }
+\NewDocumentCommand \areafield { O{} m m }
   {
     \group_begin:
-    \__mtxfo_iniciar:n {#1}
-    \__mtxfo_bloque:n
+    \__mtxfo_init:n {#1}
+    \__mtxfo_block:n
       {
-        \__mtxfo_etiqueta:n {#3}
-        \__mtxfo_campo_texto:nn {#2}
-          { \dim_eval:n { \l_mtxfo_lineas_int \normalbaselineskip + 0.6\normalbaselineskip } }
+        \__mtxfo_label:n {#3}
+        \__mtxfo_text_field:nn {#2}
+          { \dim_eval:n { \l_mtxfo_lines_int \normalbaselineskip + 0.6\normalbaselineskip } }
       }
     \group_end:
   }
 
-\cs_new_protected:Npn \__mtxfo_campo_texto:nn #1#2
+\cs_new_protected:Npn \__mtxfo_text_field:nn #1#2
   {
-    \dim_set:Nn \l_mtxfo_alto_dim {#2}
+    \dim_set:Nn \l_mtxfo_height_dim {#2}
     \leavevmode
-    \legacy_if:nTF { mtxfo@imprimir }
-      { \__mtxfo_marco:nn { \l_mtxfo_ancho_dim } { \l_mtxfo_alto_dim } }
+    \legacy_if:nTF { mtxfo@printable }
+      { \__mtxfo_frame:nn { \l_mtxfo_width_dim } { \l_mtxfo_height_dim } }
       {
         \tl_set:Ne \l__mtxfo_extra_tl
           {
             name = {#1} ,
-            width = \dim_eval:n { \l_mtxfo_ancho_dim - 4pt } ,
-            height = \dim_eval:n { \l_mtxfo_alto_dim - 2pt } ,
-            \dim_compare:nNnT { \l_mtxfo_alto_dim } > { 2\normalbaselineskip } { multiline , }
-            \tl_if_empty:NF \l_mtxfo_valor_tl { value = { \exp_not:V \l_mtxfo_valor_tl } , }
+            width = \dim_eval:n { \l_mtxfo_width_dim - 4pt } ,
+            height = \dim_eval:n { \l_mtxfo_height_dim - 2pt } ,
+            \dim_compare:nNnT { \l_mtxfo_height_dim } > { 2\normalbaselineskip } { multiline , }
+            \tl_if_empty:NF \l_mtxfo_value_tl { value = { \exp_not:V \l_mtxfo_value_tl } , }
             \tl_if_empty:NF \l_mtxfo_max_tl { maxlen = \l_mtxfo_max_tl , }
-            \bool_if:NT \l_mtxfo_obligatorio_bool { required , }
+            \bool_if:NT \l_mtxfo_required_bool { required , }
             charsize = 10pt
           }
         \hbox_overlap_right:n
-          { \__mtxfo_marco:nn { \l_mtxfo_ancho_dim } { \l_mtxfo_alto_dim } }
+          { \__mtxfo_frame:nn { \l_mtxfo_width_dim } { \l_mtxfo_height_dim } }
         \raisebox { 1pt }
           {
             \hspace{2pt}
-            \__mtxfo_campo:Nn \TextField { }
+            \__mtxfo_field:Nn \TextField { }
           }
       }
   }
 
 % \TextField / \CheckBox / \ChoiceMenu with the common and per-field keys.
-\cs_new_protected:Npn \__mtxfo_campo:Nn #1#2
+\cs_new_protected:Npn \__mtxfo_field:Nn #1#2
   {
     \use:e
       {
         \exp_not:N #1
-          [ \exp_not:V \c__mtxfo_comun_tl , \exp_not:V \l__mtxfo_extra_tl ] { }
+          [ \exp_not:V \c__mtxfo_common_tl , \exp_not:V \l__mtxfo_extra_tl ] { }
           \tl_if_empty:nF {#2} { { \exp_not:n {#2} } }
       }
   }
 
 % ------------------------------------------------------------ check boxes
-\dim_const:Nn \c_mtxfo_casilla_dim { 0.95em }
+\dim_const:Nn \c_mtxfo_checkbox_dim { 0.95em }
 
-\NewDocumentCommand \casilla { O{} m +m }
+\NewDocumentCommand \checkfield { O{} m +m }
   {
     \group_begin:
-    \__mtxfo_iniciar:n {#1}
-    \__mtxfo_bloque:n
+    \__mtxfo_init:n {#1}
+    \__mtxfo_block:n
       {
-        \hangindent = \dim_eval:n { \c_mtxfo_casilla_dim + 0.5em }
+        \hangindent = \dim_eval:n { \c_mtxfo_checkbox_dim + 0.5em }
         \hangafter = 1
-        \__mtxfo_caja:n {#2} \hspace{0.5em}
+        \__mtxfo_box:n {#2} \hspace{0.5em}
         #3
-        \bool_if:NT \l_mtxfo_obligatorio_bool { \, \textcolor{red!65!black}{*} }
+        \bool_if:NT \l_mtxfo_required_bool { \, \textcolor{red!65!black}{*} }
       }
     \group_end:
   }
 
-\cs_new_protected:Npn \__mtxfo_caja:n #1
+\cs_new_protected:Npn \__mtxfo_box:n #1
   {
     \raisebox { -0.12em }
       {
-        \legacy_if:nTF { mtxfo@imprimir }
-          { \__mtxfo_marco:nn { \c_mtxfo_casilla_dim } { \c_mtxfo_casilla_dim } }
+        \legacy_if:nTF { mtxfo@printable }
+          { \__mtxfo_frame:nn { \c_mtxfo_checkbox_dim } { \c_mtxfo_checkbox_dim } }
           {
             \hbox_overlap_right:n
-              { \__mtxfo_marco:nn { \c_mtxfo_casilla_dim } { \c_mtxfo_casilla_dim } }
+              { \__mtxfo_frame:nn { \c_mtxfo_checkbox_dim } { \c_mtxfo_checkbox_dim } }
             \tl_set:Ne \l__mtxfo_extra_tl
               {
                 name = {#1} ,
-                width = \dim_use:N \c_mtxfo_casilla_dim ,
-                height = \dim_use:N \c_mtxfo_casilla_dim ,
+                width = \dim_use:N \c_mtxfo_checkbox_dim ,
+                height = \dim_use:N \c_mtxfo_checkbox_dim ,
                 checkboxsymbol = \exp_not:N \ding {52} ,
-                \tl_if_empty:NF \l_mtxfo_valor_tl { checked , }
-                \bool_if:NT \l_mtxfo_obligatorio_bool { required , }
+                \tl_if_empty:NF \l_mtxfo_value_tl { checked , }
+                \bool_if:NT \l_mtxfo_required_bool { required , }
               }
-            \__mtxfo_campo:Nn \CheckBox { }
+            \__mtxfo_field:Nn \CheckBox { }
           }
       }
   }
 
 % ------------------------------------------------------------ choices
 % Radio buttons: one per option, laid out in a row that wraps.
-\NewDocumentCommand \opciones { O{} m m m }
+\NewDocumentCommand \radiofield { O{} m m m }
   {
     \group_begin:
-    \__mtxfo_iniciar:n {#1}
-    \__mtxfo_bloque:n
+    \__mtxfo_init:n {#1}
+    \__mtxfo_block:n
       {
-        \__mtxfo_etiqueta:n {#3}
-        \legacy_if:nTF { mtxfo@imprimir }
+        \__mtxfo_label:n {#3}
+        \legacy_if:nTF { mtxfo@printable }
           {
-            \__mtxfo_circulos:n {#4}
+            \__mtxfo_circles:n {#4}
           }
           {
-            \__mtxfo_radio_opciones:n {#4}
+            \__mtxfo_radio_options:n {#4}
             \tl_set:Ne \l__mtxfo_extra_tl
               {
                 radio , name = {#2} ,
-                width = \dim_use:N \c_mtxfo_casilla_dim ,
-                height = \dim_use:N \c_mtxfo_casilla_dim ,
+                width = \dim_use:N \c_mtxfo_checkbox_dim ,
+                height = \dim_use:N \c_mtxfo_checkbox_dim ,
                 bordercolor = 0.6~0.62~0.65 , borderwidth = 0.5 ,
                 backgroundcolor = 0.957~0.965~0.973 , color = 0~0~0 ,
                 radiosymbol = \exp_not:N \ding {108} ,
                 print ,
-                \tl_if_empty:NF \l_mtxfo_valor_tl { default = { \exp_not:V \l_mtxfo_valor_tl } , }
-                \bool_if:NT \l_mtxfo_obligatorio_bool { required , }
+                \tl_if_empty:NF \l_mtxfo_value_tl { default = { \exp_not:V \l_mtxfo_value_tl } , }
+                \bool_if:NT \l_mtxfo_required_bool { required , }
               }
             \cs_set:Npn \LayoutChoiceField ##1##2 {##2}
             \use:e
               {
                 \exp_not:N \ChoiceMenu [ \exp_not:V \l__mtxfo_extra_tl ]
-                  { } { \exp_not:V \l__mtxfo_opciones_tl }
+                  { } { \exp_not:V \l__mtxfo_options_tl }
               }
-            \hspace{0.4em} \l__mtxfo_anterior_tl
+            \hspace{0.4em} \l__mtxfo_previous_tl
           }
       }
     \group_end:
@@ -274,75 +274,75 @@
 % hyperref prints each radio option as "text button"; we want "button text".
 % So option i is given the display text of option i-1 and the last text is
 % printed after the menu: =A, A=B, B=C, then C.
-\tl_new:N \l__mtxfo_anterior_tl
-\cs_new_protected:Npn \__mtxfo_radio_opciones:n #1
+\tl_new:N \l__mtxfo_previous_tl
+\cs_new_protected:Npn \__mtxfo_radio_options:n #1
   {
-    \tl_clear:N \l__mtxfo_opciones_tl
-    \tl_clear:N \l__mtxfo_anterior_tl
+    \tl_clear:N \l__mtxfo_options_tl
+    \tl_clear:N \l__mtxfo_previous_tl
     \clist_map_inline:nn {#1}
       {
-        \tl_put_right:Ne \l__mtxfo_opciones_tl
+        \tl_put_right:Ne \l__mtxfo_options_tl
           {
-            \tl_if_empty:NF \l__mtxfo_opciones_tl { , }
-            \tl_if_empty:NF \l__mtxfo_anterior_tl
+            \tl_if_empty:NF \l__mtxfo_options_tl { , }
+            \tl_if_empty:NF \l__mtxfo_previous_tl
               {
-                \exp_not:N \hspace { 0.4em } \exp_not:V \l__mtxfo_anterior_tl
+                \exp_not:N \hspace { 0.4em } \exp_not:V \l__mtxfo_previous_tl
                 \exp_not:N \hspace { 1.2em }
               }
             = \exp_not:n {##1}
           }
-        \tl_set:Nn \l__mtxfo_anterior_tl {##1}
+        \tl_set:Nn \l__mtxfo_previous_tl {##1}
       }
   }
 
-\cs_new_protected:Npn \__mtxfo_circulos:n #1
+\cs_new_protected:Npn \__mtxfo_circles:n #1
   {
     \clist_map_inline:nn {#1}
       {
-        \mbox { \raisebox{-0.12em}{ \__mtxfo_redonda: } \hspace{0.4em} ##1 }
+        \mbox { \raisebox{-0.12em}{ \__mtxfo_circle: } \hspace{0.4em} ##1 }
         \hspace{1.2em plus 0.5em}
       }
   }
 
-\cs_new_protected:Npn \__mtxfo_redonda:
+\cs_new_protected:Npn \__mtxfo_circle:
   {
-    \tikz[baseline=0pt] \draw [ mtxLinea!80!black , fill = mtxFondo , line~width = 0.5pt ]
+    \tikz[baseline=0pt] \draw [ mtxRule!80!black , fill = mtxBackground , line~width = 0.5pt ]
       ( 0.475em , 0.475em ) circle ( 0.45em ) ;
   }
 
 % Drop-down list.
-\NewDocumentCommand \desplegable { O{} m m m }
+\NewDocumentCommand \menufield { O{} m m m }
   {
     \group_begin:
-    \__mtxfo_iniciar:n {#1}
-    \__mtxfo_bloque:n
+    \__mtxfo_init:n {#1}
+    \__mtxfo_block:n
       {
-        \__mtxfo_etiqueta:n {#3}
-        \dim_set:Nn \l_mtxfo_alto_dim { \__mtxfo_alto_linea: }
+        \__mtxfo_label:n {#3}
+        \dim_set:Nn \l_mtxfo_height_dim { \__mtxfo_line_height: }
         \leavevmode
-        \legacy_if:nTF { mtxfo@imprimir }
+        \legacy_if:nTF { mtxfo@printable }
           {
-            % On paper: one circle per option, as with \opciones.
-            \__mtxfo_circulos:n {#4}
+            % On paper: one circle per option, as with \radiofield.
+            \__mtxfo_circles:n {#4}
           }
           {
-            \tl_set:Ne \l__mtxfo_opciones_tl { \clist_use:nn {#4} { , } }
+            \tl_set:Ne \l__mtxfo_options_tl { \clist_use:nn {#4} { , } }
             \tl_set:Ne \l__mtxfo_extra_tl
               {
                 combo , popdown , name = {#2} ,
-                width = \dim_eval:n { \l_mtxfo_ancho_dim - 4pt } ,
-                height = \dim_eval:n { \l_mtxfo_alto_dim - 2pt } ,
-                \tl_if_empty:NF \l_mtxfo_valor_tl { default = { \exp_not:V \l_mtxfo_valor_tl } , }
-                \bool_if:NT \l_mtxfo_obligatorio_bool { required , }
+                width = \dim_eval:n { \l_mtxfo_width_dim - 4pt } ,
+                height = \dim_eval:n { \l_mtxfo_height_dim - 2pt } ,
+                \tl_if_empty:NF \l_mtxfo_value_tl { default = { \exp_not:V \l_mtxfo_value_tl } , }
+                \bool_if:NT \l_mtxfo_required_bool { required , }
                 charsize = 10pt
               }
             \cs_set:Npn \LayoutChoiceField ##1##2 {##2}
             \hbox_overlap_right:n
-              { \__mtxfo_marco:nn { \l_mtxfo_ancho_dim } { \l_mtxfo_alto_dim } }
+              { \__mtxfo_frame:nn { \l_mtxfo_width_dim } { \l_mtxfo_height_dim } }
             \raisebox { 1pt }
               {
                 \hspace{2pt}
-                \exp_args:NNo \__mtxfo_campo:Nn \ChoiceMenu { \l__mtxfo_opciones_tl }
+                \exp_args:NNo \__mtxfo_field:Nn \ChoiceMenu { \l__mtxfo_options_tl }
               }
           }
       }
@@ -350,68 +350,68 @@
   }
 
 % ------------------------------------------------------------ layout
-\NewDocumentEnvironment { formulario } { }
+\NewDocumentEnvironment { form } { }
   {
     \par
     \setlength{\parskip}{10pt plus 2pt}
     \setlength{\parindent}{0pt}
-    \legacy_if:nF { mtxfo@imprimir } { \begin{Form} }
+    \legacy_if:nF { mtxfo@printable } { \begin{Form} }
   }
   {
-    \legacy_if:nF { mtxfo@imprimir } { \end{Form} }
+    \legacy_if:nF { mtxfo@printable } { \end{Form} }
     \par
   }
 
-\NewDocumentCommand \seccionformulario { m }
+\NewDocumentCommand \formsection { m }
   {
     \par \addvspace{8pt}
-    { \large \bfseries \color{mtxPrimario} #1 \par }
+    { \large \bfseries \color{mtxPrimary} #1 \par }
     \nointerlineskip \vskip 3pt
-    { \color{mtxPrimario} \hrule height 0.6pt }
+    { \color{mtxPrimary} \hrule height 0.6pt }
     \nobreak \vskip 6pt
   }
 
 % Clear and Print buttons (only in the fillable version).
-\NewDocumentCommand \botonesformulario { }
+\NewDocumentCommand \formbuttons { }
   {
-    \legacy_if:nF { mtxfo@imprimir }
+    \legacy_if:nF { mtxfo@printable }
       {
         \par \hfill
         \Reset [ borderwidth = 0.5 , bordercolor = 0.6~0.62~0.65 ,
                  backgroundcolor = 0.957~0.965~0.973 , width = 2.6cm , height = 14pt ,
-                 name = mtxLimpiar ] { \mtxfo_texto:n { limpiar } }
+                 name = mtxClear ] { \mtxfo_string:n { clear } }
         \hspace{8pt}
         \PushButton [ borderwidth = 0.5 , bordercolor = 0.6~0.62~0.65 ,
                  backgroundcolor = 0.957~0.965~0.973 , width = 2.6cm , height = 14pt ,
-                 name = mtxImprimir , onclick = { this.print(); } ]
-          { \mtxfo_texto:n { imprimir } }
+                 name = mtxPrint , onclick = { this.print(); } ]
+          { \mtxfo_string:n { print } }
         \par
       }
   }
 
 % Button captions follow the document language (babel names).
-\cs_new:Npn \mtxfo_texto:n #1
+\cs_new:Npn \mtxfo_string:n #1
   {
     \cs_if_exist:cTF { mtxfo@t@ \languagename @ #1 }
       { \use:c { mtxfo@t@ \languagename @ #1 } }
       { \use:c { mtxfo@t@english@ #1 } }
   }
-\cs_new_protected:Npn \__mtxfo_textos:nnn #1#2#3
+\cs_new_protected:Npn \__mtxfo_strings:nnn #1#2#3
   {
     \clist_map_inline:nn {#1}
       {
-        \cs_set:cpn { mtxfo@t@ ##1 @limpiar } {#2}
-        \cs_set:cpn { mtxfo@t@ ##1 @imprimir } {#3}
+        \cs_set:cpn { mtxfo@t@ ##1 @clear } {#2}
+        \cs_set:cpn { mtxfo@t@ ##1 @print } {#3}
       }
   }
-\__mtxfo_textos:nnn { spanish } { Borrar } { Imprimir }
-\__mtxfo_textos:nnn { english, american, british, UKenglish, USenglish } { Clear } { Print }
-\__mtxfo_textos:nnn { portuguese, brazilian, portuges, brazil } { Limpar } { Imprimir }
-\__mtxfo_textos:nnn { french } { Effacer } { Imprimer }
-\__mtxfo_textos:nnn { german, ngerman } { Leeren } { Drucken }
-\__mtxfo_textos:nnn { italian } { Cancella } { Stampa }
-\__mtxfo_textos:nnn { catalan } { Esborra } { Imprimeix }
-\__mtxfo_textos:nnn { galician } { Borrar } { Imprimir }
+\__mtxfo_strings:nnn { spanish } { Borrar } { Imprimir }
+\__mtxfo_strings:nnn { english, american, british, UKenglish, USenglish } { Clear } { Print }
+\__mtxfo_strings:nnn { portuguese, brazilian, portuges, brazil } { Limpar } { Imprimir }
+\__mtxfo_strings:nnn { french } { Effacer } { Imprimer }
+\__mtxfo_strings:nnn { german, ngerman } { Leeren } { Drucken }
+\__mtxfo_strings:nnn { italian } { Cancella } { Stampa }
+\__mtxfo_strings:nnn { catalan } { Esborra } { Imprimeix }
+\__mtxfo_strings:nnn { galician } { Borrar } { Imprimir }
 
 \ExplSyntaxOff
 \endinput

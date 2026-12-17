@@ -5,405 +5,405 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PY="${PYTHON:-python3}"
 C="$ROOT/scripts/compile.py"
 OUT="${MEOW_OUT:-$ROOT/build}"
-fallos=0
+failures=0
 ok()   { echo "  ✓ $1"; }
-mal()  { echo "  ✗ $1"; fallos=$((fallos+1)); }
+fail() { echo "  ✗ $1"; failures=$((failures+1)); }
 
-echo "== Plantillas"
+echo "== Templates"
 for d in "$ROOT"/templates/*/; do
   n="$(basename "$d")"
-  if "$PY" "$C" "$d/main.tex" --salida "$OUT" --nombre "$n" --silencioso; then ok "$n"; else mal "$n"; fi
+  if "$PY" "$C" "$d/main.tex" --output "$OUT" --name "$n" --quiet; then ok "$n"; else fail "$n"; fi
 done
 
-echo "== Solucionario del examen (--definir soluciones)"
-if "$PY" "$C" "$ROOT/templates/exam/main.tex" --salida "$OUT" --nombre exam-solutions \
-     --definir soluciones --silencioso \
+echo "== Exam answer key (--define solutions)"
+if "$PY" "$C" "$ROOT/templates/exam/main.tex" --output "$OUT" --name exam-solutions \
+     --define solutions --quiet \
    && pdftotext "$OUT/exam-solutions.pdf" - | grep -q "SOLUCIONES" \
    && ! pdftotext "$OUT/exam.pdf" - | grep -q "SOLUCIONES"; then
   ok "exam-solutions"
 else
-  mal "exam-solutions"
+  fail "exam-solutions"
 fi
 
-echo "== Factura: importes calculados por LaTeX"
+echo "== Invoice: amounts computed by LaTeX"
 if pdftotext -layout "$OUT/invoice.pdf" - | grep -q "2 045,69" \
-   && pdftotext -layout "$OUT/invoice.pdf" - | grep -q "289,49"; then ok "totales, IVA y retención (redondeo comercial)"; else mal "totales de la factura"; fi
+   && pdftotext -layout "$OUT/invoice.pdf" - | grep -q "289,49"; then ok "totals, VAT and withholding (commercial rounding)"; else fail "invoice totals"; fi
 FX="$OUT/invoice-en"; mkdir -p "$FX"
-sed 's/idioma=es, moneda=EUR/idioma=en, moneda=USD, presupuesto/' "$ROOT/templates/invoice/main.tex" > "$FX/main.tex"
-if "$PY" "$C" "$FX/main.tex" --silencioso && pdftotext -layout "$FX/main.pdf" - | grep -q "QUOTE" \
-   && pdftotext -layout "$FX/main.pdf" - | grep -q 'US\$ *2,045.69'; then ok "presupuesto en inglés y dólares"; else mal "presupuesto en inglés"; fi
+sed 's/language=es, currency=EUR/language=en, currency=USD, quote/' "$ROOT/templates/invoice/main.tex" > "$FX/main.tex"
+if "$PY" "$C" "$FX/main.tex" --quiet && pdftotext -layout "$FX/main.pdf" - | grep -q "QUOTE" \
+   && pdftotext -layout "$FX/main.pdf" - | grep -q 'US\$ *2,045.69'; then ok "quote in English and dollars"; else fail "quote in English"; fi
 
-echo "== Marca de agua y páginas apaisadas"
+echo "== Watermark and landscape pages"
 MA="$OUT/marca"; mkdir -p "$MA"
 cat > "$MA/main.tex" <<'TEXEOF'
 \documentclass{article}
-\usepackage[idioma=es, marcadeagua=BORRADOR]{meowtex}
+\usepackage[language=es, watermark=BORRADOR]{meowtex}
 \begin{document}
 Primera página.
-\begin{apaisada}
+\begin{landscapepage}
 Página apaisada.
-\end{apaisada}
-\marcadeagua{}
+\end{landscapepage}
+\watermark{}
 Sin marca.
 \end{document}
 TEXEOF
-if "$PY" "$C" "$MA/main.tex" --silencioso \
+if "$PY" "$C" "$MA/main.tex" --quiet \
    && pdfinfo -f 2 -l 2 "$MA/main.pdf" | grep -q "rot: *90" \
    && pdftotext -f 1 -l 1 "$MA/main.pdf" - | tr -d ' \n' | grep -q "BO" \
-   && ! pdftotext -f 3 -l 3 "$MA/main.pdf" - | grep -q "BO"; then ok "marcadeagua y apaisada"; else mal "marcadeagua y apaisada"; fi
+   && ! pdftotext -f 3 -l 3 "$MA/main.pdf" - | grep -q "BO"; then ok "watermark and landscapepage"; else fail "watermark and landscapepage"; fi
 
-echo "== Ejemplos por idioma"
+echo "== Examples by language"
 for f in "$ROOT"/examples/languages/*.tex; do
   n="$(basename "$f" .tex)"
-  if "$PY" "$C" "$f" --salida "$OUT/languages" --silencioso; then ok "$n"; else mal "$n"; fi
+  if "$PY" "$C" "$f" --output "$OUT/languages" --quiet; then ok "$n"; else fail "$n"; fi
 done
 
-echo "== Galerías de ejemplos"
+echo "== Example galleries"
 for d in "$ROOT"/examples/*/; do
   [[ -f "$d/main.tex" ]] || continue
   n="$(basename "$d")"
-  if "$PY" "$C" "$d/main.tex" --salida "$OUT/examples" --nombre "$n" --silencioso; then ok "$n"; else mal "$n"; fi
+  if "$PY" "$C" "$d/main.tex" --output "$OUT/examples" --name "$n" --quiet; then ok "$n"; else fail "$n"; fi
 done
 
-echo "== Diagnóstico de errores"
+echo "== Error diagnostics"
 # file | text expected in the explanation | forced engine (optional)
-casos=(
+cases=(
   "unknown-command|Comando desconocido|"
   "math-symbol|fuera de modo matemático|"
   "missing-package|inexistente.sty|"
   "unclosed-brace|Falta una llave de cierre|"
   "unicode-cjk|no sabe imprimir el carácter|pdflatex"
 )
-for caso in "${casos[@]}"; do
-  IFS='|' read -r n esperado motor <<<"$caso"
-  extra=(); [[ -n "$motor" ]] && extra=(--motor "$motor")
-  salida="$("$PY" "$C" "$ROOT/tests/errors/$n.tex" --json --mensajes es "${extra[@]}" 2>/dev/null)"
-  if [[ "$salida" == *"\"ok\": false"* && "$salida" == *"$esperado"* ]]; then ok "$n"; else mal "$n"; echo "$salida" | head -30; fi
+for case_ in "${cases[@]}"; do
+  IFS='|' read -r n expected engine <<<"$case_"
+  extra=(); [[ -n "$engine" ]] && extra=(--engine "$engine")
+  out="$("$PY" "$C" "$ROOT/tests/errors/$n.tex" --json --messages es "${extra[@]}" 2>/dev/null)"
+  if [[ "$out" == *"\"ok\": false"* && "$out" == *"$expected"* ]]; then ok "$n"; else fail "$n"; echo "$out" | head -30; fi
 done
 
-echo "== Revisión ATS"
+echo "== ATS check"
 for n in cv-ats cv-ats-junior cv-ats-en; do
-  if "$PY" "$ROOT/scripts/check_ats.py" "$OUT/$n.pdf" --minimo 90 >/dev/null; then ok "$n >= 90"; else mal "$n >= 90"; fi
+  if "$PY" "$ROOT/scripts/check_ats.py" "$OUT/$n.pdf" --minimum 90 >/dev/null; then ok "$n >= 90"; else fail "$n >= 90"; fi
 done
 # A report is not a CV: the checker must flag it.
-if "$PY" "$ROOT/scripts/check_ats.py" "$OUT/report.pdf" --minimo 70 >/dev/null; then mal "report < 70"; else ok "report < 70"; fi
+if "$PY" "$ROOT/scripts/check_ats.py" "$OUT/report.pdf" --minimum 70 >/dev/null; then fail "report < 70"; else ok "report < 70"; fi
 
-echo "== Pasos de matrices (scripts/matrices.py)"
+echo "== Matrix workings (scripts/matrices.py)"
 M="$ROOT/scripts/matrices.py"
-[[ "$("$PY" "$M" determinante "0 2 3; 4 5 6; 7 8 10")" == *"= -5"* ]] && ok "determinante = -5" || mal "determinante"
-[[ "$("$PY" "$M" inversa "1 2; 3 4")" == *'A^{-1} = \matriz{-2 & 1 \\ \frac{3}{2} & -\frac{1}{2}}'* ]] && ok "inversa 2x2" || mal "inversa 2x2"
-[[ "$("$PY" "$M" gauss-jordan "2 1 -1 8; -3 -1 2 -11; -2 1 2 -3" --aumentada 1)" == *"0 & 0 & 1 & -1}"* ]] && ok "Gauss-Jordan" || mal "Gauss-Jordan"
+[[ "$("$PY" "$M" determinant "0 2 3; 4 5 6; 7 8 10")" == *"= -5"* ]] && ok "determinant = -5" || fail "determinant"
+[[ "$("$PY" "$M" inverse "1 2; 3 4")" == *'A^{-1} = \mat{-2 & 1 \\ \frac{3}{2} & -\frac{1}{2}}'* ]] && ok "inverse 2x2" || fail "inverse 2x2"
+[[ "$("$PY" "$M" gauss-jordan "2 1 -1 8; -3 -1 2 -11; -2 1 2 -3" --augmented 1)" == *"0 & 0 & 1 & -1}"* ]] && ok "Gauss-Jordan" || fail "Gauss-Jordan"
 
-echo "== Conversión Markdown/Word -> LaTeX (scripts/convert.py)"
+echo "== Markdown/Word -> LaTeX conversion (scripts/convert.py)"
 CV="$ROOT/scripts/convert.py"
-EJ="$ROOT/examples/conversion"
-motores=(interno)
-command -v pandoc >/dev/null && motores+=(pandoc)
-for m in "${motores[@]}"; do
+EX="$ROOT/examples/conversion"
+engines=(builtin)
+command -v pandoc >/dev/null && engines+=(pandoc)
+for m in "${engines[@]}"; do
   for f in sample.md sample.docx; do
     dest="$OUT/conversion/$m"
-    mkdir -p "$dest"; cp "$EJ/logo.png" "$dest/"
-    if "$PY" "$CV" "$EJ/$f" -o "$dest/${f/./-}.tex" --motor "$m" --json >/dev/null \
-       && "$PY" "$C" "$dest/${f/./-}.tex" --silencioso \
-       && grep -q "begin{codigo}\|tabular\|longtable" "$dest/${f/./-}.tex"; then
+    mkdir -p "$dest"; cp "$EX/logo.png" "$dest/"
+    if "$PY" "$CV" "$EX/$f" -o "$dest/${f/./-}.tex" --engine "$m" --json >/dev/null \
+       && "$PY" "$C" "$dest/${f/./-}.tex" --quiet \
+       && grep -q "begin{code}\|tabular\|longtable" "$dest/${f/./-}.tex"; then
       ok "$f ($m)"
     else
-      mal "$f ($m)"
+      fail "$f ($m)"
     fi
   done
 done
 
-echo "== Tablas y gráficos desde datos (scripts/table.py, scripts/chart.py)"
+echo "== Tables and charts from data (scripts/table.py, scripts/chart.py)"
 DT="$ROOT/examples/charts/data"
 GR="$OUT/charts"; mkdir -p "$GR"
 # Number parsing: both decimal conventions, currency, percentages, accounting negatives
 if "$PY" - "$ROOT/scripts" <<'PYEOF'
 import sys; sys.path.insert(0, sys.argv[1])
-from data import numero, columna_coma
-assert numero("1.234,5") == 1234.5 and numero("1,234.5") == 1234.5
-assert numero("12,5 %") == 12.5 and numero("€ 1 200") == 1200 and numero("(3)") == -3
-assert numero("1,234") == 1234 and numero("1.234", coma_decimal=True) == 1234
-assert columna_coma(["1.240,5", "980,0"]) is True and columna_coma(["410.5"]) is False
-assert numero("abc") is None
+from data import number, column_comma
+assert number("1.234,5") == 1234.5 and number("1,234.5") == 1234.5
+assert number("12,5 %") == 12.5 and number("€ 1 200") == 1200 and number("(3)") == -3
+assert number("1,234") == 1234 and number("1.234", comma_decimal=True) == 1234
+assert column_comma(["1.240,5", "980,0"]) is True and column_comma(["410.5"]) is False
+assert number("abc") is None
 PYEOF
-then ok "números 1.234,5 / 1,234.5"; else mal "números"; fi
-salida="$("$PY" "$ROOT/scripts/table.py" "$DT/sales.csv" --total)"
-if [[ "$salida" == *"S[table-format=4.1]"* && "$salida" == *"4198.3"* && "$salida" == *"Islas \& Ceuta"* ]]; then
-  ok "tabla CSV con coma decimal y total"; else mal "tabla CSV"; echo "$salida"; fi
-casos=(
-  "table|sales.csv|--total --leyenda Ventas"
-  "table|products.xlsx|--decimales 2"
-  "table|measurements.json|--larga"
-  "chart|sales.csv|--tipo barras --etiquetas"
-  "chart|sales.csv|--tipo apiladas"
-  "chart|sales.csv|--tipo barras-h --y T4"
-  "chart|trend.csv|--tipo lineas"
-  "chart|trend.csv|--tipo area"
-  "chart|share.csv|--tipo tarta"
-  "chart|measurements.json|--tipo dispersion"
-  "chart|products.xlsx|--hoja Visitas --tipo lineas"
+then ok "numbers 1.234,5 / 1,234.5"; else fail "numbers"; fi
+out="$("$PY" "$ROOT/scripts/table.py" "$DT/sales.csv" --total)"
+if [[ "$out" == *"S[table-format=4.1]"* && "$out" == *"4198.3"* && "$out" == *"Islas \& Ceuta"* ]]; then
+  ok "CSV table with decimal comma and total"; else fail "CSV table"; echo "$out"; fi
+cases=(
+  "table|sales.csv|--total --caption Ventas"
+  "table|products.xlsx|--decimals 2"
+  "table|measurements.json|--long"
+  "chart|sales.csv|--type bars --labels"
+  "chart|sales.csv|--type stacked"
+  "chart|sales.csv|--type bars-h --y T4"
+  "chart|trend.csv|--type lines"
+  "chart|trend.csv|--type area"
+  "chart|share.csv|--type pie"
+  "chart|measurements.json|--type scatter"
+  "chart|products.xlsx|--sheet Visitas --type lines"
 )
 i=0
-for caso in "${casos[@]}"; do
-  IFS='|' read -r script datos opciones <<<"$caso"
+for case_ in "${cases[@]}"; do
+  IFS='|' read -r script data options <<<"$case_"
   i=$((i+1)); f="$GR/$script-$i.tex"
   # shellcheck disable=SC2086
-  if "$PY" "$ROOT/scripts/$script.py" "$DT/$datos" $opciones --documento -o "$f" \
-     && "$PY" "$C" "$f" --silencioso; then ok "$script $datos $opciones"; else mal "$script $datos $opciones"; fi
+  if "$PY" "$ROOT/scripts/$script.py" "$DT/$data" $options --document -o "$f" \
+     && "$PY" "$C" "$f" --quiet; then ok "$script $data $options"; else fail "$script $data $options"; fi
 done
-if ! "$PY" "$ROOT/scripts/chart.py" "$DT/share.csv" --tipo dispersion >/dev/null 2>&1; then
-  ok "dispersión sin x numérica -> error claro"; else mal "dispersión sin x numérica"; fi
+if ! "$PY" "$ROOT/scripts/chart.py" "$DT/share.csv" --type scatter >/dev/null 2>&1; then
+  ok "scatter without numeric x -> clear error"; else fail "scatter without numeric x"; fi
 
-echo "== Revisión de documentos (scripts/review.py)"
+echo "== Document review (scripts/review.py)"
 RV="$ROOT/scripts/review.py"
-codigos="$("$PY" "$RV" "$ROOT/tests/review/problems.tex" --json --mensajes es | "$PY" -c \
-  'import json,sys; print(" ".join(sorted({p["codigo"] for p in json.load(sys.stdin)["problemas"]})))')"
-faltan=""
-for c in porcentaje ampersand subrayado ref_indefinida cita_sin_entrada etiqueta_duplicada \
-         clave_duplicada paquete_falta tilde comillas barras_parrafo fuente_antigua dolares_dobles \
-         espacio_nota label_antes_caption flotante_sin_caption eqnarray bib_campo paquete_obsoleto \
-         entrada_sin_citar palabra_repetida pendiente; do
-  [[ " $codigos " == *" $c "* ]] || faltan="$faltan $c"
+codes="$("$PY" "$RV" "$ROOT/tests/review/problems.tex" --json --messages es | "$PY" -c \
+  'import json,sys; print(" ".join(sorted({p["code"] for p in json.load(sys.stdin)["problems"]})))')"
+missing=""
+for c in percent ampersand underscore undefined_ref citation_without_entry duplicate_label \
+         duplicate_key missing_package tilde quotes backslash_paragraph old_font double_dollars \
+         space_before_footnote label_before_caption float_without_caption eqnarray bib_field \
+         obsolete_package uncited_entry repeated_word pending; do
+  [[ " $codes " == *" $c "* ]] || missing="$missing $c"
 done
-if [[ -z "$faltan" ]]; then ok "detecta los 22 problemas de prueba"; else mal "no detecta:$faltan"; fi
-if "$PY" "$RV" "$ROOT/tests/review/problems.tex" --mensajes es >/dev/null; then mal "código de salida con errores"; else ok "sale con 1 si hay errores"; fi
+if [[ -z "$missing" ]]; then ok "finds the 22 test problems"; else fail "not found:$missing"; fi
+if "$PY" "$RV" "$ROOT/tests/review/problems.tex" --messages es >/dev/null; then fail "exit code with errors"; else ok "exits with 1 on errors"; fi
 # No false errors on our own templates and galleries
-limpias=1
+clean=1
 for d in "$ROOT"/templates/*/ "$ROOT"/examples/*/; do
   [[ -f "$d/main.tex" ]] || continue
-  if ! "$PY" "$RV" "$d/main.tex" --nivel error >/dev/null; then
-    limpias=0; mal "falso error en $(basename "$d")"; "$PY" "$RV" "$d/main.tex" --nivel error | head -5
+  if ! "$PY" "$RV" "$d/main.tex" --level error >/dev/null; then
+    clean=0; fail "false error in $(basename "$d")"; "$PY" "$RV" "$d/main.tex" --level error | head -5
   fi
 done
-[[ $limpias -eq 1 ]] && ok "plantillas y ejemplos sin errores"
-palabras="$("$PY" "$RV" "$ROOT/templates/report/main.tex" --json | "$PY" -c 'import json,sys; print(json.load(sys.stdin)["estadisticas"]["palabras"])')"
-if [[ "$palabras" -gt 100 ]]; then ok "recuento de palabras ($palabras)"; else mal "recuento de palabras ($palabras)"; fi
+[[ $clean -eq 1 ]] && ok "templates and examples without errors"
+words="$("$PY" "$RV" "$ROOT/templates/report/main.tex" --json | "$PY" -c 'import json,sys; print(json.load(sys.stdin)["statistics"]["words"])')"
+if [[ "$words" -gt 100 ]]; then ok "word count ($words)"; else fail "word count ($words)"; fi
 
-echo "== Referencias desde DOI (scripts/doi.py, sin red)"
+echo "== References from DOIs (scripts/doi.py, offline)"
 DO="$ROOT/scripts/doi.py"
-salida="$("$PY" "$DO" --csl "$ROOT/tests/doi/article.csl.json" --csl "$ROOT/tests/doi/proceedings.crossref.json")"
-if [[ "$salida" == *"@article{lecun2015deep,"* && "$salida" == *"pages        = {436--444}"* \
-      && "$salida" == *"@inproceedings{he2016deep,"* && "$salida" == *"date      = {2016-06}"* ]]; then
-  ok "CSL-JSON y Crossref -> biblatex"; else mal "CSL-JSON y Crossref"; echo "$salida"; fi
-salida="$("$PY" "$DO" --csl "$ROOT/tests/doi/article.csl.json" --formato bibtex)"
-if [[ "$salida" == *"journal = {Nature}"* && "$salida" == *"month   = may,"* ]]; then ok "formato bibtex"; else mal "formato bibtex"; echo "$salida"; fi
+out="$("$PY" "$DO" --csl "$ROOT/tests/doi/article.csl.json" --csl "$ROOT/tests/doi/proceedings.crossref.json")"
+if [[ "$out" == *"@article{lecun2015deep,"* && "$out" == *"pages        = {436--444}"* \
+      && "$out" == *"@inproceedings{he2016deep,"* && "$out" == *"date      = {2016-06}"* ]]; then
+  ok "CSL-JSON and Crossref -> biblatex"; else fail "CSL-JSON and Crossref"; echo "$out"; fi
+out="$("$PY" "$DO" --csl "$ROOT/tests/doi/article.csl.json" --format bibtex)"
+if [[ "$out" == *"journal = {Nature}"* && "$out" == *"month   = may,"* ]]; then ok "bibtex format"; else fail "bibtex format"; echo "$out"; fi
 if "$PY" - "$ROOT/scripts" <<'PYEOF'
 import sys; sys.path.insert(0, sys.argv[1])
-from doi import normalizar_doi, proteger, marcado
-assert normalizar_doi("https://doi.org/10.1000/xyz123") == "10.1000/xyz123"
-assert normalizar_doi("doi:10.1000/ABC.") == "10.1000/ABC" and normalizar_doi("hola") is None
-assert proteger("Sequencing DNA with LaTeX on an iPhone") == "Sequencing {DNA} with {LaTeX} on an {iPhone}"
-assert marcado("The <i>E. coli</i> genome & H<sub>2</sub>O") == r"The \textit{E. coli} genome \& H\textsubscript{2}O"
+from doi import normalize_doi, protect, markup
+assert normalize_doi("https://doi.org/10.1000/xyz123") == "10.1000/xyz123"
+assert normalize_doi("doi:10.1000/ABC.") == "10.1000/ABC" and normalize_doi("hola") is None
+assert protect("Sequencing DNA with LaTeX on an iPhone") == "Sequencing {DNA} with {LaTeX} on an {iPhone}"
+assert markup("The <i>E. coli</i> genome & H<sub>2</sub>O") == r"The \textit{E. coli} genome \& H\textsubscript{2}O"
 PYEOF
-then ok "DOI, acrónimos y marcado de títulos"; else mal "DOI, acrónimos y marcado"; fi
+then ok "DOI, acronyms and title markup"; else fail "DOI, acronyms and markup"; fi
 BD="$OUT/doi"; rm -rf "$BD"; mkdir -p "$BD"
 "$PY" "$DO" --csl "$ROOT/tests/doi/article.csl.json" --bib "$BD/refs.bib" >/dev/null
 "$PY" "$DO" --csl "$ROOT/tests/doi/article.csl.json" --csl "$ROOT/tests/doi/proceedings.crossref.json" \
   --bib "$BD/refs.bib" >/dev/null 2>&1
 cat > "$BD/main.tex" <<'TEXEOF'
 \documentclass{article}
-\usepackage[idioma=es, citas=ieee]{meowtex}
+\usepackage[language=es, citations=ieee]{meowtex}
 \addbibresource{refs.bib}
 \begin{document}
 Redes profundas~\cite{lecun2015deep} y residuales~\cite{he2016deep}.
 \printbibliography
 \end{document}
 TEXEOF
-if [[ "$(grep -c '^@' "$BD/refs.bib")" -eq 2 ]] && "$PY" "$C" "$BD/main.tex" --silencioso \
+if [[ "$(grep -c '^@' "$BD/refs.bib")" -eq 2 ]] && "$PY" "$C" "$BD/main.tex" --quiet \
    && pdftotext "$BD/main.pdf" - | grep -q "Deep residual learning\|Deep Residual Learning"; then
-  ok "--bib sin duplicados y compila con biblatex"; else mal "--bib"; fi
+  ok "--bib without duplicates, compiles with biblatex"; else fail "--bib"; fi
 
-echo "== Documentos dinámicos: campos y condicionales (meowtex-dynamic)"
+echo "== Dynamic documents: fields and conditionals (meowtex-dynamic)"
 DY="$OUT/dynamic"; mkdir -p "$DY"
-if "$PY" "$C" "$ROOT/tests/dynamic/fields.tex" --salida "$DY" --silencioso; then
+if "$PY" "$C" "$ROOT/tests/dynamic/fields.tex" --output "$DY" --quiet; then
   t="$(pdftotext "$DY/fields.pdf" - | tr '\n' ' ')"
-  bien=1
+  good=1
   for x in "Sra. Ana García" "[IGUAL]" "[NOHAY]" "[VACIO-VACIO]" "[PROF]" "[NOAL]" "[VAR-NOEXTRA]" "Texto: Ana García"; do
-    [[ "$t" == *"$x"* ]] || { bien=0; echo "    falta: $x"; }
+    [[ "$t" == *"$x"* ]] || { good=0; echo "    missing: $x"; }
   done
   for x in "[NOPROF]" "[NEG]" "[EXTRA]" "[VAR-EXTRA]" "[PROF2]"; do
-    [[ "$t" != *"$x"* ]] || { bien=0; echo "    sobra: $x"; }
+    [[ "$t" != *"$x"* ]] || { good=0; echo "    unexpected: $x"; }
   done
-  if [[ $bien -eq 1 ]]; then ok "campos, comparaciones e interruptores"; else mal "campos e interruptores"; fi
-else mal "fields.tex no compila"; fi
-if "$PY" "$C" "$ROOT/tests/dynamic/fields.tex" --salida "$DY" --nombre fields-extra --definir extra --silencioso \
+  if [[ $good -eq 1 ]]; then ok "fields, comparisons and switches"; else fail "fields and switches"; fi
+else fail "fields.tex does not compile"; fi
+if "$PY" "$C" "$ROOT/tests/dynamic/fields.tex" --output "$DY" --name fields-extra --define extra --quiet \
    && pdftotext "$DY/fields-extra.pdf" - | grep -q "VAR-EXTRA" \
    && pdftotext "$DY/fields-extra.pdf" - | grep -q "Párrafo dos"; then
-  ok "--definir activa variantes"; else mal "--definir extra"; fi
-if ! "$PY" "$C" "$ROOT/tests/dynamic/strict.tex" --salida "$DY" --silencioso >/dev/null 2>&1; then
-  ok "estricto: un campo vacío detiene la compilación"; else mal "estricto"; fi
+  ok "--define turns variants on"; else fail "--define extra"; fi
+if ! "$PY" "$C" "$ROOT/tests/dynamic/strict.tex" --output "$DY" --quiet >/dev/null 2>&1; then
+  ok "strict: an empty field stops the build"; else fail "strict"; fi
 
-echo "== Combinación de correspondencia (scripts/merge.py)"
+echo "== Mail merge (scripts/merge.py)"
 M="$ROOT/scripts/merge.py"; CE="$ROOT/templates/certificate"
 rm -rf "$DY/merge"
-if "$PY" "$M" "$CE/main.tex" "$CE/participants.csv" -o "$DY/merge" --nombre "cert-{codigo}" >/dev/null \
+if "$PY" "$M" "$CE/main.tex" "$CE/participants.csv" -o "$DY/merge" --name "cert-{codigo}" >/dev/null \
    && [[ "$(ls "$DY"/merge/cert-*.pdf | wc -l)" -eq 4 ]] \
    && pdftotext "$DY/merge/cert-AD-2026-004.pdf" - | grep -q "Joan Puig i Serra" \
    && pdftotext "$DY/merge/cert-AD-2026-002.pdf" - | grep -q "campus virtual" \
    && ! pdftotext "$DY/merge/cert-AD-2026-003.pdf" - | grep -q "calificación"; then
-  ok "un PDF por fila, con nombres y texto condicional"; else mal "merge por filas"; fi
-if "$PY" "$M" "$CE/main.tex" "$CE/participants.csv" -o "$DY/merge" --unir --filas 2-3 --nombre todos >/dev/null \
-   && [[ "$(pdfinfo "$DY/merge/todos.pdf" | awk '/^Pages/{print $2}')" -eq 2 ]] \
-   && pdftotext "$DY/merge/todos.pdf" - | grep -q "María José Ruiz Ortega"; then
-  ok "--unir y --filas"; else mal "merge --unir"; fi
-[[ ! -e "$CE/main-merge.tex" ]] && ok "sin archivos temporales en la plantilla" || mal "main-merge.tex se quedó"
-if ! "$PY" "$M" "$CE/main.tex" "$CE/participants.csv" -o "$DY/merge" --nombre "x-{noexiste}" >/dev/null 2>&1; then
-  ok "columna inexistente en --nombre"; else mal "--nombre con columna inexistente"; fi
+  ok "one PDF per row, with names and conditional text"; else fail "merge by rows"; fi
+if "$PY" "$M" "$CE/main.tex" "$CE/participants.csv" -o "$DY/merge" --merge --rows 2-3 --name all >/dev/null \
+   && [[ "$(pdfinfo "$DY/merge/all.pdf" | awk '/^Pages/{print $2}')" -eq 2 ]] \
+   && pdftotext "$DY/merge/all.pdf" - | grep -q "María José Ruiz Ortega"; then
+  ok "--merge y --rows"; else fail "merge --merge"; fi
+[[ ! -e "$CE/main-merge.tex" ]] && ok "no temporary files left in the template" || fail "main-merge.tex left behind"
+if ! "$PY" "$M" "$CE/main.tex" "$CE/participants.csv" -o "$DY/merge" --name "x-{noexiste}" >/dev/null 2>&1; then
+  ok "unknown column in --name"; else fail "--name with unknown column"; fi
 
-echo "== Formularios PDF (meowtex-forms)"
-campos() {  # count AcroForm field types in a PDF, also inside compressed object streams
+echo "== PDF forms (meowtex-forms)"
+form_fields() {  # count AcroForm field types in a PDF, also inside compressed object streams
   "$PY" - "$1" <<'PYEOF'
 import re, sys, zlib
 d = open(sys.argv[1], "rb").read()
-partes = [d]
+parts = [d]
 for m in re.finditer(rb"stream\r?\n", d):
     try:
-        partes.append(zlib.decompress(d[m.end():d.find(b"endstream", m.end())]))
+        parts.append(zlib.decompress(d[m.end():d.find(b"endstream", m.end())]))
     except zlib.error:
         pass
-t = b"".join(partes)
+t = b"".join(parts)
 print(int(b"/AcroForm" in t), *(len(re.findall(k, t)) for k in (rb"/FT/Tx", rb"/FT/Btn", rb"/FT/Ch")))
 PYEOF
 }
-if [[ "$(campos "$OUT/form.pdf")" == "1 9 7 1" ]]; then ok "campos de texto, casillas, opciones y desplegable"
-else mal "campos del formulario: $(campos "$OUT/form.pdf")"; fi
-if "$PY" "$C" "$ROOT/templates/form/main.tex" --salida "$OUT" --nombre form-paper --definir imprimir --silencioso \
-   && [[ "$(campos "$OUT/form-paper.pdf")" == "0 0 0 0" ]]; then ok "versión para imprimir sin campos"
-else mal "form-paper"; fi
+if [[ "$(form_fields "$OUT/form.pdf")" == "1 9 7 1" ]]; then ok "text fields, check boxes, radio buttons and drop-down"
+else fail "form fields: $(form_fields "$OUT/form.pdf")"; fi
+if "$PY" "$C" "$ROOT/templates/form/main.tex" --output "$OUT" --name form-paper --define printable --quiet \
+   && [[ "$(form_fields "$OUT/form-paper.pdf")" == "0 0 0 0" ]]; then ok "printable version without fields"
+else fail "form-paper"; fi
 
-echo "== PDF de diferencias (scripts/diff.py)"
+echo "== Diff PDF (scripts/diff.py)"
 if command -v latexdiff >/dev/null; then
   if "$PY" "$ROOT/scripts/diff.py" "$ROOT/tests/diff/v1.tex" "$ROOT/tests/diff/v2.tex" \
        -o "$DY/diff.pdf" --json > "$DY/diff.json" \
-     && grep -q '"anadidos": [1-9]' "$DY/diff.json" && grep -q '"borrados": [1-9]' "$DY/diff.json" \
-     && [[ ! -e "$ROOT/tests/diff/v2-diff.tex" ]]; then ok "cambios marcados"; else mal "diff.py"; fi
+     && grep -q '"added": [1-9]' "$DY/diff.json" && grep -q '"deleted": [1-9]' "$DY/diff.json" \
+     && [[ ! -e "$ROOT/tests/diff/v2-diff.tex" ]]; then ok "changes marked"; else fail "diff.py"; fi
 else
-  echo "  - latexdiff no está instalado; se omite"
+  echo "  - latexdiff is not installed; skipped"
 fi
 
-echo "== PDF/A y PDF etiquetado (compile.py --pdfa --etiquetado)"
+echo "== PDF/A and tagged PDF (compile.py --pdfa --tagged)"
 PA="$OUT/pdf"; mkdir -p "$PA"
 xmp() { qpdf --qdf --object-streams=disable "$1" - 2>/dev/null | grep -a -c "pdfaid:part>2<\|pdfaid:part=.2." ; }
 if command -v qpdf >/dev/null; then
-  if "$PY" "$C" "$ROOT/templates/report/main.tex" --salida "$PA" --nombre report-pdfa --pdfa --json > "$PA/pdfa.json" \
-     && grep -q '"pdfa": "2b"' "$PA/pdfa.json" && grep -q '"avisos": \[\]' "$PA/pdfa.json" \
-     && [[ "$(xmp "$PA/report-pdfa.pdf")" -ge 1 ]]; then ok "PDF/A-2b desde LaTeX"; else mal "--pdfa"; fi
-else echo "  - qpdf no está instalado; se omite la comprobación de PDF/A"; fi
-if "$PY" "$C" "$ROOT/templates/cv/main.tex" --salida "$PA" --nombre cv-tagged --etiquetado --silencioso \
-   && pdfinfo "$PA/cv-tagged.pdf" | grep -q "^Tagged: *yes"; then ok "PDF etiquetado"; else mal "--etiquetado"; fi
-salida="$("$PY" "$C" "$ROOT/templates/exam/main.tex" --salida "$PA" --nombre exam-tagged --etiquetado 2>&1)"
-if [[ "$salida" == *"--etiquetado"*"tcolorbox"* ]] || pdfinfo "$PA/exam-tagged.pdf" 2>/dev/null | grep -q "^Tagged: *yes"; then
-  ok "etiquetado no compatible: explicado"; else mal "error de etiquetado sin explicar"; fi
+  if "$PY" "$C" "$ROOT/templates/report/main.tex" --output "$PA" --name report-pdfa --pdfa --json > "$PA/pdfa.json" \
+     && grep -q '"pdfa": "2b"' "$PA/pdfa.json" && grep -q '"warnings": \[\]' "$PA/pdfa.json" \
+     && [[ "$(xmp "$PA/report-pdfa.pdf")" -ge 1 ]]; then ok "PDF/A-2b from LaTeX"; else fail "--pdfa"; fi
+else echo "  - qpdf is not installed; PDF/A check skipped"; fi
+if "$PY" "$C" "$ROOT/templates/cv/main.tex" --output "$PA" --name cv-tagged --tagged --quiet \
+   && pdfinfo "$PA/cv-tagged.pdf" | grep -q "^Tagged: *yes"; then ok "tagged PDF"; else fail "--tagged"; fi
+out="$("$PY" "$C" "$ROOT/templates/exam/main.tex" --output "$PA" --name exam-tagged --tagged 2>&1)"
+if [[ "$out" == *"--tagged"*"tcolorbox"* ]] || pdfinfo "$PA/exam-tagged.pdf" 2>/dev/null | grep -q "^Tagged: *yes"; then
+  ok "unsupported tagging: explained"; else fail "tagging error not explained"; fi
 
-echo "== Operaciones con PDF (scripts/pdf.py)"
+echo "== PDF operations (scripts/pdf.py)"
 PD="$ROOT/scripts/pdf.py"
-paginas() { pdfinfo "$1" 2>/dev/null | awk '/^Pages/{print $2}'; }
+pages() { pdfinfo "$1" 2>/dev/null | awk '/^Pages/{print $2}'; }
 if command -v qpdf >/dev/null && command -v gs >/dev/null; then
-  "$PY" "$PD" unir "$OUT/report.pdf" "$OUT/cv.pdf" "$OUT/letter.pdf" -o "$PA/unido.pdf" >/dev/null \
-    && [[ "$(paginas "$PA/unido.pdf")" -eq $(( $(paginas "$OUT/report.pdf") + 2 )) ]] && ok "unir" || mal "unir"
-  "$PY" "$PD" extraer "$PA/unido.pdf" 1-2,z -o "$PA/extracto.pdf" >/dev/null \
-    && [[ "$(paginas "$PA/extracto.pdf")" -eq 3 ]] && ok "extraer 1-2,z" || mal "extraer"
+  "$PY" "$PD" merge "$OUT/report.pdf" "$OUT/cv.pdf" "$OUT/letter.pdf" -o "$PA/unido.pdf" >/dev/null \
+    && [[ "$(pages "$PA/unido.pdf")" -eq $(( $(pages "$OUT/report.pdf") + 2 )) ]] && ok "merge" || fail "merge"
+  "$PY" "$PD" extract "$PA/unido.pdf" 1-2,z -o "$PA/extracto.pdf" >/dev/null \
+    && [[ "$(pages "$PA/extracto.pdf")" -eq 3 ]] && ok "extract 1-2,z" || fail "extract"
   rm -rf "$PA/partes"
-  "$PY" "$PD" dividir "$PA/extracto.pdf" -o "$PA/partes" >/dev/null \
-    && [[ "$(ls "$PA"/partes/*.pdf | wc -l)" -eq 3 ]] && ok "dividir" || mal "dividir"
-  "$PY" "$PD" rotar "$PA/extracto.pdf" 90 --paginas 2 -o "$PA/girado.pdf" >/dev/null \
-    && pdfinfo -f 2 -l 2 "$PA/girado.pdf" | grep -q "rot: *90" && ok "rotar" || mal "rotar"
-  if "$PY" "$PD" comprimir "$OUT/thesis.pdf" -o "$PA/comprimido.pdf" --json > "$PA/c.json" \
+  "$PY" "$PD" split "$PA/extracto.pdf" -o "$PA/partes" >/dev/null \
+    && [[ "$(ls "$PA"/partes/*.pdf | wc -l)" -eq 3 ]] && ok "split" || fail "split"
+  "$PY" "$PD" rotate "$PA/extracto.pdf" 90 --pages 2 -o "$PA/girado.pdf" >/dev/null \
+    && pdfinfo -f 2 -l 2 "$PA/girado.pdf" | grep -q "rot: *90" && ok "rotate" || fail "rotate"
+  if "$PY" "$PD" compress "$OUT/thesis.pdf" -o "$PA/comprimido.pdf" --json > "$PA/c.json" \
      && [[ "$(stat -c %s "$PA/comprimido.pdf")" -le "$(stat -c %s "$OUT/thesis.pdf")" ]] \
-     && pdftotext "$PA/comprimido.pdf" - | grep -q "Introducción"; then ok "comprimir (sin perder el texto)"; else mal "comprimir"; fi
-  "$PY" "$PD" proteger "$OUT/invoice.pdf" --clave prueba123 --sin-copiar -o "$PA/protegido.pdf" >/dev/null
-  if qpdf --requires-password "$PA/protegido.pdf"; then ok "proteger"; else mal "proteger"; fi
-  if ! "$PY" "$PD" desproteger "$PA/protegido.pdf" --clave otra -o "$PA/x.pdf" >/dev/null 2>&1 \
-     && MEOW_PDF_CLAVE=prueba123 "$PY" "$PD" desproteger "$PA/protegido.pdf" -o "$PA/abierto.pdf" >/dev/null \
-     && pdftotext "$PA/abierto.pdf" - | grep -q "2 045,69"; then ok "desproteger (clave mala rechazada)"; else mal "desproteger"; fi
-  if ! "$PY" "$PD" comprimir "$PA/protegido.pdf" -o "$PA/x.pdf" >/dev/null 2>&1; then ok "rechaza PDF con contraseña"; else mal "PDF con contraseña aceptado"; fi
+     && pdftotext "$PA/comprimido.pdf" - | grep -q "Introducción"; then ok "compress (text kept)"; else fail "compress"; fi
+  "$PY" "$PD" protect "$OUT/invoice.pdf" --password prueba123 --no-copy -o "$PA/protegido.pdf" >/dev/null
+  if qpdf --requires-password "$PA/protegido.pdf"; then ok "protect"; else fail "protect"; fi
+  if ! "$PY" "$PD" unprotect "$PA/protegido.pdf" --password otra -o "$PA/x.pdf" >/dev/null 2>&1 \
+     && MEOW_PDF_PASSWORD=prueba123 "$PY" "$PD" unprotect "$PA/protegido.pdf" -o "$PA/abierto.pdf" >/dev/null \
+     && pdftotext "$PA/abierto.pdf" - | grep -q "2 045,69"; then ok "unprotect (wrong password rejected)"; else fail "unprotect"; fi
+  if ! "$PY" "$PD" compress "$PA/protegido.pdf" -o "$PA/x.pdf" >/dev/null 2>&1; then ok "password-protected PDF rejected"; else fail "password-protected PDF accepted"; fi
   # pdftotext skips diagonal text, so the check uses a horizontal stamp.
-  "$PY" "$PD" sellar "$OUT/report.pdf" --texto "BORRADOR" --angulo 0 -o "$PA/sellado.pdf" >/dev/null \
-    && pdftotext -f 2 -l 2 "$PA/sellado.pdf" - | grep -q "BORRADOR" && ok "sellar" || mal "sellar"
+  "$PY" "$PD" stamp "$OUT/report.pdf" --text "BORRADOR" --angle 0 -o "$PA/sellado.pdf" >/dev/null \
+    && pdftotext -f 2 -l 2 "$PA/sellado.pdf" - | grep -q "BORRADOR" && ok "stamp" || fail "stamp"
   "$PY" "$PD" pdfa "$OUT/letter.pdf" -o "$PA/carta-pdfa.pdf" >/dev/null \
-    && [[ "$(xmp "$PA/carta-pdfa.pdf")" -ge 1 ]] && ok "convertir a PDF/A-2b" || mal "pdfa"
+    && [[ "$(xmp "$PA/carta-pdfa.pdf")" -ge 1 ]] && ok "convert to PDF/A-2b" || fail "pdfa"
 else
-  echo "  - qpdf o Ghostscript no están instalados; se omite"
+  echo "  - qpdf or Ghostscript is not installed; skipped"
 fi
 
-echo "== Escaneos y manuscritos a LaTeX (scripts/transcribe.py)"
+echo "== Scans and handwriting to LaTeX (scripts/transcribe.py)"
 TR="$ROOT/scripts/transcribe.py"; TD="$OUT/transcribe"; rm -rf "$TD"; mkdir -p "$TD"
 pdftoppm -r 80 -f 1 -l 1 -png -singlefile "$OUT/homework.pdf" "$TD/foto"
-if "$PY" "$TR" preparar "$TD/foto.png" --perfil apuntes -o "$TD/foto" --json > "$TD/f.json" \
-   && grep -q '"lotes": 1' "$TD/f.json" && grep -q '"con_texto": 0' "$TD/f.json" \
-   && [[ -f "$TD/foto/pages/p001.png" && -f "$TD/foto/main.tex" ]]; then ok "preparar desde una foto"; else mal "preparar foto"; fi
+if "$PY" "$TR" prepare "$TD/foto.png" --profile notes -o "$TD/foto" --json > "$TD/f.json" \
+   && grep -q '"batches": 1' "$TD/f.json" && grep -q '"with_text": 0' "$TD/f.json" \
+   && [[ -f "$TD/foto/pages/p001.png" && -f "$TD/foto/main.tex" ]]; then ok "prepare from a photo"; else fail "prepare photo"; fi
 np="$(pdfinfo "$OUT/report.pdf" | awk '/^Pages/{print $2}')"
-if "$PY" "$TR" preparar "$OUT/report.pdf" --perfil empresa --lote 2 --mitades -o "$TD/rep" --json > "$TD/r.json" \
-   && grep -q "\"lotes\": $(( (np + 1) / 2 ))" "$TD/r.json" && grep -q "\"con_texto\": $np" "$TD/r.json" \
+if "$PY" "$TR" prepare "$OUT/report.pdf" --profile business --batch 2 --halves -o "$TD/rep" --json > "$TD/r.json" \
+   && grep -q "\"batches\": $(( (np + 1) / 2 ))" "$TD/r.json" && grep -q "\"with_text\": $np" "$TD/r.json" \
    && [[ -f "$TD/rep/pages/p001a.png" && -f "$TD/rep/pages/p001b.png" && -f "$TD/rep/pages/p001.txt" ]]; then
-  ok "preparar desde un PDF: lotes, mitades y texto digital"; else mal "preparar PDF"; fi
+  ok "prepare from a PDF: batches, halves and digital text"; else fail "prepare PDF"; fi
 # Simulate the transcription of the first batch
 cat > "$TD/rep/parts/batch-01.tex" <<'TEXEOF'
-\paginaoriginal{1}
+\originalpage{1}
 \section{Resumen}
-El servicio atendió \num{12400} consultas en \dudoso{2025}, con un tiempo
-medio de respuesta de \ilegible[4] horas.\notatranscripcion{Nota al margen.}
+El servicio atendió \num{12400} consultas en \doubtful{2025}, con un tiempo
+medio de respuesta de \unreadable[4] horas.\transcribernote{Nota al margen.}
 TEXEOF
-"$PY" "$TR" estado "$TD/rep" --json > "$TD/e.json"
-if grep -q '"hechos": \[' "$TD/e.json" && grep -q '"batch-01"' "$TD/e.json" \
-   && grep -q '"dudosos": 1' "$TD/e.json" && grep -q '"ilegibles": 1' "$TD/e.json" \
-   && grep -q '"lote": "batch-02"' "$TD/e.json"; then ok "estado: hechos, pendientes y marcas"; else mal "estado"; fi
-if "$PY" "$C" "$TD/rep/main.tex" --silencioso \
+"$PY" "$TR" status "$TD/rep" --json > "$TD/e.json"
+if grep -q '"done": \[' "$TD/e.json" && grep -q '"batch-01"' "$TD/e.json" \
+   && grep -q '"doubtful": 1' "$TD/e.json" && grep -q '"unreadable": 1' "$TD/e.json" \
+   && grep -q '"batch": "batch-02"' "$TD/e.json"; then ok "status: done, pending and marks"; else fail "status"; fi
+if "$PY" "$C" "$TD/rep/main.tex" --quiet \
    && pdftotext "$TD/rep/main.pdf" - | grep -q "Revisión pendiente: 1 lecturas dudosas" \
-   && "$PY" "$C" "$TD/rep/main.tex" --definir limpio --nombre final --silencioso \
+   && "$PY" "$C" "$TD/rep/main.tex" --define clean --name final --quiet \
    && ! pdftotext "$TD/rep/final.pdf" - | grep -q "Revisión pendiente\|Nota al margen"; then
-  ok "versión de trabajo con resumen y versión limpia"; else mal "compilar la transcripción"; fi
-if "$PY" "$ROOT/scripts/review.py" "$TD/rep/main.tex" --json | grep -q '"marca_transcripcion"'; then
-  ok "review.py avisa de las marcas sin resolver"; else mal "review.py marcas"; fi
+  ok "working version with summary, and clean version"; else fail "build the transcription"; fi
+if "$PY" "$ROOT/scripts/review.py" "$TD/rep/main.tex" --json | grep -q '"transcription_mark"'; then
+  ok "review.py reports unresolved marks"; else fail "review.py marks"; fi
 
-echo "== Diagramas Mermaid, Graphviz y PlantUML (scripts/diagram.py)"
+echo "== Mermaid, Graphviz and PlantUML diagrams (scripts/diagram.py)"
 DG="$ROOT/scripts/diagram.py"; DX="$ROOT/examples/external-diagrams"; DD="$OUT/diagrams"; rm -rf "$DD"; mkdir -p "$DD"
 if command -v dot >/dev/null; then
   "$PY" "$DG" "$DX/modules.dot" -o "$DD/modules.pdf" >/dev/null \
     && pdffonts "$DD/modules.pdf" | grep -q "LMRoman" && pdftotext "$DD/modules.pdf" - | grep -q "API REST" \
-    && ok "Graphviz en Latin Modern" || mal "Graphviz"
-else echo "  - graphviz no está instalado; se omite"; fi
+    && ok "Graphviz in Latin Modern" || fail "Graphviz"
+else echo "  - graphviz is not installed; skipped"; fi
 if command -v plantuml >/dev/null && command -v rsvg-convert >/dev/null; then
   "$PY" "$DG" "$DX/classes.puml" -o "$DD/classes.pdf" >/dev/null \
-    && pdftotext "$DD/classes.pdf" - | grep -q "Factura" && ok "PlantUML" || mal "PlantUML"
-else echo "  - plantuml o rsvg-convert no están instalados; se omite"; fi
+    && pdftotext "$DD/classes.pdf" - | grep -q "Factura" && ok "PlantUML" || fail "PlantUML"
+else echo "  - plantuml or rsvg-convert is not installed; skipped"; fi
 if command -v mmdc >/dev/null; then
   "$PY" "$DG" "$DX/flow.mmd" -o "$DD/flow.pdf" >/dev/null \
-    && pdftotext "$DD/flow.pdf" - | grep -q "Completa" && ok "Mermaid" || mal "Mermaid"
-else echo "  - mermaid-cli (mmdc) no está instalado; se omite"; fi
-if ! "$PY" "$DG" "$ROOT/README.md" >/dev/null 2>&1; then ok "extensión desconocida rechazada"; else mal "extensión desconocida"; fi
-# \diagramaexterno: compile.py builds missing PDFs, skips up-to-date ones,
+    && pdftotext "$DD/flow.pdf" - | grep -q "Completa" && ok "Mermaid" || fail "Mermaid"
+else echo "  - mermaid-cli (mmdc) is not installed; skipped"; fi
+if ! "$PY" "$DG" "$ROOT/README.md" >/dev/null 2>&1; then ok "unknown extension rejected"; else fail "unknown extension"; fi
+# \externaldiagram: compile.py builds missing PDFs, skips up-to-date ones,
 # and a missing tool or file is a warning with a placeholder, not a failure.
 mkdir -p "$DD/doc"; cp "$DX/modules.dot" "$DD/doc/"
 cat > "$DD/doc/main.tex" <<'TEXEOF'
 \documentclass{article}
-\usepackage[idioma=es, color=verde]{meowtex}
+\usepackage[language=es, color=green]{meowtex}
 \usepackage{meowtex-diagrams}
 \begin{document}
-\diagramaexterno{modules.dot}
+\externaldiagram{modules.dot}
 
-\diagramaexterno{noexiste.mmd}
+\externaldiagram{noexiste.mmd}
 \end{document}
 TEXEOF
 if command -v dot >/dev/null; then
   "$PY" "$C" "$DD/doc/main.tex" --json > "$DD/1.json"; "$PY" "$C" "$DD/doc/main.tex" --json > "$DD/2.json"
   if grep -q '"ok": true' "$DD/1.json" && grep -q 'modules.pdf' "$DD/1.json" \
-     && grep -q '"tipo": "diagrama"' "$DD/1.json" && grep -q '"diagramas": \[\]' "$DD/2.json" \
+     && grep -q '"type": "diagram"' "$DD/1.json" && grep -q '"diagrams": \[\]' "$DD/2.json" \
      && pdftotext "$DD/doc/main.pdf" - | grep -q "noexiste.mmd"; then
-    ok "\\diagramaexterno: genera, reutiliza y avisa"; else mal "\\diagramaexterno"; fi
+    ok "\\externaldiagram: builds, reuses and warns"; else fail "\\externaldiagram"; fi
 fi
 
-echo "== Skill: las guías citadas en SKILL.md existen"
-faltan=""
+echo "== Skill: the guides cited in SKILL.md exist"
+missing=""
 for g in $(grep -o "guides/[a-z0-9-]*\.md" "$ROOT/SKILL.md" | sort -u); do
-  [[ -f "$ROOT/$g" ]] || faltan="$faltan $g"
+  [[ -f "$ROOT/$g" ]] || missing="$missing $g"
 done
-if [[ -z "$faltan" ]]; then ok "guías"; else mal "faltan:$faltan"; fi
+if [[ -z "$missing" ]]; then ok "guides"; else fail "missing:$missing"; fi
 
-echo "== Detección automática de motor"
-salida="$("$PY" "$C" "$ROOT/tests/errors/unicode-cjk.tex" --json 2>/dev/null)"
-if [[ "$salida" == *"\"motor\": \"xelatex\""* ]]; then ok "CJK -> xelatex"; else mal "CJK -> xelatex"; fi
+echo "== Automatic engine detection"
+out="$("$PY" "$C" "$ROOT/tests/errors/unicode-cjk.tex" --json 2>/dev/null)"
+if [[ "$out" == *"\"engine\": \"xelatex\""* ]]; then ok "CJK -> xelatex"; else fail "CJK -> xelatex"; fi
 
 rm -rf "$ROOT"/tests/errors/.meowtex-aux "$ROOT"/tests/errors/*.pdf
 echo
-if [[ $fallos -eq 0 ]]; then echo "Todo correcto."; else echo "$fallos pruebas fallaron."; exit 1; fi
+if [[ $failures -eq 0 ]]; then echo "All tests passed."; else echo "$failures tests failed."; exit 1; fi

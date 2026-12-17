@@ -16,7 +16,7 @@ técnica; esta guía trata del contenido.
 | Para entregar en mano | `cv` | Libre, diseño a dos columnas (no apto para ATS) |
 
 En EE. UU. y Canadá: sin foto, sin fecha de nacimiento, sin estado civil y
-en papel carta (`papel=carta`). En Europa la foto es opcional; en un CV ATS,
+en papel carta (`paper=letter`). En Europa la foto es opcional; en un CV ATS,
 omítela.
 
 ## Reglas técnicas (ya aplicadas por `ats`)
@@ -57,8 +57,8 @@ equipo o resultado, o deja el logro sin cifra.
 
 ## Palabras clave de una oferta
 
-1. Compila y ejecuta `check_ats.py cv.pdf --oferta oferta.txt --json`.
-2. Revisa `palabras_clave.faltan`.
+1. Compila y ejecuta `check_ats.py cv.pdf --job oferta.txt --json`.
+2. Revisa `keywords.missing`.
 3. Incorpora **solo las que sean ciertas** para esa persona, con la misma
    forma que en la oferta (si pide «Power BI», escribe «Power BI»).
 4. Colócalas donde tengan contexto: en un logro mejor que en una lista suelta.
@@ -84,10 +84,10 @@ obvias («Microsoft Office», «trabajo en equipo»).
 - **`cv-academic`** es para plazas docentes, de investigación y
   convocatorias: no tiene límite de páginas y el orden es puestos,
   formación, publicaciones, proyectos, docencia, ponencias y gestión. Pon tu
-  nombre tal como aparece en las publicaciones con `\yo{Apellido, N.}` y
+  nombre tal como aparece en las publicaciones con `\myname{Apellido, N.}` y
   saldrá en negrita en cada `\cvpub`. No es para portales de empleo con ATS.
 - **`cover-letter`** usa la misma cabecera y paleta que el CV
-  (`membrete=cv`, `color=oceano`). Una página, cuatro párrafos: el puesto y
+  (`letterhead=cv`, `color=ocean`). Una página, cuatro párrafos: el puesto y
   dónde lo viste, lo que aportas con uno o dos resultados medibles, por qué
   esa empresa y la disponibilidad para una entrevista. Nunca inventes logros:
   usa solo los del CV de la persona.

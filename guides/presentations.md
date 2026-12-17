@@ -27,7 +27,7 @@ Plantilla `presentation` (16:9, tema `meowtex`, Latin Modern Sans).
 - Revelar por partes: `\pause` o `\item<2->`; con moderación.
 - Código: `\begin{frame}[fragile]` y `\usepackage{meowtex-code}`.
 - Diagramas: `meowtex-diagrams` funciona igual que en un documento.
-- Paleta: `\usetheme[color=azul|gris|verde|burdeos]{meowtex}`.
+- Paleta: `\usetheme[color=blue|gray|green|burgundy]{meowtex}`.
 
 ## Versión para imprimir
 

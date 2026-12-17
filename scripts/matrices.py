@@ -8,13 +8,13 @@ prints the LaTeX, ready to paste into a document that loads meowtex-math.
 Operations:
   gauss         row echelon form (pivots are not scaled)
   gauss-jordan  reduced row echelon form
-  inversa       inverse through Gauss-Jordan on [A | I]
-  determinante  determinant by elimination, tracking row swaps
+  inverse       inverse through Gauss-Jordan on [A | I]
+  determinant   determinant by elimination, tracking row swaps
 
 Usage:
-  scripts/matrices.py gauss "2 1 -1 8; -3 -1 2 -11; -2 1 2 -3" --aumentada 1
-  scripts/matrices.py inversa "[[1,2],[3,4]]" --idioma en
-  scripts/matrices.py determinante "1 2 3; 4 5 6; 7 8 10"
+  scripts/matrices.py gauss "2 1 -1 8; -3 -1 2 -11; -2 1 2 -3" --augmented 1
+  scripts/matrices.py inverse "[[1,2],[3,4]]" --language en
+  scripts/matrices.py determinant "1 2 3; 4 5 6; 7 8 10"
 
 Matrices are given as rows separated by ";" (numbers may be fractions such
 as 1/2) or as a JSON list of lists. Only the Python standard library is used.
@@ -27,81 +27,81 @@ import sys
 from fractions import Fraction
 
 # Row label and messages per language
-TEXTOS = {
-    "es": {"fila": "F", "singular": "La matriz no es invertible (su determinante es 0).",
-           "noescuadrada": "La operación necesita una matriz cuadrada."},
-    "en": {"fila": "R", "singular": "The matrix is not invertible (its determinant is 0).",
-           "noescuadrada": "This operation needs a square matrix."},
-    "pt": {"fila": "L", "singular": "A matriz não é invertível (seu determinante é 0).",
-           "noescuadrada": "A operação precisa de uma matriz quadrada."},
+TEXTS = {
+    "es": {"row": "F", "singular": "La matriz no es invertible (su determinante es 0).",
+           "not_square": "La operación necesita una matriz cuadrada."},
+    "en": {"row": "R", "singular": "The matrix is not invertible (its determinant is 0).",
+           "not_square": "This operation needs a square matrix."},
+    "pt": {"row": "L", "singular": "A matriz não é invertível (seu determinante é 0).",
+           "not_square": "A operação precisa de uma matriz quadrada."},
 }
 
-Matriz = list[list[Fraction]]
+Matrix = list[list[Fraction]]
 
 
 # ---------------------------------------------------------------------------
 # Parsing and formatting
 # ---------------------------------------------------------------------------
-def leer(texto: str) -> Matriz:
-    texto = texto.strip()
-    if texto.startswith("["):
-        filas = json.loads(texto)
-        return [[Fraction(str(x)) for x in f] for f in filas]
-    return [[Fraction(x) for x in f.split()] for f in texto.split(";") if f.strip()]
+def read(text: str) -> Matrix:
+    text = text.strip()
+    if text.startswith("["):
+        rows = json.loads(text)
+        return [[Fraction(str(x)) for x in f] for f in rows]
+    return [[Fraction(x) for x in f.split()] for f in text.split(";") if f.strip()]
 
 
 def num(x: Fraction) -> str:
     if x.denominator == 1:
         return str(x.numerator)
-    signo = "-" if x < 0 else ""
-    return f"{signo}\\frac{{{abs(x.numerator)}}}{{{x.denominator}}}"
+    sign = "-" if x < 0 else ""
+    return f"{sign}\\frac{{{abs(x.numerator)}}}{{{x.denominator}}}"
 
 
-def latex_matriz(m: Matriz, aumentada: int, tipo: str = "matriz") -> str:
-    filas = r" \\ ".join(" & ".join(num(x) for x in f) for f in m)
-    if tipo == "det":
-        return f"\\determinante{{{filas}}}"
-    if aumentada:
-        return f"\\aumentada{{{aumentada}}}{{{filas}}}"
-    return f"\\matriz{{{filas}}}"
+def latex_matrix(m: Matrix, augmented: int, type: str = "matrix") -> str:
+    rows = r" \\ ".join(" & ".join(num(x) for x in f) for f in m)
+    if type == "det":
+        return f"\\determinant{{{rows}}}"
+    if augmented:
+        return f"\\augmented{{{augmented}}}{{{rows}}}"
+    return f"\\mat{{{rows}}}"
 
 
-def coef(c: Fraction, F: str, i: int, primero: bool = False) -> str:
+def coef(c: Fraction, F: str, i: int, first: bool = False) -> str:
     """Format '+ c F_i' with sensible signs and omitted ones."""
-    signo = "-" if c < 0 else ("" if primero else "+")
+    sign = "-" if c < 0 else ("" if first else "+")
     a = abs(c)
-    cuerpo = f"{F}_{{{i}}}" if a == 1 else f"{num(a)}{F}_{{{i}}}"
-    return f"{signo} {cuerpo}".strip() if not primero else f"{signo}{cuerpo}"
+    body = f"{F}_{{{i}}}" if a == 1 else f"{num(a)}{F}_{{{i}}}"
+    return f"{sign} {body}".strip() if not first else f"{sign}{body}"
 
 
 # ---------------------------------------------------------------------------
 # Elimination
 # ---------------------------------------------------------------------------
-def eliminar(m: Matriz, F: str, columnas: int, jordan: bool):
+def remove(m: Matrix, F: str, columns: int, jordan: bool):
     """Yield (operations, matrix, sign_change, scale) after each step."""
     m = [f[:] for f in m]
     n = len(m)
     r = 0
-    for c in range(columnas):
+    for c in range(columns):
         if r >= n:
             break
-        candidatos = [i for i in range(r, n) if m[i][c] != 0]
-        if not candidatos:
+        candidates = [i for i in range(r, n) if m[i][c] != 0]
+        if not candidates:
             continue
         # Prefer a pivot equal to +-1 for friendlier numbers
-        p = next((i for i in candidatos if abs(m[i][c]) == 1), candidatos[0])
+        p = next((i for i in candidates if abs(m[i][c]) == 1), candidates[0])
         if p != r:
             m[r], m[p] = m[p], m[r]
             yield [f"{F}_{{{r + 1}}} \\leftrightarrow {F}_{{{p + 1}}}"], [f[:] for f in m], True, Fraction(1)
-        escala = Fraction(1)
+        scale = Fraction(1)
         if jordan and m[r][c] != 1:
             k = 1 / m[r][c]
-            escala = m[r][c]
+            scale = m[r][c]
             m[r] = [k * x for x in m[r]]
-            yield [f"{F}_{{{r + 1}}} \\to {coef(k, F, r + 1, True)}"], [f[:] for f in m], False, escala
+            yield [f"{F}_{{{r + 1}}} \\to {coef(k, F, r + 1, True)}"], [f[:] for f in m], False, scale
         ops = []
-        filas = range(n) if jordan else range(r + 1, n)
-        for i in filas:
+        rows = range(n) if jordan else range(r + 1, n)
+        for i in rows:
             if i == r or m[i][c] == 0:
                 continue
             k = m[i][c] / m[r][c]
@@ -112,87 +112,87 @@ def eliminar(m: Matriz, F: str, columnas: int, jordan: bool):
         r += 1
 
 
-def pasos_latex(inicial: str, pasos: list[tuple[list[str], str]], por_linea: int) -> str:
+def latex_steps(initial: str, steps: list[tuple[list[str], str]], by_line: int) -> str:
     """align* environment: M0 -> M1 -> M2, wrapping every `por_linea` arrows."""
-    lineas, actual = [], f"{inicial} &"
-    for n, (ops, mat) in enumerate(pasos, 1):
-        actual += f"\\opfilas{{{', '.join(ops)}}} {mat} "
-        if n % por_linea == 0 and n < len(pasos):
-            lineas.append(actual.rstrip())
-            actual = "&"
-    lineas.append(actual.rstrip())
-    return "\\begin{align*}\n  " + " \\\\\n  ".join(lineas) + "\n\\end{align*}"
+    lines, current = [], f"{initial} &"
+    for n, (ops, mat) in enumerate(steps, 1):
+        current += f"\\rowops{{{', '.join(ops)}}} {mat} "
+        if n % by_line == 0 and n < len(steps):
+            lines.append(current.rstrip())
+            current = "&"
+    lines.append(current.rstrip())
+    return "\\begin{align*}\n  " + " \\\\\n  ".join(lines) + "\n\\end{align*}"
 
 
-def gauss(m: Matriz, aum: int, F: str, jordan: bool, por_linea: int) -> str:
-    columnas = len(m[0]) - aum
-    pasos = [(ops, latex_matriz(mm, aum)) for ops, mm, _, _ in eliminar(m, F, columnas, jordan)]
-    if not pasos:
-        return f"\\[\n  {latex_matriz(m, aum)}\n\\]"
-    return pasos_latex(latex_matriz(m, aum), pasos, por_linea)
+def gauss(m: Matrix, aum: int, F: str, jordan: bool, by_line: int) -> str:
+    columns = len(m[0]) - aum
+    steps = [(ops, latex_matrix(mm, aum)) for ops, mm, _, _ in remove(m, F, columns, jordan)]
+    if not steps:
+        return f"\\[\n  {latex_matrix(m, aum)}\n\\]"
+    return latex_steps(latex_matrix(m, aum), steps, by_line)
 
 
-def inversa(m: Matriz, F: str, t: dict, por_linea: int) -> str:
+def inverse(m: Matrix, F: str, t: dict, by_line: int) -> str:
     n = len(m)
     if any(len(f) != n for f in m):
-        raise ValueError(t["noescuadrada"])
-    ampliada = [f + [Fraction(int(i == j)) for j in range(n)] for i, f in enumerate(m)]
-    pasos = list(eliminar(ampliada, F, n, jordan=True))
-    final = pasos[-1][1] if pasos else ampliada
+        raise ValueError(t["not_square"])
+    extended = [f + [Fraction(int(i == j)) for j in range(n)] for i, f in enumerate(m)]
+    steps = list(remove(extended, F, n, jordan=True))
+    final = steps[-1][1] if steps else extended
     if any(final[i][i] != 1 for i in range(n)):
         return f"\\noindent {t['singular']}"
-    cuerpo = pasos_latex(latex_matriz(ampliada, n),
-                         [(ops, latex_matriz(mm, n)) for ops, mm, _, _ in pasos], por_linea)
+    body = latex_steps(latex_matrix(extended, n),
+                         [(ops, latex_matrix(mm, n)) for ops, mm, _, _ in steps], by_line)
     inv = [f[n:] for f in final]
-    return cuerpo + f"\n\\[\n  A^{{-1}} = {latex_matriz(inv, 0)}\n\\]"
+    return body + f"\n\\[\n  A^{{-1}} = {latex_matrix(inv, 0)}\n\\]"
 
 
-def determinante(m: Matriz, F: str, t: dict) -> str:
+def determinant(m: Matrix, F: str, t: dict) -> str:
     n = len(m)
     if any(len(f) != n for f in m):
-        raise ValueError(t["noescuadrada"])
-    signo = 1
-    lineas = [f"\\det A &= {latex_matriz(m, 0, 'det')}"]
-    actual = m
-    for ops, mm, cambio, _ in eliminar(m, F, n, jordan=False):
-        if cambio:
-            signo = -signo
-        actual = mm
-        prefijo = "-" if signo < 0 else ""
-        lineas.append(f"&= {prefijo}{latex_matriz(mm, 0, 'det')} "
-                      f"&& \\textcolor{{mtxGris}}{{{', '.join(ops)}}}")
-    diag = [actual[i][i] for i in range(n)]
-    valor = signo
+        raise ValueError(t["not_square"])
+    sign = 1
+    lines = [f"\\det A &= {latex_matrix(m, 0, 'det')}"]
+    current = m
+    for ops, mm, change, _ in remove(m, F, n, jordan=False):
+        if change:
+            sign = -sign
+        current = mm
+        prefix = "-" if sign < 0 else ""
+        lines.append(f"&= {prefix}{latex_matrix(mm, 0, 'det')} "
+                      f"&& \\textcolor{{mtxGray}}{{{', '.join(ops)}}}")
+    diag = [current[i][i] for i in range(n)]
+    value = sign
     for d in diag:
-        valor *= d
-    producto = r" \cdot ".join(f"\\left({num(d)}\\right)" if d < 0 else num(d) for d in diag)
-    prefijo = "-" if signo < 0 else ""
-    lineas.append(f"&= {prefijo}{producto} = {num(Fraction(valor))}")
-    return "\\begin{align*}\n  " + " \\\\\n  ".join(lineas) + "\n\\end{align*}"
+        value *= d
+    product = r" \cdot ".join(f"\\left({num(d)}\\right)" if d < 0 else num(d) for d in diag)
+    prefix = "-" if sign < 0 else ""
+    lines.append(f"&= {prefix}{product} = {num(Fraction(value))}")
+    return "\\begin{align*}\n  " + " \\\\\n  ".join(lines) + "\n\\end{align*}"
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="matrices.py",
                                  description="Genera en LaTeX los pasos de operaciones con matrices.")
-    ap.add_argument("operacion", choices=["gauss", "gauss-jordan", "inversa", "determinante"])
-    ap.add_argument("matriz", help='filas separadas por ";" (p. ej. "1 2; 3 4") o JSON')
-    ap.add_argument("--aumentada", type=int, default=0,
+    ap.add_argument("operation", choices=["gauss", "gauss-jordan", "inverse", "determinant"])
+    ap.add_argument("matrix", help='filas separadas por ";" (p. ej. "1 2; 3 4") o JSON')
+    ap.add_argument("--augmented", type=int, default=0,
                     help="número de columnas tras la barra (sistemas de ecuaciones)")
-    ap.add_argument("--idioma", choices=sorted(TEXTOS), default="es",
+    ap.add_argument("--language", choices=sorted(TEXTS), default="es",
                     help="letra de las filas: F (es), R (en), L (pt)")
-    ap.add_argument("--por-linea", type=int, default=2, help="pasos por línea (por defecto 2)")
+    ap.add_argument("--by-line", type=int, default=2, help="pasos por línea (por defecto 2)")
     args = ap.parse_args(argv)
-    t = TEXTOS[args.idioma]
+    t = TEXTS[args.language]
     try:
-        m = leer(args.matriz)
+        m = read(args.matrix)
         if not m or any(len(f) != len(m[0]) for f in m):
             raise ValueError("matriz mal formada / malformed matrix")
-        if args.operacion in ("gauss", "gauss-jordan"):
-            print(gauss(m, args.aumentada, t["fila"], args.operacion == "gauss-jordan", args.por_linea))
-        elif args.operacion == "inversa":
-            print(inversa(m, t["fila"], t, args.por_linea))
+        if args.operation in ("gauss", "gauss-jordan"):
+            print(gauss(m, args.augmented, t["row"], args.operation == "gauss-jordan", args.by_line))
+        elif args.operation == "inverse":
+            print(inverse(m, t["row"], t, args.by_line))
         else:
-            print(determinante(m, t["fila"], t))
+            print(determinant(m, t["row"], t))
     except (ValueError, ZeroDivisionError, json.JSONDecodeError) as e:
         print(f"matrices.py: {e}", file=sys.stderr)
         return 2

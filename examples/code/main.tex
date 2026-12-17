@@ -1,32 +1,32 @@
 % meowTeX · code gallery: listings with callouts, terminal sessions,
 % program output and translated pseudocode.
 \documentclass[11pt]{article}
-\usepackage[idioma=es, otros=en, compacto]{meowtex}
+\usepackage[language=es, secondary=en, compact]{meowtex}
 
 \title{Código y pseudocódigo con meowTeX}
 \begin{document}
 
 \section{Código comentado con llamadas}
 
-Las marcas \llamada{1}, \llamada{2}, \ldots{} se colocan dentro del código y
+Las marcas \callout{1}, \callout{2}, \ldots{} se colocan dentro del código y
 se explican después, sin saturar el listado de comentarios.
 
-\begin{codigo}[archivo=busqueda.py, leyenda={Búsqueda binaria iterativa.}]{python}
+\begin{code}[file=busqueda.py, caption={Búsqueda binaria iterativa.}]{python}
 def busqueda_binaria(lista, objetivo):
     """Devuelve el índice de objetivo o -1 si no está."""
-    izq, der = 0, len(lista) - 1          (*@\llamada{1}@*)
+    izq, der = 0, len(lista) - 1          (*@\callout{1}@*)
     while izq <= der:
-        medio = (izq + der) // 2          (*@\llamada{2}@*)
+        medio = (izq + der) // 2          (*@\callout{2}@*)
         if lista[medio] == objetivo:
             return medio(*@\label{lin:encontrado}@*)
         elif lista[medio] < objetivo:
-            izq = medio + 1               (*@\llamada{3}@*)
+            izq = medio + 1               (*@\callout{3}@*)
         else:
             der = medio - 1
     return -1
-\end{codigo}
+\end{code}
 
-\begin{enumerate}[label=\protect\llamada{\arabic*}, leftmargin=2.2em]
+\begin{enumerate}[label=\protect\callout{\arabic*}, leftmargin=2.2em]
   \item El intervalo de búsqueda empieza cubriendo toda la lista.
   \item Se compara con el elemento central; la división entera evita índices
         fraccionarios.
@@ -36,7 +36,7 @@ La función termina en la línea~\ref{lin:encontrado} cuando encuentra el valor.
 
 \section{Varios lenguajes}
 
-\begin{codigo}[archivo=suma.c]{C}
+\begin{code}[file=suma.c]{C}
 #include <stdio.h>
 
 int main(void) {
@@ -46,17 +46,17 @@ int main(void) {
     printf("Total: %d\n", total);
     return 0;
 }
-\end{codigo}
+\end{code}
 
-\begin{codigo}[archivo=consulta.sql, sinnumeros]{SQL}
+\begin{code}[file=consulta.sql, nonumbers]{SQL}
 SELECT pais, COUNT(*) AS clientes
 FROM clientes
 WHERE fecha_alta >= '2026-01-01'
 GROUP BY pais
 ORDER BY clientes DESC;
-\end{codigo}
+\end{code}
 
-\begin{codigo}[archivo=src/main.rs]{Rust}
+\begin{code}[file=src/main.rs]{Rust}
 fn factorial(n: u64) -> u64 {
     (1..=n).product()
 }
@@ -65,10 +65,10 @@ fn main() {
     let valores: Vec<u64> = (1..=5).map(factorial).collect();
     println!("{:?}", valores); // [1, 2, 6, 24, 120]
 }
-\end{codigo}
+\end{code}
 
-En el texto, el código corto se escribe con \cod{\cod{...}}, por ejemplo
-\cod{len(lista) - 1} o \cod|x = {"a": 1}|.
+En el texto, el código corto se escribe con \inlinecode{\inlinecode{...}}, por ejemplo
+\inlinecode{len(lista) - 1} o \inlinecode|x = {"a": 1}|.
 
 \section{Terminal y salida}
 
@@ -78,16 +78,16 @@ $ gcc -O2 suma.c -o suma && ./suma
 # los comentarios aparecen atenuados
 \end{terminal}
 
-\begin{salida}
+\begin{codeoutput}
 Total: 55
-\end{salida}
+\end{codeoutput}
 
 \section{Pseudocódigo}
 
 El algoritmo~\ref{alg:euclides} calcula el máximo común divisor; las palabras
 clave se escriben en el idioma del documento.
 
-\begin{algoritmo}[Algoritmo de Euclides][alg:euclides]
+\begin{algo}[Algoritmo de Euclides][alg:euclides]
   \Require enteros $a \ge b \ge 0$
   \Ensure $\operatorname{mcd}(a, b)$
   \Function{Euclides}{$a, b$}
@@ -98,9 +98,9 @@ clave se escriben en el idioma del documento.
     \EndWhile
     \State \Return $a$
   \EndFunction
-\end{algoritmo}
+\end{algo}
 
-\begin{algoritmo}[Ordenación por inserción][alg:insercion]
+\begin{algo}[Ordenación por inserción][alg:insercion]
   \Require vector $A[1..n]$
   \Ensure $A$ ordenado de menor a mayor
   \Procedure{Insercion}{$A$}
@@ -114,7 +114,7 @@ clave se escriben en el idioma del documento.
       \State $A[i+1] \gets clave$
     \EndFor
   \EndProcedure
-\end{algoritmo}
+\end{algo}
 
 El bucle de la línea~\ref{lin:desplaza} desplaza los elementos mayores que la
 clave una posición a la derecha.
@@ -122,7 +122,7 @@ clave una posición a la derecha.
 \begin{otherlanguage}{english}
 \subsection*{The same pseudocode in an English document}
 
-\begin{algoritmo}[Euclid's algorithm]
+\begin{algo}[Euclid's algorithm]
   \Require integers $a \ge b \ge 0$
   \Ensure $\gcd(a, b)$
   \Function{Euclid}{$a, b$}
@@ -131,7 +131,7 @@ clave una posición a la derecha.
     \EndWhile
     \State \Return $a$
   \EndFunction
-\end{algoritmo}
+\end{algo}
 \end{otherlanguage}
 
 \end{document}

@@ -19,10 +19,10 @@ Understated templates for work, university and research, citation styles
 
 ---
 
-> meowTeX was born in Spanish, so template folders, package options and
-> commands use Spanish names (`idioma=en`, `\cventrada`, `\begin{codigo}`).
-> Every document can be written in any language: the names only matter to
-> whoever edits the source.
+> Package options, commands, environments and script flags are in English
+> (`language=es`, `\cventry`, `\begin{code}`, `--output`). Documents can be
+> written in any language, and the scripts answer in Spanish, English or
+> Portuguese (`--messages`).
 
 ## Templates
 
@@ -46,11 +46,11 @@ Understated templates for work, university and research, citation styles
 | [`article-2col`](templates/article-2col/main.tex) | Generic two-column journal or conference article with a full-width abstract and wide figures. | `article` + `meowtex` |
 | [`lab-report`](templates/lab-report/main.tex) | Lab report: objective, method, data table, plot with a least-squares fit, uncertainty and conclusions. | `article` + `meowtex-charts` |
 | [`cv-academic`](templates/cv-academic/main.tex) | Academic CV: publications with your name in bold, grants, teaching, supervision and talks. | `meowtex-cv` |
-| [`cover-letter`](templates/cover-letter/main.tex) | Job application letter with the same header and palette as the CVs. | `meowtex-letter` with `membrete=cv` |
-| [`invoice`](templates/invoice/main.tex) | Invoice or quote (`presupuesto`) with **line amounts, tax, withholding and total computed by LaTeX**. | `meowtex-invoice` |
+| [`cover-letter`](templates/cover-letter/main.tex) | Job application letter with the same header and palette as the CVs. | `meowtex-letter` with `letterhead=cv` |
+| [`invoice`](templates/invoice/main.tex) | Invoice or quote (`quote`) with **line amounts, tax, withholding and total computed by LaTeX**. | `meowtex-invoice` |
 | [`one-pager`](templates/one-pager/main.tex) | One-page project or product sheet: title band, key figures sidebar and a chart. | `article` + `meowtex` |
 | [`cheatsheet`](templates/cheatsheet/main.tex) | Formula sheet in three landscape columns with titled blocks. | `meowtex-cheatsheet` |
-| [`cheatsheet-exam`](templates/cheatsheet-exam/main.tex) | Dense exam crib sheet: 7 pt type, three balanced columns. | `meowtex-cheatsheet` with `denso` |
+| [`cheatsheet-exam`](templates/cheatsheet-exam/main.tex) | Dense exam crib sheet: 7 pt type, three balanced columns. | `meowtex-cheatsheet` with `dense` |
 | [`refcard`](templates/refcard/main.tex) | Command reference card (e.g. Git) with key/description tables. | `meowtex-cheatsheet` |
 | [`certificate`](templates/certificate/main.tex) | Certificate of attendance or completion, ready for a **mail merge** from a list of people. | `meowtex-dynamic` |
 | [`form`](templates/form/main.tex) | **Fillable PDF form** (registration, request, survey), or its paper version. | `meowtex-forms` |
@@ -121,21 +121,21 @@ that replaces `latexmk` and adds what is usually done by hand:
 
 | What it does | How |
 |---|---|
-| **Picks the engine** | Reads the document: `% !TEX program`, packages (`fontspec`, `polyglossia`, `luacode`…), meowTeX's `idioma` and `fuente`, and the script of the text (CJK, Arabic, Hebrew…). Arabic and Hebrew go to LuaLaTeX, other non-Latin scripts to XeLaTeX, everything else to pdfLaTeX. |
+| **Picks the engine** | Reads the document: `% !TEX program`, packages (`fontspec`, `polyglossia`, `luacode`…), meowTeX's `language` and `font`, and the script of the text (CJK, Arabic, Hebrew…). Arabic and Hebrew go to LuaLaTeX, other non-Latin scripts to XeLaTeX, everything else to pdfLaTeX. |
 | **Bibliography and indexes** | After the first pass it checks what LaTeX produced: `.bcf` → Biber, `\bibdata` → BibTeX, `.idx` → makeindex, `.glo` → makeglossaries. |
 | **Just enough passes** | Repeats until `.aux`, contents and bibliography stop changing; stops after one pass when there is nothing to resolve. |
 | **Errors explained in your language** | Turns common errors (unknown command, missing `$`, braces, environments, `&`, missing packages, Unicode characters, fonts…) into an explanation and a fix, with file, line and the offending code. Messages in Spanish, English or Portuguese. |
 | **Useful warnings** | Summarises undefined references and citations, lines that overflow the margin, **characters the font lacks** and **languages without hyphenation patterns**. |
 | **Automatic recovery** | Deletes damaged auxiliary files and retries; retries with XeLaTeX when pdfLaTeX cannot handle a character; clears a broken Biber cache. Never touches your files. |
-| **Previews** | `--vista` renders PNG pages (`--vista-dpi`, `--vista-paginas 1-3`). |
-| **Variants** | `--definir soluciones` defines a macro before compiling, e.g. to build an exam's answer key from the same source. |
-| **Archival and accessible PDF** | `--pdfa` builds PDF/A-2b (or 1b, 2u, 3b, 3u) and `--etiquetado` a tagged PDF for screen readers, without editing the document. |
+| **Previews** | `--preview` renders PNG pages (`--preview-dpi`, `--preview-pages 1-3`). |
+| **Variants** | `--define solutions` defines a macro before compiling, e.g. to build an exam's answer key from the same source. |
+| **Archival and accessible PDF** | `--pdfa` builds PDF/A-2b (or 1b, 2u, 3b, 3u) and `--tagged` a tagged PDF for screen readers, without editing the document. |
 | **Agent-friendly output** | `--json` returns engine, passes, pages, errors and warnings as JSON. |
 
 ```bash
-python3 scripts/compile.py thesis/main.tex --vista          # PDF + previews
-python3 scripts/compile.py paper.tex --mensajes en          # messages in English
-python3 scripts/compile.py doc.tex --motor lualatex --json  # force engine, JSON output
+python3 scripts/compile.py thesis/main.tex --preview          # PDF + previews
+python3 scripts/compile.py paper.tex --messages en          # messages in English
+python3 scripts/compile.py doc.tex --engine lualatex --json  # force engine, JSON output
 python3 scripts/compile.py thesis/main.tex --pdfa           # PDF/A for the repository
 ```
 
@@ -157,7 +157,7 @@ reports problems with file and line before you compile or hand it in:
 
 ```bash
 python3 scripts/review.py thesis/main.tex                 # report + statistics
-python3 scripts/review.py thesis/main.tex --estadisticas  # word count only
+python3 scripts/review.py thesis/main.tex --statistics  # word count only
 ```
 
 ## ATS-friendly CVs
@@ -166,16 +166,16 @@ Many companies screen CVs with an ATS (*applicant tracking system*) that reads
 the text of the PDF. The `ats` option of `meowtex-cv` produces a layout these
 systems parse well: one column, standard section names, no tables or icons,
 text separators, no ligatures or hyphenation, and text mapped to Unicode. The
-same commands (`\cventrada`, `\cvhabilidad`…) work for both the visual and
+same commands (`\cventry`, `\cvskill`…) work for both the visual and
 the ATS layout.
 
 `scripts/check_ats.py` checks the PDF the way an ATS would and gives a
 score: extractable text, fonts, odd characters, contact details, standard
-sections, likely columns, images, pages and dates. With `--oferta` it compares
+sections, likely columns, images, pages and dates. With `--job` it compares
 the CV with a job posting and lists the missing keywords.
 
 ```bash
-python3 scripts/check_ats.py my-cv.pdf --oferta posting.txt --mensajes en
+python3 scripts/check_ats.py my-cv.pdf --job posting.txt --messages en
 ```
 
 <img src="docs/img/cv-ats.png" width="260" alt="ATS-friendly CV">
@@ -184,21 +184,21 @@ python3 scripts/check_ats.py my-cv.pdf --oferta posting.txt --mensajes en
 
 `meowtex-diagrams` draws with short commands and the meowTeX palette:
 
-- **Flowcharts** to explain code: `\inicio` (start), `\proceso`, `\decision`,
-  `\es` (input/output), `\subrutina`, `\fin` (end). Nodes stack and connect
-  automatically; `\conectasi`, `\conectano`, `\conectacodo` and
-  `\conectaretorno` handle branches and loops, with "Yes/No" in the document language.
-- **Graphs:** `\vertice`, `\arista[weight]`, `\arco` (directed) and
-  `\grafocircular{A,B,C}{A-B/3, B-C}`, which places vertices for you.
-- **Trees:** `\arbol{[Root [Child] [Child]]}` for hierarchies and `\arbolbinario` for data structures.
-- **Automata:** `\estado[inicial, final]`, `\transicion` and `\bucle`.
+- **Flowcharts** to explain code: `\startnode` (start), `\processnode`, `\decisionnode`,
+  `\ionode` (input/output), `\subroutinenode`, `\endnode` (end). Nodes stack and connect
+  automatically; `\connectyes`, `\connectno`, `\connectelbow` and
+  `\connectback` handle branches and loops, with "Yes/No" in the document language.
+- **Graphs:** `\vertex`, `\edge[weight]`, `\arc` (directed) and
+  `\circulargraph{A,B,C}{A-B/3, B-C}`, which places vertices for you.
+- **Trees:** `\tree{[Root [Child] [Child]]}` for hierarchies and `\binarytree` for data structures.
+- **Automata:** `\state[initial, final]`, `\transition` and `\stateloop`.
 
 <img src="docs/img/diagrams.png" width="420" alt="Flowchart of a linear search">
 
 Full gallery in [`examples/diagrams/`](examples/diagrams/main.tex).
 
 Diagrams that already exist in **Mermaid, Graphviz or PlantUML** are included
-as they are: `\diagramaexterno{flow.mmd}` (also `.dot` and `.puml`), and the
+as they are: `\externaldiagram{flow.mmd}` (also `.dot` and `.puml`), and the
 compiler builds the PDF with `scripts/diagram.py` when the source changes, in
 Latin Modern and the document's colour. Gallery in
 [`examples/external-diagrams/`](examples/external-diagrams/main.tex).
@@ -208,18 +208,18 @@ Latin Modern and the document's colour. Gallery in
 ## Mathematics
 
 `meowtex-math` adds theorem environments **translated to the document
-language** (`teorema`, `lema`, `proposicion`, `corolario`, `definicion`,
-`ejemplo`, `ejercicio`, `observacion`, `demostracion`, `solucion`), with a
-coloured rule or in boxes (`recuadros`), and matrix notation: `\matriz`,
-`\determinante`, `\aumentada` (augmented, with a bar), `\opfilas` (arrow with
-row operations) and `\pivote`.
+language** (`theorem`, `lemma`, `proposition`, `corollary`, `definition`,
+`example`, `exercise`, `remark`, `proof`, `solution`), with a
+coloured rule or in boxes (`boxed`), and matrix notation: `\mat`,
+`\determinant`, `\augmented` (augmented, with a bar), `\rowops` (arrow with
+row operations) and `\pivot`.
 
 `scripts/matrices.py` does the arithmetic **with exact fractions** and writes
 the LaTeX for every step: Gaussian elimination, Gauss-Jordan, inverse and
 determinant, so the working has no arithmetic slips.
 
 ```bash
-python3 scripts/matrices.py gauss-jordan "2 1 -1 8; -3 -1 2 -11; -2 1 2 -3" --aumentada 1 --idioma en
+python3 scripts/matrices.py gauss-jordan "2 1 -1 8; -3 -1 2 -11; -2 1 2 -3" --augmented 1 --language en
 ```
 
 <img src="docs/img/math.png" width="420" alt="Step-by-step Gauss-Jordan reduction">
@@ -229,12 +229,12 @@ python3 scripts/matrices.py gauss-jordan "2 1 -1 8; -3 -1 2 -11; -2 1 2 -3" --au
 `meowtex-code` (loaded by `meowtex`) typesets code in pure LaTeX, with no
 Pygments or `--shell-escape`, so it compiles anywhere:
 
-- `\begin{codigo}[archivo=main.py, leyenda=..., desde=10]{python}`: a box
+- `\begin{code}[file=main.py, caption=..., from=10]{python}`: a box
   with file name, line numbers and a numbered caption ("Listing 1", "Código 1",
-  "Quelltext 1"… by language). `\codigoarchivo` reads from a file.
-- **Callouts** `(*@\llamada{1}@*)` inside the code to explain it afterwards,
+  "Quelltext 1"… by language). `\codefile` reads from a file.
+- **Callouts** `(*@\callout{1}@*)` inside the code to explain it afterwards,
   and `(*@\label{lin:x}@*)` to reference lines with `\ref`.
-- `terminal` for shell sessions, `salida` for program output and `\cod{...}` inline.
+- `terminal` for shell sessions, `codeoutput` for program output and `\inlinecode{...}` inline.
 - Besides the `listings` languages: JavaScript, TypeScript, Go, Rust, Kotlin, Swift, JSON and YAML.
 
 <img src="docs/img/code.png" width="420" alt="Binary search in Python with numbered callouts">
@@ -254,18 +254,18 @@ Full gallery in [`examples/code/`](examples/code/main.tex).
 
   ```bash
   python3 scripts/compile.py exam.tex                                     # students
-  python3 scripts/compile.py exam.tex --definir soluciones --nombre exam-key
+  python3 scripts/compile.py exam.tex --define solutions --name exam-key
   ```
 
   Multiple choice, checkboxes, fill-in blanks, parts and answer lines.
   "Question", "points", "Solution", "Page 1 of 2" and the grade table follow
   the document language.
-- **Homework:** `\cabecera` (title, course, student and date in one block)
-  and `ejercicio` + `solucion`, numbered 1, 2, 3.
-- **Lecture notes:** the `margen` option gives a wide margin for `\notamargen{...}`.
+- **Homework:** `\compactheader` (title, course, student and date in one block)
+  and `exercise` + `solution`, numbered 1, 2, 3.
+- **Lecture notes:** the `marginnotes` option gives a wide margin for `\margintext{...}`.
 - **Formal letter:** discreet letterhead, place and date in the letter's
   language, subject line, closing, signature, enclosures and copies.
-- **Poster:** a sober `tikzposter` theme; `escalado` lets you reuse diagrams
+- **Poster:** a sober `tikzposter` theme; `scaled` lets you reuse diagrams
   and tables designed for an article.
 
 ## Tables and charts from data
@@ -274,8 +274,8 @@ Give it a CSV, an Excel workbook or a JSON file and it writes the LaTeX for
 you, instead of copying numbers by hand:
 
 ```bash
-python3 scripts/table.py sales.csv --total --leyenda "Sales by region" -o table.tex
-python3 scripts/chart.py sales.csv --tipo barras --ylabel "k€" -o chart.tex
+python3 scripts/table.py sales.csv --total --caption "Sales by region" -o table.tex
+python3 scripts/chart.py sales.csv --type bars --ylabel "k€" -o chart.tex
 ```
 
 - It detects the separator and whether numbers are written `1.234,5` or
@@ -293,20 +293,20 @@ Gallery in [`examples/charts/`](examples/charts/main.tex).
 
 ## Dynamic documents
 
-- **Mail merge.** Write `\dato{name}` in a template and get one PDF per row of
+- **Mail merge.** Write `\field{name}` in a template and get one PDF per row of
   a CSV, Excel or JSON file, or a single PDF with all of them. Text can depend
-  on the row (`\sidato`, `\siigual`).
+  on the row (`\iffield`, `\iffieldis`).
 
   ```bash
   python3 scripts/merge.py templates/certificate/main.tex templates/certificate/participants.csv \
-    --nombre "certificate-{codigo}"
+    --name "certificate-{codigo}"
   ```
-- **Versions from one file.** `\cuando{teacher}{…}` and
-  `\begin{variante}{long}…\end{variante}` are switched on in the document or
-  with `compile.py --definir teacher`.
+- **Versions from one file.** `\when{teacher}{…}` and
+  `\begin{variant}{long}…\end{variant}` are switched on in the document or
+  with `compile.py --define teacher`.
 - **Fillable PDF forms.** Text fields, text areas, check boxes, radio buttons
   and drop-down lists with labels above the fields, plus a paper version from
-  the same source (`--definir imprimir`).
+  the same source (`--define printable`).
 - **Track changes.** `scripts/diff.py old.tex new.tex` (or `--git HEAD~3`)
   builds a PDF with additions underlined and deletions struck through, using
   `latexdiff`.
@@ -317,15 +317,15 @@ Gallery in [`examples/charts/`](examples/charts/main.tex).
 clear messages as the compiler:
 
 ```bash
-python3 scripts/pdf.py unir cover.pdf thesis.pdf annex.pdf -o full.pdf
-python3 scripts/pdf.py extraer thesis.pdf 1-3,10-z -o excerpt.pdf
-python3 scripts/pdf.py comprimir report.pdf --calidad pantalla      # for e-mail
-python3 scripts/pdf.py proteger contract.pdf --clave "…" --sin-copiar
-python3 scripts/pdf.py sellar report.pdf --texto DRAFT
+python3 scripts/pdf.py merge cover.pdf thesis.pdf annex.pdf -o full.pdf
+python3 scripts/pdf.py extract thesis.pdf 1-3,10-z -o excerpt.pdf
+python3 scripts/pdf.py compress report.pdf --quality screen      # for e-mail
+python3 scripts/pdf.py protect contract.pdf --password "…" --no-copy
+python3 scripts/pdf.py stamp report.pdf --text DRAFT
 python3 scripts/pdf.py pdfa scanned.pdf                            # PDF/A-2b
 ```
 
-Also `dividir` (split), `rotar`, `desproteger` and `info`. Outputs never
+Also `split`, `rotate`, `unprotect` and `info`. Outputs never
 overwrite the input, compression never returns a bigger file, and passwords
 stay out of the process list.
 
@@ -334,61 +334,61 @@ stay out of the process list.
 For scanned PDFs, photos or handwritten notes, `scripts/transcribe.py`
 prepares the pages for Claude to read and transcribe in small batches, with
 profiles for general text, handwritten notes, maths, business documents and
-legal texts. Doubtful readings are marked (`\dudoso`, `\ilegible`) instead
+legal texts. Doubtful readings are marked (`\doubtful`, `\unreadable`) instead
 of guessed, counted at the end of the working version and removed in the
 final one.
 
 ```bash
-python3 scripts/transcribe.py preparar notes.pdf --perfil matematicas --mitades
-python3 scripts/transcribe.py estado notes-latex       # next batch and its images
-python3 scripts/compile.py notes-latex/main.tex --definir limpio --nombre final
+python3 scripts/transcribe.py prepare notes.pdf --profile math --halves
+python3 scripts/transcribe.py status notes-latex       # next batch and its images
+python3 scripts/compile.py notes-latex/main.tex --define clean --name final
 ```
 
 ## From Markdown or Word to LaTeX
 
 `scripts/convert.py` turns a `.md` or `.docx` file into a complete meowTeX
 document: headings, lists, `booktabs` tables, images, links, footnotes,
-maths, code blocks (`codigo`, `terminal`, `salida`) and callouts. GitHub
-alerts (`> [!NOTE]`, `> [!WARNING]`) and `::: nota` divs become `nota`,
-`aviso` and `idea` boxes.
+maths, code blocks (`code`, `terminal`, `codeoutput`) and callouts. GitHub
+alerts (`> [!NOTE]`, `> [!WARNING]`) and `::: note` divs become `note`,
+`warning` and `tip` boxes.
 
 ```bash
-python3 scripts/convert.py notes.md --compilar               # notes.tex + PDF
-python3 scripts/convert.py report.docx -o out/ --portada      # images in out/img/
+python3 scripts/convert.py notes.md --compile               # notes.tex + PDF
+python3 scripts/convert.py report.docx -o out/ --title-page      # images in out/img/
 ```
 
 It uses pandoc when installed (which also reads `.odt`, `.html`, `.rtf`,
 `.epub`). Otherwise it falls back to its own converter, standard library
 only, which covers everyday Markdown and Word, equations included. The
-language is detected from the text (`--idioma` to set it).
+language is detected from the text (`--language` to set it).
 
 ## Languages
 
-Every template accepts `idioma=`: `es`, `en`, `en-gb`, `pt`, `pt-br`, `fr`,
+Every template accepts `language=`: `es`, `en`, `en-gb`, `pt`, `pt-br`, `fr`,
 `de`, `it`, `ca`, `gl`, `eu`, `nl`, `pl`, `ru`, `uk`, `el`, `ar`, `he`, or any
 `babel` language name. meowTeX adjusts hyphenation, names ("Table",
 "Contents", "References"…), dates, quotes, the **decimal comma or point** of
 `siunitx` and its own strings (boxes, keywords, theorem names, pseudocode,
-exam and letter labels). `otros=en/fr` mixes languages in one document, for
+exam and letter labels). `secondary=en/fr` mixes languages in one document, for
 example for a thesis abstract.
 
 <img src="docs/img/languages.png" alt="The same report in French, Russian and Arabic">
 
 [`examples/languages/`](examples/languages/) has the same report in eight
 languages. For non-Latin scripts, pick a font that covers them
-(`fuente={DejaVu Serif}`, `fuente={Noto Naskh Arabic}`…).
+(`font={DejaVu Serif}`, `font={Noto Naskh Arabic}`…).
 
 ## Citation styles and formatting
 
 ```latex
-\usepackage[idioma=en, citas=apa]{meowtex}     % citations and bibliography
+\usepackage[language=en, citations=apa]{meowtex}     % citations and bibliography
 \addbibresource{references.bib}
 ...
 \textcite{knuth1984} · \parencite{lamport1994}
 \printbibliography
 ```
 
-| `citas=` | Style | Typical use |
+| `citations=` | Style | Typical use |
 |---|---|---|
 | `apa` | APA 7th ed. | Psychology, education, social sciences |
 | `ieee` | IEEE | Engineering, computer science |
@@ -396,9 +396,9 @@ languages. For non-Latin scripts, pick a font that covers them
 | `chicago` | Chicago author-date | Humanities, history |
 | `iso690` | ISO 690 | National standards based on ISO |
 | `harvard` | Generic author-year | Business, economics |
-| `numerica` | Compact numeric | Sciences in general |
+| `numeric` | Compact numeric | Sciences in general |
 
-`formato=apa` also applies the **APA 7 page format** (Times 12 pt, double
+`format=apa` also applies the **APA 7 page format** (Times 12 pt, double
 spacing, 2.54 cm margins, indentation, heading levels and student title
 page), and the `ieee-article` template uses IEEE's official class.
 
@@ -415,10 +415,10 @@ python3 scripts/doi.py 10.1038/nature14539 10.1109/CVPR.2016.90 --bib references
 - **Typography:** Latin Modern, LaTeX's classic typeface (default, also for
   CVs and slides), TeX Gyre Termes (Times-like), Pagella (Palatino-like) or
   Heros (sans serif), with matching maths. With XeLaTeX or LuaLaTeX any system
-  font works: `fuente={Source Serif 4}`.
-- **Colour:** discreet palettes `azul`, `oceano` (used for CVs), `gris`,
-  `verde` and `burdeos` (`color=gris` for black-and-white documents).
-- **Options:** `compacto` (2 cm margins), `margen` (wide margin for notes), `sans`.
+  font works: `font={Source Serif 4}`.
+- **Colour:** discreet palettes `blue`, `ocean` (used for CVs), `gray`,
+  `green` and `burgundy` (`color=gray` for black-and-white documents).
+- **Options:** `compact` (2 cm margins), `marginnotes` (wide margin for notes), `sans`.
 
 Every option and command is documented in [`docs/reference.md`](docs/reference.md) (Spanish).
 

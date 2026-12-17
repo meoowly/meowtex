@@ -2,30 +2,30 @@
 %  meowTeX · JOB COVER LETTER template
 %  Build:    scripts/compile.py templates/cover-letter/main.tex
 %
-%  Same header and palette as the CV templates (membrete=cv,
-%  color=oceano), so letter and CV look like a set. One page:
+%  Same header and palette as the CV templates (letterhead=cv,
+%  color=ocean), so letter and CV look like a set. One page:
 %    1. why you are writing (the position and where you saw it)
 %    2. what you bring, with one or two results backed by numbers
 %    3. why this company in particular
 %    4. closing: availability for an interview
-%  Language: idioma=es | en | en-gb | pt | fr | de | it | ca | gl
+%  Language: language=es | en | en-gb | pt | fr | de | it | ca | gl
 % =============================================================
 \documentclass[11pt]{article}
-\usepackage[idioma=es, color=oceano, membrete=cv]{meowtex-letter}
+\usepackage[language=es, color=ocean, letterhead=cv]{meowtex-letter}
 
-\remitente{Lucía Martín Ruiz}{}
-\contacto{Madrid | +34 600 000 000 | lucia.martin@ejemplo.com | linkedin.com/in/luciamartin}
+\sender{Lucía Martín Ruiz}{}
+\contact{Madrid | +34 600 000 000 | lucia.martin@ejemplo.com | linkedin.com/in/luciamartin}
 
-\destinatario{Departamento de Personas \\ Ejemplo Analítica, S.A. \\ Calle de la Industria 8 \\ 28050 Madrid}
-\lugar{Madrid}
-\asunto{Candidatura al puesto de Analista de Datos (ref. AD-2026-14)}
+\recipient{Departamento de Personas \\ Ejemplo Analítica, S.A. \\ Calle de la Industria 8 \\ 28050 Madrid}
+\place{Madrid}
+\subject{Candidatura al puesto de Analista de Datos (ref. AD-2026-14)}
 
-\despedida{Un cordial saludo,}
-\firma{Lucía Martín Ruiz}{}
-\anexos{currículum vitae}
+\closing{Un cordial saludo,}
+\signature{Lucía Martín Ruiz}{}
+\enclosures{currículum vitae}
 
 \begin{document}
-\begin{carta}{Estimado equipo de selección:}
+\begin{letter}{Estimado equipo de selección:}
 
 Les escribo para presentar mi candidatura al puesto de Analista de Datos
 publicado en su página de empleo. Tras tres años en el sector logístico
@@ -47,5 +47,5 @@ del sector: encaja con lo que más me motiva de este trabajo.
 Quedo a su disposición para ampliar cualquier punto en una entrevista.
 Gracias por su tiempo y consideración.
 
-\end{carta}
+\end{letter}
 \end{document}

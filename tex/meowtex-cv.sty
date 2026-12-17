@@ -1,48 +1,48 @@
 % meowtex-cv.sty — CV / résumé components for meowTeX.
 %
-% Usage:  \usepackage[idioma=es, color=azul, fuente=lmodern]{meowtex-cv}
+% Usage:  \usepackage[language=es, color=blue, font=lmodern]{meowtex-cv}
 %
 % Commands:
-%   \cvcabecera{Name}{Role}{contact 1 \cvsep contact 2 ...}
-%   \cvseccion{Title}
-%   \cventrada{Dates}{Role}{Organisation}{Location}{Description}
-%   \cvhabilidad{Category}{items}
-%   \cvnivel{Language}{level 1-5}{label}
+%   \cvheader{Name}{Role}{contact 1 \cvsep contact 2 ...}
+%   \cvsection{Title}
+%   \cventry{Dates}{Role}{Organisation}{Location}{Description}
+%   \cvskill{Category}{items}
+%   \cvlevel{Language}{level 1-5}{label}
 % Academic CV:
-%   \cvdato{Label or year}{Text}             one row (grants, talks, awards)
-%   \yo{García, A.}                           your name as it appears in author lists
-%   \begin{cvpublicaciones}                   numbered list, newest first
+%   \cvitem{Label or year}{Text}             one row (grants, talks, awards)
+%   \myname{García, A.}                           your name as it appears in author lists
+%   \begin{cvpublications}                   numbered list, newest first
 %     \cvpub{Authors}{Title}{Journal, volume, pages}{Year}{DOI or empty}
-%   \end{cvpublicaciones}                     (your name is set in bold)
+%   \end{cvpublications}                     (your name is set in bold)
 %
 % Options:
-%   color=oceano|azul|gris|verde|burdeos   palette (default: oceano)
+%   color=ocean|blue|gray|green|burgundy   palette (default: ocean)
 %   ats                             layout for applicant tracking systems:
 %                                   one column, no boxes or two-column rows,
 %                                   plain-text separators and clean text
 %                                   extraction (see scripts/check_ats.py)
-%   papel=a4|carta                  paper size (carta = US letter)
+%   paper=a4|letter                  paper size (letter = US letter)
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{meowtex-cv}[2026/12/17 v0.2 meowTeX: CV components]
 
 \RequirePackage{kvoptions}
 \SetupKeyvalOptions{family=mtxcv, prefix=mtxcv@}
-\DeclareStringOption[oceano]{color}
-\DeclareStringOption[a4]{papel}
+\DeclareStringOption[ocean]{color}
+\DeclareStringOption[a4]{paper}
 \DeclareBoolOption{ats}
 \DeclareDefaultOption{\PassOptionsToPackage{\CurrentOption}{meowtex-language}}
 \ProcessKeyvalOptions*
 
 \RequirePackage{meowtex-base}
-\mtxpaleta{\mtxcv@color}
+\mtxpalette{\mtxcv@color}
 \RequirePackage{meowtex-language}
 % Make the PDF text map back to Unicode (ligatures, accents) so that
 % applicant tracking systems and copy-paste read it correctly.
 \ifPDFTeX
   \input{glyphtounicode}\pdfgentounicode=1
 \fi
-\def\mtxcv@carta{carta}
-\ifx\mtxcv@papel\mtxcv@carta
+\def\mtxcv@letter{letter}
+\ifx\mtxcv@paper\mtxcv@letter
   \RequirePackage[letterpaper,top=1.5cm,bottom=1.5cm,left=1.9cm,right=1.9cm]{geometry}
 \else
   \RequirePackage[a4paper,top=1.6cm,bottom=1.6cm,left=1.9cm,right=1.9cm]{geometry}
@@ -58,19 +58,19 @@
   \RequirePackage{microtype}
 \fi
 \RequirePackage{hyperref}
-\hypersetup{colorlinks=true, urlcolor=mtxPrimario, linkcolor=mtxTexto, pdfcreator={meowTeX}}
+\hypersetup{colorlinks=true, urlcolor=mtxPrimary, linkcolor=mtxText, pdfcreator={meowTeX}}
 
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
-\setlist{nosep, leftmargin=1em, label=\textcolor{mtxGris}{\textbullet}}
+\setlist{nosep, leftmargin=1em, label=\textcolor{mtxGray}{\textbullet}}
 
 \newcommand{\cvsep}{\quad|\quad}
 
 % Centred header: name, optional role line, contact line.
-\newcommand{\cvcabecera}[3]{%
+\newcommand{\cvheader}[3]{%
   \hypersetup{pdfauthor={#1}, pdftitle={#1\if\relax\detokenize{#2}\relax\else\space--\space#2\fi}}%
   \begin{center}
-    {\fontsize{22}{26}\selectfont\color{mtxPrimario}#1\par}
+    {\fontsize{22}{26}\selectfont\color{mtxPrimary}#1\par}
     \if\relax\detokenize{#2}\relax\else
       \vspace{0.15em}{\large\itshape #2\par}
     \fi
@@ -81,51 +81,51 @@
 }
 
 % Section title in colour with a full-width rule below.
-\newcommand{\cvseccion}[1]{%
+\newcommand{\cvsection}[1]{%
   \par\vspace{0.55em}
-  {\large\color{mtxPrimario}#1\par}
-  \vspace{0.1em}{\color{mtxPrimario}\rule{\linewidth}{0.5pt}\par}
+  {\large\color{mtxPrimary}#1\par}
+  \vspace{0.1em}{\color{mtxPrimary}\rule{\linewidth}{0.5pt}\par}
   \vspace{0.35em}
 }
 
-% Inline list of key competencies: \cvcompetencias{One, Two, Three}
-\newcommand{\cvcompetencias}[1]{%
+% Inline list of key competencies: \cvcompetencies{One, Two, Three}
+\newcommand{\cvcompetencies}[1]{%
   \par\noindent\begingroup\raggedright\bfseries
-  \def\mtxcv@primero{1}%
+  \def\mtxcv@first{1}%
   \@for\mtxcv@c:=#1\do{%
-    \if1\mtxcv@primero\def\mtxcv@primero{0}\else\unskip\enspace\textmd{|}\enspace\fi
+    \if1\mtxcv@first\def\mtxcv@first{0}\else\unskip\enspace\textmd{|}\enspace\fi
     \expandafter\ignorespaces\mtxcv@c\unskip}%
   \par\endgroup\vspace{0.2em}}
 
 % Two-column row: label on the left, content on the right.
-\newlength{\cvanchoetiqueta}
-\setlength{\cvanchoetiqueta}{2.9cm}
-\newcommand{\mtx@cvfila}[2]{%
+\newlength{\cvlabelwidth}
+\setlength{\cvlabelwidth}{2.9cm}
+\newcommand{\mtx@cvrow}[2]{%
   \par\noindent
-  \begin{minipage}[t]{\cvanchoetiqueta}\raggedright #1\end{minipage}%
-  \begin{minipage}[t]{\dimexpr\linewidth-\cvanchoetiqueta\relax}#2\end{minipage}\par
+  \begin{minipage}[t]{\cvlabelwidth}\raggedright #1\end{minipage}%
+  \begin{minipage}[t]{\dimexpr\linewidth-\cvlabelwidth\relax}#2\end{minipage}\par
 }
 
-\newcommand{\cventrada}[5]{%
-  \mtx@cvfila
-    {\small\textcolor{mtxGris}{#1}}
-    {\textbf{#2}, \textit{#3}\hfill{\small\textcolor{mtxGris}{#4}}\par\vspace{2pt}
+\newcommand{\cventry}[5]{%
+  \mtx@cvrow
+    {\small\textcolor{mtxGray}{#1}}
+    {\textbf{#2}, \textit{#3}\hfill{\small\textcolor{mtxGray}{#4}}\par\vspace{2pt}
      \small #5}%
   \vspace{0.65em}
 }
 
-\newcommand{\cvhabilidad}[2]{%
-  \mtx@cvfila{\small\textbf{#1}}{\small #2}%
+\newcommand{\cvskill}[2]{%
+  \mtx@cvrow{\small\textbf{#1}}{\small #2}%
   \vspace{0.25em}
 }
 
-% Level shown as filled boxes: \cvnivel{English}{4}{C1}
-\newcommand{\cvnivel}[3]{%
-  \mtx@cvfila{\small\textbf{#1}}{%
-    \small\textcolor{mtxGris}{#3}\hspace{0.8em}%
+% Level shown as filled boxes: \cvlevel{English}{4}{C1}
+\newcommand{\cvlevel}[3]{%
+  \mtx@cvrow{\small\textbf{#1}}{%
+    \small\textcolor{mtxGray}{#3}\hspace{0.8em}%
     \foreach \i in {1,...,5}{%
-      \ifnum\i>#2\relax\textcolor{mtxLinea}{\rule{0.9em}{0.45em}}%
-      \else\textcolor{mtxPrimario}{\rule{0.9em}{0.45em}}\fi\hspace{0.15em}}}%
+      \ifnum\i>#2\relax\textcolor{mtxRule}{\rule{0.9em}{0.45em}}%
+      \else\textcolor{mtxPrimary}{\rule{0.9em}{0.45em}}\fi\hspace{0.15em}}}%
   \vspace{0.15em}
 }
 
@@ -134,27 +134,27 @@
 % ---------------------------------------------------------------
 % Academic CV: rows, publications with your own name in bold
 % ---------------------------------------------------------------
-\newcommand{\cvdato}[2]{%
-  \mtx@cvfila{\small\textcolor{mtxGris}{#1}}{\small #2}%
+\newcommand{\cvitem}[2]{%
+  \mtx@cvrow{\small\textcolor{mtxGray}{#1}}{\small #2}%
   \vspace{0.3em}}
 \ExplSyntaxOn
-\tl_new:N \g_mtxcv_yo_tl
-\tl_new:N \l_mtxcv_autores_tl
-\NewDocumentCommand \yo { m } { \tl_gset:Nn \g_mtxcv_yo_tl {#1} }
+\tl_new:N \g_mtxcv_me_tl
+\tl_new:N \l_mtxcv_authors_tl
+\NewDocumentCommand \myname { m } { \tl_gset:Nn \g_mtxcv_me_tl {#1} }
 \NewDocumentCommand \cvpub { m m m m m }
   {
-    \tl_set:Nn \l_mtxcv_autores_tl {#1}
-    \tl_if_empty:NF \g_mtxcv_yo_tl
+    \tl_set:Nn \l_mtxcv_authors_tl {#1}
+    \tl_if_empty:NF \g_mtxcv_me_tl
       {
-        \tl_replace_all:Nen \l_mtxcv_autores_tl
-          { \g_mtxcv_yo_tl } { \textbf { \g_mtxcv_yo_tl } }
+        \tl_replace_all:Nen \l_mtxcv_authors_tl
+          { \g_mtxcv_me_tl } { \textbf { \g_mtxcv_me_tl } }
       }
-    \item \l_mtxcv_autores_tl \c_space_tl (#4).~#2.~\textit{#3}
+    \item \l_mtxcv_authors_tl \c_space_tl (#4).~#2.~\textit{#3}
     \tl_if_blank:nF {#5} { .~\href{https://doi.org/#5}{\nolinkurl{doi:#5}} }
   }
 \cs_generate_variant:Nn \tl_replace_all:Nnn { Nen }
 \ExplSyntaxOff
-\newenvironment{cvpublicaciones}
+\newenvironment{cvpublications}
   {\small\begin{enumerate}[label={[\arabic*]}, leftmargin=2.4em, itemsep=0.3em]}
   {\end{enumerate}\vspace{0.4em}}
 
@@ -163,7 +163,7 @@
 % ---------------------------------------------------------------
 \ifmtxcv@ats
   % Role and dates on one line, organisation and location in italics below.
-  \renewcommand{\cventrada}[5]{%
+  \renewcommand{\cventry}[5]{%
     \par\noindent\textbf{#2}\hfill{\small #1}\par
     \if\relax\detokenize{#3#4}\relax\else
       \noindent\textit{#3}\hfill{\small #4}\par
@@ -171,8 +171,8 @@
     \if\relax\detokenize{#5}\relax\else\vspace{2pt}#5\par\fi
     \vspace{0.55em}
   }
-  \renewcommand{\cvhabilidad}[2]{\par\noindent\textbf{#1:} #2\par}
-  \renewcommand{\cvnivel}[3]{\par\noindent\textbf{#1:} #3\par}
+  \renewcommand{\cvskill}[2]{\par\noindent\textbf{#1:} #2\par}
+  \renewcommand{\cvlevel}[3]{\par\noindent\textbf{#1:} #3\par}
   \setlist[itemize]{leftmargin=1.6em, itemsep=0.25em, topsep=0.3em,
     label=\textbullet}
 \fi

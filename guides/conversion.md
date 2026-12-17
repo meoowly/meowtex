@@ -5,8 +5,8 @@ python3 <skill>/scripts/convert.py entrada.(md|docx|odt|html) -o <carpeta>/ --js
 ```
 
 Usa pandoc si está instalado; si no, su conversor interno (Markdown y
-`.docx`). Opciones útiles: `--idioma es`, `--clase report` (capítulos),
-`--portada` (portada e índice), `--citas apa`, `--compilar`.
+`.docx`). Opciones útiles: `--language es`, `--doc-class report` (capítulos),
+`--title-page` (portada e índice), `--citations apa`, `--compile`.
 
 ## Qué convierte
 
@@ -14,10 +14,10 @@ Usa pandoc si está instalado; si no, su conversor interno (Markdown y
 - Metadatos YAML (`title`, `author`, `date`, `lang`) o propiedades del `.docx`.
 - Listas, casillas, tablas (con `booktabs`), imágenes (las de Word van a `img/`),
   enlaces, notas al pie, fórmulas y ecuaciones de Word.
-- Bloques de código con lenguaje → `codigo`; `console` → `terminal`;
-  `output` → `salida`.
-- `> [!NOTE]`, `> [!TIP]`, `> [!WARNING]` → recuadros `nota`, `idea`, `aviso`.
-- `::: teorema` y similares → entornos de `meowtex-math`.
+- Bloques de código con lenguaje → `code`; `console` → `terminal`;
+  `output` → `codeoutput`.
+- `> [!NOTE]`, `> [!TIP]`, `> [!WARNING]` → recuadros `note`, `tip`, `warning`.
+- `::: theorem` y similares → entornos de `meowtex-math`.
 
 ## Después de convertir, repasa
 
@@ -31,7 +31,7 @@ Usa pandoc si está instalado; si no, su conversor interno (Markdown y
 5. **Diagramas Mermaid:** quedan como texto; rehazlos con
    `meowtex-diagrams` (ver `guides/diagrams.md`).
 6. **Avisos de `convert.py`:** imágenes que faltan, HTML ignorado.
-7. Compila con `compile.py --vista` y revisa como cualquier documento.
+7. Compila con `compile.py --preview` y revisa como cualquier documento.
 
 No resumas ni reescribas el contenido salvo que lo pidan: la conversión debe
 conservar el texto original.
