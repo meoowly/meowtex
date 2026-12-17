@@ -1,0 +1,125 @@
+% =============================================================
+%  meowTeX · CHEAT SHEET template (formula sheet), English version
+%  Build:    scripts/compile.py templates/cheatsheet/main.en.tex
+%
+%  A4 landscape, three columns, one block per topic. Other layouts:
+%  templates/cheatsheet-exam (dense crib sheet) and templates/refcard
+%  (command reference card). Options: columns=N, landscape, dense,
+%  color=..., paper=a4|letter, language=...
+% =============================================================
+\documentclass{article}
+\usepackage[language=en, columns=3, landscape]{meowtex-cheatsheet}
+
+\begin{document}
+\sheetheader{Differential and integral calculus}{Formula summary · 2026/27}
+
+\begin{block}{Standard limits}
+\formula{Sine}{\(\displaystyle\lim_{x\to0}\frac{\sin x}{x}=1\)}
+\formula{Number \(e\)}{\(\displaystyle\lim_{n\to\infty}\Bigl(1+\frac1n\Bigr)^{n}=e\)}
+\formula{Exponential}{\(\displaystyle\lim_{x\to0}\frac{e^{x}-1}{x}=1\)}
+\formula{Logarithm}{\(\displaystyle\lim_{x\to0}\frac{\ln(1+x)}{x}=1\)}
+L'Hôpital: if the limit is \(\tfrac00\) or \(\tfrac\infty\infty\),
+\(\lim \frac{f}{g}=\lim\frac{f'}{g'}\) when the latter exists.
+\end{block}
+
+\begin{block}{Differentiation rules}
+\formula{Sum}{\((f+g)'=f'+g'\)}
+\formula{Product}{\((fg)'=f'g+fg'\)}
+\formula{Quotient}{\(\bigl(\frac fg\bigr)'=\frac{f'g-fg'}{g^{2}}\)}
+\formula{Chain}{\((f\circ g)'(x)=f'(g(x))\,g'(x)\)}
+\formula{Inverse}{\((f^{-1})'(y)=\frac{1}{f'(x)}\)}
+\end{block}
+
+\begin{block}{Basic derivatives}
+\begin{keylist}[0.42\linewidth]
+\keyitem{\(x^{n}\)}{\(n\,x^{n-1}\)}
+\keyitem{\(e^{x}\), \(a^{x}\)}{\(e^{x}\), \(a^{x}\ln a\)}
+\keyitem{\(\ln x\), \(\log_a x\)}{\(\frac1x\), \(\frac{1}{x\ln a}\)}
+\keyitem{\(\sin x\), \(\cos x\)}{\(\cos x\), \(-\sin x\)}
+\keyitem{\(\tan x\)}{\(1+\tan^{2}x=\sec^{2}x\)}
+\keyitem{\(\arcsin x\)}{\(\frac{1}{\sqrt{1-x^{2}}}\)}
+\keyitem{\(\arctan x\)}{\(\frac{1}{1+x^{2}}\)}
+\end{keylist}
+\end{block}
+
+\begin{block}{Sketching a function}
+\begin{enumerate}
+  \item Domain, symmetries and intercepts.
+  \item Asymptotes: vertical, horizontal and oblique
+        \(y=mx+n\), \(m=\lim\frac{f(x)}{x}\), \(n=\lim(f(x)-mx)\).
+  \item Monotonicity: sign of \(f'\). Extrema where \(f'=0\) and changes sign.
+  \item Concavity: sign of \(f''\). Inflection where \(f''\) changes sign.
+\end{enumerate}
+\end{block}
+
+\begin{block}{Basic integrals}
+\begin{keylist}[0.42\linewidth]
+\keyitem{\(\int x^{n}\,dx\)}{\(\frac{x^{n+1}}{n+1}+C\), \(n\neq-1\)}
+\keyitem{\(\int \frac1x\,dx\)}{\(\ln|x|+C\)}
+\keyitem{\(\int e^{x}\,dx\)}{\(e^{x}+C\)}
+\keyitem{\(\int \sin x\,dx\)}{\(-\cos x+C\)}
+\keyitem{\(\int \cos x\,dx\)}{\(\sin x+C\)}
+\keyitem{\(\int \frac{dx}{1+x^{2}}\)}{\(\arctan x+C\)}
+\keyitem{\(\int \frac{dx}{\sqrt{1-x^{2}}}\)}{\(\arcsin x+C\)}
+\end{keylist}
+\end{block}
+
+\begin{block}{Integration methods}
+\textbf{By parts:} \(\int u\,dv=uv-\int v\,du\). Choose \(u\) by LIATE:
+logarithms, inverse trig, algebraic, trig, exponentials.
+
+\textbf{Substitution:} \(\int f(g(x))\,g'(x)\,dx=\int f(t)\,dt\), \(t=g(x)\).
+
+\textbf{Rational functions:} divide if the degree of the numerator is greater
+or equal, then split into partial fractions:
+\[\frac{P(x)}{(x-a)(x-b)}=\frac{A}{x-a}+\frac{B}{x-b}\]
+\end{block}
+
+\begin{block}{Definite integral}
+\formula{Fundamental theorem}{\(\int_a^b f(x)\,dx=F(b)-F(a)\)}
+\formula{Area between curves}{\(\int_a^b|f(x)-g(x)|\,dx\)}
+\formula{Volume of revolution}{\(\pi\int_a^b f(x)^{2}\,dx\)}
+\formula{Mean value}{\(\frac{1}{b-a}\int_a^b f(x)\,dx\)}
+\end{block}
+
+\begin{block}{Taylor series at \(x=0\)}
+\formula{\(e^{x}\)}{\(1+x+\frac{x^{2}}{2!}+\frac{x^{3}}{3!}+\cdots\)}
+\formula{\(\sin x\)}{\(x-\frac{x^{3}}{3!}+\frac{x^{5}}{5!}-\cdots\)}
+\formula{\(\cos x\)}{\(1-\frac{x^{2}}{2!}+\frac{x^{4}}{4!}-\cdots\)}
+\formula{\(\ln(1+x)\)}{\(x-\frac{x^{2}}{2}+\frac{x^{3}}{3}-\cdots\)}
+\formula{\(\frac{1}{1-x}\)}{\(1+x+x^{2}+\cdots\), \(|x|<1\)}
+\end{block}
+
+\begin{block}{Trigonometry}
+\formula{Pythagorean}{\(\sin^{2}x+\cos^{2}x=1\)}
+\formula{Double angle}{\(\sin 2x=2\sin x\cos x\)}
+\formula{}{\(\cos 2x=\cos^{2}x-\sin^{2}x\)}
+\formula{Sum}{\(\sin(a\pm b)=\sin a\cos b\pm\cos a\sin b\)}
+\formula{}{\(\cos(a\pm b)=\cos a\cos b\mp\sin a\sin b\)}
+\formula{Powers}{\(\sin^{2}x=\frac{1-\cos 2x}{2}\), \(\cos^{2}x=\frac{1+\cos 2x}{2}\)}
+\end{block}
+
+\begin{block}{Theorems on continuous functions}
+\textbf{Bolzano:} \(f\) continuous on \([a,b]\) and \(f(a)f(b)<0\)
+\(\Rightarrow\) there is \(c\in(a,b)\) with \(f(c)=0\).
+
+\textbf{Weierstrass:} \(f\) continuous on \([a,b]\) attains an absolute
+maximum and minimum.
+
+\textbf{Rolle:} \(f(a)=f(b)\) \(\Rightarrow\) there is \(c\) with \(f'(c)=0\).
+
+\textbf{Mean value:} there is \(c\in(a,b)\) with
+\(f'(c)=\frac{f(b)-f(a)}{b-a}\).
+\end{block}
+
+\begin{block}{Optimisation}
+\begin{enumerate}
+  \item Write the quantity to optimise as a function of one variable.
+  \item Differentiate, set to zero and solve.
+  \item Check with \(f''\) or the sign of \(f'\), and compare with the
+        endpoints of the interval.
+\end{enumerate}
+\end{block}
+
+\sheetfooter{Made with meowTeX · always check the conditions of each formula.}
+\end{document}
