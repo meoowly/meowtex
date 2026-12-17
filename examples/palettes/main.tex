@@ -1,0 +1,86 @@
+% =============================================================
+%  meowTeX · COLOUR PALETTES
+%  Build:    scripts/compile.py examples/palettes/main.tex
+%
+%  Every palette of meowtex-base with its six series colours, a chart
+%  and a heading. Choose one with color=NAME in meowtex (and in cv,
+%  exam, letter, poster, invoice, cheatsheet or the beamer theme).
+% =============================================================
+\documentclass[10pt]{article}
+\usepackage[language=es]{meowtex}
+\usepackage{meowtex-charts}
+\geometry{margin=1.5cm}
+\pagestyle{empty}
+
+\newcommand{\swatch}[1]{\textcolor{#1}{\rule{0.6cm}{0.6cm}}\,}
+% One row per palette: name, swatches, a bar chart and a line chart
+\newcommand{\palettesample}[2]{%
+  \begingroup\mtxpalette{#1}%
+  \noindent\begin{minipage}[c]{0.2\linewidth}
+    {\large\bfseries\color{mtxPrimary}\texttt{#1}}\par
+    \smallskip{\small\color{mtxGray}#2}
+  \end{minipage}%
+  \begin{minipage}[c]{0.3\linewidth}
+    \swatch{mtxPrimary}\swatch{mtxAccent}\swatch{mtxSeries3}%
+    \swatch{mtxSeries4}\swatch{mtxSeries5}\swatch{mtxSeries6}
+  \end{minipage}%
+  \begin{minipage}[c]{0.26\linewidth}
+    \begin{tikzpicture}
+      \begin{axis}[mtx/bars, width=\linewidth, height=3cm, bar width=3.2pt, enlarge x limits=0.28,
+          symbolic x coords={A,B,C}, xtick=data, ytick=\empty, ymin=0,
+          tick label style={font=\scriptsize}, legend style={draw=none},
+          ymajorgrids=false]
+        \addplot coordinates {(A,5) (B,6) (C,7)};
+        \addplot coordinates {(A,4) (B,5) (C,6)};
+        \addplot coordinates {(A,3) (B,5) (C,4)};
+        \addplot coordinates {(A,2) (B,4) (C,5)};
+        \addplot coordinates {(A,3) (B,3) (C,4)};
+        \addplot coordinates {(A,2) (B,2) (C,3)};
+      \end{axis}
+    \end{tikzpicture}%
+  \end{minipage}%
+  \begin{minipage}[c]{0.22\linewidth}
+    \begin{tikzpicture}
+      \begin{axis}[mtx/lines, width=\linewidth, height=3cm, xtick=\empty,
+          ytick=\empty, legend style={draw=none}, ymajorgrids=false,
+          every axis plot/.append style={mark size=1pt, line width=1pt}]
+        \addplot coordinates {(1,5) (2,6) (3,6.5) (4,8)};
+        \addplot coordinates {(1,4) (2,4.5) (3,5.5) (4,6)};
+        \addplot coordinates {(1,3) (2,3.8) (3,3.5) (4,4.6)};
+        \addplot coordinates {(1,2) (2,2.4) (3,3) (4,3.2)};
+      \end{axis}
+    \end{tikzpicture}%
+  \end{minipage}\par
+  \endgroup\medskip}
+
+\begin{document}
+
+{\LARGE\bfseries Paletas de color}\hfill{\small\color{mtxGray}
+  \texttt{\textbackslash usepackage[color=teal]\{meowtex\}}}
+\medskip\hrule\medskip
+{\small\color{mtxGray}Dos tonos principales y series variadas, fáciles de
+distinguir también en blanco y negro.}\bigskip
+
+\palettesample{blue}{Predeterminada}
+\palettesample{ocean}{La de los CV}
+\palettesample{gray}{Blanco y negro}
+\palettesample{green}{Verde}
+\palettesample{burgundy}{Borgoña}
+\palettesample{slate}{Pizarra y cobre}
+\palettesample{teal}{Verde azulado}
+\palettesample{earth}{Tierra y siena}
+\palettesample{navy-gold}{Marino y dorado}
+
+\newpage
+{\LARGE\bfseries Paletas de un solo tono}\hfill{\small\color{mtxGray}
+  \texttt{\textbackslash usepackage[color=wine]\{meowtex\}}}
+\medskip\hrule\medskip
+{\small\color{mtxGray}Toda la paleta en una familia de colores: títulos,
+recuadros y gráficos a juego.}\bigskip
+
+\palettesample{blues}{Gama de azules}
+\palettesample{greens}{Gama de verdes}
+\palettesample{wine}{Carmesí y vino}
+\palettesample{plum}{Ciruela}
+
+\end{document}

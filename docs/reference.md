@@ -38,7 +38,7 @@
 | `sans` | texto principal sin serifa | no |
 | `citations` | `apa` `ieee` `vancouver` `chicago` `iso690` `harvard` `numeric` | sin bibliografía |
 | `format` | `standard`, `apa` | `standard` |
-| `color` | `blue` `ocean` `gray` `green` `burgundy` | `blue` (`ocean` en los CV) |
+| `color` | `blue` `ocean` `gray` `green` `burgundy` `slate` `teal` `earth` `navy-gold` `blues` `greens` `wine` `plum` (ver [paletas](#paletas)) | `blue` (`ocean` en los CV) |
 | `compact` | márgenes de 2 cm | no |
 | `marginnotes` | margen derecho ancho para `\margintext` | no |
 | `watermark` | texto en diagonal en todas las páginas (`BORRADOR`, `CONFIDENCIAL`…) | — |
@@ -74,8 +74,35 @@ tablas y figuras en formato APA y los cinco niveles de encabezado:
 | `\mtxstring{keywords}` | Textos traducidos: `note`, `warning`, `tip`, `keywords`, `listing`. |
 | `\mtxdefinestrings{idioma}{nota}{aviso}{sugerencia}{palabras clave}{código}` | Añade o cambia traducciones. |
 | `\mtxpalette{nombre}` | Cambia la paleta en cualquier punto. |
+| `\mtxdefinepalette{nombre}{principal}{acento}{s3}{s4}{s5}{s6}` | Crea una paleta (colores HTML sin `#`); luego `color=nombre`. |
 
-Colores: `mtxText`, `mtxPrimary`, `mtxAccent`, `mtxGray`, `mtxRule`, `mtxBackground`.
+Colores: `mtxText`, `mtxPrimary`, `mtxAccent`, `mtxGray`, `mtxRule`,
+`mtxBackground`, las series `mtxSeries3`…`mtxSeries6` y, para escribir
+encima de cada relleno, `mtxOnPrimary`, `mtxOnAccent`,
+`mtxOnSeries3`…`mtxOnSeries6` (blanco o `mtxText` según lo oscuro que sea).
+
+### Paletas
+
+| Paleta | Principal | Acento | Carácter |
+|---|---|---|---|
+| `blue` | `#1F3A5F` | `#2E6DA4` | Predeterminada, azul marino con series variadas. |
+| `ocean` | `#14628F` | `#14628F` | Un solo azul; la de los CV. |
+| `gray` | `#2B2B2B` | `#6B6B6B` | Grises: para imprimir en blanco y negro. |
+| `green` | `#1E4D3B` | `#3C7A5E` | Verde oscuro. |
+| `burgundy` | `#5C1A1B` | `#8C2F2F` | Borgoña. |
+| `slate` | `#2F3E4E` | `#5C7A99` | Pizarra con cobre en las series. |
+| `teal` | `#0F4C5C` | `#2A8C82` | Verde azulado con ocre. |
+| `earth` | `#4E3426` | `#A0522D` | Marrón y siena, tonos cálidos. |
+| `navy-gold` | `#1B2A4A` | `#B08D2E` | Marino y dorado: certificados, portadas formales. |
+| `blues` | `#0B2545` | `#1F5F8B` | Gama de azules: todo en un tono. |
+| `greens` | `#1B4332` | `#2D6A4F` | Gama de verdes. |
+| `wine` | `#5E1224` | `#A4161A` | Carmesí y vino. |
+| `plum` | `#3C1E4F` | `#6F4A8E` | Ciruela y lavanda. |
+
+Las de un solo tono (`blues`, `greens`, `wine`, `plum`) dan gráficos con
+todas las series en la misma familia: quedan muy unificados, pero con más de
+cuatro series cuesta distinguirlas; en ese caso usa una de dos tonos.
+Muestras de todas en [`examples/palettes`](../examples/palettes/main.tex).
 
 | Comando o entorno | Uso |
 |---|---|
@@ -206,7 +233,7 @@ un recuadro con el nombre. `compile.py` genera los PDF que faltan o que son
 más antiguos que su fuente, con el color de la opción `color=` del documento.
 
 ```
-diagram.py FUENTE... [-o SALIDA] [--format pdf|png|svg] [--color blue|ocean|gray|green|burgundy|#RRGGBB]
+diagram.py FUENTE... [-o SALIDA] [--format pdf|png|svg] [--color PALETA|#RRGGBB]
            [--no-style] [--json] [--messages es|en|pt]
 ```
 

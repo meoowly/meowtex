@@ -20,7 +20,7 @@ In a document, \\externaldiagram{flow.mmd} (meowtex-diagrams) includes the
 PDF, and scripts/compile.py regenerates it when the source has changed.
 
 Options: -o OUT (only with one source), --format pdf|png|svg, --color
-blue|ocean|gray|green|burgundy, --no-style, --json, --messages es|en|pt.
+PALETTE (blue, wine, blues...) or #RRGGBB, --no-style, --json, --messages es|en|pt.
 Mermaid needs a Chrome/Chromium: it is found automatically or taken from
 PUPPETEER_EXECUTABLE_PATH.
 """
@@ -36,8 +36,12 @@ import sys
 import tempfile
 from pathlib import Path
 
+# Primary colour of each palette in tex/meowtex-base.sty
 PALETTES = {"blue": "#1F3A5F", "ocean": "#14628F", "gray": "#2B2B2B",
-           "green": "#1E4D3B", "burgundy": "#5C1A1B"}
+            "green": "#1E4D3B", "burgundy": "#5C1A1B", "slate": "#2F3E4E",
+            "teal": "#0F4C5C", "earth": "#4E3426", "navy-gold": "#1B2A4A",
+            "blues": "#0B2545", "greens": "#1B4332", "wine": "#5E1224",
+            "plum": "#3C1E4F"}
 BACKGROUND, LINE, TEXT = "#F4F6F8", "#5F6368", "#1A1A1A"
 FONT = "Latin Modern Roman"
 # Pango reads a trailing "Roman" as a style; the comma marks it as a family.

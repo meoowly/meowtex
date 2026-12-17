@@ -528,8 +528,20 @@ python3 scripts/doi.py 10.1038/nature14539 10.1109/CVPR.2016.90 --bib references
   CV y diapositivas), TeX Gyre Termes (tipo Times), Pagella (tipo Palatino) o
   Heros (sin serifa), con matemáticas a juego. Con XeLaTeX o LuaLaTeX
   puedes usar cualquier fuente del sistema: `font={Source Serif 4}`.
-- **Color:** paletas discretas `blue`, `ocean` (la de los CV), `gray`, `green` y `burgundy`
-  (`color=gray` para documentos en blanco y negro).
+- **Color:** trece paletas discretas que se eligen con `color=NOMBRE`. De dos
+  tonos, con series variadas en los gráficos: `blue` (predeterminada), `ocean`
+  (la de los CV), `gray` (blanco y negro), `green`, `burgundy`, `slate`,
+  `teal`, `earth` y `navy-gold`. De un solo tono, con títulos, recuadros y
+  gráficos a juego: `blues`, `greens`, `wine` (carmesí y vino) y `plum`.
+  Puedes crear las tuyas con `\mtxdefinepalette`.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/img/features/palettes.png" width="400" alt="Paletas de dos tonos"></td>
+    <td align="center" valign="top"><img src="docs/img/features/palettes-shades.png" width="400" alt="Paletas de un solo tono"></td>
+  </tr>
+</table>
+
 - **Opciones:** `compact` (márgenes de 2 cm), `sans` (texto sin serifa).
 
 La referencia completa de opciones y comandos está en

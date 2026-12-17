@@ -492,8 +492,20 @@ python3 scripts/doi.py 10.1038/nature14539 10.1109/CVPR.2016.90 --bib references
   CVs and slides), TeX Gyre Termes (Times-like), Pagella (Palatino-like) or
   Heros (sans serif), with matching maths. With XeLaTeX or LuaLaTeX any system
   font works: `font={Source Serif 4}`.
-- **Colour:** discreet palettes `blue`, `ocean` (used for CVs), `gray`,
-  `green` and `burgundy` (`color=gray` for black-and-white documents).
+- **Colour:** thirteen discreet palettes chosen with `color=NAME`. Two-tone
+  ones with varied chart series: `blue` (default), `ocean` (used for CVs),
+  `gray` (black and white), `green`, `burgundy`, `slate`, `teal`, `earth` and
+  `navy-gold`. Shades of one hue, where headings, boxes and charts all match:
+  `blues`, `greens`, `wine` (crimson and wine) and `plum`. Add your own with
+  `\mtxdefinepalette`.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/img/features/palettes.png" width="400" alt="Two-tone palettes"></td>
+    <td align="center" valign="top"><img src="docs/img/features/palettes-shades.png" width="400" alt="Palettes in shades of one hue"></td>
+  </tr>
+</table>
+
 - **Options:** `compact` (2 cm margins), `marginnotes` (wide margin for notes), `sans`.
 
 Every option and command is documented in [`docs/reference.md`](docs/reference.md) (Spanish).

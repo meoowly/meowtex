@@ -491,7 +491,7 @@ def prepare_diagrams(tex: Path, lang: str, say) -> tuple[list, list]:
     color = "blue"
     for f in document_sources(tex):
         text = strip_comments(f.read_text(encoding="utf-8", errors="replace"))
-        mc = re.search(r"\\usepackage\s*\[[^\]]*color\s*=\s*(\w+)[^\]]*\]\s*\{meowtex[\w-]*\}", text)
+        mc = re.search(r"\\usepackage\s*\[[^\]]*color\s*=\s*([\w-]+)[^\]]*\]\s*\{meowtex[\w-]*\}", text)
         if mc:
             color = mc.group(1)
         for m in re.finditer(r"\\externaldiagram\s*(?:\[[^\]]*\])?\s*\{([^}]+)\}", text):

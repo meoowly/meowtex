@@ -13,8 +13,8 @@
 %   mtx/bars-h, mtx/stacked, mtx/lines, mtx/steps, mtx/scatter,
 %   mtx/bubble, mtx/area, mtx/combo, mtx/histogram, mtx/boxplot,
 %   mtx/heatmap; mtx/errors adds error bars to any plot
-% Colours cycle through mtxPrimary, mtxAccent, then muted greys and
-% complementary tones that stay distinguishable in greyscale print.
+% Colours cycle through mtxPrimary, mtxAccent and mtxSeries3-6, all set by
+% the palette: color=wine or color=blues give charts in one family of hues.
 % scripts/chart.py writes complete charts from CSV/Excel/JSON, including
 % the ones drawn directly in TikZ (pie, donut, radar).
 \NeedsTeXFormat{LaTeX2e}
@@ -27,11 +27,7 @@
 \usepgfplotslibrary{statistics}  % box plots
 \usetikzlibrary{patterns}
 
-% Series colours (after the palette's primary and accent)
-\definecolor{mtxSeries3}{HTML}{8C9BAB}
-\definecolor{mtxSeries4}{HTML}{B5835A}
-\definecolor{mtxSeries5}{HTML}{5E8C6A}
-\definecolor{mtxSeries6}{HTML}{7A5C8E}
+% Series colours mtxSeries3-6 come from the palette (meowtex-base)
 
 \pgfplotscreateplotcyclelist{mtx-lines}{%
   {mtxPrimary, line width=1.4pt, mark=*, mark size=1.6pt},

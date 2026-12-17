@@ -58,6 +58,8 @@ CATEGORICAL = ("bars", "bars-h", "stacked", "combo")
 # Fills for slices and series drawn in TikZ; the palette sets every colour
 COLORS = ["mtxPrimary", "mtxAccent!70", "mtxSeries3", "mtxSeries4", "mtxSeries5", "mtxSeries6"]
 LINES = ["mtxPrimary", "mtxAccent", "mtxSeries3", "mtxSeries4", "mtxSeries5", "mtxSeries6"]
+# Text colour that reads well on each fill (white or dark, set by the palette)
+ON = ["mtxOnPrimary", "mtxOnAccent", "mtxOnSeries3", "mtxOnSeries4", "mtxOnSeries5", "mtxOnSeries6"]
 FREQUENCY = {"es": "Frecuencia", "en": "Frequency", "pt": "Frequência", "fr": "Fréquence",
              "de": "Häufigkeit", "it": "Frequenza", "ca": "Freqüència"}
 
@@ -104,7 +106,7 @@ def pie(categories: list[str], values: list[float], args, hole: float = 0.0) -> 
         if pct >= 7:
             mean = (angle + end) / 2
             dist = (r + ri) / 2 if hole else r * (0.62 if pct >= 12 else 0.76)
-            text = "white" if i % len(COLORS) in (0, 4, 5) else "mtxText"
+            text = ON[i % len(ON)] if i < len(COLORS) else "mtxText"
             out.append(rf"  \node[text={text}, font=\footnotesize\bfseries] at ({mean:.3f}:{dist:.2f}) "
                        rf"{{\pgfmathprintnumber[fixed, precision=1]{{{pct:.4f}}}\,\%}};")
         angle = end
@@ -344,7 +346,7 @@ def axes(header_row, rows, ix, iys, errors, commas, args) -> list[str]:
     if args.labels:
         options.append("nodes near coords")
         if type == "stacked":
-            options.append("every node near coord/.append style={font=\\tiny, text=white, anchor=center}")
+            options.append("every node near coord/.append style={font=\\tiny, anchor=center}")
     if n_series < 2 or args.no_legend:
         options.append("legend style={draw=none}")
     if n_series == 1 and not args.ylabel and not horizontal:
@@ -373,6 +375,8 @@ def axes(header_row, rows, ix, iys, errors, commas, args) -> list[str]:
                 extra = ["solid"]
         if ie is not None:
             extra.append("error bars/.cd, x dir=both, x explicit" if horizontal else "mtx/errors")
+        if type == "stacked" and args.labels:
+            extra.append(f"every node near coord/.append style={{text={ON[k % len(ON)]}}}")
         if not extra:
             plot = "\\addplot"
         opts = "[" + ", ".join(extra) + "]" if extra else ""
