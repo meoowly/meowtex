@@ -19,6 +19,7 @@
 | `meowtex-invoice` | Facturas y presupuestos con los totales calculados. |
 | `meowtex-dynamic` | Campos para correspondencia, texto condicional e interruptores de versión. |
 | `meowtex-forms` | Formularios PDF rellenables (o su versión para imprimir). |
+| `meowtex-transcription` | Marcas de lectura dudosa o ilegible para transcripciones. |
 | `meowtex-base` | Paletas de color. |
 | `beamerthememeowtex` | Tema Beamer: `\usetheme[color=azul]{meowtex}`. |
 
@@ -592,6 +593,39 @@ Orden de decisión del motor: comentario `% !TEX program = …` → paquetes
 (`luacode`, `luatexja` → LuaLaTeX; `fontspec`, `polyglossia`, `xeCJK`… →
 XeLaTeX) → opciones de meowTeX (`idioma=ar|he` → LuaLaTeX; otros idiomas no
 latinos o `fuente=` de sistema → XeLaTeX) → escritura del texto → pdfLaTeX.
+
+## `meowtex-transcription`
+
+```latex
+\usepackage{meowtex-transcription}           % versión de trabajo
+\usepackage[limpio]{meowtex-transcription}   % versión final (o --definir limpio)
+```
+
+| Comando | Versión de trabajo | Con `limpio` |
+|---|---|---|
+| `\dudoso{texto}` | Texto resaltado en amarillo | Texto normal |
+| `\ilegible`, `\ilegible[conjetura]` | `[?]`, `[conjetura?]` en rojo | `[…]` |
+| `\paginaoriginal{n}` | «Pág. n» en el margen | Nada |
+| `\notatranscripcion{texto}` | Nota al margen en cursiva | Nada |
+| `\tachado{texto}` | `[tachado: texto]` en gris | Nada |
+
+La versión de trabajo termina con un recuadro que cuenta las lecturas dudosas
+y los pasajes ilegibles. `review.py` los lista como `marca_transcripcion`.
+
+## `scripts/transcribe.py`
+
+```
+transcribe.py preparar ORIGINAL... [-o CARPETA] [--perfil general|apuntes|matematicas|empresa|legal]
+              [--idioma es] [--lote N] [--dpi 150] [--mitades] [--gris] [--titulo T] [--json]
+transcribe.py estado CARPETA [--json]
+```
+
+`ORIGINAL` puede ser uno o varios PDF, imágenes o una carpeta de imágenes.
+`preparar` crea `pages/pNNN.png` (y `pNNNa/b.png` con `--mitades`; `pNNN.txt`
+si el PDF tiene texto digital), `parts/batch-NN.tex` por lote con las reglas
+del perfil, `main.tex` y `manifest.json`. Un lote está hecho cuando su archivo
+ya no tiene la línea `% meowtex: pendiente`. `estado` da los lotes hechos y
+pendientes, el siguiente con sus imágenes y el número de marcas.
 
 ## `scripts/pdf.py`
 

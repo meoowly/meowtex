@@ -44,6 +44,7 @@ meowTeX. `<skill>` es la carpeta de esta skill.
 | Código, pseudocódigo, algoritmos | dentro de cualquier flujo | `guides/code.md` |
 | Documento en ruso, árabe, chino… o con varios idiomas | dentro de cualquier flujo | `guides/languages-fonts.md` |
 | Pasar un `.md`, `.docx`, `.odt` o `.html` a LaTeX | [Convertir](#flujo-convertir) | `guides/conversion.md` |
+| Pasar a LaTeX un PDF escaneado, fotos o apuntes a mano | [Transcribir](#flujo-transcribir) | `guides/scanned-documents.md` |
 | «No compila», «arregla este .tex» | [Depurar](#flujo-depurar) | `guides/errors.md` |
 | «Revísalo», «cuántas palabras tiene», antes de entregar | [Compilar y revisar](#compilar-y-revisar) | `guides/errors.md` |
 | Añadir referencias a partir de DOI | dentro de cualquier flujo | `guides/citation-styles.md` |
@@ -165,6 +166,19 @@ python3 <skill>/scripts/convert.py entrada.docx -o <carpeta-de-trabajo>/ --json
 No reescribas el documento a mano. Después sigue `guides/conversion.md` para
 repasar el resultado y compila.
 
+## Flujo: transcribir
+
+Escaneos, fotos o manuscritos. Lee `guides/scanned-documents.md` antes de empezar.
+
+1. `scripts/transcribe.py preparar ORIGINAL --perfil general|apuntes|matematicas|empresa|legal`
+   (`--mitades` para letra a mano o pequeña).
+2. `scripts/transcribe.py estado CARPETA` → siguiente lote: mira sus imágenes y
+   escribe la transcripción en `parts/batch-NN.tex`; borra la línea
+   `% meowtex: pendiente`. Un lote por paso.
+3. Fidelidad ante todo: `\dudoso{}` e `\ilegible[]` en vez de inventar.
+4. Compila, revisa con `review.py` (lista las marcas sin resolver) y entrega
+   la versión limpia: `compile.py main.tex --definir limpio --nombre final`.
+
 ## Flujo: depurar
 
 1. Compila con `--json` y lee `errores[]`: archivo, línea, explicación y solución.
@@ -212,6 +226,7 @@ scripts/doi.py              entradas .bib a partir de DOI
 scripts/merge.py            un PDF por fila de datos (correspondencia)
 scripts/diff.py             PDF con los cambios entre dos versiones (latexdiff)
 scripts/pdf.py              unir, extraer, comprimir, proteger, sellar, PDF/A
+scripts/transcribe.py       escaneos y manuscritos: páginas, lotes y estado
 scripts/chart.py            CSV/Excel/JSON → gráfico pgfplots
 scripts/check_ats.py        revisión ATS de un CV en PDF
 scripts/matrices.py           pasos de matrices con fracciones exactas

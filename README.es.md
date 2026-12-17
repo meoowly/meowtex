@@ -351,6 +351,21 @@ También `dividir`, `rotar`, `desproteger` e `info`. La salida nunca
 sobrescribe la entrada, la compresión nunca devuelve un archivo mayor y las
 contraseñas no aparecen en la lista de procesos.
 
+## De escaneos y manuscritos a LaTeX
+
+Para PDF escaneados, fotos o apuntes a mano, `scripts/transcribe.py` prepara
+las páginas para que Claude las lea y transcriba en lotes pequeños, con
+perfiles para texto general, apuntes, matemáticas, documentos de empresa y
+textos legales. Las lecturas dudosas se marcan (`\dudoso`, `\ilegible`) en
+vez de adivinarse, se cuentan al final de la versión de trabajo y desaparecen
+en la final.
+
+```bash
+python3 scripts/transcribe.py preparar apuntes.pdf --perfil matematicas --mitades
+python3 scripts/transcribe.py estado apuntes-latex     # siguiente lote y sus imágenes
+python3 scripts/compile.py apuntes-latex/main.tex --definir limpio --nombre final
+```
+
 ## De Markdown o Word a LaTeX
 
 `scripts/convert.py` convierte un `.md` o un `.docx` en un documento meowTeX
@@ -456,7 +471,8 @@ un examen, convertir un Word, arreglar un `.tex` que no compila…) indica a
 Claude qué flujo seguir, qué plantilla usar y qué guía de
 [`guides/`](guides/) leer. Las guías (CV y ATS, normas de citación, documentos
 largos, errores, tablas, diagramas, matemáticas, código, exámenes, pósteres,
-presentaciones, idiomas, conversión, documentos dinámicos y PDF) solo se cargan cuando hacen falta, así
+presentaciones, idiomas, conversión, documentos dinámicos, PDF y
+escaneos) solo se cargan cuando hacen falta, así
 que la skill sigue siendo ligera.
 
 - **Claude Code:** clona el repositorio en `~/.claude/skills/meowtex` (o en
@@ -487,14 +503,15 @@ meowtex/
 │   ├── merge.py             correspondencia: un PDF por fila de datos
 │   ├── diff.py              PDF con los cambios entre dos versiones
 │   ├── pdf.py               unir, extraer, comprimir, proteger, sellar, PDF/A
+│   ├── transcribe.py        escaneos y manuscritos: páginas, lotes y estado
 │   ├── build.sh             compila todas las plantillas en build/
 │   └── test.sh              batería de pruebas (la usa la CI)
 ├── tex/                     paquetes: meowtex, meowtex-language, meowtex-citations,
 │                            meowtex-cv, meowtex-diagrams, meowtex-math, meowtex-code,
 │                            meowtex-exam, meowtex-letter, meowtex-poster,
 │                            meowtex-charts, meowtex-cheatsheet, meowtex-invoice,
-│                            meowtex-dynamic, meowtex-forms, meowtex-base y el
-│                            tema Beamer
+│                            meowtex-dynamic, meowtex-forms, meowtex-transcription,
+│                            meowtex-base y el tema Beamer
 ├── templates/               report, thesis, book, apa, ieee-article, article-2col,
 │                            lab-report, cv, cv-ats*, cv-academic, cover-letter, letter,
 │                            invoice, one-pager, presentation, poster, exam, homework,

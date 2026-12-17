@@ -26,7 +26,7 @@ meowTeX.
 | E ✓ | **PDF** | Unir, extraer páginas, comprimir y proteger con contraseña; salida PDF/A y PDF etiquetado (accesible) desde `compile.py`. | qpdf |
 | F ✓ | **Más plantillas** | Chuleta o tarjeta de referencia (3 variantes), libro, informe de laboratorio, factura, carta de presentación para empleo, CV académico, artículo genérico a dos columnas, ficha de una página; marcas de agua y páginas apaisadas. | — |
 | G | **Diagramas externos** | Mermaid, Graphviz y PlantUML a PDF para incluirlos. | mmdc, graphviz, plantuml |
-| H | **PDF o manuscrito a LaTeX** | Flujo para pasar apuntes escaneados o a mano a LaTeX con la visión de Claude, por lotes de páginas, con perfiles (matemáticas, empresa, legal, general). | poppler |
+| H ✓ | **PDF o manuscrito a LaTeX** | Flujo para pasar apuntes escaneados o a mano a LaTeX con la visión de Claude, por lotes de páginas, con perfiles (matemáticas, empresa, legal, general). | poppler |
 
 Orden propuesto: A → B → C → F → D → E → H → G (de más útil y sin
 dependencias a más especializado). Cada bloque se entrega con pruebas en
@@ -40,7 +40,7 @@ guides/              una guía por tema, en español, cargada bajo demanda
   cv-ats.md  citation-styles.md  long-documents.md  errors.md
   tables-images.md  diagrams.md  math.md  code.md
   exams.md  poster.md  presentations.md  languages-fonts.md  conversion.md
-  dynamic-documents.md  pdf.md
+  dynamic-documents.md  pdf.md  scanned-documents.md
 scripts/            herramientas (compile, review, convert, table, chart, doi…)
 templates/          plantillas
 ```

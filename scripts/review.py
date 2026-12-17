@@ -162,6 +162,10 @@ M = {
         "es": "Queda un «{x}» pendiente.",
         "en": "A “{x}” is left in the document.",
         "pt": "Resta um «{x}» pendente."},
+    "marca_transcripcion": {
+        "es": "\\{x} sin resolver: compruébalo con el original antes de la versión final.",
+        "en": "Unresolved \\{x}: check it against the original before the final version.",
+        "pt": "\\{x} por resolver: confirme com o original antes da versão final."},
     "frase_larga": {
         "es": "Frase de {n} palabras: considera dividirla.",
         "en": "Sentence of {n} words: consider splitting it.",
@@ -697,6 +701,10 @@ def revisar(principal: Path, lang: str, paquetes: bool = True) -> dict:
         # TODO / FIXME
         for mt in re.finditer(r"\b(TODO|FIXME|XXX|PENDIENTE)\b", t[desde:]):
             prob("nota", "pendiente", f, desde + mt.start(), x=mt.group(1))
+
+        # Transcription marks (meowtex-transcription) still in the text
+        for mt in re.finditer(r"\\(dudoso|ilegible)\b", sin_com[desde:]):
+            prob("nota", "marca_transcripcion", f, desde + mt.start(), x=mt.group(1))
 
         # Sections for statistics: blank everything but text, keep titles
         for mt in re.finditer(r"\\(part|chapter|section)\*?(?:\[[^\]]*\])?\{([^}]*)\}", t[desde:]):

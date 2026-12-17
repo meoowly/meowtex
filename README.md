@@ -321,6 +321,21 @@ Also `dividir` (split), `rotar`, `desproteger` and `info`. Outputs never
 overwrite the input, compression never returns a bigger file, and passwords
 stay out of the process list.
 
+## From scans and handwriting to LaTeX
+
+For scanned PDFs, photos or handwritten notes, `scripts/transcribe.py`
+prepares the pages for Claude to read and transcribe in small batches, with
+profiles for general text, handwritten notes, maths, business documents and
+legal texts. Doubtful readings are marked (`\dudoso`, `\ilegible`) instead
+of guessed, counted at the end of the working version and removed in the
+final one.
+
+```bash
+python3 scripts/transcribe.py preparar notes.pdf --perfil matematicas --mitades
+python3 scripts/transcribe.py estado notes-latex       # next batch and its images
+python3 scripts/compile.py notes-latex/main.tex --definir limpio --nombre final
+```
+
 ## From Markdown or Word to LaTeX
 
 `scripts/convert.py` turns a `.md` or `.docx` file into a complete meowTeX
@@ -424,7 +439,8 @@ an exam, converting a Word file, fixing a `.tex` that does not compile…) it
 tells Claude which workflow to follow, which template to use and which guide
 from [`guides/`](guides/) to read. The guides (CVs and ATS, citation styles,
 long documents, errors, tables, diagrams, maths, code, exams, posters,
-presentations, languages, conversion, dynamic documents and PDF tools) are only loaded when needed, so the
+presentations, languages, conversion, dynamic documents, PDF tools and
+scanned documents) are only loaded when needed, so the
 skill stays light.
 
 - **Claude Code:** clone the repository into `~/.claude/skills/meowtex` (or
@@ -454,14 +470,15 @@ meowtex/
 │   ├── merge.py             mail merge: one PDF per data row
 │   ├── diff.py              PDF with the changes between two versions
 │   ├── pdf.py               merge, extract, compress, protect, stamp, PDF/A
+│   ├── transcribe.py        scans and handwriting: pages, batches, progress
 │   ├── build.sh             builds every template into build/
 │   └── test.sh              test suite (used by CI)
 ├── tex/                     packages: meowtex, meowtex-language, meowtex-citations,
 │                            meowtex-cv, meowtex-diagrams, meowtex-math, meowtex-code,
 │                            meowtex-exam, meowtex-letter, meowtex-poster,
 │                            meowtex-charts, meowtex-cheatsheet, meowtex-invoice,
-│                            meowtex-dynamic, meowtex-forms, meowtex-base and the
-│                            Beamer theme
+│                            meowtex-dynamic, meowtex-forms, meowtex-transcription,
+│                            meowtex-base and the Beamer theme
 ├── templates/               report, thesis, book, apa, ieee-article, article-2col,
 │                            lab-report, cv, cv-ats*, cv-academic, cover-letter, letter,
 │                            invoice, one-pager, presentation, poster, exam, homework,

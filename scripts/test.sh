@@ -326,6 +326,36 @@ else
   echo "  - qpdf o Ghostscript no están instalados; se omite"
 fi
 
+echo "== Escaneos y manuscritos a LaTeX (scripts/transcribe.py)"
+TR="$ROOT/scripts/transcribe.py"; TD="$OUT/transcribe"; rm -rf "$TD"; mkdir -p "$TD"
+pdftoppm -r 80 -f 1 -l 1 -png -singlefile "$OUT/homework.pdf" "$TD/foto"
+if "$PY" "$TR" preparar "$TD/foto.png" --perfil apuntes -o "$TD/foto" --json > "$TD/f.json" \
+   && grep -q '"lotes": 1' "$TD/f.json" && grep -q '"con_texto": 0' "$TD/f.json" \
+   && [[ -f "$TD/foto/pages/p001.png" && -f "$TD/foto/main.tex" ]]; then ok "preparar desde una foto"; else mal "preparar foto"; fi
+np="$(pdfinfo "$OUT/report.pdf" | awk '/^Pages/{print $2}')"
+if "$PY" "$TR" preparar "$OUT/report.pdf" --perfil empresa --lote 2 --mitades -o "$TD/rep" --json > "$TD/r.json" \
+   && grep -q "\"lotes\": $(( (np + 1) / 2 ))" "$TD/r.json" && grep -q "\"con_texto\": $np" "$TD/r.json" \
+   && [[ -f "$TD/rep/pages/p001a.png" && -f "$TD/rep/pages/p001b.png" && -f "$TD/rep/pages/p001.txt" ]]; then
+  ok "preparar desde un PDF: lotes, mitades y texto digital"; else mal "preparar PDF"; fi
+# Simulate the transcription of the first batch
+cat > "$TD/rep/parts/batch-01.tex" <<'TEXEOF'
+\paginaoriginal{1}
+\section{Resumen}
+El servicio atendió \num{12400} consultas en \dudoso{2025}, con un tiempo
+medio de respuesta de \ilegible[4] horas.\notatranscripcion{Nota al margen.}
+TEXEOF
+"$PY" "$TR" estado "$TD/rep" --json > "$TD/e.json"
+if grep -q '"hechos": \[' "$TD/e.json" && grep -q '"batch-01"' "$TD/e.json" \
+   && grep -q '"dudosos": 1' "$TD/e.json" && grep -q '"ilegibles": 1' "$TD/e.json" \
+   && grep -q '"lote": "batch-02"' "$TD/e.json"; then ok "estado: hechos, pendientes y marcas"; else mal "estado"; fi
+if "$PY" "$C" "$TD/rep/main.tex" --silencioso \
+   && pdftotext "$TD/rep/main.pdf" - | grep -q "Revisión pendiente: 1 lecturas dudosas" \
+   && "$PY" "$C" "$TD/rep/main.tex" --definir limpio --nombre final --silencioso \
+   && ! pdftotext "$TD/rep/final.pdf" - | grep -q "Revisión pendiente\|Nota al margen"; then
+  ok "versión de trabajo con resumen y versión limpia"; else mal "compilar la transcripción"; fi
+if "$PY" "$ROOT/scripts/review.py" "$TD/rep/main.tex" --json | grep -q '"marca_transcripcion"'; then
+  ok "review.py avisa de las marcas sin resolver"; else mal "review.py marcas"; fi
+
 echo "== Skill: las guías citadas en SKILL.md existen"
 faltan=""
 for g in $(grep -o "guides/[a-z0-9-]*\.md" "$ROOT/SKILL.md" | sort -u); do
