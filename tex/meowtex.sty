@@ -1,19 +1,19 @@
-% meowtex.sty — estilo de documentos de meowTeX (informes, articulos, tesis).
+% meowtex.sty — meowTeX document style (reports, articles, theses).
 %
-% Uso:  \usepackage[<opciones>]{meowtex}
+% Usage:  \usepackage[<options>]{meowtex}
 %
-% Opciones propias:
-%   color=azul|gris|verde|burdeos   paleta (por defecto: azul)
+% Own options:
+%   color=azul|gris|verde|burdeos   palette (default: azul)
 %   citas=apa|ieee|vancouver|chicago|iso690|harvard|numerica
-%                                   activa biblatex con esa norma
-%   formato=estandar|apa            formato de pagina; "apa" aplica APA 7
-%                                   (Times 12 pt, doble espacio, margenes de
-%                                   2,54 cm, sangria de 1,27 cm, encabezados APA)
-%   compacto                        margenes de 2 cm
-% Opciones de idioma y fuente (se pasan a meowtex-idioma):
+%                                   enables biblatex with that style
+%   formato=estandar|apa            page format; "apa" applies APA 7
+%                                   (Times 12 pt, double spacing, 2.54 cm
+%                                   margins, 1.27 cm indent, APA headings)
+%   compacto                        2 cm margins
+% Language and font options (passed on to meowtex-idioma):
 %   idioma=es|en|pt|fr|de|it|ca|...  otros=en/fr  fuente=pagella|termes|...  sans
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{meowtex}[2026/12/17 v0.2 meowTeX: estilo de documentos]
+\ProvidesPackage{meowtex}[2026/12/17 v0.2 meowTeX: document style]
 
 \RequirePackage{kvoptions}
 \SetupKeyvalOptions{family=mtx, prefix=mtx@}
@@ -27,7 +27,7 @@
 \def\mtx@apa{apa}
 \newif\ifmtx@apa
 \ifx\mtx@formato\mtx@apa\mtx@apatrue\fi
-% APA usa Times por defecto (se puede cambiar con fuente=...)
+% APA uses Times by default (can be changed with fuente=...)
 \ifmtx@apa\PassOptionsToPackage{fuente=termes}{meowtex-idioma}\fi
 
 \RequirePackage{meowtex-base}
@@ -36,7 +36,7 @@
 \RequirePackage{microtype}
 
 % ---------------------------------------------------------------
-% Pagina
+% Page layout
 % ---------------------------------------------------------------
 \ifmtx@apa
   \RequirePackage[letterpaper,margin=2.54cm,headheight=15pt]{geometry}
@@ -53,17 +53,17 @@
 \fi
 
 % ---------------------------------------------------------------
-% Paquetes de uso frecuente
+% Commonly used packages
 % ---------------------------------------------------------------
 \RequirePackage{amsmath}
-\ifPDFTeX\RequirePackage{amssymb}\fi  % con XeLaTeX/LuaLaTeX lo cubre unicode-math
+\ifPDFTeX\RequirePackage{amssymb}\fi  % unicode-math covers it under XeLaTeX/LuaLaTeX
 \RequirePackage{graphicx}
 \RequirePackage{booktabs}
 \RequirePackage{tabularx}
 \RequirePackage{enumitem}
 \RequirePackage{caption}
 \ifmtx@apa
-  % APA: "Tabla 1" en negrita y el titulo en cursiva, en lineas separadas, arriba.
+  % APA: bold "Table 1" label and italic title on separate lines, above the float.
   \captionsetup{labelfont=bf, textfont=it, labelsep=newline, justification=raggedright,
     singlelinecheck=false, font={normalsize,doublespacing}}
   \captionsetup[figure]{position=top}
@@ -94,11 +94,11 @@
 \RequirePackage{tikz}
 
 % ---------------------------------------------------------------
-% Titulos de seccion
+% Section headings
 % ---------------------------------------------------------------
 \RequirePackage{titlesec}
 \ifmtx@apa
-  % Niveles de encabezado APA 7
+  % APA 7 heading levels
   \setcounter{secnumdepth}{0}
   \titleformat{\section}{\normalfont\normalsize\bfseries\filcenter}{}{0pt}{}
   \titleformat{\subsection}{\normalfont\normalsize\bfseries}{}{0pt}{}
@@ -127,20 +127,20 @@
 \fi
 
 % ---------------------------------------------------------------
-% Encabezados y pies
+% Headers and footers
 % ---------------------------------------------------------------
 \RequirePackage{fancyhdr}
 \pagestyle{fancy}
 \fancyhf{}
 \def\mtx@titulocorto{}
 \newcommand{\titulocorto}[1]{\def\mtx@titulocorto{#1}}
-% Copia del titulo (\@title da error si no se ha definido y \maketitle lo borra)
+% Keep a copy of the title (\@title errors if unset and \maketitle clears it)
 \def\mtx@titulodoc{}
 \let\mtx@title@orig\title
 \renewcommand{\title}[1]{\mtx@title@orig{#1}\def\mtx@titulodoc{#1}}
 \AtBeginDocument{\ifx\mtx@titulocorto\@empty\let\mtx@titulocorto\mtx@titulodoc\fi}
 \ifmtx@apa
-  % APA (trabajo de estudiante): solo numero de pagina arriba a la derecha
+  % APA student paper: page number only, top right
   \renewcommand{\headrulewidth}{0pt}
   \fancyhead[R]{\thepage}
   \fancypagestyle{plain}{\fancyhf{}\fancyhead[R]{\thepage}\renewcommand{\headrulewidth}{0pt}}
@@ -157,7 +157,7 @@
 \fi
 
 % ---------------------------------------------------------------
-% Recuadros: nota, aviso, idea (titulo traducido segun el idioma)
+% Boxes: nota, aviso, idea (title translated to the active language)
 % ---------------------------------------------------------------
 \RequirePackage[most]{tcolorbox}
 \newcommand{\mtx@recuadro}[3]{%
@@ -171,19 +171,19 @@
 \mtx@recuadro{idea}{idea}{mtxGris}
 
 % ---------------------------------------------------------------
-% Metadatos y portada
+% Metadata and title page
 % ---------------------------------------------------------------
 \def\mtx@subtitulo{}
 \def\mtx@institucion{}
 \def\mtx@extra{}
 \newcommand{\subtitulo}[1]{\def\mtx@subtitulo{#1}}
 \newcommand{\institucion}[1]{\def\mtx@institucion{#1}}
-% Lineas adicionales de portada (asignatura, tutor, curso...)
+% Extra title-page lines (course, supervisor, version...)
 \newcommand{\datosportada}[1]{\def\mtx@extra{#1}}
 
 \newcommand{\mtxportada}{\ifmtx@apa\mtx@portadaapa\else\mtx@portada\fi}
 
-% Portada de trabajo de estudiante APA 7: lleva numero de pagina (1).
+% APA 7 student title page: it carries page number 1.
 \newcommand{\mtx@portadaapa}{%
   \begingroup
     \setlength{\parindent}{0pt}\centering
@@ -228,21 +228,21 @@
 }
 \let\meowportada\mtxportada
 
-% Titulo centrado al inicio del texto (APA lo repite en la primera pagina)
+% Centred title at the start of the text (APA repeats it on the first page)
 \newcommand{\mtxtitulo}{\begin{center}\bfseries\@title\end{center}}
 
-% Resumen con palabras clave: \palabrasclave{a, b, c}
+% Abstract keywords: \palabrasclave{a, b, c}
 \newcommand{\palabrasclave}[1]{\par\medskip\noindent\textit{\mtxtexto{clave}:} #1\par}
 
 % ---------------------------------------------------------------
-% Citas
+% Citations
 % ---------------------------------------------------------------
 \ifx\mtx@citas\@empty\else
   \edef\mtx@tmp{\noexpand\RequirePackage[norma=\mtx@citas]{meowtex-citas}}\mtx@tmp
 \fi
 
 % ---------------------------------------------------------------
-% Enlaces (al final)
+% Links (loaded last)
 % ---------------------------------------------------------------
 \RequirePackage{hyperref}
 \hypersetup{colorlinks=true, linkcolor=mtxPrimario, urlcolor=mtxAcento,

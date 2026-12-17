@@ -195,6 +195,8 @@ meowtex/
    `\mtx@str{...}` en `tex/meowtex-idioma.sty`; para los mensajes del
    compilador, una entrada en `UI` y en `ERRORES` de `scripts/compilar.py`.
 4. Antes de abrir un PR, `scripts/probar.sh` debe terminar en «Todo correcto».
+5. Los comentarios del código se escriben en inglés; los mensajes para el usuario
+   pueden estar en varios idiomas.
 
 ## Licencia
 

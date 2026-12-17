@@ -1,9 +1,9 @@
 % =============================================================
-%  meowTeX · Plantilla de TESIS / TFG / TFM
-%  Compilar:  scripts/compilar.py templates/tesis/main.tex
+%  meowTeX · THESIS / DISSERTATION template
+%  Build:     scripts/compilar.py templates/tesis/main.tex
 %
-%  Citas:     citas=apa | ieee | vancouver | chicago | iso690 | harvard | numerica
-%  Idioma:    idioma=es (principal) y otros=en (para el abstract)
+%  Citations: citas=apa | ieee | vancouver | chicago | iso690 | harvard | numerica
+%  Language:  idioma=es (main) and otros=en (for the abstract)
 % =============================================================
 \documentclass[11pt,openany]{report}
 \usepackage[idioma=es, otros=en, citas=apa, color=azul, fuente=pagella]{meowtex}
@@ -22,7 +22,7 @@
 
 \mtxportada
 
-% ---------- Preliminares ----------
+% ---------- Front matter ----------
 \pagenumbering{roman}
 
 \chapter*{Agradecimientos}
@@ -45,7 +45,7 @@ The same summary in English.
 \listoffigures
 \listoftables
 
-% ---------- Cuerpo ----------
+% ---------- Main matter ----------
 \cleardoublepage
 \pagenumbering{arabic}
 
@@ -106,7 +106,7 @@ Contribuciones del trabajo.
 \section{Trabajo futuro}
 Líneas abiertas.
 
-% ---------- Final ----------
+% ---------- Back matter ----------
 \printbibliography[heading=bibintoc]
 
 \appendix

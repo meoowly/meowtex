@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# meowTeX · compila las plantillas de templates/ con el motor de meowTeX.
+# meowTeX · builds the templates in templates/ with the meowTeX engine.
 #
-# Uso:
-#   scripts/build.sh                 # todas las plantillas -> build/
-#   scripts/build.sh informe apa     # solo las indicadas
-#   scripts/build.sh --vista         # ademas, vistas previas PNG en build/vistas/
+# Usage:
+#   scripts/build.sh                 # every template -> build/
+#   scripts/build.sh informe apa     # only the given templates
+#   scripts/build.sh --vista         # also PNG previews in build/vistas/
 #
-# Cualquier opcion que empiece por -- se pasa a scripts/compilar.py.
+# Any argument starting with -- is passed through to scripts/compilar.py.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

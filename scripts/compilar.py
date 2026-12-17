@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""meowTeX · motor de compilación de documentos LaTeX.
+"""meowTeX · LaTeX build engine.
 
-Compila un documento .tex a PDF tomando las decisiones por ti:
+Compiles a .tex document to PDF and makes the usual decisions for you:
 
-  * elige el motor (pdfLaTeX, XeLaTeX o LuaLaTeX) leyendo el documento;
-  * ejecuta BibTeX o Biber, makeindex y makeglossaries cuando hacen falta;
-  * repite las pasadas hasta que las referencias cruzadas se estabilizan;
-  * si algo falla, explica el error en tu idioma y propone cómo arreglarlo;
-  * opcionalmente genera vistas previas PNG de las páginas.
+  * picks the engine (pdfLaTeX, XeLaTeX or LuaLaTeX) by reading the document;
+  * runs BibTeX or Biber, makeindex and makeglossaries when they are needed;
+  * repeats passes until cross-references are stable;
+  * when something fails, explains the error in the user's language and
+    suggests a fix;
+  * optionally renders PNG previews of the pages.
 
-Uso:
-  scripts/compilar.py documento.tex [opciones]
+Usage:
+  scripts/compilar.py document.tex [options]
 
-Solo usa la biblioteca estándar de Python 3.8+.
+User-facing messages are available in Spanish, English and Portuguese.
+Only the Python 3.8+ standard library is required.
 """
 from __future__ import annotations
 
@@ -33,8 +35,8 @@ TEX_COMPARTIDO = RAIZ / "tex"
 AUX = ".meowtex-aux"
 
 # ---------------------------------------------------------------------------
-# Mensajes de la interfaz (es, en, pt). Para añadir un idioma basta con
-# añadir una entrada a cada diccionario.
+# User interface messages (es, en, pt). To add a language, add one entry
+# to each dictionary.
 # ---------------------------------------------------------------------------
 UI = {
     "es": {
@@ -124,8 +126,8 @@ UI = {
 }
 
 # ---------------------------------------------------------------------------
-# Catálogo de errores: patrón del log -> explicación y solución por idioma.
-# Los grupos con nombre del patrón se pueden usar en los textos.
+# Error catalogue: log pattern -> explanation and fix, per language.
+# Named groups in the pattern can be used as {placeholders} in the texts.
 # ---------------------------------------------------------------------------
 ERRORES = [
     (r"Undefined control sequence",
@@ -267,7 +269,7 @@ AVISOS = {
                 "pt": "Sem padrões de hifenização para: {ej}. Instale o pacote de idioma (ex.: texlive-lang-{ej0})."},
 }
 
-# Escrituras que pdfLaTeX no maneja bien sin configuración especial.
+# Scripts that pdfLaTeX cannot handle without special setup.
 ESCRITURAS = [
     ("CJK", r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]"),
     ("árabe/arabic", r"[\u0600-\u06ff\u0750-\u077f]"),
@@ -284,7 +286,7 @@ FUENTES_PDF = {"pagella", "termes", "lmodern", "heros"}
 
 
 def rellenar(texto: str, datos: dict) -> str:
-    """Sustituye {clave} por su valor sin interpretar otras llaves (habituales en LaTeX)."""
+    """Replace {key} placeholders without touching other braces (common in LaTeX)."""
     texto = re.sub(r"\{(\w+)\}", lambda m: str(datos.get(m.group(1), m.group(0))), texto)
     return texto.replace("{{", "{").replace("}}", "}")
 
@@ -294,10 +296,10 @@ def t(lang: str, clave: str, **kw) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Lectura del documento
+# Reading the document
 # ---------------------------------------------------------------------------
 def leer_fuente(tex: Path, vistos: set | None = None) -> str:
-    """Devuelve el texto del documento, sin comentarios, con \\input/\\include expandidos."""
+    """Return the document source without comments, with \\input/\\include inlined."""
     vistos = vistos or set()
     if tex in vistos or not tex.exists():
         return ""
@@ -328,7 +330,7 @@ def detectar_motor(tex: Path, lang: str) -> tuple[str, str]:
     for p in PAQ_XE:
         if p in paquetes:
             return "xelatex", t(lang, "m_paquete", p=p)
-    # Opciones de meowTeX: idioma=... y fuente=...
+    # meowTeX package options: idioma=... and fuente=...
     for opts in re.findall(r"\\usepackage\[([^\]]*)\]\{meowtex[\w-]*\}", src):
         mi = re.search(r"idioma\s*=\s*([\w-]+)", opts)
         if mi and mi.group(1).lower() in IDIOMAS_RTL:
@@ -346,7 +348,7 @@ def detectar_motor(tex: Path, lang: str) -> tuple[str, str]:
 
 
 # ---------------------------------------------------------------------------
-# Ejecución
+# Running the tools
 # ---------------------------------------------------------------------------
 @dataclass
 class Resultado:
@@ -375,11 +377,12 @@ class Compilador:
         self.lang = lang
         self.env = os.environ.copy()
         sep = os.pathsep
-        # La entrada vacía final conserva las rutas por defecto de TeX.
+        # The trailing empty entry keeps TeX's default search paths.
         self.env["TEXINPUTS"] = sep.join([str(self.dir), f"{TEX_COMPARTIDO}//",
                                            self.env.get("TEXINPUTS", "")]) + sep
         self.env["BIBINPUTS"] = sep.join([str(self.dir), self.env.get("BIBINPUTS", "")]) + sep
-        # Biber y BibTeX buscan el .bib con kpathsea (BIBINPUTS); el log, sin cortes de linea.
+        # Biber and BibTeX find .bib files through kpathsea (BIBINPUTS);
+        # max_print_line stops TeX from wrapping log lines.
         self.env["max_print_line"] = "10000"
         self.env["BSTINPUTS"] = sep.join([str(self.dir), self.env.get("BSTINPUTS", "")]) + sep
 
@@ -414,7 +417,7 @@ class Compilador:
         return f.read_text(encoding="utf-8", errors="replace") if f.exists() else ""
 
     def herramientas_auxiliares(self, r: Resultado) -> bool:
-        """Ejecuta Biber/BibTeX, makeindex y makeglossaries si el documento los necesita."""
+        """Run Biber/BibTeX, makeindex and makeglossaries when the document needs them."""
         base = self.nombre
         hecho = False
         if (self.aux / f"{base}.bcf").exists():
@@ -482,7 +485,7 @@ class Compilador:
             if not pide and actual == anterior:
                 break
             if n == 1 and not pide and not self.tiene_referencias():
-                break  # nada que resolver en una segunda pasada
+                break  # nothing left for a second pass to resolve
             anterior = actual
         return True
 
@@ -493,7 +496,7 @@ def ultimas_lineas(texto: str, clave: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Análisis del log
+# Log analysis
 # ---------------------------------------------------------------------------
 def analizar_errores(log: str, lang: str, doc: str = "") -> list[dict]:
     errores = []
@@ -507,7 +510,7 @@ def analizar_errores(log: str, lang: str, doc: str = "") -> list[dict]:
         msg = g["msg"]
         if re.match(r"(==> Fatal error|Emergency stop|Interruption|  ==>)", msg.strip()):
             continue
-        # Mensajes que continúan en varias líneas
+        # Messages that continue over several lines
         for extra in lineas[i + 1:i + 4]:
             if extra.strip() and not extra.startswith(("l.", "!", "See ", "Type ")):
                 msg += " " + extra.strip()
@@ -592,7 +595,7 @@ def generar_vistas(pdf: Path, destino: Path, dpi: int, paginas: str | None, lang
 
 
 # ---------------------------------------------------------------------------
-# Programa principal
+# Entry point
 # ---------------------------------------------------------------------------
 def idioma_mensajes(arg: str | None) -> str:
     cand = arg or os.environ.get("MEOW_LANG") or os.environ.get("LANG", "es")[:2]
@@ -648,7 +651,7 @@ def main(argv=None) -> int:
     ok = comp.compilar(motor, motivo, r)
     log = comp.log_texto()
 
-    # Recuperación automática (sin tocar tus archivos)
+    # Automatic recovery (never modifies the user's files)
     if not ok and not r.errores:
         if re.search(r"File ended while scanning use of .*\.aux|"
                      r"\.aux:\d+:|Extra \}, or forgotten \\endgroup.*\.aux", log):
@@ -684,7 +687,7 @@ def main(argv=None) -> int:
     else:
         r.errores = r.errores or analizar_errores(log, lang, tex.name)
 
-    # Informe
+    # Report
     if args.json:
         print(json.dumps(r.__dict__, ensure_ascii=False, indent=2))
     elif r.ok:

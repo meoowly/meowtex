@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# meowTeX · batería de pruebas: plantillas, ejemplos multilingües y diagnóstico de errores.
+# meowTeX · test suite: templates, multilingual examples and error diagnostics.
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PY="${PYTHON:-python3}"
@@ -22,7 +22,7 @@ for f in "$ROOT"/ejemplos/idiomas/*.tex; do
 done
 
 echo "== Diagnóstico de errores"
-# archivo | texto que debe aparecer en la explicación | motor forzado (opcional)
+# file | text expected in the explanation | forced engine (optional)
 casos=(
   "comando-desconocido|Comando desconocido|"
   "simbolo-matematico|fuera de modo matemático|"

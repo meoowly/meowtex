@@ -1,20 +1,20 @@
-% meowtex-citas.sty — normas de citacion con biblatex + biber.
+% meowtex-citas.sty — citation styles with biblatex + biber.
 %
-% Uso:   \usepackage[norma=apa]{meowtex-citas}
-%        \addbibresource{referencias.bib}
-%        ... \textcite{clave}, \parencite{clave}, \cite{clave} ...
-%        \printbibliography
+% Usage:  \usepackage[norma=apa]{meowtex-citas}
+%         \addbibresource{referencias.bib}
+%         ... \textcite{key}, \parencite{key}, \cite{key} ...
+%         \printbibliography
 %
-% Normas:
-%   apa        APA 7.a edicion (autor-ano)            biblatex-apa
-%   ieee       IEEE (numerica entre corchetes)        biblatex-ieee
-%   vancouver  Vancouver / ICMJE (ciencias de la salud) biblatex-vancouver
-%   chicago    Chicago autor-fecha                    biblatex-chicago
-%   iso690     ISO 690 (comun en normas nacionales)   biblatex-iso690
-%   harvard    autor-ano generico
-%   numerica   numerica compacta generica
+% Styles (norma=):
+%   apa        APA 7th edition (author-year)          biblatex-apa
+%   ieee       IEEE (numeric, square brackets)        biblatex-ieee
+%   vancouver  Vancouver / ICMJE (health sciences)    biblatex-vancouver
+%   chicago    Chicago author-date                    biblatex-chicago
+%   iso690     ISO 690 (basis of many national norms) biblatex-iso690
+%   harvard    generic author-year
+%   numerica   generic compressed numeric
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{meowtex-citas}[2026/12/17 v0.2 meowTeX: normas de citacion]
+\ProvidesPackage{meowtex-citas}[2026/12/17 v0.2 meowTeX: citation styles]
 
 \RequirePackage{kvoptions}
 \SetupKeyvalOptions{family=mtxc, prefix=mtxc@}
@@ -32,7 +32,7 @@
 \else\ifx\mtxc@norma\mtx@n@vancouver
   \RequirePackage[backend=biber, style=vancouver]{biblatex}
 \else\ifx\mtxc@norma\mtx@n@chicago
-  % biblatex-chicago se carga con su propio paquete envoltorio
+  % biblatex-chicago is loaded through its own wrapper package
   \RequirePackage[authordate, backend=biber]{biblatex-chicago}
 \else\ifx\mtxc@norma\mtx@n@iso
   \RequirePackage[backend=biber, style=iso-authoryear]{biblatex}

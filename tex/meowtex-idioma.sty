@@ -1,20 +1,20 @@
-% meowtex-idioma.sty — idioma, tipografia y formato numerico de meowTeX.
+% meowtex-idioma.sty — language, typefaces and number formatting for meowTeX.
 %
-% Uso:
+% Usage:
 %   \usepackage[idioma=es, fuente=pagella]{meowtex-idioma}
 %
-% Opciones:
-%   idioma=<codigo|nombre babel>   idioma principal (por defecto: es)
-%   otros=<a/b/...>                idiomas secundarios, separados por "/"
-%                                  (ej. otros=en/fr) para \foreignlanguage
-%   fuente=pagella|termes|lmodern|heros|<familia del sistema>
-%   sans                           usa la familia sin serifa como principal
+% Options:
+%   idioma=<code|babel name>       main language (default: es)
+%   otros=<a/b/...>                secondary languages, separated by "/"
+%                                  (e.g. otros=en/fr) for \foreignlanguage
+%   fuente=pagella|termes|lmodern|heros|<system font family>
+%   sans                           use the sans-serif family as the main font
 %
-% Codigos reconocidos: es en en-gb en-us pt pt-br fr de it ca gl eu nl pl
-% ru uk el ar he. Cualquier otro valor se pasa tal cual a babel.
-% Los idiomas con escritura arabe o hebrea requieren XeLaTeX o LuaLaTeX.
+% Recognised codes: es en en-gb en-us pt pt-br fr de it ca gl eu nl pl
+% ru uk el ar he. Any other value is passed to babel unchanged.
+% Languages written in Arabic or Hebrew script need XeLaTeX or LuaLaTeX.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{meowtex-idioma}[2026/12/17 v0.2 meowTeX: idioma y tipografia]
+\ProvidesPackage{meowtex-idioma}[2026/12/17 v0.2 meowTeX: language and typefaces]
 
 \RequirePackage{kvoptions}
 \SetupKeyvalOptions{family=mtxi, prefix=mtxi@}
@@ -22,14 +22,14 @@
 \DeclareStringOption[]{otros}
 \DeclareStringOption[pagella]{fuente}
 \DeclareBoolOption{sans}
-% Compatibilidad: [ingles] equivale a idioma=en
+% Backwards compatibility: [ingles] is the same as idioma=en
 \DeclareVoidOption{ingles}{\def\mtxi@idioma{en}}
 \ProcessKeyvalOptions*
 
 \RequirePackage{iftex}
 
 % ---------------------------------------------------------------
-% 1. Codigo -> nombre babel
+% 1. Language code -> babel name
 % ---------------------------------------------------------------
 \def\mtx@def#1#2{\@namedef{mtx@babel@#1}{#2}}
 \mtx@def{es}{spanish}     \mtx@def{en}{english}    \mtx@def{en-gb}{british}
@@ -42,7 +42,7 @@
 \def\mtx@babelname#1{\ifcsname mtx@babel@#1\endcsname\csname mtx@babel@#1\endcsname\else#1\fi}
 
 \edef\mtx@principal{\mtx@babelname{\mtxi@idioma}}
-% Lista de idiomas secundarios en formato babel, separada por comas
+% Secondary languages as babel names, comma separated
 \def\mtx@otros{}
 \def\mtx@addotro#1{\edef\mtx@otros{\mtx@otros\ifx\mtx@otros\@empty\else,\fi\mtx@babelname{#1}}}
 \def\mtx@parseotros#1/#2\@nil{%
@@ -51,14 +51,14 @@
 \ifx\mtxi@otros\@empty\else
   \expandafter\mtx@parseotros\mtxi@otros/\@nil
 \fi
-\let\mtxidioma\mtx@principal   % nombre babel del idioma principal, para el usuario
+\let\mtxidioma\mtx@principal   % babel name of the main language, for users
 
-% Idiomas que solo funcionan con motores Unicode (se cargan con \babelprovide)
+% Languages that only work with Unicode engines (loaded with \babelprovide)
 \def\mtx@soloUnicode{,arabic,hebrew,persian,hindi,thai,chinese,japanese,korean,}
 \def\mtx@esUnicode#1{\@expandtwoargs\in@{,#1,}{\mtx@soloUnicode}}
 
 % ---------------------------------------------------------------
-% 2. Codificacion y babel
+% 2. Font encoding and babel
 % ---------------------------------------------------------------
 \def\mtx@cirilico{,russian,ukrainian,bulgarian,serbianc,}
 \def\mtx@griego{,greek,polutonikogreek,}
@@ -79,21 +79,21 @@
   \@for\mtx@x:=\mtx@otros\do{\expandafter\mtx@checkenc\expandafter{\mtx@x}}
   \edef\mtx@tmp{\noexpand\RequirePackage[\mtx@fontencs]{fontenc}}\mtx@tmp
   \RequirePackage[utf8]{inputenc}
-  % Opciones especificas del espanol: "Tabla" en vez de "Cuadro" y sin atajos.
-  % El ultimo idioma de la lista es el principal.
+  % Spanish-specific options: "Tabla" instead of "Cuadro", no shorthands.
+  % The last language in the list becomes the main one.
   \def\mtx@esopts{}
   \def\@tempa{spanish}\ifx\mtx@principal\@tempa\def\mtx@esopts{,es-tabla,es-noshorthands}\fi
   \edef\mtx@tmp{\noexpand\RequirePackage[\mtx@otros\ifx\mtx@otros\@empty\else,\fi\mtx@principal\mtx@esopts]{babel}}%
   \mtx@tmp
 \else
   \RequirePackage{fontspec}
-  % Escritura de derecha a izquierda
+  % Right-to-left scripts
   \def\mtx@rtl{,arabic,hebrew,persian,urdu,}
   \@expandtwoargs\in@{,\mtx@principal,}{\mtx@rtl}
-  % LuaLaTeX es el motor recomendado para RTL (bidi=basic); XeLaTeX funciona
-  % con limitaciones en graficos y recuadros (bidi=default).
+  % LuaLaTeX is the recommended engine for RTL (bidi=basic); XeLaTeX works
+  % with limitations in graphics and boxes (bidi=default).
   \ifin@\ifLuaTeX\PassOptionsToPackage{bidi=basic}{babel}\else\PassOptionsToPackage{bidi=default}{babel}\fi\fi
-  % Los idiomas con .ldf clasico se cargan como opcion; el resto, con \babelprovide.
+  % Languages with a classic .ldf are passed as options; the rest use \babelprovide.
   \def\mtx@ldf{}\def\mtx@ini{}
   \def\mtx@clasificar#1{%
     \mtx@esUnicode{#1}%
@@ -119,7 +119,7 @@
 \RequirePackage{csquotes}
 
 % ---------------------------------------------------------------
-% 3. Tipografia
+% 3. Typefaces
 % ---------------------------------------------------------------
 \def\mtx@f@pagella{pagella}\def\mtx@f@termes{termes}
 \def\mtx@f@lmodern{lmodern}\def\mtx@f@heros{heros}
@@ -138,11 +138,11 @@
     \RequirePackage{lmodern}
   \fi\fi\fi
   \RequirePackage{textcomp}
-  % Monoespaciada: Latin Modern Mono (tiene negrita, a diferencia de cmtt)
+  % Monospace: Latin Modern Mono (it has a bold weight, unlike cmtt)
   \renewcommand{\ttdefault}{lmtt}
 \else
-  % \mtx@gyre{\setmainfont}{pagella}{opciones}: TeX Gyre en OpenType, con
-  % Latin Modern como respaldo si no esta instalada (paquete fonts-texgyre).
+  % \mtx@gyre{\setmainfont}{pagella}{options}: OpenType TeX Gyre, falling back
+  % to Latin Modern when it is not installed (fonts-texgyre package).
   \newcommand{\mtx@gyre}[3]{%
     \IfFontExistsTF{texgyre#2-regular.otf}
       {#1{texgyre#2}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
@@ -167,8 +167,8 @@
   \else\ifx\mtxi@fuente\mtx@f@lmodern
     \mtx@mate{latinmodern-math.otf}
   \else
-    % Cualquier familia instalada en el sistema, p. ej. fuente={Noto Serif}.
-    % \babelfont aplica ademas las propiedades de la escritura (arabe, hebreo...).
+    % Any font family installed on the system, e.g. fuente={Noto Serif}.
+    % \babelfont also applies the script's features (Arabic, Hebrew...).
     \babelfont{rm}{\mtxi@fuente}
     \mtx@mate{latinmodern-math.otf}
   \fi\fi\fi\fi
@@ -176,10 +176,10 @@
 \ifmtxi@sans\renewcommand{\familydefault}{\sfdefault}\fi
 
 % ---------------------------------------------------------------
-% 4. Numeros: coma decimal donde corresponde
+% 4. Numbers: decimal comma where the language uses it
 % ---------------------------------------------------------------
 \RequirePackage{siunitx}
-% Los numeros fuera de formulas usan la fuente del texto
+% Numbers outside formulas use the text font
 \sisetup{mode=match, reset-text-family=false, reset-text-series=false, reset-text-shape=false}
 \def\mtx@coma{,spanish,portuguese,brazilian,french,ngerman,german,italian,catalan,%
   galician,basque,dutch,polish,russian,ukrainian,greek,}
@@ -191,8 +191,8 @@
 \fi
 
 % ---------------------------------------------------------------
-% 5. Textos propios de meowTeX: \mtxtexto{clave}
-%    Claves: nota, aviso, idea, clave (palabras clave), codigo (listados)
+% 5. meowTeX's own strings: \mtxtexto{key}
+%    Keys: nota (note), aviso (warning), idea (tip), clave (keywords), codigo (listings)
 % ---------------------------------------------------------------
 \def\mtx@str#1#2#3#4#5#6{%
   \@namedef{mtx@s@#1@nota}{#2}\@namedef{mtx@s@#1@aviso}{#3}%
@@ -220,8 +220,8 @@
   \else
     \csname mtx@s@english@#1\endcsname
   \fi\fi}
-% Permite traducir o anadir idiomas:
-%   \mtxdefinirtextos{idioma}{nota}{aviso}{idea}{palabras clave}{codigo}
+% Add or override translations:
+%   \mtxdefinirtextos{language}{note}{warning}{tip}{keywords}{listing}
 \newcommand{\mtxdefinirtextos}{\mtx@str}
 
 \endinput

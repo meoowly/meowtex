@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# meowTeX · crea un documento nuevo a partir de una plantilla.
+# meowTeX · creates a new document from a template.
 #
-# Uso:  scripts/nuevo.sh <plantilla> <carpeta-destino>
-# Ej.:  scripts/nuevo.sh informe ~/documentos/informe-q4
+# Usage:    scripts/nuevo.sh <template> <target-folder>
+# Example:  scripts/nuevo.sh informe ~/documents/q4-report
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

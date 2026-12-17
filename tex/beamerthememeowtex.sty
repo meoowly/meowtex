@@ -1,11 +1,11 @@
-% beamerthememeowtex.sty — tema Beamer sobrio de meowTeX.
+% beamerthememeowtex.sty — understated Beamer theme for meowTeX.
 %
-% Uso:  \usetheme[color=azul]{meowtex}
-% Opciones:
-%   color=azul|gris|verde|burdeos   paleta
-%   sinseparadores                  no crea una diapositiva al iniciar cada seccion
+% Usage:   \usetheme[color=azul]{meowtex}
+% Options:
+%   color=azul|gris|verde|burdeos   colour palette
+%   sinseparadores                  do not insert a divider slide at each section
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{beamerthememeowtex}[2026/12/17 v0.2 meowTeX: tema Beamer]
+\ProvidesPackage{beamerthememeowtex}[2026/12/17 v0.2 meowTeX: Beamer theme]
 
 \RequirePackage{meowtex-base}
 \def\mtxb@color{azul}
@@ -19,7 +19,7 @@
 \setbeamertemplate{navigation symbols}{}
 \setbeamersize{text margin left=1.1cm, text margin right=1.1cm}
 
-% ---------- Colores ----------
+% ---------- Colours ----------
 \setbeamercolor{normal text}{fg=mtxTexto, bg=white}
 \setbeamercolor{structure}{fg=mtxPrimario}
 \setbeamercolor{alerted text}{fg=mtxAcento}
@@ -35,19 +35,19 @@
 \setbeamercolor{block body example}{fg=mtxTexto, bg=mtxFondo}
 \setbeamercolor{footline}{fg=mtxGris}
 
-% ---------- Fuentes ----------
+% ---------- Fonts ----------
 \setbeamerfont{title}{size=\LARGE, series=\bfseries}
 \setbeamerfont{frametitle}{size=\Large, series=\bfseries}
 \setbeamerfont{block title}{series=\bfseries}
 
-% ---------- Listas ----------
+% ---------- Lists ----------
 \setbeamertemplate{itemize item}{\textcolor{mtxPrimario}{\small\textbullet}}
 \setbeamertemplate{itemize subitem}{\textcolor{mtxGris}{\textendash}}
 \setbeamertemplate{enumerate item}{\textcolor{mtxPrimario}{\insertenumlabel.}}
 \setbeamertemplate{blocks}[default]
 \setbeamertemplate{caption}[numbered]
 
-% ---------- Titulo de cada diapositiva ----------
+% ---------- Frame title ----------
 \setbeamertemplate{frametitle}{%
   \vspace*{0.45cm}%
   {\usebeamercolor[fg]{frametitle}\usebeamerfont{frametitle}\insertframetitle\par}%
@@ -58,7 +58,7 @@
   {\color{mtxLinea}\rule{\linewidth}{0.4pt}}%
 }
 
-% ---------- Pie ----------
+% ---------- Footer ----------
 \setbeamertemplate{footline}{%
   \usebeamercolor[fg]{footline}\scriptsize
   \hbox to \paperwidth{%
@@ -67,7 +67,7 @@
   \vspace{0.35cm}%
 }
 
-% ---------- Portada ----------
+% ---------- Title page ----------
 \defbeamertemplate*{title page}{meowtex}{%
   \vspace*{\fill}
   {\usebeamercolor[fg]{title}\usebeamerfont{title}\inserttitle\par}
@@ -85,7 +85,7 @@
   \vspace*{\fill}
 }
 
-% ---------- Separador de seccion ----------
+% ---------- Section divider ----------
 \ifmtxb@separadores
 \AtBeginSection[]{%
   \begingroup
