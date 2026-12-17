@@ -16,8 +16,8 @@
 \setlength{\parindent}{0pt}
 \hypersetup{pdftitle={Solicitud de inscripción}}
 
-\newcommand{\mitad}{0.485\linewidth}
-\newcommand{\tercio}{0.31\linewidth}
+\newcommand{\half}{0.485\linewidth}
+\newcommand{\third}{0.31\linewidth}
 
 \begin{document}
 {\Large\bfseries\color{mtxPrimary} Solicitud de inscripción}\par
@@ -29,17 +29,17 @@
 
 \begin{form}
 \formsection{Datos personales}
-\textfield[width=\mitad, required]{nombre}{Nombre}\hfill
-\textfield[width=\mitad, required]{apellidos}{Apellidos}\par
-\textfield[width=\tercio, required, max=12]{documento}{DNI, NIE o pasaporte}\hfill
-\textfield[width=\tercio, help=dd/mm/aaaa]{nacimiento}{Fecha de nacimiento}\hfill
-\textfield[width=\tercio]{telefono}{Teléfono}\par
+\textfield[width=\half, required]{nombre}{Nombre}\hfill
+\textfield[width=\half, required]{apellidos}{Apellidos}\par
+\textfield[width=\third, required, max=12]{documento}{DNI, NIE o pasaporte}\hfill
+\textfield[width=\third, help=dd/mm/aaaa]{nacimiento}{Fecha de nacimiento}\hfill
+\textfield[width=\third]{telefono}{Teléfono}\par
 \textfield[width=\linewidth, required]{correo}{Correo electrónico}\par
 
 \formsection{Curso}
-\menufield[width=\mitad, required]{curso}{Curso}
+\menufield[width=\half, required]{curso}{Curso}
   {Análisis de datos con Python, Estadística aplicada, Visualización de datos, Aprendizaje automático}\hfill
-\radiofield[width=\mitad, value=Presencial]{modalidad}{Modalidad}{Presencial, En línea, Mixta}\par
+\radiofield[width=\half, value=Presencial]{modalidad}{Modalidad}{Presencial, En línea, Mixta}\par
 \areafield[lines=3, help={Formación previa, experiencia o necesidades de accesibilidad.}]
   {comentarios}{Comentarios}\par
 
@@ -48,8 +48,8 @@
   usarán solo para gestionar la inscripción.}\par
 \checkfield{boletin}{Quiero recibir información sobre otros cursos.}\par
 \vspace{4pt}
-\textfield[width=\mitad]{lugarfecha}{Lugar y fecha}\hfill
-\textfield[width=\mitad]{firma}{Firma}\par
+\textfield[width=\half]{lugarfecha}{Lugar y fecha}\hfill
+\textfield[width=\half]{firma}{Firma}\par
 
 \formbuttons
 \end{form}

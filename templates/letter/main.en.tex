@@ -1,0 +1,43 @@
+% =============================================================
+%  meowTeX · FORMAL LETTER template, English version
+%  Build:    scripts/compile.py templates/letter/main.en.tex
+%
+%  Language: language=en | en-gb | es | pt | fr | de | it | ca | gl
+%            (date, "Subject", "Enclosures"... follow the language)
+%  Paper:    paper=a4 | letter      Palette: color=blue, wine, navy-gold...
+%  noletterhead: no letterhead, for paper that already has one printed
+% =============================================================
+\documentclass[11pt]{article}
+\usepackage[language=en]{meowtex-letter}
+
+\sender{Data Science Laboratory}{University of Example \\ 12 Science Road \\ Cambridge CB2 1TN}
+\contact{+44 1223 000 000 | data@example.edu}
+
+\recipient{Dr Anna Martin \\ Director of Research \\
+  Foundation for Innovation \\ 5 Market Street \\ Edinburgh EH1 1AA}
+\place{Cambridge}
+\reference{FI-2026/045}
+\subject{Request for collaboration on the health data analysis project}
+
+\closing{Yours sincerely,}
+\signature{Dr Louis Fernandez}{Director, Data Science Laboratory}
+\enclosures{technical report of the project; detailed budget}
+\copyto{Office of the Vice-Chancellor for Research}
+
+\begin{document}
+\begin{letter}{Dear Dr Martin,}
+
+I am writing to propose a collaboration between our laboratory and the
+Foundation for Innovation within the health data analysis project that we
+submitted to the last call for proposals.
+
+The project is planned to last eighteen months and aims to build models that
+anticipate hospital demand from anonymised data. The Foundation's experience
+in technology transfer would be a valuable addition and would make validation
+with partner centres easier.
+
+Please find enclosed the technical report and the budget. I would be glad to
+arrange a meeting at whatever date suits you best.
+
+\end{letter}
+\end{document}

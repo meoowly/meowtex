@@ -1,0 +1,89 @@
+% =============================================================
+%  meowTeX · CERTIFICATE template (attendance or completion), English
+%  Build:    scripts/compile.py templates/certificate/main.en.tex
+%  Merge:    scripts/merge.py templates/certificate/main.en.tex \
+%              templates/certificate/participants.en.csv --name "certificate-{code}"
+%
+%  Each \field{column} is filled from the data file, one certificate per
+%  row (or one PDF with all of them: --merge). The \fields line below only
+%  gives sample values so the template compiles on its own.
+%  Optional text: \iffield{grade}{...}{...} prints the grade only when the
+%  row has one; \iffieldis{mode}{online}{...}{...} adapts the wording.
+% =============================================================
+\documentclass[11pt,a4paper,landscape]{article}
+\usepackage[language=en, color=blue]{meowtex}
+\usepackage{meowtex-dynamic}
+\newgeometry{margin=1.6cm}
+\pagestyle{empty}
+
+\fields{
+  name   = First Last,
+  course = Course name,
+  hours  = 30,
+  mode   = on site,
+  grade  = 9.0,
+  date   = 1 January 2027,
+  code   = XX-0000-000,
+}
+
+% Institution and signatures (the same on every certificate)
+\newcommand{\school}{School of Continuing Education}
+\newcommand{\university}{University of Example}
+\newcommand{\signerone}{Dr Carmen Soler}
+\newcommand{\roleone}{Head of School}
+\newcommand{\signertwo}{Dr Paul Navarro}
+\newcommand{\roletwo}{Academic coordinator of the course}
+
+% Signature block: line, name and role
+\newcommand{\signatureblock}[2]{%
+  \begin{minipage}[t]{0.36\linewidth}\centering
+    \rule{0.85\linewidth}{0.4pt}\par\vspace{4pt}
+    {\bfseries #1}\par
+    {\small\color{mtxGray}#2}
+  \end{minipage}}
+
+\begin{document}
+\begin{tikzpicture}[remember picture, overlay]
+  % Double frame
+  \draw[mtxPrimary, line width=1.6pt]
+    ([shift={(0.9cm,0.9cm)}]current page.south west) rectangle
+    ([shift={(-0.9cm,-0.9cm)}]current page.north east);
+  \draw[mtxPrimary!60, line width=0.5pt]
+    ([shift={(1.1cm,1.1cm)}]current page.south west) rectangle
+    ([shift={(-1.1cm,-1.1cm)}]current page.north east);
+\end{tikzpicture}%
+\centering
+\vspace*{0.6cm}
+
+{\large\scshape\color{mtxGray}\university}\par
+\vspace{2pt}
+{\Large\bfseries\color{mtxPrimary}\school}\par
+\vspace{1.1cm}
+
+{\fontsize{34}{40}\selectfont\scshape\color{mtxPrimary}Certificate}\par
+\vspace{0.3cm}
+{\large\color{mtxGray}of completion}\par
+\vspace{0.9cm}
+
+{\large The \school{} certifies that}\par
+\vspace{0.45cm}
+{\fontsize{26}{32}\selectfont\itshape \field{name}}\par
+\vspace{0.2cm}
+{\color{mtxPrimary}\rule{0.45\linewidth}{0.6pt}}\par
+\vspace{0.45cm}
+
+\begin{minipage}{0.74\linewidth}\centering\large\linespread{1.25}\selectfont
+  has successfully completed the course \textbf{\field{course}}, lasting
+  \field{hours}~hours and taught \field{mode}%
+  \iffieldis{mode}{online}{ through the virtual campus}{}%
+  \iffield{grade}{, with a final grade of \textbf{\field{grade}}}{}.
+\end{minipage}\par
+
+\vfill
+{\color{mtxGray}\field{date}}\par
+\vspace{1.3cm}
+\signatureblock{\signerone}{\roleone}\hspace{0.08\linewidth}\signatureblock{\signertwo}{\roletwo}\par
+\vspace{0.7cm}
+{\footnotesize\color{mtxGray}Verification code: \texttt{\field{code}}}\par
+\vspace*{0.2cm}
+\end{document}

@@ -28,15 +28,15 @@
 }
 
 % Institution and signatures (the same on every certificate)
-\newcommand{\escuela}{Escuela de Formación Continua}
-\newcommand{\universidad}{Universidad de Ejemplo}
-\newcommand{\firmauno}{Dra. Carmen Soler Vidal}
-\newcommand{\cargouno}{Directora de la Escuela}
-\newcommand{\firmados}{Dr. Pablo Navarro Gil}
-\newcommand{\cargodos}{Coordinador académico del curso}
+\newcommand{\school}{Escuela de Formación Continua}
+\newcommand{\university}{Universidad de Ejemplo}
+\newcommand{\signerone}{Dra. Carmen Soler Vidal}
+\newcommand{\roleone}{Directora de la Escuela}
+\newcommand{\signertwo}{Dr. Pablo Navarro Gil}
+\newcommand{\roletwo}{Coordinador académico del curso}
 
 % Signature block: line, name and role
-\newcommand{\firmacert}[2]{%
+\newcommand{\signatureblock}[2]{%
   \begin{minipage}[t]{0.36\linewidth}\centering
     \rule{0.85\linewidth}{0.4pt}\par\vspace{4pt}
     {\bfseries #1}\par
@@ -56,9 +56,9 @@
 \centering
 \vspace*{0.6cm}
 
-{\large\scshape\color{mtxGray}\universidad}\par
+{\large\scshape\color{mtxGray}\university}\par
 \vspace{2pt}
-{\Large\bfseries\color{mtxPrimary}\escuela}\par
+{\Large\bfseries\color{mtxPrimary}\school}\par
 \vspace{1.1cm}
 
 {\fontsize{34}{40}\selectfont\scshape\color{mtxPrimary}Certificado}\par
@@ -66,7 +66,7 @@
 {\large\color{mtxGray}de aprovechamiento}\par
 \vspace{0.9cm}
 
-{\large La \escuela{} certifica que \field{trato}}\par
+{\large La \school{} certifica que \field{trato}}\par
 \vspace{0.45cm}
 {\fontsize{26}{32}\selectfont\itshape \field{nombre}}\par
 \vspace{0.2cm}
@@ -83,7 +83,7 @@
 \vfill
 {\color{mtxGray}\field{fecha}}\par
 \vspace{1.3cm}
-\firmacert{\firmauno}{\cargouno}\hspace{0.08\linewidth}\firmacert{\firmados}{\cargodos}\par
+\signatureblock{\signerone}{\roleone}\hspace{0.08\linewidth}\signatureblock{\signertwo}{\roletwo}\par
 \vspace{0.7cm}
 {\footnotesize\color{mtxGray}Código de verificación: \texttt{\field{codigo}}}\par
 \vspace*{0.2cm}

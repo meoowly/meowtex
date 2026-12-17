@@ -1,0 +1,46 @@
+% =============================================================
+%  meowTeX · ATS-FRIENDLY CV template for recent graduates, English
+%  Build:    scripts/compile.py templates/cv-ats-junior/main.en.tex
+%  Check:    scripts/check_ats.py templates/cv-ats-junior/main.pdf
+%
+%  Best for: students and graduates with little work experience.
+%  Education and projects come first; internships count as experience.
+% =============================================================
+\documentclass[10pt]{article}
+\usepackage[language=en, ats]{meowtex-cv}
+
+\begin{document}
+
+\cvheader{Daniel Harris}{Industrial engineering graduate}{%
+  daniel.harris@example.com\cvsep +1 555 000 0000\cvsep
+  Toronto, Canada\cvsep linkedin.com/in/username}
+
+\cvsection{Career objective}
+Industrial engineer trained in continuous improvement and data analysis,
+looking for an entry-level role in production planning or logistics.
+
+\cvsection{Education}
+\cventry{09/2020 -- 06/2025}{BEng in Industrial Engineering}{University of Example}{Toronto}{%
+  GPA: 3.8/4.0. Thesis: \emph{Reducing downtime on an assembly line with Lean Manufacturing}.}
+
+\cvsection{Experience}
+\cventry{01/2024 -- 07/2024}{Continuous improvement intern}{Example Manufacturing Inc.}{Hamilton}{%
+  \begin{itemize}
+    \item Applied 5S in two production areas and cut tool search time by 15\,\%.
+    \item Built KPI dashboards in Excel and Power BI for weekly tracking.
+  \end{itemize}}
+
+\cvsection{Academic projects}
+\cventry{2024}{Simulation of a distribution centre}{Course project}{}{%
+  FlexSim model that cut the distance travelled in order picking by 12\,\%.}
+
+\cvsection{Skills}
+\cvskill{Technical}{Lean Manufacturing, 5S, Six Sigma (Green Belt), statistical process control}
+\cvskill{Tools}{Advanced Excel, Power BI, Minitab, FlexSim, AutoCAD}
+\cvskill{Personal}{Teamwork, communication, problem solving}
+
+\cvsection{Languages}
+\cvlevel{English}{5}{Native}
+\cvlevel{French}{3}{Intermediate (B2)}
+
+\end{document}

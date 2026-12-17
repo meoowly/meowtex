@@ -1,0 +1,66 @@
+% =============================================================
+%  meowTeX · HOMEWORK template (problem set with solutions), English
+%  Build:    scripts/compile.py templates/homework/main.en.tex
+%
+%  Language: language=en | es | pt | fr | de | it | ca | gl
+%            ("Exercise", "Solution", "Proof" follow the language)
+%  Each problem: \begin{exercise}[optional title] ... \end{exercise}
+%  followed by \begin{solution} ... \end{solution}.
+% =============================================================
+\documentclass[11pt]{article}
+\usepackage[language=en, compact]{meowtex}
+\usepackage[continuous]{meowtex-math}
+\usepackage{meowtex-diagrams}
+
+\title{Homework 3: Linear systems and graphs}
+\subtitle{Discrete mathematics and linear algebra}
+\author{First Last · Group B}
+\date{Due: 20 March 2026}
+\institution{University of Example}
+
+\begin{document}
+\compactheader
+
+\begin{exercise}[System of equations]
+  Solve the system
+  \[
+    \begin{cases}
+      x + 2y = 5 \\
+      3x - y = 1
+    \end{cases}
+  \]
+\end{exercise}
+
+\begin{solution}
+  We start from the augmented matrix and apply Gaussian elimination:
+  \[
+    \augmented{1}{1 & 2 & 5 \\ 3 & -1 & 1}
+    \rowops{R_2 \to R_2 - 3R_1}
+    \augmented{1}{1 & 2 & 5 \\ 0 & -7 & -14}
+  \]
+  From the second row, $y = 2$; substituting into the first, $x = 1$.
+\end{solution}
+
+\begin{exercise}
+  Prove that in every graph the sum of the degrees of the vertices is even.
+\end{exercise}
+
+\begin{proof}
+  Each edge $\{u, v\}$ adds exactly $1$ to the degree of $u$ and $1$ to the
+  degree of $v$. Hence $\sum_{v} \deg(v) = 2\,|E|$, which is even.
+\end{proof}
+
+\begin{exercise}[Weighted graph]
+  Find the shortest path from $A$ to $B$ in the graph of the figure.
+  \begin{center}
+    \circulargraph[radius=1.4cm]{A,B,C,D}{A-B/5, A-D/1, D-C/2, C-B/1, A-C/4}
+  \end{center}
+\end{exercise}
+
+\begin{solution}
+  With Dijkstra's algorithm from $A$: $d(D) = 1$, $d(C) = \min(4,\, 1 + 2) = 3$
+  and $d(B) = \min(5,\, 3 + 1) = 4$. The shortest path is
+  $A \to D \to C \to B$, of length $4$.
+\end{solution}
+
+\end{document}
