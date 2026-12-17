@@ -47,6 +47,8 @@ de citación (APA, IEEE, Vancouver, Chicago, ISO 690…) listas para usar y una
 | [`cheatsheet`](templates/cheatsheet/main.tex) | Hoja de fórmulas en tres columnas apaisadas con bloques por tema. | `meowtex-cheatsheet` |
 | [`cheatsheet-exam`](templates/cheatsheet-exam/main.tex) | Chuleta de examen densa: letra de 7 pt y tres columnas equilibradas. | `meowtex-cheatsheet` con `denso` |
 | [`refcard`](templates/refcard/main.tex) | Tarjeta de referencia de órdenes (p. ej., Git) con tablas de clave y descripción. | `meowtex-cheatsheet` |
+| [`certificate`](templates/certificate/main.tex) | Certificado de asistencia o aprovechamiento, listo para **combinar** con una lista de personas. | `meowtex-dynamic` |
+| [`form`](templates/form/main.tex) | **Formulario PDF rellenable** (inscripción, solicitud, encuesta) o su versión en papel. | `meowtex-forms` |
 
 <table>
   <tr>
@@ -87,6 +89,11 @@ de citación (APA, IEEE, Vancouver, Chicago, ISO 690…) listas para usar y una
     <td colspan="2" align="center"><img src="docs/img/cheatsheet.png" width="360" alt="Hoja de fórmulas"><br><sub>cheatsheet</sub></td>
     <td align="center"><img src="docs/img/cheatsheet-exam.png" width="180" alt="Chuleta de examen"><br><sub>cheatsheet-exam</sub></td>
     <td align="center"><img src="docs/img/refcard.png" width="180" alt="Tarjeta de referencia"><br><sub>refcard</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/img/certificate.png" width="360" alt="Certificado"><br><sub>certificate</sub></td>
+    <td align="center"><img src="docs/img/form.png" width="180" alt="Formulario rellenable"><br><sub>form</sub></td>
+    <td></td>
   </tr>
 </table>
 
@@ -304,6 +311,26 @@ python3 scripts/chart.py ventas.csv --tipo barras --ylabel "Miles de €" -o gra
 
 Galería en [`examples/charts/`](examples/charts/main.tex).
 
+## Documentos dinámicos
+
+- **Combinación de correspondencia.** Escribe `\dato{nombre}` en una plantilla
+  y obtén un PDF por cada fila de un CSV, un Excel o un JSON, o uno solo con
+  todas. El texto puede depender de la fila (`\sidato`, `\siigual`).
+
+  ```bash
+  python3 scripts/merge.py templates/certificate/main.tex templates/certificate/participants.csv \
+    --nombre "certificado-{codigo}"
+  ```
+- **Varias versiones de un archivo.** `\cuando{profesor}{…}` y
+  `\begin{variante}{larga}…\end{variante}` se activan en el documento o con
+  `compile.py --definir profesor`.
+- **Formularios PDF rellenables.** Campos de texto, áreas, casillas, botones de
+  opción y listas desplegables con la etiqueta encima, y una versión para
+  imprimir desde el mismo archivo (`--definir imprimir`).
+- **Control de cambios.** `scripts/diff.py antiguo.tex nuevo.tex` (o
+  `--git HEAD~3`) genera un PDF con lo añadido subrayado y lo borrado tachado,
+  con `latexdiff`.
+
 ## De Markdown o Word a LaTeX
 
 `scripts/convert.py` convierte un `.md` o un `.docx` en un documento meowTeX
@@ -393,10 +420,11 @@ sudo apt install texlive-latex-recommended texlive-latex-extra texlive-fonts-rec
   texlive-science texlive-xetex texlive-luatex texlive-publishers texlive-bibtex-extra biber \
   texlive-lang-spanish texlive-lang-english texlive-lang-european texlive-lang-french \
   texlive-lang-german texlive-lang-italian texlive-lang-portuguese texlive-lang-cyrillic \
-  lmodern tex-gyre fonts-texgyre fonts-texgyre-math poppler-utils pandoc
+  lmodern tex-gyre fonts-texgyre fonts-texgyre-math poppler-utils pandoc latexdiff
 ```
 
 `pandoc` es opcional: solo lo usa `convert.py`, que funciona también sin él.
+`latexdiff` solo hace falta para `diff.py`.
 
 En macOS, [MacTeX](https://tug.org/mactex/); en Windows, [TeX Live](https://tug.org/texlive/) o [MiKTeX](https://miktex.org/).
 
@@ -407,7 +435,7 @@ un examen, convertir un Word, arreglar un `.tex` que no compila…) indica a
 Claude qué flujo seguir, qué plantilla usar y qué guía de
 [`guides/`](guides/) leer. Las guías (CV y ATS, normas de citación, documentos
 largos, errores, tablas, diagramas, matemáticas, código, exámenes, pósteres,
-presentaciones, idiomas y conversión) solo se cargan cuando hacen falta, así
+presentaciones, idiomas, conversión y documentos dinámicos) solo se cargan cuando hacen falta, así
 que la skill sigue siendo ligera.
 
 - **Claude Code:** clona el repositorio en `~/.claude/skills/meowtex` (o en
@@ -435,17 +463,21 @@ meowtex/
 │   ├── doi.py               entradas .bib a partir de DOI
 │   ├── table.py             CSV, Excel o JSON → tabla booktabs
 │   ├── chart.py             CSV, Excel o JSON → gráfico pgfplots
+│   ├── merge.py             correspondencia: un PDF por fila de datos
+│   ├── diff.py              PDF con los cambios entre dos versiones
 │   ├── build.sh             compila todas las plantillas en build/
 │   └── test.sh              batería de pruebas (la usa la CI)
 ├── tex/                     paquetes: meowtex, meowtex-language, meowtex-citations,
 │                            meowtex-cv, meowtex-diagrams, meowtex-math, meowtex-code,
 │                            meowtex-exam, meowtex-letter, meowtex-poster,
 │                            meowtex-charts, meowtex-cheatsheet, meowtex-invoice,
-│                            meowtex-base y el tema Beamer
+│                            meowtex-dynamic, meowtex-forms, meowtex-base y el
+│                            tema Beamer
 ├── templates/               report, thesis, book, apa, ieee-article, article-2col,
 │                            lab-report, cv, cv-ats*, cv-academic, cover-letter, letter,
 │                            invoice, one-pager, presentation, poster, exam, homework,
-│                            notes, cheatsheet, cheatsheet-exam, refcard
+│                            notes, cheatsheet, cheatsheet-exam, refcard, certificate,
+│                            form
 ├── examples/languages/      el mismo documento en ocho idiomas
 ├── examples/diagrams/       galería de diagramas
 ├── examples/math/           teoremas y matrices paso a paso

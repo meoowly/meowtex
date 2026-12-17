@@ -213,6 +213,74 @@ if [[ "$(grep -c '^@' "$BD/refs.bib")" -eq 2 ]] && "$PY" "$C" "$BD/main.tex" --s
    && pdftotext "$BD/main.pdf" - | grep -q "Deep residual learning\|Deep Residual Learning"; then
   ok "--bib sin duplicados y compila con biblatex"; else mal "--bib"; fi
 
+echo "== Documentos dinámicos: campos y condicionales (meowtex-dynamic)"
+DY="$OUT/dynamic"; mkdir -p "$DY"
+if "$PY" "$C" "$ROOT/tests/dynamic/fields.tex" --salida "$DY" --silencioso; then
+  t="$(pdftotext "$DY/fields.pdf" - | tr '\n' ' ')"
+  bien=1
+  for x in "Sra. Ana García" "[IGUAL]" "[NOHAY]" "[VACIO-VACIO]" "[PROF]" "[NOAL]" "[VAR-NOEXTRA]" "Texto: Ana García"; do
+    [[ "$t" == *"$x"* ]] || { bien=0; echo "    falta: $x"; }
+  done
+  for x in "[NOPROF]" "[NEG]" "[EXTRA]" "[VAR-EXTRA]" "[PROF2]"; do
+    [[ "$t" != *"$x"* ]] || { bien=0; echo "    sobra: $x"; }
+  done
+  if [[ $bien -eq 1 ]]; then ok "campos, comparaciones e interruptores"; else mal "campos e interruptores"; fi
+else mal "fields.tex no compila"; fi
+if "$PY" "$C" "$ROOT/tests/dynamic/fields.tex" --salida "$DY" --nombre fields-extra --definir extra --silencioso \
+   && pdftotext "$DY/fields-extra.pdf" - | grep -q "VAR-EXTRA" \
+   && pdftotext "$DY/fields-extra.pdf" - | grep -q "Párrafo dos"; then
+  ok "--definir activa variantes"; else mal "--definir extra"; fi
+if ! "$PY" "$C" "$ROOT/tests/dynamic/strict.tex" --salida "$DY" --silencioso >/dev/null 2>&1; then
+  ok "estricto: un campo vacío detiene la compilación"; else mal "estricto"; fi
+
+echo "== Combinación de correspondencia (scripts/merge.py)"
+M="$ROOT/scripts/merge.py"; CE="$ROOT/templates/certificate"
+rm -rf "$DY/merge"
+if "$PY" "$M" "$CE/main.tex" "$CE/participants.csv" -o "$DY/merge" --nombre "cert-{codigo}" >/dev/null \
+   && [[ "$(ls "$DY"/merge/cert-*.pdf | wc -l)" -eq 4 ]] \
+   && pdftotext "$DY/merge/cert-AD-2026-004.pdf" - | grep -q "Joan Puig i Serra" \
+   && pdftotext "$DY/merge/cert-AD-2026-002.pdf" - | grep -q "campus virtual" \
+   && ! pdftotext "$DY/merge/cert-AD-2026-003.pdf" - | grep -q "calificación"; then
+  ok "un PDF por fila, con nombres y texto condicional"; else mal "merge por filas"; fi
+if "$PY" "$M" "$CE/main.tex" "$CE/participants.csv" -o "$DY/merge" --unir --filas 2-3 --nombre todos >/dev/null \
+   && [[ "$(pdfinfo "$DY/merge/todos.pdf" | awk '/^Pages/{print $2}')" -eq 2 ]] \
+   && pdftotext "$DY/merge/todos.pdf" - | grep -q "María José Ruiz Ortega"; then
+  ok "--unir y --filas"; else mal "merge --unir"; fi
+[[ ! -e "$CE/main-merge.tex" ]] && ok "sin archivos temporales en la plantilla" || mal "main-merge.tex se quedó"
+if ! "$PY" "$M" "$CE/main.tex" "$CE/participants.csv" -o "$DY/merge" --nombre "x-{noexiste}" >/dev/null 2>&1; then
+  ok "columna inexistente en --nombre"; else mal "--nombre con columna inexistente"; fi
+
+echo "== Formularios PDF (meowtex-forms)"
+campos() {  # count AcroForm field types in a PDF, also inside compressed object streams
+  "$PY" - "$1" <<'PYEOF'
+import re, sys, zlib
+d = open(sys.argv[1], "rb").read()
+partes = [d]
+for m in re.finditer(rb"stream\r?\n", d):
+    try:
+        partes.append(zlib.decompress(d[m.end():d.find(b"endstream", m.end())]))
+    except zlib.error:
+        pass
+t = b"".join(partes)
+print(int(b"/AcroForm" in t), *(len(re.findall(k, t)) for k in (rb"/FT/Tx", rb"/FT/Btn", rb"/FT/Ch")))
+PYEOF
+}
+if [[ "$(campos "$OUT/form.pdf")" == "1 9 7 1" ]]; then ok "campos de texto, casillas, opciones y desplegable"
+else mal "campos del formulario: $(campos "$OUT/form.pdf")"; fi
+if "$PY" "$C" "$ROOT/templates/form/main.tex" --salida "$OUT" --nombre form-paper --definir imprimir --silencioso \
+   && [[ "$(campos "$OUT/form-paper.pdf")" == "0 0 0 0" ]]; then ok "versión para imprimir sin campos"
+else mal "form-paper"; fi
+
+echo "== PDF de diferencias (scripts/diff.py)"
+if command -v latexdiff >/dev/null; then
+  if "$PY" "$ROOT/scripts/diff.py" "$ROOT/tests/diff/v1.tex" "$ROOT/tests/diff/v2.tex" \
+       -o "$DY/diff.pdf" --json > "$DY/diff.json" \
+     && grep -q '"anadidos": [1-9]' "$DY/diff.json" && grep -q '"borrados": [1-9]' "$DY/diff.json" \
+     && [[ ! -e "$ROOT/tests/diff/v2-diff.tex" ]]; then ok "cambios marcados"; else mal "diff.py"; fi
+else
+  echo "  - latexdiff no está instalado; se omite"
+fi
+
 echo "== Skill: las guías citadas en SKILL.md existen"
 faltan=""
 for g in $(grep -o "guides/[a-z0-9-]*\.md" "$ROOT/SKILL.md" | sort -u); do

@@ -1,0 +1,90 @@
+% =============================================================
+%  meowTeX · CERTIFICATE template (attendance or completion)
+%  Build:    scripts/compile.py templates/certificate/main.tex
+%  Merge:    scripts/merge.py templates/certificate/main.tex \
+%              templates/certificate/participants.csv --nombre "certificado-{codigo}"
+%
+%  Each \dato{column} is filled from the data file, one certificate per
+%  row (or one PDF with all of them: --unir). The \datos line below only
+%  gives sample values so the template compiles on its own.
+%  Optional text: \sidato{nota}{...}{...} prints the grade only when the
+%  row has one; \siigual{modalidad}{en línea}{...}{...} adapts the wording.
+% =============================================================
+\documentclass[11pt,a4paper,landscape]{article}
+\usepackage[idioma=es, color=azul]{meowtex}
+\usepackage{meowtex-dynamic}
+\newgeometry{margin=1.6cm}
+\pagestyle{empty}
+
+\datos{
+  nombre    = Nombre Apellido Apellido,
+  trato     = el alumno,
+  curso     = Nombre del curso,
+  horas     = 30,
+  modalidad = presencial,
+  nota      = 9{,}0,
+  fecha     = 1 de enero de 2027,
+  codigo    = XX-0000-000,
+}
+
+% Institution and signatures (the same on every certificate)
+\newcommand{\escuela}{Escuela de Formación Continua}
+\newcommand{\universidad}{Universidad de Ejemplo}
+\newcommand{\firmauno}{Dra. Carmen Soler Vidal}
+\newcommand{\cargouno}{Directora de la Escuela}
+\newcommand{\firmados}{Dr. Pablo Navarro Gil}
+\newcommand{\cargodos}{Coordinador académico del curso}
+
+% Signature block: line, name and role
+\newcommand{\firmacert}[2]{%
+  \begin{minipage}[t]{0.36\linewidth}\centering
+    \rule{0.85\linewidth}{0.4pt}\par\vspace{4pt}
+    {\bfseries #1}\par
+    {\small\color{mtxGris}#2}
+  \end{minipage}}
+
+\begin{document}
+\begin{tikzpicture}[remember picture, overlay]
+  % Double frame
+  \draw[mtxPrimario, line width=1.6pt]
+    ([shift={(0.9cm,0.9cm)}]current page.south west) rectangle
+    ([shift={(-0.9cm,-0.9cm)}]current page.north east);
+  \draw[mtxPrimario!60, line width=0.5pt]
+    ([shift={(1.1cm,1.1cm)}]current page.south west) rectangle
+    ([shift={(-1.1cm,-1.1cm)}]current page.north east);
+\end{tikzpicture}%
+\centering
+\vspace*{0.6cm}
+
+{\large\scshape\color{mtxGris}\universidad}\par
+\vspace{2pt}
+{\Large\bfseries\color{mtxPrimario}\escuela}\par
+\vspace{1.1cm}
+
+{\fontsize{34}{40}\selectfont\scshape\color{mtxPrimario}Certificado}\par
+\vspace{0.3cm}
+{\large\color{mtxGris}de aprovechamiento}\par
+\vspace{0.9cm}
+
+{\large La \escuela{} certifica que \dato{trato}}\par
+\vspace{0.45cm}
+{\fontsize{26}{32}\selectfont\itshape \dato{nombre}}\par
+\vspace{0.2cm}
+{\color{mtxPrimario}\rule{0.45\linewidth}{0.6pt}}\par
+\vspace{0.45cm}
+
+\begin{minipage}{0.74\linewidth}\centering\large\linespread{1.25}\selectfont
+  ha superado el curso \textbf{\dato{curso}}, de \dato{horas}~horas de duración,
+  impartido en modalidad \dato{modalidad}%
+  \siigual{modalidad}{en línea}{ a través del campus virtual}{}%
+  \sidato{nota}{, con una calificación final de \textbf{\dato{nota}}}{}.
+\end{minipage}\par
+
+\vfill
+{\color{mtxGris}\dato{fecha}}\par
+\vspace{1.3cm}
+\firmacert{\firmauno}{\cargouno}\hspace{0.08\linewidth}\firmacert{\firmados}{\cargodos}\par
+\vspace{0.7cm}
+{\footnotesize\color{mtxGris}Código de verificación: \texttt{\dato{codigo}}}\par
+\vspace*{0.2cm}
+\end{document}

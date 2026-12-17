@@ -28,7 +28,7 @@ jobs:
             texlive-lang-french texlive-lang-german texlive-lang-italian \
             texlive-lang-portuguese texlive-lang-cyrillic \
             lmodern tex-gyre fonts-texgyre fonts-texgyre-math fonts-dejavu \
-            poppler-utils
+            poppler-utils latexdiff
 
       - name: Run the test suite
         run: scripts/test.sh

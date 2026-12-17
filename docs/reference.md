@@ -17,6 +17,8 @@
 | `meowtex-charts` | Estilos `pgfplots` para gráficos de datos. |
 | `meowtex-cheatsheet` | Chuletas, hojas de fórmulas y tarjetas de referencia. |
 | `meowtex-invoice` | Facturas y presupuestos con los totales calculados. |
+| `meowtex-dynamic` | Campos para correspondencia, texto condicional e interruptores de versión. |
+| `meowtex-forms` | Formularios PDF rellenables (o su versión para imprimir). |
 | `meowtex-base` | Paletas de color. |
 | `beamerthememeowtex` | Tema Beamer: `\usetheme[color=azul]{meowtex}`. |
 
@@ -462,6 +464,77 @@ Acepta `10.xxxx/…`, `doi:10.xxxx/…` o `https://doi.org/…`. Consulta doi.or
 API de Crossref. Tipos: artículo, ponencia, capítulo, libro, informe, tesis,
 conjunto de datos y preprint. Con `--bib` añade al final del archivo y salta
 los DOI que ya están. `--csl` usa metadatos ya descargados (sin red).
+
+## `meowtex-dynamic`
+
+```latex
+\usepackage{meowtex-dynamic}             % marcas grises en los campos vacíos
+\usepackage[estricto]{meowtex-dynamic}   % un campo vacío es un error
+\usepackage[marcas=false]{meowtex-dynamic}   % un campo vacío no imprime nada
+```
+
+| Comando | Uso |
+|---|---|
+| `\ponerdato{campo}{valor}`, `\datos{a=1, b=2}` | Dar valor a campos (también en el preámbulo). |
+| `\dato{campo}` | Imprime el valor. |
+| `\datotexto{campo}` | Valor expandible, para metadatos (`pdftitle`) o nombres. |
+| `\sidato{campo}{con valor}{vacío}` | Según la celda tenga algo o no. |
+| `\siigual{campo}{valor}{sí}{no}` | Compara el valor (sin espacios en los extremos). |
+| `\registro`, `\totalregistros` | Número de fila y total durante `merge.py`. |
+| `\activar{a, b}`, `\desactivar{a}` | Interruptores. |
+| `\siactivo{a}{sí}{no}`, `\cuando{a}{texto}`, `\cuandono{a}{texto}` | Texto según el interruptor; `!a` niega. |
+| `\begin{variante}{a} … \end{variante}` | Bloque que solo aparece si `a` está activo (`{!a}`: si no lo está). No admite `\verb`. |
+
+`compile.py --definir a` activa el interruptor `a` sin editar el archivo.
+
+## `scripts/merge.py`
+
+```
+merge.py PLANTILLA DATOS [-o CARPETA] [--nombre PATRÓN] [--unir] [--filas 1-3,7]
+         [--hoja H] [--latex] [--conservar] [--json] [--mensajes es|en|pt]
+```
+
+`DATOS` como en `table.py` (CSV, Excel, JSON). Cada columna es un campo con el
+nombre de su cabecera. Por defecto, un PDF por fila en `<carpeta de la
+plantilla>/merge/`, llamado `<plantilla>-{n}`; `--nombre` admite `{columna}` y
+`{n}` (los valores se convierten a nombres de archivo seguros, y dos filas con
+el mismo nombre reciben `-2`, `-3`…). `--unir` hace un solo PDF con la
+numeración de páginas reiniciada en cada registro. Los valores se escapan
+salvo con `--latex`. Las filas totalmente vacías se saltan.
+
+## `meowtex-forms`
+
+```latex
+\usepackage{meowtex-forms}              % campos interactivos (AcroForm)
+\usepackage[imprimir]{meowtex-forms}    % solo recuadros, para rellenar a mano
+```
+
+| Comando | Campo |
+|---|---|
+| `\campotexto[claves]{nombre}{Etiqueta}` | Texto de una línea. |
+| `\campoarea[claves]{nombre}{Etiqueta}` | Texto de varias líneas (`lineas=4`). |
+| `\casilla[claves]{nombre}{Texto}` | Casilla de verificación (`valor=x` la marca). |
+| `\opciones[claves]{nombre}{Etiqueta}{A, B, C}` | Botones de opción; `valor=A` la preselecciona. |
+| `\desplegable[claves]{nombre}{Etiqueta}{A, B, C}` | Lista desplegable. |
+| `\seccionformulario{Título}` | Título de sección con filete. |
+| `\botonesformulario` | Botones «Borrar» e «Imprimir» (traducidos). |
+
+Claves: `ancho=` (por defecto `\linewidth`), `lineas=`, `valor=`,
+`obligatorio` (asterisco y campo obligatorio), `max=` (caracteres), `ayuda=`
+(texto gris bajo el campo). Todo va dentro de `\begin{formulario}`.
+`compile.py --definir imprimir` da la versión en papel.
+
+## `scripts/diff.py`
+
+```
+diff.py ANTERIOR.tex NUEVO.tex [-o SALIDA.pdf] [--conservar] [--json]
+diff.py DOCUMENTO.tex --git REVISIÓN [-o SALIDA.pdf]
+```
+
+Usa `latexdiff` con `\input`/`\include` expandidos. Lo añadido se subraya en
+el color primario y lo borrado se tacha en rojo, palabra a palabra (sin
+`ulem`). Con `--git`, compara con el archivo en esa revisión (commit, etiqueta
+o rama). El JSON trae `anadidos` y `borrados` (número de cambios).
 
 ## `scripts/convert.py`
 

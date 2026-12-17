@@ -47,6 +47,10 @@ meowTeX. `<skill>` es la carpeta de esta skill.
 | «No compila», «arregla este .tex» | [Depurar](#flujo-depurar) | `guides/errors.md` |
 | «Revísalo», «cuántas palabras tiene», antes de entregar | [Compilar y revisar](#compilar-y-revisar) | `guides/errors.md` |
 | Añadir referencias a partir de DOI | dentro de cualquier flujo | `guides/citation-styles.md` |
+| Certificados, cartas o diplomas para una lista de personas | [Correspondencia](#flujo-correspondencia) | `guides/dynamic-documents.md` |
+| Formulario PDF rellenable (inscripción, encuesta, solicitud) | [Documento](#flujo-documento) con `form` | `guides/dynamic-documents.md` |
+| Versiones de un mismo archivo (alumno/profesor, corta/larga) | dentro de cualquier flujo | `guides/dynamic-documents.md` |
+| «Qué cambió entre estas versiones», PDF con cambios marcados | `scripts/diff.py` | `guides/dynamic-documents.md` |
 
 `docs/reference.md` tiene todas las opciones y comandos de los paquetes.
 Consúltala cuando necesites algo que no está en la plantilla.
@@ -70,6 +74,20 @@ copies los números a mano: genera el código con los scripts.
 5. Compila y mira la vista previa: etiquetas que se pisan, leyenda tapando
    datos, ejes sin unidades.
 
+## Flujo: correspondencia
+
+Un documento por fila de un CSV, Excel o JSON (certificados, cartas, diplomas).
+
+1. Plantilla con `\usepackage{meowtex-dynamic}` (parte de `certificate` si es
+   un certificado) y `\dato{columna}` donde va cada valor; `\datos{…}` en el
+   preámbulo con valores de ejemplo para que compile sola.
+2. Texto que depende de la fila: `\sidato{col}{sí}{no}`, `\siigual{col}{valor}{sí}{no}`.
+3. Prueba con pocas filas: `scripts/merge.py main.tex datos.csv --filas 1-2`.
+   Revisa la fila con el texto más largo y una con celdas vacías.
+4. Tirada completa: `--nombre "certificado-{apellidos}"` (un PDF por fila) o
+   `--unir` (un PDF). Opción `estricto` del paquete para que un campo vacío
+   sea un error.
+
 ## Flujo: documento
 
 1. **Plantilla.** Elige con la tabla y cópiala:
@@ -92,6 +110,8 @@ copies los números a mano: genera el código con los scripts.
    | factura, presupuesto | `invoice` (opción `presupuesto`) |
    | ficha, resumen de proyecto en una página | `one-pager` |
    | chuleta, hoja de fórmulas, resumen | `cheatsheet`; `cheatsheet-exam` si debe caber todo; `refcard` para órdenes o atajos |
+   | certificado, diploma | `certificate` (con datos: [Correspondencia](#flujo-correspondencia)) |
+   | formulario para rellenar en pantalla o a mano | `form` |
 
    Si nada encaja, parte de `report`. Borrador o documento confidencial:
    opción `marcadeagua=BORRADOR`. Tabla o figura muy ancha: `\begin{apaisada}`.
@@ -187,6 +207,8 @@ scripts/convert.py          Markdown/Word → LaTeX
 scripts/table.py            CSV/Excel/JSON → tabla booktabs
 scripts/review.py           revisión del .tex y estadísticas
 scripts/doi.py              entradas .bib a partir de DOI
+scripts/merge.py            un PDF por fila de datos (correspondencia)
+scripts/diff.py             PDF con los cambios entre dos versiones (latexdiff)
 scripts/chart.py            CSV/Excel/JSON → gráfico pgfplots
 scripts/check_ats.py        revisión ATS de un CV en PDF
 scripts/matrices.py           pasos de matrices con fracciones exactas

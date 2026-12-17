@@ -1,0 +1,56 @@
+% =============================================================
+%  meowTeX · FILLABLE FORM template (registration, request, survey)
+%  Build:    scripts/compile.py templates/form/main.tex
+%  Paper:    scripts/compile.py templates/form/main.tex --definir imprimir \
+%              --nombre form-paper        (frames to fill in by hand)
+%
+%  The PDF has real form fields: it can be filled in and saved in any PDF
+%  reader (Acrobat, Firefox, Chrome, Evince, Okular...). Field names
+%  (first argument) are what a program reads the answers by, so keep them
+%  short and unique.
+% =============================================================
+\documentclass[11pt]{article}
+\usepackage[idioma=es]{meowtex}
+\usepackage{meowtex-forms}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\hypersetup{pdftitle={Solicitud de inscripción}}
+
+\newcommand{\mitad}{0.485\linewidth}
+\newcommand{\tercio}{0.31\linewidth}
+
+\begin{document}
+{\Large\bfseries\color{mtxPrimario} Solicitud de inscripción}\par
+\vspace{2pt}
+{\color{mtxGris} Escuela de Formación Continua · Curso 2026--2027}\par
+\vspace{6pt}
+{\small Rellena el formulario en el ordenador o imprímelo. Los campos con
+\textcolor{red!65!black}{*} son obligatorios.}
+
+\begin{formulario}
+\seccionformulario{Datos personales}
+\campotexto[ancho=\mitad, obligatorio]{nombre}{Nombre}\hfill
+\campotexto[ancho=\mitad, obligatorio]{apellidos}{Apellidos}\par
+\campotexto[ancho=\tercio, obligatorio, max=12]{documento}{DNI, NIE o pasaporte}\hfill
+\campotexto[ancho=\tercio, ayuda=dd/mm/aaaa]{nacimiento}{Fecha de nacimiento}\hfill
+\campotexto[ancho=\tercio]{telefono}{Teléfono}\par
+\campotexto[ancho=\linewidth, obligatorio]{correo}{Correo electrónico}\par
+
+\seccionformulario{Curso}
+\desplegable[ancho=\mitad, obligatorio]{curso}{Curso}
+  {Análisis de datos con Python, Estadística aplicada, Visualización de datos, Aprendizaje automático}\hfill
+\opciones[ancho=\mitad, valor=Presencial]{modalidad}{Modalidad}{Presencial, En línea, Mixta}\par
+\campoarea[lineas=3, ayuda={Formación previa, experiencia o necesidades de accesibilidad.}]
+  {comentarios}{Comentarios}\par
+
+\seccionformulario{Consentimiento}
+\casilla[obligatorio]{privacidad}{He leído y acepto la política de privacidad. Mis datos se
+  usarán solo para gestionar la inscripción.}\par
+\casilla{boletin}{Quiero recibir información sobre otros cursos.}\par
+\vspace{4pt}
+\campotexto[ancho=\mitad]{lugarfecha}{Lugar y fecha}\hfill
+\campotexto[ancho=\mitad]{firma}{Firma}\par
+
+\botonesformulario
+\end{formulario}
+\end{document}

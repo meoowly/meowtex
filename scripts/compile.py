@@ -409,6 +409,8 @@ class Compilador:
         if self.definir:
             # Define empty macros before the document is read: \def\soluciones{}
             defs = "".join(f"\\def\\{d}{{}}" for d in self.definir)
+            # meowtex-dynamic turns the listed names into switches.
+            defs += "\\def\\mtxdefinidos{" + ",".join(self.definir) + "}"
             cmd += [f"-jobname={self.nombre}", f"{defs}\\input{{{self.tex.name}}}"]
         else:
             cmd.append(self.tex.name)

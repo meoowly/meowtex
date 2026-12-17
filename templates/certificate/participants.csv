@@ -1,0 +1,5 @@
+nombre;trato;curso;horas;modalidad;nota;fecha;codigo
+Ana García López;la alumna;Análisis de datos con Python;40;presencial;9,5;12 de diciembre de 2026;AD-2026-001
+Luis Fernández Gómez;el alumno;Análisis de datos con Python;40;en línea;8,0;12 de diciembre de 2026;AD-2026-002
+María José Ruiz Ortega;la alumna;Análisis de datos con Python;40;presencial;;12 de diciembre de 2026;AD-2026-003
+Joan Puig i Serra;el alumno;Análisis de datos con Python;40;en línea;7,25;12 de diciembre de 2026;AD-2026-004

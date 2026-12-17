@@ -1,0 +1,23 @@
+% Test document for meowtex-dynamic: fields, comparisons and switches.
+% scripts/test.sh compiles it with and without --definir extra.
+\documentclass{article}
+\usepackage[idioma=es]{meowtex}
+\usepackage{meowtex-dynamic}
+\datos{nombre=Ana García, trato=Sra., curso = Cálculo}
+\ponerdato{vacio}{ }
+\begin{document}
+Hola \dato{trato} \dato{nombre}, curso \dato{curso}. Falta: \dato{ciudad}.
+\siigual{trato}{Sra.}{[IGUAL]}{[DISTINTO]} \sidato{ciudad}{[HAY]}{[NOHAY]}
+\sidato{vacio}{[VACIO-LLENO]}{[VACIO-VACIO]}
+\activar{profesor}
+\cuando{profesor}{[PROF]} \cuandono{profesor}{[NOPROF]} \cuando{!profesor}{[NEG]}
+\siactivo{alumno}{[AL]}{[NOAL]} \cuando{extra}{[EXTRA]}
+\begin{variante}{extra}
+[VAR-EXTRA] \textbf{negrita}
+
+Párrafo dos.
+\end{variante}
+\begin{variante}{!extra}[VAR-NOEXTRA]\end{variante}
+\desactivar{profesor}\cuando{profesor}{[PROF2]}
+Texto: \datotexto{nombre}.
+\end{document}
