@@ -8,7 +8,9 @@ Compiles a .tex document to PDF and makes the usual decisions for you:
   * repeats passes until cross-references are stable;
   * when something fails, explains the error in the user's language and
     suggests a fix;
-  * optionally renders PNG previews of the pages.
+  * optionally renders PNG previews of the pages;
+  * on request, PDF/A for archiving (--pdfa) and tagged PDF for screen
+    readers (--etiquetado), through LaTeX's \\DocumentMetadata.
 
 Usage:
   scripts/compile.py document.tex [options]
@@ -60,6 +62,8 @@ UI = {
         "m_forzado": "elegido por ti",
         "m_paquete": "usa el paquete {p}",
         "m_idioma": "el idioma {i} necesita un motor Unicode",
+        "pdfa_xmp": "El PDF no declara PDF/A en sus metadatos (¿el documento ya tenía su propio \\DocumentMetadata?).",
+        "pdfa_fuentes": "Fuentes sin incrustar, no válido para PDF/A: {f}.",
         "m_fuente": "la fuente '{f}' es una fuente del sistema",
         "m_escritura": "el texto contiene escritura {e}",
         "m_defecto": "opción por defecto",
@@ -88,6 +92,8 @@ UI = {
         "m_forzado": "chosen by you",
         "m_paquete": "the document uses {p}",
         "m_idioma": "language {i} needs a Unicode engine",
+        "pdfa_xmp": "The PDF does not declare PDF/A in its metadata (did the document already have its own \\DocumentMetadata?).",
+        "pdfa_fuentes": "Fonts not embedded, not valid for PDF/A: {f}.",
         "m_fuente": "font '{f}' is a system font",
         "m_escritura": "the text contains {e} script",
         "m_defecto": "default",
@@ -116,6 +122,8 @@ UI = {
         "m_forzado": "escolhido por você",
         "m_paquete": "o documento usa {p}",
         "m_idioma": "o idioma {i} precisa de um motor Unicode",
+        "pdfa_xmp": "O PDF não declara PDF/A nos metadados (o documento já tinha o seu próprio \\DocumentMetadata?).",
+        "pdfa_fuentes": "Fontes não incorporadas, inválido para PDF/A: {f}.",
         "m_fuente": "a fonte '{f}' é uma fonte do sistema",
         "m_escritura": "o texto contém escrita {e}",
         "m_defecto": "padrão",
@@ -242,6 +250,20 @@ ERRORES = [
              "Install scalable fonts (cm-super package) or compile with XeLaTeX and an OpenType font."),
       "pt": ("Uma fonte do documento é bitmap e o microtype não consegue ajustá-la.",
              "Instale fontes escaláveis (pacote cm-super) ou compile com XeLaTeX e uma fonte OpenType.")}),
+    (r"g__tag_struct_\d+_prop already defined|Package tagpdf Error",
+     {"es": ("El etiquetado para accesibilidad (--etiquetado) es experimental en LaTeX y algún paquete del documento (p. ej., las cajas de tcolorbox) aún no es compatible con él en esta versión de TeX Live.",
+             "Compila sin --etiquetado (--pdfa sí funciona) o prueba con una versión más reciente de TeX Live."),
+      "en": ("Accessibility tagging (--etiquetado) is experimental in LaTeX and a package in the document (e.g. tcolorbox boxes) does not support it yet in this TeX Live version.",
+             "Compile without --etiquetado (--pdfa does work) or try a newer TeX Live."),
+      "pt": ("A marcação de acessibilidade (--etiquetado) é experimental no LaTeX e algum pacote do documento (p. ex., as caixas tcolorbox) ainda não a suporta nesta versão do TeX Live.",
+             "Compile sem --etiquetado (--pdfa funciona) ou experimente uma versão mais recente do TeX Live.")}),
+    (r"pdf_link_user:nnn|PDF/A: Push button with JavaScript",
+     {"es": ("Los formularios rellenables no son compatibles con --pdfa ni --etiquetado en esta versión de TeX Live.",
+             "Genera el formulario sin --pdfa, o la versión en papel (--definir imprimir) con --pdfa."),
+      "en": ("Fillable forms are not compatible with --pdfa or --etiquetado in this TeX Live version.",
+             "Build the form without --pdfa, or the paper version (--definir imprimir) with --pdfa."),
+      "pt": ("Os formulários preenchíveis não são compatíveis com --pdfa nem --etiquetado nesta versão do TeX Live.",
+             "Gere o formulário sem --pdfa, ou a versão em papel (--definir imprimir) com --pdfa.")}),
     (r"necesita XeLaTeX o LuaLaTeX",
      {"es": ("El idioma elegido solo funciona con un motor Unicode.",
              "Añade '% !TEX program = xelatex' en la primera línea."),
@@ -364,7 +386,75 @@ class Resultado:
     avisos: list = field(default_factory=list)
     reintentos: list = field(default_factory=list)
     vistas: list = field(default_factory=list)
+    pdfa: str = ""
+    etiquetado: bool = False
     log: str = ""
+
+
+# meowTeX idioma= codes -> BCP 47 tags for the PDF /Lang entry.
+LANG_PDF = {"es": "es-ES", "en": "en-US", "en-gb": "en-GB", "en-us": "en-US", "pt": "pt-PT",
+            "pt-br": "pt-BR", "fr": "fr-FR", "de": "de-DE", "it": "it-IT", "ca": "ca-ES",
+            "gl": "gl-ES", "eu": "eu-ES", "nl": "nl-NL", "ru": "ru-RU", "ar": "ar", "he": "he",
+            "zh": "zh-CN", "ja": "ja-JP", "ko": "ko-KR", "pl": "pl-PL", "el": "el-GR"}
+
+
+def documento_metadatos(tex: Path, args) -> str:
+    """\\DocumentMetadata{...} for --pdfa / --etiquetado ("" when not asked).
+
+    Uses LaTeX's PDF management (TeX Live 2022+). A document that already
+    starts with \\DocumentMetadata keeps its own settings.
+    """
+    if not (getattr(args, "pdfa", None) or getattr(args, "etiquetado", False)):
+        return ""
+    try:
+        fuente = tex.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        fuente = ""
+    if re.search(r"^[^%\n]*\\DocumentMetadata", fuente, re.M):
+        return ""
+    claves = []
+    if args.etiquetado:
+        # phase-III: tagging of paragraphs, sections, lists, tables, figures
+        # and maths in TeX Live 2023-2025.
+        claves.append("testphase=phase-III")
+    if args.pdfa:
+        claves.append(f"pdfstandard=a-{args.pdfa}")
+    m = re.search(r"\\usepackage\s*\[([^\]]*)\]\s*\{meowtex[\w-]*\}", fuente)
+    mi = re.search(r"idioma\s*=\s*([\w-]+)", m.group(1)) if m else None
+    if mi and mi.group(1).lower() in LANG_PDF:
+        claves.append(f"lang={LANG_PDF[mi.group(1).lower()]}")
+    return "\\DocumentMetadata{" + ", ".join(claves) + "}"
+
+
+def revisar_pdfa(pdf: Path, lang: str) -> list[str]:
+    """Quick PDF/A checks we can do without veraPDF: XMP claim and fonts."""
+    problemas = []
+    datos = pdf.read_bytes()
+    if b"pdfaid:part" not in datos and b"pdfaid:part" not in _sin_comprimir(datos):
+        problemas.append(t(lang, "pdfa_xmp"))
+    if shutil.which("pdffonts"):
+        p = subprocess.run(["pdffonts", str(pdf)], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                           text=True, errors="replace")
+        sin = []
+        for linea in p.stdout.splitlines()[2:]:
+            partes = linea.split()
+            # columns: name type [encoding] emb sub uni object ID
+            if len(partes) >= 7 and partes[-5] == "no":
+                sin.append(partes[0])
+        if sin:
+            problemas.append(t(lang, "pdfa_fuentes", f=", ".join(sorted(set(sin))[:4])))
+    return problemas
+
+
+def _sin_comprimir(datos: bytes) -> bytes:
+    import zlib
+    partes = []
+    for m in re.finditer(rb"stream\r?\n", datos):
+        try:
+            partes.append(zlib.decompress(datos[m.end():datos.find(b"endstream", m.end())]))
+        except zlib.error:
+            pass
+    return b"".join(partes)
 
 
 class Compilador:
@@ -380,8 +470,13 @@ class Compilador:
             if not re.fullmatch(r"[A-Za-z]+", d):
                 print(f"--definir: '{d}' no es un nombre de macro válido (solo letras)", file=sys.stderr)
                 raise SystemExit(2)
-        if self.definir:
-            self.aux = self.aux / "-".join(sorted(self.definir))
+        self.metadatos = documento_metadatos(tex, args)
+        variante = sorted(self.definir)
+        if self.metadatos:
+            variante += [f"pdfa{args.pdfa}" if args.pdfa else "", "tag" if args.etiquetado else ""]
+        variante = [v for v in variante if v]
+        if variante:
+            self.aux = self.aux / "-".join(variante)
         self.args = args
         self.lang = lang
         self.env = os.environ.copy()
@@ -406,11 +501,15 @@ class Compilador:
     def pasada(self, motor: str) -> bool:
         cmd = [motor, "-interaction=nonstopmode", "-halt-on-error", "-file-line-error",
                f"-output-directory={self.aux}"]
-        if self.definir:
-            # Define empty macros before the document is read: \def\soluciones{}
-            defs = "".join(f"\\def\\{d}{{}}" for d in self.definir)
-            # meowtex-dynamic turns the listed names into switches.
-            defs += "\\def\\mtxdefinidos{" + ",".join(self.definir) + "}"
+        if self.definir or self.metadatos:
+            # Code run before the document is read: \DocumentMetadata (PDF/A,
+            # tagging) must come before \documentclass, and --definir macros
+            # (\def\soluciones{}) before the preamble tests them.
+            defs = self.metadatos
+            if self.definir:
+                defs += "".join(f"\\def\\{d}{{}}" for d in self.definir)
+                # meowtex-dynamic turns the listed names into switches.
+                defs += "\\def\\mtxdefinidos{" + ",".join(self.definir) + "}"
             cmd += [f"-jobname={self.nombre}", f"{defs}\\input{{{self.tex.name}}}"]
         else:
             cmd.append(self.tex.name)
@@ -635,6 +734,10 @@ def main(argv=None) -> int:
     ap.add_argument("--vista-paginas", help="rango de páginas para las vistas, p. ej. 1-3")
     ap.add_argument("--definir", action="append", metavar="MACRO",
                     help="define una macro vacía antes de compilar (p. ej. soluciones); repetible")
+    ap.add_argument("--pdfa", nargs="?", const="2b", choices=["1b", "2b", "2u", "3b", "3u"],
+                    help="PDF/A para archivo (por defecto 2b)")
+    ap.add_argument("--etiquetado", action="store_true",
+                    help="PDF etiquetado (accesible, lectores de pantalla); experimental")
     ap.add_argument("--max-pasadas", type=int, default=5)
     ap.add_argument("--umbral-overfull", type=float, default=2.0,
                     help="ignora desbordes menores que estos puntos (por defecto 2)")
@@ -703,6 +806,11 @@ def main(argv=None) -> int:
         r.pdf = str(pdf)
         r.paginas = contar_paginas(log)
         r.avisos = analizar_avisos(log, lang, args.umbral_overfull)
+        if args.pdfa:
+            r.pdfa = args.pdfa
+            r.avisos += [{"tipo": "pdfa", "texto": x} for x in revisar_pdfa(pdf, lang)]
+        if args.etiquetado:
+            r.etiquetado = True
         if args.vista:
             r.vistas = generar_vistas(pdf, destino / "vistas", args.vista_dpi, args.vista_paginas, lang)
     else:

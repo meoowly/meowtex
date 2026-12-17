@@ -281,6 +281,51 @@ else
   echo "  - latexdiff no está instalado; se omite"
 fi
 
+echo "== PDF/A y PDF etiquetado (compile.py --pdfa --etiquetado)"
+PA="$OUT/pdf"; mkdir -p "$PA"
+xmp() { qpdf --qdf --object-streams=disable "$1" - 2>/dev/null | grep -a -c "pdfaid:part>2<\|pdfaid:part=.2." ; }
+if command -v qpdf >/dev/null; then
+  if "$PY" "$C" "$ROOT/templates/report/main.tex" --salida "$PA" --nombre report-pdfa --pdfa --json > "$PA/pdfa.json" \
+     && grep -q '"pdfa": "2b"' "$PA/pdfa.json" && grep -q '"avisos": \[\]' "$PA/pdfa.json" \
+     && [[ "$(xmp "$PA/report-pdfa.pdf")" -ge 1 ]]; then ok "PDF/A-2b desde LaTeX"; else mal "--pdfa"; fi
+else echo "  - qpdf no está instalado; se omite la comprobación de PDF/A"; fi
+if "$PY" "$C" "$ROOT/templates/cv/main.tex" --salida "$PA" --nombre cv-tagged --etiquetado --silencioso \
+   && pdfinfo "$PA/cv-tagged.pdf" | grep -q "^Tagged: *yes"; then ok "PDF etiquetado"; else mal "--etiquetado"; fi
+salida="$("$PY" "$C" "$ROOT/templates/exam/main.tex" --salida "$PA" --nombre exam-tagged --etiquetado 2>&1)"
+if [[ "$salida" == *"--etiquetado"*"tcolorbox"* ]] || pdfinfo "$PA/exam-tagged.pdf" 2>/dev/null | grep -q "^Tagged: *yes"; then
+  ok "etiquetado no compatible: explicado"; else mal "error de etiquetado sin explicar"; fi
+
+echo "== Operaciones con PDF (scripts/pdf.py)"
+PD="$ROOT/scripts/pdf.py"
+paginas() { pdfinfo "$1" 2>/dev/null | awk '/^Pages/{print $2}'; }
+if command -v qpdf >/dev/null && command -v gs >/dev/null; then
+  "$PY" "$PD" unir "$OUT/report.pdf" "$OUT/cv.pdf" "$OUT/letter.pdf" -o "$PA/unido.pdf" >/dev/null \
+    && [[ "$(paginas "$PA/unido.pdf")" -eq $(( $(paginas "$OUT/report.pdf") + 2 )) ]] && ok "unir" || mal "unir"
+  "$PY" "$PD" extraer "$PA/unido.pdf" 1-2,z -o "$PA/extracto.pdf" >/dev/null \
+    && [[ "$(paginas "$PA/extracto.pdf")" -eq 3 ]] && ok "extraer 1-2,z" || mal "extraer"
+  rm -rf "$PA/partes"
+  "$PY" "$PD" dividir "$PA/extracto.pdf" -o "$PA/partes" >/dev/null \
+    && [[ "$(ls "$PA"/partes/*.pdf | wc -l)" -eq 3 ]] && ok "dividir" || mal "dividir"
+  "$PY" "$PD" rotar "$PA/extracto.pdf" 90 --paginas 2 -o "$PA/girado.pdf" >/dev/null \
+    && pdfinfo -f 2 -l 2 "$PA/girado.pdf" | grep -q "rot: *90" && ok "rotar" || mal "rotar"
+  if "$PY" "$PD" comprimir "$OUT/thesis.pdf" -o "$PA/comprimido.pdf" --json > "$PA/c.json" \
+     && [[ "$(stat -c %s "$PA/comprimido.pdf")" -le "$(stat -c %s "$OUT/thesis.pdf")" ]] \
+     && pdftotext "$PA/comprimido.pdf" - | grep -q "Introducción"; then ok "comprimir (sin perder el texto)"; else mal "comprimir"; fi
+  "$PY" "$PD" proteger "$OUT/invoice.pdf" --clave prueba123 --sin-copiar -o "$PA/protegido.pdf" >/dev/null
+  if qpdf --requires-password "$PA/protegido.pdf"; then ok "proteger"; else mal "proteger"; fi
+  if ! "$PY" "$PD" desproteger "$PA/protegido.pdf" --clave otra -o "$PA/x.pdf" >/dev/null 2>&1 \
+     && MEOW_PDF_CLAVE=prueba123 "$PY" "$PD" desproteger "$PA/protegido.pdf" -o "$PA/abierto.pdf" >/dev/null \
+     && pdftotext "$PA/abierto.pdf" - | grep -q "2 045,69"; then ok "desproteger (clave mala rechazada)"; else mal "desproteger"; fi
+  if ! "$PY" "$PD" comprimir "$PA/protegido.pdf" -o "$PA/x.pdf" >/dev/null 2>&1; then ok "rechaza PDF con contraseña"; else mal "PDF con contraseña aceptado"; fi
+  # pdftotext skips diagonal text, so the check uses a horizontal stamp.
+  "$PY" "$PD" sellar "$OUT/report.pdf" --texto "BORRADOR" --angulo 0 -o "$PA/sellado.pdf" >/dev/null \
+    && pdftotext -f 2 -l 2 "$PA/sellado.pdf" - | grep -q "BORRADOR" && ok "sellar" || mal "sellar"
+  "$PY" "$PD" pdfa "$OUT/letter.pdf" -o "$PA/carta-pdfa.pdf" >/dev/null \
+    && [[ "$(xmp "$PA/carta-pdfa.pdf")" -ge 1 ]] && ok "convertir a PDF/A-2b" || mal "pdfa"
+else
+  echo "  - qpdf o Ghostscript no están instalados; se omite"
+fi
+
 echo "== Skill: las guías citadas en SKILL.md existen"
 faltan=""
 for g in $(grep -o "guides/[a-z0-9-]*\.md" "$ROOT/SKILL.md" | sort -u); do

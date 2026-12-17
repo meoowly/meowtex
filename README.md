@@ -129,12 +129,14 @@ that replaces `latexmk` and adds what is usually done by hand:
 | **Automatic recovery** | Deletes damaged auxiliary files and retries; retries with XeLaTeX when pdfLaTeX cannot handle a character; clears a broken Biber cache. Never touches your files. |
 | **Previews** | `--vista` renders PNG pages (`--vista-dpi`, `--vista-paginas 1-3`). |
 | **Variants** | `--definir soluciones` defines a macro before compiling, e.g. to build an exam's answer key from the same source. |
+| **Archival and accessible PDF** | `--pdfa` builds PDF/A-2b (or 1b, 2u, 3b, 3u) and `--etiquetado` a tagged PDF for screen readers, without editing the document. |
 | **Agent-friendly output** | `--json` returns engine, passes, pages, errors and warnings as JSON. |
 
 ```bash
 python3 scripts/compile.py thesis/main.tex --vista          # PDF + previews
 python3 scripts/compile.py paper.tex --mensajes en          # messages in English
 python3 scripts/compile.py doc.tex --motor lualatex --json  # force engine, JSON output
+python3 scripts/compile.py thesis/main.tex --pdfa           # PDF/A for the repository
 ```
 
 ## Reviewing a document
@@ -301,6 +303,24 @@ Gallery in [`examples/charts/`](examples/charts/main.tex).
   builds a PDF with additions underlined and deletions struck through, using
   `latexdiff`.
 
+## PDF tools
+
+`scripts/pdf.py` covers the everyday jobs on finished PDFs, with the same
+clear messages as the compiler:
+
+```bash
+python3 scripts/pdf.py unir cover.pdf thesis.pdf annex.pdf -o full.pdf
+python3 scripts/pdf.py extraer thesis.pdf 1-3,10-z -o excerpt.pdf
+python3 scripts/pdf.py comprimir report.pdf --calidad pantalla      # for e-mail
+python3 scripts/pdf.py proteger contract.pdf --clave "…" --sin-copiar
+python3 scripts/pdf.py sellar report.pdf --texto DRAFT
+python3 scripts/pdf.py pdfa scanned.pdf                            # PDF/A-2b
+```
+
+Also `dividir` (split), `rotar`, `desproteger` and `info`. Outputs never
+overwrite the input, compression never returns a bigger file, and passwords
+stay out of the process list.
+
 ## From Markdown or Word to LaTeX
 
 `scripts/convert.py` turns a `.md` or `.docx` file into a complete meowTeX
@@ -388,11 +408,12 @@ sudo apt install texlive-latex-recommended texlive-latex-extra texlive-fonts-rec
   texlive-science texlive-xetex texlive-luatex texlive-publishers texlive-bibtex-extra biber \
   texlive-lang-spanish texlive-lang-english texlive-lang-european texlive-lang-french \
   texlive-lang-german texlive-lang-italian texlive-lang-portuguese texlive-lang-cyrillic \
-  lmodern tex-gyre fonts-texgyre fonts-texgyre-math poppler-utils pandoc latexdiff
+  lmodern tex-gyre fonts-texgyre fonts-texgyre-math poppler-utils pandoc latexdiff \
+  qpdf ghostscript
 ```
 
 `pandoc` is optional: only `convert.py` uses it, and it works without it.
-`latexdiff` is only needed by `diff.py`.
+`latexdiff` is only needed by `diff.py`, and `qpdf` and Ghostscript by `pdf.py`.
 
 On macOS, [MacTeX](https://tug.org/mactex/); on Windows, [TeX Live](https://tug.org/texlive/) or [MiKTeX](https://miktex.org/).
 
@@ -403,7 +424,7 @@ an exam, converting a Word file, fixing a `.tex` that does not compile…) it
 tells Claude which workflow to follow, which template to use and which guide
 from [`guides/`](guides/) to read. The guides (CVs and ATS, citation styles,
 long documents, errors, tables, diagrams, maths, code, exams, posters,
-presentations, languages, conversion and dynamic documents) are only loaded when needed, so the
+presentations, languages, conversion, dynamic documents and PDF tools) are only loaded when needed, so the
 skill stays light.
 
 - **Claude Code:** clone the repository into `~/.claude/skills/meowtex` (or
@@ -432,6 +453,7 @@ meowtex/
 │   ├── chart.py             CSV, Excel or JSON → pgfplots chart
 │   ├── merge.py             mail merge: one PDF per data row
 │   ├── diff.py              PDF with the changes between two versions
+│   ├── pdf.py               merge, extract, compress, protect, stamp, PDF/A
 │   ├── build.sh             builds every template into build/
 │   └── test.sh              test suite (used by CI)
 ├── tex/                     packages: meowtex, meowtex-language, meowtex-citations,

@@ -571,7 +571,8 @@ El interno no admite HTML incrustado (lo quita y avisa) ni `.odt`/`.html`.
 
 ```
 compile.py DOCUMENTO [--motor auto|pdflatex|xelatex|lualatex] [--salida DIR]
-            [--nombre NOMBRE] [--definir MACRO]... [--vista] [--vista-dpi N] [--vista-paginas A-B]
+            [--nombre NOMBRE] [--definir MACRO]... [--pdfa [1b|2b|2u|3b|3u]] [--etiquetado]
+            [--vista] [--vista-dpi N] [--vista-paginas A-B]
             [--max-pasadas N] [--umbral-overfull PT] [--limpiar]
             [--mensajes es|en|pt] [--json] [--silencioso]
 ```
@@ -580,6 +581,10 @@ compile.py DOCUMENTO [--motor auto|pdflatex|xelatex|lualatex] [--salida DIR]
 - Los auxiliares quedan en `.meowtex-aux/` junto al documento; el PDF, junto
   al `.tex` (o en `--salida`).
 - Idioma de los mensajes: `--mensajes`, la variable `MEOW_LANG` o el `LANG` del sistema.
+- `--pdfa` (por defecto 2b) y `--etiquetado` añaden `\DocumentMetadata` antes
+  del documento (salvo que ya lo tenga), con el idioma de `idioma=`. Tras
+  compilar se comprueba que el PDF declara PDF/A y que todas las fuentes están
+  incrustadas. `--etiquetado` es experimental: ver `guides/pdf.md`.
 - Código de salida: 0 si se generó el PDF, 1 si falló la compilación, 2 si
   falta el archivo o el motor.
 
@@ -588,9 +593,34 @@ Orden de decisión del motor: comentario `% !TEX program = …` → paquetes
 XeLaTeX) → opciones de meowTeX (`idioma=ar|he` → LuaLaTeX; otros idiomas no
 latinos o `fuente=` de sistema → XeLaTeX) → escritura del texto → pdfLaTeX.
 
+## `scripts/pdf.py`
+
+```
+pdf.py info PDF
+pdf.py unir PDF PDF... [-o SALIDA]
+pdf.py extraer PDF PÁGINAS [-o SALIDA]          # 1-3,7,10-z · r1 = última
+pdf.py dividir PDF [--cada N] [-o CARPETA]
+pdf.py rotar PDF 90|180|270|-90 [--paginas P]
+pdf.py comprimir PDF [--calidad pantalla|ebook|imprenta|alta] [--web]
+pdf.py proteger PDF --clave X [--clave-propietario Y] [--sin-imprimir] [--sin-copiar] [--sin-modificar]
+pdf.py desproteger PDF --clave X
+pdf.py sellar PDF --texto T [--color gris|rojo|azul|<xcolor>] [--opacidad 0.15] [--angulo G] [--debajo]
+pdf.py pdfa PDF [--nivel 1b|2b|3b]
+```
+
+Todas aceptan `-o`, `--json` y `--mensajes es|en|pt`. La salida por defecto es
+`<nombre>-<operación>.pdf` y nunca la propia entrada. Los PDF que piden
+contraseña para abrirse se rechazan salvo en `info` y `desproteger`. La
+contraseña puede ir en `MEOW_PDF_CLAVE` y se pasa a qpdf por un archivo
+temporal privado. `comprimir` usa Ghostscript y después una pasada sin
+pérdida con qpdf; nunca devuelve un archivo mayor que el original. `pdfa`
+convierte con Ghostscript y el perfil sRGB.
+
 ## Limitaciones conocidas
 
 - En árabe y hebreo, los recuadros `nota`/`aviso`/`idea` y las columnas `S`
   de `siunitx` aún no se alinean bien; usa texto y columnas normales.
+- `--etiquetado` falla con `tcolorbox` y con algunas clases en TeX Live 2023
+  (ver `guides/pdf.md`); los formularios rellenables no admiten `--pdfa`.
 - Con pdfLaTeX, el ruso necesita fuentes escalables (`cm-super`); es más
   sencillo usar XeLaTeX con una fuente OpenType.

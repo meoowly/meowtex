@@ -123,12 +123,14 @@ sustituye a `latexmk` y añade lo que normalmente se hace a mano:
 | **Avisos útiles** | Resume referencias y citas sin definir, líneas que se salen del margen, **caracteres que la fuente no tiene** y **idiomas sin patrones de separación silábica**. |
 | **Recuperación automática** | Si los auxiliares están dañados, los borra y repite; si pdfLaTeX no admite un carácter, reintenta con XeLaTeX; si la caché de Biber está rota, la limpia. Nunca modifica tus archivos. |
 | **Vistas previas** | `--vista` genera PNG de las páginas (`--vista-dpi`, `--vista-paginas 1-3`) para revisarlas sin abrir el PDF. |
+| **PDF de archivo y accesible** | `--pdfa` genera PDF/A-2b (o 1b, 2u, 3b, 3u) y `--etiquetado`, un PDF etiquetado para lectores de pantalla, sin tocar el documento. |
 | **Salida para agentes** | `--json` devuelve motor, pasadas, páginas, errores y avisos en JSON. |
 
 ```bash
 python3 scripts/compile.py thesis/main.tex --vista          # PDF + vistas previas
 python3 scripts/compile.py articulo.tex --mensajes en      # mensajes en inglés (es, en, pt)
 python3 scripts/compile.py doc.tex --motor lualatex --json # forzar motor y salida JSON
+python3 scripts/compile.py tesis/main.tex --pdfa          # PDF/A para el repositorio
 ```
 
 Ejemplo de error explicado:
@@ -331,6 +333,24 @@ Galería en [`examples/charts/`](examples/charts/main.tex).
   `--git HEAD~3`) genera un PDF con lo añadido subrayado y lo borrado tachado,
   con `latexdiff`.
 
+## Herramientas PDF
+
+`scripts/pdf.py` resuelve las tareas habituales con PDF ya hechos, con
+mensajes tan claros como los del compilador:
+
+```bash
+python3 scripts/pdf.py unir portada.pdf tesis.pdf anexos.pdf -o completo.pdf
+python3 scripts/pdf.py extraer tesis.pdf 1-3,10-z -o extracto.pdf
+python3 scripts/pdf.py comprimir informe.pdf --calidad pantalla     # para el correo
+python3 scripts/pdf.py proteger contrato.pdf --clave "…" --sin-copiar
+python3 scripts/pdf.py sellar informe.pdf --texto BORRADOR
+python3 scripts/pdf.py pdfa escaneado.pdf                          # PDF/A-2b
+```
+
+También `dividir`, `rotar`, `desproteger` e `info`. La salida nunca
+sobrescribe la entrada, la compresión nunca devuelve un archivo mayor y las
+contraseñas no aparecen en la lista de procesos.
+
 ## De Markdown o Word a LaTeX
 
 `scripts/convert.py` convierte un `.md` o un `.docx` en un documento meowTeX
@@ -420,11 +440,12 @@ sudo apt install texlive-latex-recommended texlive-latex-extra texlive-fonts-rec
   texlive-science texlive-xetex texlive-luatex texlive-publishers texlive-bibtex-extra biber \
   texlive-lang-spanish texlive-lang-english texlive-lang-european texlive-lang-french \
   texlive-lang-german texlive-lang-italian texlive-lang-portuguese texlive-lang-cyrillic \
-  lmodern tex-gyre fonts-texgyre fonts-texgyre-math poppler-utils pandoc latexdiff
+  lmodern tex-gyre fonts-texgyre fonts-texgyre-math poppler-utils pandoc latexdiff \
+  qpdf ghostscript
 ```
 
 `pandoc` es opcional: solo lo usa `convert.py`, que funciona también sin él.
-`latexdiff` solo hace falta para `diff.py`.
+`latexdiff` solo hace falta para `diff.py`, y `qpdf` y Ghostscript para `pdf.py`.
 
 En macOS, [MacTeX](https://tug.org/mactex/); en Windows, [TeX Live](https://tug.org/texlive/) o [MiKTeX](https://miktex.org/).
 
@@ -435,7 +456,7 @@ un examen, convertir un Word, arreglar un `.tex` que no compila…) indica a
 Claude qué flujo seguir, qué plantilla usar y qué guía de
 [`guides/`](guides/) leer. Las guías (CV y ATS, normas de citación, documentos
 largos, errores, tablas, diagramas, matemáticas, código, exámenes, pósteres,
-presentaciones, idiomas, conversión y documentos dinámicos) solo se cargan cuando hacen falta, así
+presentaciones, idiomas, conversión, documentos dinámicos y PDF) solo se cargan cuando hacen falta, así
 que la skill sigue siendo ligera.
 
 - **Claude Code:** clona el repositorio en `~/.claude/skills/meowtex` (o en
@@ -465,6 +486,7 @@ meowtex/
 │   ├── chart.py             CSV, Excel o JSON → gráfico pgfplots
 │   ├── merge.py             correspondencia: un PDF por fila de datos
 │   ├── diff.py              PDF con los cambios entre dos versiones
+│   ├── pdf.py               unir, extraer, comprimir, proteger, sellar, PDF/A
 │   ├── build.sh             compila todas las plantillas en build/
 │   └── test.sh              batería de pruebas (la usa la CI)
 ├── tex/                     paquetes: meowtex, meowtex-language, meowtex-citations,

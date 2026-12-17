@@ -51,6 +51,8 @@ meowTeX. `<skill>` es la carpeta de esta skill.
 | Formulario PDF rellenable (inscripción, encuesta, solicitud) | [Documento](#flujo-documento) con `form` | `guides/dynamic-documents.md` |
 | Versiones de un mismo archivo (alumno/profesor, corta/larga) | dentro de cualquier flujo | `guides/dynamic-documents.md` |
 | «Qué cambió entre estas versiones», PDF con cambios marcados | `scripts/diff.py` | `guides/dynamic-documents.md` |
+| PDF/A para archivo o depósito, PDF accesible | [Compilar](#compilar-y-revisar) con `--pdfa` / `--etiquetado` | `guides/pdf.md` |
+| Unir, extraer, comprimir, proteger o sellar un PDF | `scripts/pdf.py` | `guides/pdf.md` |
 
 `docs/reference.md` tiene todas las opciones y comandos de los paquetes.
 Consúltala cuando necesites algo que no está en la plantilla.
@@ -209,6 +211,7 @@ scripts/review.py           revisión del .tex y estadísticas
 scripts/doi.py              entradas .bib a partir de DOI
 scripts/merge.py            un PDF por fila de datos (correspondencia)
 scripts/diff.py             PDF con los cambios entre dos versiones (latexdiff)
+scripts/pdf.py              unir, extraer, comprimir, proteger, sellar, PDF/A
 scripts/chart.py            CSV/Excel/JSON → gráfico pgfplots
 scripts/check_ats.py        revisión ATS de un CV en PDF
 scripts/matrices.py           pasos de matrices con fracciones exactas
