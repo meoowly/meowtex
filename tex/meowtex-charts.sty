@@ -1,0 +1,114 @@
+% meowtex-charts.sty — pgfplots charts in the meowTeX style: palette
+% colours, light grid, borderless legend and numbers formatted for the
+% document language (decimal comma where the language uses it).
+%
+% Usage:  \usepackage{meowtex-charts}
+%   \begin{tikzpicture}
+%     \begin{axis}[mtx/barras, symbolic x coords={A,B,C}, xtick=data]
+%       \addplot coordinates {(A,3) (B,5) (C,2)};
+%     \end{axis}
+%   \end{tikzpicture}
+%
+% Styles: mtx (base: applied by every style below), mtx/barras,
+%   mtx/barras-h, mtx/apiladas, mtx/lineas, mtx/dispersion, mtx/area
+% Colours cycle through mtxPrimario, mtxAcento, then muted greys and
+% complementary tones that stay distinguishable in greyscale print.
+% scripts/chart.py writes complete charts (also pie charts) from CSV/JSON.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{meowtex-charts}[2026/12/17 v0.6 meowTeX: charts]
+
+\RequirePackage{meowtex-base}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{patterns}
+
+% Series colours (after the palette's primary and accent)
+\definecolor{mtxSerie3}{HTML}{8C9BAB}
+\definecolor{mtxSerie4}{HTML}{B5835A}
+\definecolor{mtxSerie5}{HTML}{5E8C6A}
+\definecolor{mtxSerie6}{HTML}{7A5C8E}
+
+\pgfplotscreateplotcyclelist{mtx-lineas}{%
+  {mtxPrimario, line width=1.4pt, mark=*, mark size=1.6pt},
+  {mtxAcento, line width=1.4pt, mark=square*, mark size=1.5pt, dashed},
+  {mtxSerie3, line width=1.4pt, mark=triangle*, mark size=1.8pt},
+  {mtxSerie4, line width=1.4pt, mark=diamond*, mark size=1.8pt, dotted},
+  {mtxSerie5, line width=1.4pt, mark=pentagon*, mark size=1.6pt},
+  {mtxSerie6, line width=1.4pt, mark=o, mark size=1.6pt, dashdotted}}
+\pgfplotscreateplotcyclelist{mtx-relleno}{%
+  {fill=mtxPrimario, draw=mtxPrimario!80!black},
+  {fill=mtxAcento!70, draw=mtxAcento!80!black},
+  {fill=mtxSerie3, draw=mtxSerie3!70!black},
+  {fill=mtxSerie4, draw=mtxSerie4!70!black},
+  {fill=mtxSerie5, draw=mtxSerie5!70!black},
+  {fill=mtxSerie6, draw=mtxSerie6!70!black}}
+\pgfplotscreateplotcyclelist{mtx-area}{%
+  {fill=mtxPrimario!75, draw=mtxPrimario},
+  {fill=mtxAcento!45, draw=mtxAcento},
+  {fill=mtxSerie3!60, draw=mtxSerie3!80!black},
+  {fill=mtxSerie4!60, draw=mtxSerie4!80!black},
+  {fill=mtxSerie5!60, draw=mtxSerie5!80!black},
+  {fill=mtxSerie6!60, draw=mtxSerie6!80!black}}
+\pgfplotscreateplotcyclelist{mtx-puntos}{%
+  {mtxPrimario, only marks, mark=*, mark size=1.8pt, fill opacity=0.8},
+  {mtxAcento, only marks, mark=square*, mark size=1.7pt, fill opacity=0.8},
+  {mtxSerie3, only marks, mark=triangle*, mark size=2pt},
+  {mtxSerie4, only marks, mark=diamond*, mark size=2pt},
+  {mtxSerie5, only marks, mark=pentagon*, mark size=1.8pt},
+  {mtxSerie6, only marks, mark=o, mark size=1.8pt}}
+
+\pgfplotsset{
+  mtx/.style={
+    width=0.85\linewidth, height=0.5\linewidth,
+    axis lines*=left, axis line style={mtxGris},
+    tick style={mtxGris}, tick label style={font=\small, text=mtxTexto},
+    label style={font=\small, text=mtxTexto},
+    title style={font=\small\bfseries, text=mtxTexto},
+    ymajorgrids, grid style={mtxLinea!70, line width=0.3pt},
+    legend style={draw=none, fill=none, font=\small, text=mtxTexto},
+    legend cell align=left, enlarge x limits=0.04,
+    scaled ticks=false,
+    every node near coord/.append style={font=\scriptsize, text=mtxTexto},
+  },
+  mtx/barras/.style={mtx, ybar, bar width=10pt, cycle list name=mtx-relleno,
+    enlarge x limits=0.15, ymin=0, xtick=data,
+    legend style={at={(0.5,-0.15)}, anchor=north, legend columns=-1,
+      /tikz/every even column/.append style={column sep=0.8em}}},
+  % ybar and area style install their own cycle lists: ours goes after them
+  mtx/apiladas/.style={mtx, ybar stacked, bar width=14pt, cycle list name=mtx-relleno,
+    enlarge x limits=0.15, ymin=0, xtick=data,
+    legend style={at={(0.5,-0.15)}, anchor=north, legend columns=-1,
+      /tikz/every even column/.append style={column sep=0.8em}}},
+  mtx/barras-h/.style={mtx, xbar, bar width=8pt, cycle list name=mtx-relleno,
+    enlarge y limits=0.15, xmin=0, ytick=data, ymajorgrids=false, xmajorgrids,
+    axis lines*=left, y dir=reverse,
+    legend style={at={(0.5,-0.15)}, anchor=north, legend columns=-1,
+      /tikz/every even column/.append style={column sep=0.8em}}},
+  mtx/lineas/.style={mtx, cycle list name=mtx-lineas,
+    legend pos=north west},
+  mtx/dispersion/.style={mtx, cycle list name=mtx-puntos, xmajorgrids,
+    legend pos=north west},
+  mtx/area/.style={mtx, stack plots=y, area style, cycle list name=mtx-area,
+    enlarge x limits=false, ymin=0,
+    legend style={at={(0.5,-0.15)}, anchor=north, legend columns=-1,
+      /tikz/every even column/.append style={column sep=0.8em}}},
+}
+
+% Decimal comma for languages that use it (checked when the document starts,
+% so it follows the language chosen in meowtex-language).
+\def\mtx@g@coma{,spanish,catalan,galician,basque,portuguese,brazilian,french,%
+  ngerman,german,italian,dutch,polish,russian,ukrainian,greek,}
+\AtBeginDocument{%
+  \@ifundefined{languagename}{}{%
+    % babel stores \languagename with "other" catcodes: compare detokenized
+    \edef\mtx@g@tmp{\noexpand\in@{,\detokenize\expandafter{\languagename},}%
+      {\detokenize\expandafter{\mtx@g@coma}}}\mtx@g@tmp
+    \ifin@
+      \pgfkeys{/pgf/number format/.cd, use comma, 1000 sep={\,},
+        min exponent for 1000 sep=4}%
+    \else
+      \pgfkeys{/pgf/number format/.cd, use period, 1000 sep={,},
+        min exponent for 1000 sep=4}%
+    \fi}}
+
+\endinput

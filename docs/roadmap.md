@@ -20,7 +20,7 @@ meowTeX.
 | # | Bloque | Qué incluye | Dependencias |
 |---|---|---|---|
 | A ✓ | **Estructura de la skill** | `SKILL.md` como enrutador de flujos por tarea (crear, convertir, revisar, depurar…) y guías en `guides/` que Claude lee solo cuando las necesita. README bilingüe EN/ES. | — |
-| B | **Datos y gráficos** | `table.py`: CSV → tabla `booktabs` con números alineados según el idioma. `chart.py`: CSV/JSON → gráfico `pgfplots` nativo (barras, líneas, dispersión, tarta) en Latin Modern y con la paleta. | — |
+| B ✓ | **Datos y gráficos** | `table.py`: CSV → tabla `booktabs` con números alineados según el idioma. `chart.py`: CSV, Excel o JSON → gráfico `pgfplots` nativo (barras, apiladas, horizontales, líneas, áreas, dispersión, tarta) en Latin Modern y con la paleta. | — |
 | C | **Calidad** | `revisar.py`: errores frecuentes (caracteres sin escapar, comillas rectas, `~` antes de `\ref`/`\cite`, `\\` para separar párrafos…), recuento de palabras y estadísticas, citas sin entrada en el `.bib` y entradas sin citar, paquetes no instalados. `doi.py`: BibTeX a partir de un DOI. | red (DOI) |
 | D | **Documentos dinámicos** | `combinar.py`: correspondencia desde CSV (cartas, diplomas, certificados). Contenido condicional con interruptores. Formularios PDF rellenables. `diferencias`: PDF con cambios marcados (latexdiff). | latexdiff |
 | E | **PDF** | Unir, extraer páginas, comprimir y proteger con contraseña; salida PDF/A y PDF etiquetado (accesible) desde `compile.py`. | qpdf |

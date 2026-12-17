@@ -14,6 +14,7 @@
 | `meowtex-exam` | Exámenes con la clase `exam` y solucionario. |
 | `meowtex-letter` | Cartas formales. |
 | `meowtex-poster` | Tema para pósteres con `tikzposter`. |
+| `meowtex-charts` | Estilos `pgfplots` para gráficos de datos. |
 | `meowtex-base` | Paletas de color. |
 | `beamerthememeowtex` | Tema Beamer: `\usetheme[color=azul]{meowtex}`. |
 
@@ -313,6 +314,48 @@ Opción `serif` para Latin Modern Roman (por defecto, Latin Modern Sans).
 `\begin{columns}\column{0.5}…\end{columns}`. `\destacado{…}` resalta un
 resultado. `\begin{escalado}[2.5]…\end{escalado}` dibuja su contenido a 10 pt
 y lo amplía: úsalo para diagramas y figuras pensados para un artículo.
+
+## `meowtex-charts`
+
+```latex
+\usepackage{meowtex-charts}   % después de meowtex
+```
+
+Carga `pgfplots` (`compat=1.18`) y define estilos de eje que se combinan con
+cualquier opción de `pgfplots`:
+
+| Estilo | Gráfico |
+|---|---|
+| `mtx` | Base: ejes a la izquierda, rejilla horizontal suave, leyenda sin marco. |
+| `mtx/barras`, `mtx/apiladas`, `mtx/barras-h` | Barras agrupadas, apiladas y horizontales. Leyenda debajo. |
+| `mtx/lineas` | Líneas con marcadores distintos (legibles en blanco y negro). |
+| `mtx/dispersion` | Solo puntos, rejilla en los dos ejes. |
+| `mtx/area` | Áreas apiladas (`\addplot … \closedcycle;`). |
+
+Colores de las series: `mtxPrimario`, `mtxAcento`, `mtxSerie3`…`mtxSerie6`.
+Listas de ciclo: `mtx-lineas`, `mtx-relleno`, `mtx-puntos`, `mtx-area`. Con un
+idioma de coma decimal (`es`, `fr`, `de`, `pt`…) los números de los ejes usan
+coma y espacio fino como separador de miles a partir de 10 000.
+
+## `scripts/table.py` y `scripts/chart.py`
+
+```
+table.py DATOS [--hoja H] [--columnas A,B] [--decimales N] [--total]
+         [--leyenda T] [--etiqueta K] [--posicion P] [--larga] [--ancho]
+         [--idioma L] [--documento] [-o SALIDA]
+chart.py DATOS --tipo barras|barras-h|apiladas|lineas|dispersion|area|tarta
+         [--x COL] [--y A,B] [--titulo T] [--xlabel T] [--ylabel T]
+         [--ancho L] [--alto L] [--etiquetas] [--sin-leyenda]
+         [--leyenda T] [--etiqueta K] [--posicion P] [--documento] [-o SALIDA]
+```
+
+`DATOS` puede ser `.csv`/`.tsv` (separador `,` `;` `|` o tabulador), `.xlsx`
+(primera hoja o `--hoja nombre|número`), `.json` (lista de objetos, objeto de
+columnas o `{"x": […], "series": {…}}`) o `-` para leer de la entrada
+estándar. Los números se aceptan como `1.234,5` o `1,234.5`, con `%`, símbolos
+de moneda, espacios de miles o negativos contables `(3)`; el código generado
+los lleva con punto y LaTeX los muestra según el idioma. `--documento` escribe
+un documento completo que compila solo, útil para revisar el resultado.
 
 ## `scripts/convert.py`
 

@@ -233,6 +233,29 @@ Galería completa en [`examples/code/`](examples/code/main.tex).
 - **Póster:** tema sobrio para `tikzposter`; `escalado` permite usar
   diagramas y tablas pensados para un artículo sin que se descuadren.
 
+## Tablas y gráficos desde datos
+
+Dale un CSV, un Excel o un JSON y escribe el LaTeX por ti, sin copiar
+números a mano:
+
+```bash
+python3 scripts/table.py ventas.csv --total --leyenda "Ventas por región" -o tabla.tex
+python3 scripts/chart.py ventas.csv --tipo barras --ylabel "Miles de €" -o grafico.tex
+```
+
+- Detecta el separador y si los números van como `1.234,5` o `1,234.5`
+  (también con `%`, símbolos de moneda o negativos `(3)`).
+- Las tablas usan `booktabs` y columnas `siunitx` alineadas por la coma, con
+  fila de total opcional o `longtable` para datos largos.
+- Gráficos: barras agrupadas, apiladas y horizontales, líneas, áreas,
+  dispersión y tarta, con el estilo del paquete `meowtex-charts` (colores de
+  la paleta, rejilla suave, marcadores legibles en blanco y negro).
+- Los números se muestran con el separador decimal del idioma del documento.
+
+<img src="docs/img/charts.png" alt="Gráficos generados desde archivos CSV y JSON">
+
+Galería en [`examples/charts/`](examples/charts/main.tex).
+
 ## De Markdown o Word a LaTeX
 
 `scripts/convert.py` convierte un `.md` o un `.docx` en un documento meowTeX
@@ -352,18 +375,21 @@ meowtex/
 │   ├── check_ats.py         revisa si un CV en PDF es legible para un ATS
 │   ├── matrices.py          pasos de Gauss, inversa y determinante en LaTeX
 │   ├── convert.py           Markdown o Word → LaTeX (con pandoc o sin él)
+│   ├── table.py             CSV, Excel o JSON → tabla booktabs
+│   ├── chart.py             CSV, Excel o JSON → gráfico pgfplots
 │   ├── build.sh             compila todas las plantillas en build/
 │   └── test.sh              batería de pruebas (la usa la CI)
 ├── tex/                     paquetes: meowtex, meowtex-language, meowtex-citations,
 │                            meowtex-cv, meowtex-diagrams, meowtex-math, meowtex-code,
 │                            meowtex-exam, meowtex-letter, meowtex-poster,
-│                            meowtex-base y el tema Beamer
+│                            meowtex-charts, meowtex-base y el tema Beamer
 ├── templates/               report, thesis, apa, ieee-article, cv, cv-ats*, presentation,
 │                            exam, homework, notes, letter, poster
 ├── examples/languages/      el mismo documento en ocho idiomas
 ├── examples/diagrams/       galería de diagramas
 ├── examples/math/           teoremas y matrices paso a paso
 ├── examples/code/           listados de código y pseudocódigo
+├── examples/charts/         tablas y gráficos generados desde CSV, Excel y JSON
 ├── examples/conversion/     Markdown y Word de prueba para convert.py
 ├── tests/errors/            documentos rotos a propósito para probar el diagnóstico
 └── docs/                    referencia, hoja de ruta y capturas

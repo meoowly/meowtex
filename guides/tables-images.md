@@ -45,8 +45,52 @@ Siempre `booktabs`, sin líneas verticales:
   una `figure`, cada una con su `\caption` si hace falta.
 - Cita siempre en el texto: «como muestra la figura~\ref{fig:esquema}».
 
+## Tablas desde datos
+
+Con un CSV, Excel (`.xlsx`) o JSON, genera la tabla en lugar de copiarla:
+
+```bash
+python3 scripts/table.py ventas.csv --leyenda "Ventas por región" --etiqueta tab:ventas --total -o tabla.tex
+```
+
+Detecta el separador (`,` `;` tabulador) y si los números usan coma o punto
+decimal, alinea las columnas numéricas con `S`, iguala los decimales de cada
+columna y escapa `&`, `%`, `_` o comillas. Opciones útiles: `--columnas`,
+`--decimales`, `--larga` (`longtable`, necesita `\usepackage{longtable}`),
+`--posicion H`.
+
 ## Gráficos
 
-Para gráficos de datos usa `pgfplots`: hereda la fuente del documento y se
-ve nítido a cualquier tamaño. Colores de la paleta: `mtxPrimario`,
-`mtxAcento`, `mtxGris`. Ejemplo en `templates/poster/main.tex`.
+Para gráficos de datos usa `pgfplots` con `\usepackage{meowtex-charts}`:
+hereda la fuente del documento, usa la paleta (`mtxPrimario`, `mtxAcento`,
+`mtxSerie3`…`mtxSerie6`) y muestra los números con la coma decimal del
+idioma. Lo más rápido es generarlo:
+
+```bash
+python3 scripts/chart.py ventas.csv --tipo barras --ylabel "Miles de €" --leyenda "Ventas" -o grafico.tex
+```
+
+| Mensaje | Tipo |
+|---|---|
+| Comparar categorías | `barras` (`barras-h` si los nombres son largos) |
+| Composición por categoría | `apiladas` |
+| Evolución en el tiempo | `lineas` (`area` si se suman) |
+| Partes de un total, hasta 6 | `tarta` |
+| Relación entre dos medidas | `dispersion` |
+
+A mano, cada estilo es una clave del eje:
+
+```latex
+\begin{tikzpicture}
+  \begin{axis}[mtx/lineas, xtick=data, xlabel={Año}, ylabel={Ingresos (M€)}]
+    \addplot coordinates {(2022,4.1) (2023,4.8) (2024,5.6)};
+    \addplot coordinates {(2022,3.9) (2023,4.0) (2024,4.4)};
+    \legend{Ingresos, Gastos}
+  \end{axis}
+\end{tikzpicture}
+```
+
+Estilos: `mtx/barras`, `mtx/barras-h`, `mtx/apiladas`, `mtx/lineas`,
+`mtx/dispersion`, `mtx/area`. Revisa siempre: ejes con unidades, leyenda que
+no tape datos, como mucho 6 series y nada de 3D ni sombras. Galería en
+`examples/charts/`.

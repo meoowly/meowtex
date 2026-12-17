@@ -37,6 +37,7 @@ meowTeX. `<skill>` es la carpeta de esta skill.
 | Tarea, ejercicios resueltos, apuntes | [Documento](#flujo-documento) | `guides/math.md`, `guides/code.md` |
 | Carta formal o de presentación | [Documento](#flujo-documento) | — |
 | Tablas, figuras, imágenes | dentro de cualquier flujo | `guides/tables-images.md` |
+| Tabla o gráfico a partir de un CSV, Excel o JSON | [Datos](#flujo-datos) | `guides/tables-images.md` |
 | Diagramas de flujo, grafos, árboles, autómatas | dentro de cualquier flujo | `guides/diagrams.md` |
 | Matemáticas, teoremas, matrices paso a paso | dentro de cualquier flujo | `guides/math.md` |
 | Código, pseudocódigo, algoritmos | dentro de cualquier flujo | `guides/code.md` |
@@ -46,6 +47,25 @@ meowTeX. `<skill>` es la carpeta de esta skill.
 
 `docs/reference.md` tiene todas las opciones y comandos de los paquetes.
 Consúltala cuando necesites algo que no está en la plantilla.
+
+## Flujo: datos
+
+Cuando la persona da un CSV, un Excel o un JSON (o pega una tabla), no
+copies los números a mano: genera el código con los scripts.
+
+1. Mira las columnas: `python3 <skill>/scripts/table.py datos.csv` muestra la
+   tabla tal como la entiende (detecta `;` o `,`, coma o punto decimal).
+2. Tabla: `scripts/table.py datos.csv --leyenda "…" --etiqueta tab:x -o tabla.tex`
+   (`--total`, `--decimales N`, `--columnas A,B`, `--larga` para varias páginas,
+   `--hoja` para Excel).
+3. Gráfico: `scripts/chart.py datos.csv --tipo barras|barras-h|apiladas|lineas|dispersion|area|tarta
+   --leyenda "…" -o grafico.tex` (`--x`, `--y A,B`, `--xlabel`, `--ylabel`,
+   `--etiquetas`). Elige el tipo por el mensaje: comparar categorías → barras;
+   evolución → líneas; partes de un total (≤ 6) → tarta; relación entre dos
+   medidas → dispersión.
+4. Añade `\usepackage{meowtex-charts}` al documento e incluye con `\input{grafico}`.
+5. Compila y mira la vista previa: etiquetas que se pisan, leyenda tapando
+   datos, ejes sin unidades.
 
 ## Flujo: documento
 
@@ -141,6 +161,8 @@ docs/reference.md            referencia completa de opciones y comandos
 examples/                     galerías: idiomas, diagramas, matemáticas, código, conversión
 scripts/compile.py           compila, explica errores, vistas previas
 scripts/convert.py          Markdown/Word → LaTeX
+scripts/table.py            CSV/Excel/JSON → tabla booktabs
+scripts/chart.py            CSV/Excel/JSON → gráfico pgfplots
 scripts/check_ats.py        revisión ATS de un CV en PDF
 scripts/matrices.py           pasos de matrices con fracciones exactas
 scripts/new.sh              copia una plantilla

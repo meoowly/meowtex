@@ -1,4 +1,4 @@
-# Salida de compilación
+# Build output
 build/
 .meowtex-aux/
 *.aux
@@ -19,6 +19,7 @@ build/
 *.vrb
 *.xdv
 
-# Sistema
+# System
 .DS_Store
 Thumbs.db
+__pycache__/

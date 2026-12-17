@@ -203,6 +203,29 @@ Full gallery in [`examples/code/`](examples/code/main.tex).
 - **Poster:** a sober `tikzposter` theme; `escalado` lets you reuse diagrams
   and tables designed for an article.
 
+## Tables and charts from data
+
+Give it a CSV, an Excel workbook or a JSON file and it writes the LaTeX for
+you, instead of copying numbers by hand:
+
+```bash
+python3 scripts/table.py sales.csv --total --leyenda "Sales by region" -o table.tex
+python3 scripts/chart.py sales.csv --tipo barras --ylabel "k€" -o chart.tex
+```
+
+- It detects the separator and whether numbers are written `1.234,5` or
+  `1,234.5` (also with `%`, currency symbols or `(3)` negatives).
+- Tables use `booktabs` and `siunitx` columns aligned on the decimal marker,
+  with an optional total row or `longtable` for long data.
+- Charts: grouped, stacked and horizontal bars, lines, areas, scatter and pie,
+  styled by the `meowtex-charts` package (palette colours, light grid,
+  markers that stay readable in black and white).
+- Numbers are displayed with the document language's decimal marker.
+
+<img src="docs/img/charts.png" alt="Charts generated from CSV and JSON files">
+
+Gallery in [`examples/charts/`](examples/charts/main.tex).
+
 ## From Markdown or Word to LaTeX
 
 `scripts/convert.py` turns a `.md` or `.docx` file into a complete meowTeX
@@ -319,15 +342,17 @@ meowtex/
 │   ├── check_ats.py         checks whether a CV PDF is ATS-readable
 │   ├── matrices.py          Gauss, inverse and determinant steps in LaTeX
 │   ├── convert.py           Markdown or Word → LaTeX (with or without pandoc)
+│   ├── table.py             CSV, Excel or JSON → booktabs table
+│   ├── chart.py             CSV, Excel or JSON → pgfplots chart
 │   ├── build.sh             builds every template into build/
 │   └── test.sh              test suite (used by CI)
 ├── tex/                     packages: meowtex, meowtex-language, meowtex-citations,
 │                            meowtex-cv, meowtex-diagrams, meowtex-math, meowtex-code,
 │                            meowtex-exam, meowtex-letter, meowtex-poster,
-│                            meowtex-base and the Beamer theme
+│                            meowtex-charts, meowtex-base and the Beamer theme
 ├── templates/               report, thesis, apa, ieee-article, cv, cv-ats*, presentation,
 │                            exam, homework, notes, letter, poster
-├── examples/                galleries: languages, diagrams, maths, code, conversion
+├── examples/                galleries: languages, diagrams, maths, code, charts, conversion
 ├── tests/errors/            deliberately broken documents to test diagnostics
 └── docs/                    reference, roadmap and screenshots
 ```

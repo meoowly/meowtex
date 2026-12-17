@@ -86,6 +86,47 @@ for m in "${motores[@]}"; do
   done
 done
 
+echo "== Tablas y gráficos desde datos (scripts/table.py, scripts/chart.py)"
+DT="$ROOT/examples/charts/data"
+GR="$OUT/charts"; mkdir -p "$GR"
+# Number parsing: both decimal conventions, currency, percentages, accounting negatives
+if "$PY" - "$ROOT/scripts" <<'PYEOF'
+import sys; sys.path.insert(0, sys.argv[1])
+from data import numero, columna_coma
+assert numero("1.234,5") == 1234.5 and numero("1,234.5") == 1234.5
+assert numero("12,5 %") == 12.5 and numero("€ 1 200") == 1200 and numero("(3)") == -3
+assert numero("1,234") == 1234 and numero("1.234", coma_decimal=True) == 1234
+assert columna_coma(["1.240,5", "980,0"]) is True and columna_coma(["410.5"]) is False
+assert numero("abc") is None
+PYEOF
+then ok "números 1.234,5 / 1,234.5"; else mal "números"; fi
+salida="$("$PY" "$ROOT/scripts/table.py" "$DT/sales.csv" --total)"
+if [[ "$salida" == *"S[table-format=4.1]"* && "$salida" == *"4198.3"* && "$salida" == *"Islas \& Ceuta"* ]]; then
+  ok "tabla CSV con coma decimal y total"; else mal "tabla CSV"; echo "$salida"; fi
+casos=(
+  "table|sales.csv|--total --leyenda Ventas"
+  "table|products.xlsx|--decimales 2"
+  "table|measurements.json|--larga"
+  "chart|sales.csv|--tipo barras --etiquetas"
+  "chart|sales.csv|--tipo apiladas"
+  "chart|sales.csv|--tipo barras-h --y T4"
+  "chart|trend.csv|--tipo lineas"
+  "chart|trend.csv|--tipo area"
+  "chart|share.csv|--tipo tarta"
+  "chart|measurements.json|--tipo dispersion"
+  "chart|products.xlsx|--hoja Visitas --tipo lineas"
+)
+i=0
+for caso in "${casos[@]}"; do
+  IFS='|' read -r script datos opciones <<<"$caso"
+  i=$((i+1)); f="$GR/$script-$i.tex"
+  # shellcheck disable=SC2086
+  if "$PY" "$ROOT/scripts/$script.py" "$DT/$datos" $opciones --documento -o "$f" \
+     && "$PY" "$C" "$f" --silencioso; then ok "$script $datos $opciones"; else mal "$script $datos $opciones"; fi
+done
+if ! "$PY" "$ROOT/scripts/chart.py" "$DT/share.csv" --tipo dispersion >/dev/null 2>&1; then
+  ok "dispersión sin x numérica -> error claro"; else mal "dispersión sin x numérica"; fi
+
 echo "== Skill: las guías citadas en SKILL.md existen"
 faltan=""
 for g in $(grep -o "guides/[a-z0-9-]*\.md" "$ROOT/SKILL.md" | sort -u); do

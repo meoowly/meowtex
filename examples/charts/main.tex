@@ -1,0 +1,63 @@
+% =============================================================
+%  meowTeX · CHARTS AND TABLES FROM DATA gallery
+%  Build:    scripts/compile.py examples/charts/main.tex
+%
+%  Every figure and table here was written by scripts/chart.py or
+%  scripts/table.py from the files in data/ (CSV with decimal comma,
+%  CSV with decimal point and JSON). The exact command is shown above
+%  each one. Regenerate them with the same commands after editing data/.
+% =============================================================
+\documentclass[11pt]{article}
+\usepackage[idioma=es]{meowtex}
+\usepackage{meowtex-charts}
+
+% Command line above each chart; starts a new page if the chart would not fit
+\newcommand{\orden}[1]{\par\vskip 0pt plus 9cm\penalty-200\vskip 0pt plus -9cm
+  \noindent{\footnotesize\ttfamily\color{mtxGris}#1}\par\nopagebreak\smallskip}
+
+\title{Tablas y gráficos desde datos}
+\subtitulo{Galería de \texttt{table.py} y \texttt{chart.py}}
+\author{meowTeX}
+
+\begin{document}
+\maketitle
+
+Los datos de partida están en \texttt{data/}: \texttt{sales.csv} usa
+punto y coma y coma decimal (\texttt{1.240,5}), \texttt{trend.csv} usa
+punto decimal y \texttt{measurements.json} es una lista de objetos. Los
+scripts detectan el formato y escriben los números en el código fuente sin
+formato; al compilar se muestran con el separador del idioma del documento.
+
+\section{Tabla con total}
+\orden{scripts/table.py data/sales.csv --total --posicion H --leyenda "..."}
+\input{generated/sales-table}
+
+La tabla~\ref{tab:ventas} alinea las cifras por la coma decimal con
+columnas \texttt{S} de \texttt{siunitx}.
+
+\newpage
+\section{Barras}
+\orden{scripts/chart.py data/sales.csv --tipo barras --ylabel "Miles de €"}
+\input{generated/bars}
+
+\orden{scripts/chart.py data/sales.csv --tipo apiladas --etiquetas}
+\input{generated/stacked}
+
+\orden{scripts/chart.py data/sales.csv --tipo barras-h --y T4 --etiquetas}
+\input{generated/hbars}
+
+\section{Series temporales}
+\orden{scripts/chart.py data/trend.csv --tipo lineas --ylabel "Millones de €"}
+\input{generated/lines}
+
+\orden{scripts/chart.py data/trend.csv --tipo area}
+\input{generated/area}
+
+\section{Proporciones y dispersión}
+\orden{scripts/chart.py data/share.csv --tipo tarta}
+\input{generated/pie}
+
+\orden{scripts/chart.py data/measurements.json --tipo dispersion --xlabel ... --ylabel ...}
+\input{generated/scatter}
+
+\end{document}
