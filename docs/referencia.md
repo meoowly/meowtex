@@ -314,6 +314,29 @@ Opción `serif` para Latin Modern Roman (por defecto, Latin Modern Sans).
 resultado. `\begin{escalado}[2.5]…\end{escalado}` dibuja su contenido a 10 pt
 y lo amplía: úsalo para diagramas y figuras pensados para un artículo.
 
+## `scripts/convertir.py`
+
+```
+convertir.py ENTRADA [-o SALIDA] [--idioma auto|es|en|...] [--clase article|report]
+             [--portada] [--citas NORMA] [--motor auto|pandoc|interno]
+             [--compilar] [--mensajes es|en|pt] [--json]
+```
+
+| Origen | Resultado |
+|---|---|
+| `#`, `##`… (o estilos «Título 1»… de Word) | `\section`, `\subsection`… Un único `#` al principio pasa a ser el título. |
+| Metadatos YAML (`title`, `author`, `date`, `lang`) o propiedades del .docx | `\title`, `\author`, `\date`, idioma. |
+| Listas, casillas `- [x]` | `itemize` / `enumerate`, ☒ / ☐. |
+| Tablas | `booktabs`; columnas `X` si el texto es largo. |
+| `` ```python `` | `\begin{codigo}{Python}`; `console` → `terminal`; `output` → `salida`. |
+| `> [!NOTE]`, `> [!TIP]`, `> [!WARNING]` | `nota`, `idea`, `aviso`. |
+| `::: nota`, `::: {.teorema title="…"}` | Recuadros o entornos de `meowtex-mate`. |
+| `$…$`, `$$…$$`, ecuaciones de Word | `\(…\)`, `\[…\]`. |
+| Imágenes | Tamaño natural, reducidas al ancho del texto si no caben. Las de Word se extraen en `img/`. |
+
+`--motor auto` usa pandoc si está instalado y el conversor interno si no.
+El interno no admite HTML incrustado (lo quita y avisa) ni `.odt`/`.html`.
+
 ## Tema Beamer
 
 ```latex

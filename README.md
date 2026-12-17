@@ -231,6 +231,25 @@ Galería completa en [`ejemplos/codigo/`](ejemplos/codigo/main.tex).
 - **Póster:** tema sobrio para `tikzposter`; `escalado` permite usar
   diagramas y tablas pensados para un artículo sin que se descuadren.
 
+## De Markdown o Word a LaTeX
+
+`scripts/convertir.py` convierte un `.md` o un `.docx` en un documento meowTeX
+completo: títulos, listas, tablas con `booktabs`, imágenes, enlaces, notas al
+pie, fórmulas, bloques de código (`codigo`, `terminal`, `salida`) y avisos.
+Las alertas de GitHub (`> [!NOTE]`, `> [!WARNING]`) y los bloques `::: nota`
+se convierten en los recuadros `nota`, `aviso` e `idea`.
+
+```bash
+python3 scripts/convertir.py apuntes.md --compilar           # apuntes.tex + PDF
+python3 scripts/convertir.py informe.docx -o salida/ --portada  # imágenes en salida/img/
+```
+
+Usa pandoc si está instalado (lee también `.odt`, `.html`, `.rtf`, `.epub` y
+las ecuaciones de Word con total fidelidad). Si no, recurre a un conversor
+propio, solo con la biblioteca estándar de Python, que cubre lo habitual de
+Markdown y Word, ecuaciones incluidas. El idioma se detecta del texto
+(`--idioma` para fijarlo).
+
 ## Idiomas
 
 Todas las plantillas aceptan `idioma=`: `es`, `en`, `en-gb`, `pt`, `pt-br`,
@@ -293,8 +312,10 @@ sudo apt install texlive-latex-recommended texlive-latex-extra texlive-fonts-rec
   texlive-science texlive-xetex texlive-luatex texlive-publishers texlive-bibtex-extra biber \
   texlive-lang-spanish texlive-lang-english texlive-lang-european texlive-lang-french \
   texlive-lang-german texlive-lang-italian texlive-lang-portuguese texlive-lang-cyrillic \
-  lmodern tex-gyre fonts-texgyre fonts-texgyre-math poppler-utils
+  lmodern tex-gyre fonts-texgyre fonts-texgyre-math poppler-utils pandoc
 ```
+
+`pandoc` es opcional: solo lo usa `convertir.py`, que funciona también sin él.
 
 En macOS, [MacTeX](https://tug.org/mactex/); en Windows, [TeX Live](https://tug.org/texlive/) o [MiKTeX](https://miktex.org/).
 
@@ -323,6 +344,7 @@ meowtex/
 │   ├── nuevo.sh             crea un documento desde una plantilla
 │   ├── revisar_ats.py       revisa si un CV en PDF es legible para un ATS
 │   ├── matrices.py          pasos de Gauss, inversa y determinante en LaTeX
+│   ├── convertir.py         Markdown o Word → LaTeX (con pandoc o sin él)
 │   ├── build.sh             compila todas las plantillas en build/
 │   └── probar.sh            batería de pruebas (la usa la CI)
 ├── tex/                     paquetes: meowtex, meowtex-idioma, meowtex-citas,
@@ -335,6 +357,7 @@ meowtex/
 ├── ejemplos/diagramas/      galería de diagramas
 ├── ejemplos/matematicas/    teoremas y matrices paso a paso
 ├── ejemplos/codigo/         listados de código y pseudocódigo
+├── ejemplos/conversion/     Markdown y Word de prueba para convertir.py
 ├── pruebas/errores/         documentos rotos a propósito para probar el diagnóstico
 └── docs/                    referencia y capturas
 ```

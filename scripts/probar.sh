@@ -67,6 +67,25 @@ M="$ROOT/scripts/matrices.py"
 [[ "$("$PY" "$M" inversa "1 2; 3 4")" == *'A^{-1} = \matriz{-2 & 1 \\ \frac{3}{2} & -\frac{1}{2}}'* ]] && ok "inversa 2x2" || mal "inversa 2x2"
 [[ "$("$PY" "$M" gauss-jordan "2 1 -1 8; -3 -1 2 -11; -2 1 2 -3" --aumentada 1)" == *"0 & 0 & 1 & -1}"* ]] && ok "Gauss-Jordan" || mal "Gauss-Jordan"
 
+echo "== Conversión Markdown/Word -> LaTeX (scripts/convertir.py)"
+CV="$ROOT/scripts/convertir.py"
+EJ="$ROOT/ejemplos/conversion"
+motores=(interno)
+command -v pandoc >/dev/null && motores+=(pandoc)
+for m in "${motores[@]}"; do
+  for f in ejemplo.md ejemplo.docx; do
+    dest="$OUT/conversion/$m"
+    mkdir -p "$dest"; cp "$EJ/logo.png" "$dest/"
+    if "$PY" "$CV" "$EJ/$f" -o "$dest/${f/./-}.tex" --motor "$m" --json >/dev/null \
+       && "$PY" "$C" "$dest/${f/./-}.tex" --silencioso \
+       && grep -q "begin{codigo}\|tabular\|longtable" "$dest/${f/./-}.tex"; then
+      ok "$f ($m)"
+    else
+      mal "$f ($m)"
+    fi
+  done
+done
+
 echo "== Detección automática de motor"
 salida="$("$PY" "$C" "$ROOT/pruebas/errores/unicode-cjk.tex" --json 2>/dev/null)"
 if [[ "$salida" == *"\"motor\": \"xelatex\""* ]]; then ok "CJK -> xelatex"; else mal "CJK -> xelatex"; fi

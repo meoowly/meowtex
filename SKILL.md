@@ -19,6 +19,19 @@ persona (o en el que te escriba, si no dice nada).
 - `ejemplos/idiomas/`: el mismo documento en varios idiomas, útil como modelo.
 - `ejemplos/diagramas/`, `ejemplos/matematicas/`, `ejemplos/codigo/`: galerías de modelo.
 
+## 0. Si te dan un Markdown o un Word
+
+Para pasar un `.md` o `.docx` a LaTeX **no lo reescribas a mano**:
+
+```bash
+python3 <skill>/scripts/convertir.py entrada.docx -o <carpeta-de-trabajo>/ --json
+```
+
+Luego revisa el `.tex` generado: pon el título si falta, ajusta tamaños de
+imagen y tablas anchas, cambia `article` por otra plantilla si la persona lo
+pide, y compila con `compilar.py`. Si pide además una norma (APA, IEEE), añade
+`--citas apa` o aplica `formato=apa` después.
+
 ## 1. Elegir plantilla
 
 | Petición | Plantilla |

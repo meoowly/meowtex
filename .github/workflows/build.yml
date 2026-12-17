@@ -23,7 +23,7 @@ jobs:
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
             texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended \
             texlive-science texlive-xetex texlive-luatex texlive-publishers \
-            texlive-bibtex-extra biber \
+            texlive-bibtex-extra biber pandoc \
             texlive-lang-spanish texlive-lang-english texlive-lang-european \
             texlive-lang-french texlive-lang-german texlive-lang-italian \
             texlive-lang-portuguese texlive-lang-cyrillic \
