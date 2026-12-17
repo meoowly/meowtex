@@ -1,302 +1,310 @@
 ---
 name: meowtex
-description: Crea, convierte, compila y revisa documentos LaTeX profesionales en cualquier idioma - CV y résumé aptos para ATS, informes, tesis/TFG/TFM, trabajos APA, artículos IEEE, presentaciones, pósteres, exámenes con solucionario, tareas, apuntes y cartas formales - con normas de citación (APA, IEEE, Vancouver, Chicago, ISO 690, Harvard), diagramas, matemáticas paso a paso, código y pseudocódigo. Convierte Markdown y Word a LaTeX y explica los errores de compilación. Úsala cuando pidan un PDF, CV, resume, report, thesis, paper, slides, poster, exam, letter, "un documento en LaTeX", compilar un .tex o pasar un .md/.docx a LaTeX.
+description: Creates, converts, compiles and reviews professional LaTeX documents in any language - ATS-friendly CVs and résumés, reports, theses (TFG/TFM), APA papers, IEEE articles, slides, posters, exams with answer keys, homework, lecture notes and formal letters - with citation styles (APA, IEEE, Vancouver, Chicago, ISO 690, Harvard), diagrams, step-by-step maths, code and pseudocode. Converts Markdown and Word to LaTeX and explains compilation errors. Use it when someone asks for a PDF, CV, currículum, resume, report, informe, thesis, tesis, paper, slides, poster, exam, examen, letter, carta, "a LaTeX document" / "un documento en LaTeX", to compile a .tex file or to turn a .md/.docx into LaTeX.
 ---
 
 # meowTeX
 
-Documentos LaTeX sobrios y profesionales, compilados con el motor propio de
-meowTeX. `<skill>` es la carpeta de esta skill.
+Sober, professional LaTeX documents, compiled with meowTeX's own build
+engine. `<skill>` is the folder of this skill.
 
-## Principios
+## Principles
 
-1. **Idioma:** escribe en el idioma que pida la persona o, si no lo dice, en
-   el que te escribe. Pásalo con `language=` para que fechas, «Figura»,
-   «Teorema», «Pregunta», el pseudocódigo y los números se adapten solos.
-2. **Datos reales:** usa solo lo que te den. Nunca inventes experiencia,
-   cifras ni referencias bibliográficas. Si falta algo imprescindible,
-   pregunta; si es secundario, omítelo.
-3. **Herramientas antes que trabajo a mano:** compila con `compile.py`,
-   convierte con `convert.py`, haz cuentas de matrices con `matrices.py`,
-   revisa CV con `check_ats.py`.
-4. **Mira el resultado:** genera la vista previa y revísala antes de entregar.
-5. **Estilo:** Latin Modern por defecto, paletas sobrias, sin adornos. No
-   cambies la fuente salvo que lo pida una norma o la persona.
-6. **Preferencias:** antes del primer documento, mira si la persona tiene
-   preferencias guardadas (ver [Preferencias](#preferencias)). Son la base de
-   todo lo que crees; lo que pida en el mensaje manda sobre ellas.
+1. **Language:** write in the language the person asks for or, if they do
+   not say, in the one they write to you in. Pass it with `language=` so that
+   dates, "Figure", "Theorem", "Question", pseudocode and numbers adapt on
+   their own.
+2. **Real data:** use only what you are given. Never invent experience,
+   figures or bibliographic references. If something essential is missing,
+   ask; if it is secondary, leave it out.
+3. **Tools before handwork:** compile with `compile.py`, convert with
+   `convert.py`, do matrix arithmetic with `matrices.py`, check CVs with
+   `check_ats.py`.
+4. **Look at the result:** generate the preview and check it before
+   delivering.
+5. **Style:** Latin Modern by default, sober palettes, no ornaments. Do not
+   change the font unless a style guide or the person asks for it.
+6. **Preferences:** before the first document, check whether the person has
+   saved preferences (see [Preferences](#preferences)). They are the base of
+   everything you create; what they ask for in the message overrides them.
 
-## Preferencias
+## Preferences
 
-La primera vez que uses la skill (o cuando la persona pida cambiar su
-configuración), comprueba si hay preferencias:
+The first time you use the skill (or when the person asks to change their
+settings), check whether there are preferences:
 
 ```bash
 python3 <skill>/scripts/preferences.py show --json
 ```
 
-Si `configured` es `false`, **antes de crear el primer documento** pregúntale
-en una sola tanda, con opciones para elegir (usa una pregunta de opción
-múltiple si la interfaz la tiene) y la recomendación marcada:
+If `configured` is `false`, **before creating the first document** ask them
+in a single round, with options to choose from (use a multiple-choice
+question if the interface has one) and the recommendation marked. Ask in
+the person's language:
 
-| Clave | Pregunta | Opciones (recomendada primero) |
+| Key | Question | Options (recommended first) |
 |---|---|---|
-| `language` | Idioma de los documentos | el idioma en que te escribe; `es`, `en`, `pt`, `fr`, `de`… |
-| `color` | Paleta de color | `blue`; dos tonos: `ocean`, `slate`, `teal`, `green`, `burgundy`, `earth`, `navy-gold`, `gray`; un tono: `blues`, `greens`, `wine` (carmesí y vino), `plum` |
-| `font` | Fuente | `lmodern` (Latin Modern), `termes` (tipo Times), `pagella` (tipo Palatino), `heros` (sin serifa) |
-| `paper` | Papel | `a4`; `letter` en EE. UU., Canadá, México y Filipinas |
-| `citations` | Norma de citas por defecto | `apa`, `ieee`, `vancouver`, `chicago`, `iso690`, `harvard`, `numeric` |
-| `cv_color` | Paleta de los CV | `ocean` u otra de la lista |
-| `messages` | Idioma de los avisos de los scripts | `es`, `en`, `pt` |
+| `language` | Language of the documents | the language they write to you in; `es`, `en`, `pt`, `fr`, `de`… |
+| `color` | Colour palette | `blue`; two-tone: `ocean`, `slate`, `teal`, `green`, `burgundy`, `earth`, `navy-gold`, `gray`; single hue: `blues`, `greens`, `wine` (crimson and wine), `plum` |
+| `font` | Font | `lmodern` (Latin Modern), `termes` (Times-like), `pagella` (Palatino-like), `heros` (sans serif) |
+| `paper` | Paper | `a4`; `letter` in the US, Canada, Mexico and the Philippines |
+| `citations` | Default citation style | `apa`, `ieee`, `vancouver`, `chicago`, `iso690`, `harvard`, `numeric` |
+| `cv_color` | CV palette | `ocean` or another one from the list |
+| `messages` | Language of the script messages | `es`, `en`, `pt` |
 
-Puede contestar «lo de siempre» o saltarse preguntas: deja esas claves sin
-guardar. Guarda lo que conteste y confírmalo en una línea:
+They can answer "the usual" or skip questions: leave those keys unsaved.
+Save what they answer and confirm it in one line:
 
 ```bash
 python3 <skill>/scripts/preferences.py set language=es color=wine paper=a4 citations=apa
 ```
 
-Después:
+Then:
 
-- `new.sh` escribe las preferencias en la plantilla que copia (idioma,
-  fuente, paleta, papel y norma de citas) y usa la versión de la plantilla en
-  ese idioma si existe. Las plantillas con un formato fijo lo conservan: `apa`
-  mantiene Times y carta, `cv-ats-en` el inglés de EE. UU. y el papel carta.
-- Si escribes un documento sin plantilla, toma de las preferencias las
-  opciones de `\usepackage[...]{meowtex}` que la petición no fije.
-- `chart.py` y `table.py` usan su idioma; los scripts responden en `messages`;
-  `compile.py` usa `engine` si está guardado.
-- Lo que la persona pida en un mensaje («esta vez en inglés», «en verde»)
-  vale solo para ese documento. Si dice que lo quiere **siempre** así,
-  actualiza con `preferences.py set clave=valor`.
-- Preferencias de un proyecto (por ejemplo, un equipo que siempre usa IEEE):
-  `preferences.py set citations=ieee --project <carpeta>` crea
-  `<carpeta>/meowtex.json`, que manda sobre las personales en esa carpeta.
-- Si el entorno no conserva archivos entre conversaciones, las preferencias
-  no se guardan de una vez para otra: díselo a la persona y, si tienes
-  memoria entre conversaciones, recuérdalas allí y pásalas con `set` al
-  empezar.
+- `new.sh` writes the preferences into the template it copies (language,
+  font, palette, paper and citation style) and uses the template's version
+  in that language when there is one. Templates with a fixed format keep
+  it: `apa` keeps Times and letter paper, `cv-ats-en` keeps US English and
+  letter paper.
+- If you write a document without a template, take from the preferences
+  the `\usepackage[...]{meowtex}` options the request does not set.
+- `chart.py` and `table.py` use their language; the scripts answer in
+  `messages`; `compile.py` uses `engine` if it is saved.
+- What the person asks for in a message ("in English this time", "in
+  green") applies only to that document. If they say they **always** want
+  it that way, update it with `preferences.py set key=value`.
+- Project preferences (for example, a team that always uses IEEE):
+  `preferences.py set citations=ieee --project <folder>` creates
+  `<folder>/meowtex.json`, which overrides the personal ones in that folder.
+- If the environment does not keep files between conversations, the
+  preferences are not kept from one time to the next: tell the person and,
+  if you have memory across conversations, remember them there and pass
+  them with `set` at the start.
 
-## Qué hacer según la petición
+## What to do for each request
 
-| Petición | Flujo | Guía (léela antes de empezar) |
+| Request | Workflow | Guide (read it before starting) |
 |---|---|---|
-| CV, résumé, currículum | [CV](#flujo-cv) | `guides/cv-ats.md` |
-| Informe, memoria, documentación | [Documento](#flujo-documento) | `guides/long-documents.md` si pasa de 5 páginas |
-| Tesis, TFG, TFM | [Documento](#flujo-documento) | `guides/citation-styles.md`, `guides/long-documents.md` |
-| Trabajo «con normas APA», artículo IEEE u otra norma | [Documento](#flujo-documento) | `guides/citation-styles.md` |
-| Presentación, diapositivas | [Documento](#flujo-documento) | `guides/presentations.md` |
-| Póster de congreso | [Documento](#flujo-documento) | `guides/poster.md` |
-| Examen, prueba, test | [Examen](#flujo-examen) | `guides/exams.md` |
-| Tarea, ejercicios resueltos, apuntes | [Documento](#flujo-documento) | `guides/math.md`, `guides/code.md` |
-| Carta formal o de presentación | [Documento](#flujo-documento) | — |
-| Libro, factura, chuleta, ficha, informe de laboratorio | [Documento](#flujo-documento) | — |
-| Tablas, figuras, imágenes | dentro de cualquier flujo | `guides/tables-images.md` |
-| Tabla o gráfico a partir de un CSV, Excel o JSON | [Datos](#flujo-datos) | `guides/tables-images.md` |
-| Diagramas de flujo, grafos, árboles, autómatas | dentro de cualquier flujo | `guides/diagrams.md` |
-| Diagrama en Mermaid, Graphviz (`.dot`) o PlantUML | dentro de cualquier flujo (`\externaldiagram`) | `guides/diagrams.md` |
-| Matemáticas, teoremas, matrices paso a paso | dentro de cualquier flujo | `guides/math.md` |
-| Código, pseudocódigo, algoritmos | dentro de cualquier flujo | `guides/code.md` |
-| Documento en ruso, árabe, chino… o con varios idiomas | dentro de cualquier flujo | `guides/languages-fonts.md` |
-| Pasar un `.md`, `.docx`, `.odt` o `.html` a LaTeX | [Convertir](#flujo-convertir) | `guides/conversion.md` |
-| Pasar a LaTeX un PDF escaneado, fotos o apuntes a mano | [Transcribir](#flujo-transcribir) | `guides/scanned-documents.md` |
-| «No compila», «arregla este .tex» | [Depurar](#flujo-depurar) | `guides/errors.md` |
-| «Revísalo», «cuántas palabras tiene», antes de entregar | [Compilar y revisar](#compilar-y-revisar) | `guides/errors.md` |
-| Añadir referencias a partir de DOI | dentro de cualquier flujo | `guides/citation-styles.md` |
-| Certificados, cartas o diplomas para una lista de personas | [Correspondencia](#flujo-correspondencia) | `guides/dynamic-documents.md` |
-| Formulario PDF rellenable (inscripción, encuesta, solicitud) | [Documento](#flujo-documento) con `form` | `guides/dynamic-documents.md` |
-| Versiones de un mismo archivo (alumno/profesor, corta/larga) | dentro de cualquier flujo | `guides/dynamic-documents.md` |
-| «Qué cambió entre estas versiones», PDF con cambios marcados | `scripts/diff.py` | `guides/dynamic-documents.md` |
-| PDF/A para archivo o depósito, PDF accesible | [Compilar](#compilar-y-revisar) con `--pdfa` / `--tagged` | `guides/pdf.md` |
-| Unir, extraer, comprimir, proteger o sellar un PDF | `scripts/pdf.py` | `guides/pdf.md` |
+| CV, résumé | [CV](#workflow-cv) | `guides/cv-ats.md` |
+| Report, documentation | [Document](#workflow-document) | `guides/long-documents.md` if longer than 5 pages |
+| Thesis, dissertation, TFG, TFM | [Document](#workflow-document) | `guides/citation-styles.md`, `guides/long-documents.md` |
+| Paper "following APA", IEEE article or another style guide | [Document](#workflow-document) | `guides/citation-styles.md` |
+| Presentation, slides | [Document](#workflow-document) | `guides/presentations.md` |
+| Conference poster | [Document](#workflow-document) | `guides/poster.md` |
+| Exam, quiz, test | [Exam](#workflow-exam) | `guides/exams.md` |
+| Homework, worked exercises, lecture notes | [Document](#workflow-document) | `guides/math.md`, `guides/code.md` |
+| Formal letter or cover letter | [Document](#workflow-document) | — |
+| Book, invoice, cheat sheet, one-pager, lab report | [Document](#workflow-document) | — |
+| Tables, figures, images | inside any workflow | `guides/tables-images.md` |
+| Table or chart from a CSV, Excel or JSON file | [Data](#workflow-data) | `guides/tables-images.md` |
+| Flowcharts, graphs, trees, automata | inside any workflow | `guides/diagrams.md` |
+| Mermaid, Graphviz (`.dot`) or PlantUML diagram | inside any workflow (`\externaldiagram`) | `guides/diagrams.md` |
+| Maths, theorems, step-by-step matrices | inside any workflow | `guides/math.md` |
+| Code, pseudocode, algorithms | inside any workflow | `guides/code.md` |
+| Document in Russian, Arabic, Chinese… or in several languages | inside any workflow | `guides/languages-fonts.md` |
+| Turn a `.md`, `.docx`, `.odt` or `.html` file into LaTeX | [Convert](#workflow-convert) | `guides/conversion.md` |
+| Turn a scanned PDF, photos or handwritten notes into LaTeX | [Transcribe](#workflow-transcribe) | `guides/scanned-documents.md` |
+| "It doesn't compile", "fix this .tex" | [Debug](#workflow-debug) | `guides/errors.md` |
+| "Check it", "how many words is it", before delivering | [Compile and review](#compile-and-review) | `guides/errors.md` |
+| Add references from DOIs | inside any workflow | `guides/citation-styles.md` |
+| Certificates, letters or diplomas for a list of people | [Mail merge](#workflow-mail-merge) | `guides/dynamic-documents.md` |
+| Fillable PDF form (registration, survey, application) | [Document](#workflow-document) with `form` | `guides/dynamic-documents.md` |
+| Versions of the same file (student/teacher, short/long) | inside any workflow | `guides/dynamic-documents.md` |
+| "What changed between these versions", PDF with tracked changes | `scripts/diff.py` | `guides/dynamic-documents.md` |
+| PDF/A for archiving or deposit, accessible PDF | [Compile](#compile-and-review) with `--pdfa` / `--tagged` | `guides/pdf.md` |
+| Merge, extract, compress, protect or stamp a PDF | `scripts/pdf.py` | `guides/pdf.md` |
 
-`docs/reference.md` tiene todas las opciones y comandos de los paquetes.
-Consúltala cuando necesites algo que no está en la plantilla.
+`docs/reference.md` has every option and command of the packages. Look it
+up when you need something that is not in the template.
 
-## Flujo: datos
+## Workflow: data
 
-Cuando la persona da un CSV, un Excel o un JSON (o pega una tabla), no
-copies los números a mano: genera el código con los scripts.
+When the person gives you a CSV, an Excel or a JSON file (or pastes a
+table), do not copy the numbers by hand: generate the code with the scripts.
 
-1. Mira las columnas: `python3 <skill>/scripts/table.py datos.csv` muestra la
-   tabla tal como la entiende (detecta `;` o `,`, coma o punto decimal).
-2. Tabla: `scripts/table.py datos.csv --caption "…" --label tab:x -o tabla.tex`
-   (`--total`, `--decimals N`, `--columns A,B`, `--long` para varias páginas,
-   `--sheet` para Excel).
-3. Gráfico: `scripts/chart.py datos.csv --type TIPO --caption "…" -o grafico.tex`
+1. Look at the columns: `python3 <skill>/scripts/table.py data.csv` shows the
+   table as it reads it (it detects `;` or `,`, decimal comma or point).
+2. Table: `scripts/table.py data.csv --caption "…" --label tab:x -o table.tex`
+   (`--total`, `--decimals N`, `--columns A,B`, `--long` for several pages,
+   `--sheet` for Excel).
+3. Chart: `scripts/chart.py data.csv --type TYPE --caption "…" -o chart.tex`
    (`--x`, `--y A,B`, `--xlabel`, `--ylabel`, `--labels`, `--error A,B`).
-   Elige el tipo por el mensaje: comparar categorías → `bars` (`bars-h` con
-   nombres largos, `stacked` para composición, `combo` para real frente a
-   objetivo); evolución → `lines` (`area` si se suman, `steps` si cambia a
-   saltos); distribución → `histogram` o `boxplot`; relación → `scatter`
-   (`bubble` con una tercera medida); tabla de intensidades → `heatmap`;
-   partes de un total (≤ 6) → `pie` o `donut`; perfil en varias dimensiones
-   → `radar`. Incertidumbre → `--error` con las columnas de error.
-4. Añade `\usepackage{meowtex-charts}` al documento e incluye con `\input{grafico}`.
-5. Compila y mira la vista previa: etiquetas que se pisan, leyenda tapando
-   datos, ejes sin unidades.
+   Pick the type by the message: compare categories → `bars` (`bars-h` with
+   long names, `stacked` for composition, `combo` for actual against
+   target); change over time → `lines` (`area` if they add up, `steps` if it
+   changes in jumps); distribution → `histogram` or `boxplot`; relationship
+   → `scatter` (`bubble` with a third measure); table of intensities →
+   `heatmap`; parts of a whole (≤ 6) → `pie` or `donut`; profile across
+   several dimensions → `radar`. Uncertainty → `--error` with the error
+   columns.
+4. Add `\usepackage{meowtex-charts}` to the document and include it with `\input{chart}`.
+5. Compile and look at the preview: overlapping labels, a legend covering
+   data, axes without units.
 
-## Flujo: correspondencia
+## Workflow: mail merge
 
-Un documento por fila de un CSV, Excel o JSON (certificados, cartas, diplomas).
+One document per row of a CSV, Excel or JSON file (certificates, letters,
+diplomas).
 
-1. Plantilla con `\usepackage{meowtex-dynamic}` (parte de `certificate` si es
-   un certificado) y `\field{columna}` donde va cada valor; `\fields{…}` en el
-   preámbulo con valores de ejemplo para que compile sola.
-2. Texto que depende de la fila: `\iffield{col}{sí}{no}`, `\iffieldis{col}{valor}{sí}{no}`.
-3. Prueba con pocas filas: `scripts/merge.py main.tex datos.csv --rows 1-2`.
-   Revisa la fila con el texto más largo y una con celdas vacías.
-4. Tirada completa: `--name "certificado-{apellidos}"` (un PDF por fila) o
-   `--merge` (un PDF). Opción `strict` del paquete para que un campo vacío
-   sea un error.
+1. Template with `\usepackage{meowtex-dynamic}` (start from `certificate`
+   for a certificate) and `\field{column}` where each value goes; `\fields{…}`
+   in the preamble with sample values so that it compiles on its own.
+2. Text that depends on the row: `\iffield{col}{yes}{no}`, `\iffieldis{col}{value}{yes}{no}`.
+3. Try a few rows: `scripts/merge.py main.tex data.csv --rows 1-2`. Check
+   the row with the longest text and one with empty cells.
+4. Full run: `--name "certificate-{surname}"` (one PDF per row) or `--merge`
+   (one PDF). The package's `strict` option makes an empty field an error.
 
-## Flujo: documento
+## Workflow: document
 
-1. **Plantilla.** Elige con la tabla y cópiala:
+1. **Template.** Pick it with the table and copy it:
 
-   | Petición | Plantilla |
+   | Request | Template |
    |---|---|
-   | informe, reporte, memoria | `report` |
-   | tesis, TFG, TFM | `thesis` |
-   | trabajo o ensayo con normas APA | `apa` |
-   | artículo IEEE | `ieee-article` |
-   | presentación | `presentation` |
-   | póster | `poster` |
-   | tarea, boletín de ejercicios | `homework` |
-   | apuntes de clase | `notes` |
-   | carta formal | `letter` |
-   | carta de presentación para un empleo | `cover-letter` (misma cabecera que el CV) |
-   | libro, manual largo | `book` |
-   | artículo a dos columnas (no IEEE) | `article-2col` |
-   | informe o práctica de laboratorio | `lab-report` |
-   | factura, presupuesto | `invoice` (opción `quote`) |
-   | ficha, resumen de proyecto en una página | `one-pager` |
-   | chuleta, hoja de fórmulas, resumen | `cheatsheet`; `cheatsheet-exam` si debe caber todo; `refcard` para órdenes o atajos |
-   | certificado, diploma | `certificate` (con datos: [Correspondencia](#flujo-correspondencia)) |
-   | formulario para rellenar en pantalla o a mano | `form` |
+   | report, documentation | `report` |
+   | thesis, dissertation, TFG, TFM | `thesis` |
+   | paper or essay following APA | `apa` |
+   | IEEE article | `ieee-article` |
+   | presentation | `presentation` |
+   | poster | `poster` |
+   | homework, problem set | `homework` |
+   | lecture notes | `notes` |
+   | formal letter | `letter` |
+   | cover letter for a job | `cover-letter` (same header as the CV) |
+   | book, long manual | `book` |
+   | two-column article (not IEEE) | `article-2col` |
+   | lab report | `lab-report` |
+   | invoice, quote | `invoice` (`quote` option) |
+   | fact sheet, one-page project summary | `one-pager` |
+   | cheat sheet, formula sheet, summary | `cheatsheet`; `cheatsheet-exam` if everything must fit; `refcard` for commands or shortcuts |
+   | certificate, diploma | `certificate` (with data: [Mail merge](#workflow-mail-merge)) |
+   | form to fill in on screen or by hand | `form` |
 
-   Si nada encaja, parte de `report`. Borrador o documento confidencial:
-   opción `watermark=BORRADOR`. Tabla o figura muy ancha: `\begin{landscapepage}`.
-
-   ```bash
-   <skill>/scripts/new.sh <plantilla> <carpeta-de-trabajo>
-   ```
-2. **Opciones.** `new.sh` ya aplicó las preferencias; ajusta solo lo que
-   pida la petición: `language=`, `color=`, `citations=` y `format=` en el
-   `\usepackage` (ver `guides/citation-styles.md`).
-3. **Contenido.** Sustituye todo el texto de ejemplo. Escapa `& % $ # _ { } ~ ^ \`
-   en el texto. Números con `\num{}`, unidades con `\SI{}{}`.
-4. **Compila** y **revisa** (ver [Compilar y revisar](#compilar-y-revisar)).
-5. **Entrega** el PDF y, si la persona va a seguir editando, el `.tex` y el
-   `.bib`. Di qué idioma y qué norma aplicaste.
-
-## Flujo: CV
-
-1. Lee `guides/cv-ats.md`.
-2. Plantilla: `cv-ats` (por defecto), `cv-ats-junior` (estudiantes),
-   `cv-ats-en` (EE. UU., en inglés), `cv` (para entregar en mano) o
-   `cv-academic` (plazas docentes e investigación, sin límite de páginas).
-   Si piden carta de presentación, usa `cover-letter`.
-3. Rellena solo con datos reales; pregunta lo imprescindible (nombre, contacto, experiencia).
-4. Compila y ejecuta el revisor:
+   If nothing fits, start from `report`. Draft or confidential document:
+   `watermark=DRAFT` option. Very wide table or figure: `\begin{landscapepage}`.
 
    ```bash
-   python3 <skill>/scripts/check_ats.py <carpeta>/main.pdf --json [--job oferta.txt]
+   <skill>/scripts/new.sh <template> <working-folder>
    ```
-5. Corrige lo que marque como `error` o `warning` y entrega.
+2. **Options.** `new.sh` has already applied the preferences; change only
+   what the request asks for: `language=`, `color=`, `citations=` and
+   `format=` in the `\usepackage` (see `guides/citation-styles.md`).
+3. **Content.** Replace all the sample text. Escape `& % $ # _ { } ~ ^ \`
+   in the text. Numbers with `\num{}`, units with `\SI{}{}`.
+4. **Compile** and **review** (see [Compile and review](#compile-and-review)).
+5. **Deliver** the PDF and, if the person will keep editing, the `.tex` and
+   the `.bib`. Say which language and which style guide you applied.
 
-## Flujo: examen
+## Workflow: CV
 
-1. Lee `guides/exams.md` y copia la plantilla `exam`.
-2. Escribe preguntas y soluciones juntas.
-3. Compila dos veces:
+1. Read `guides/cv-ats.md`.
+2. Template: `cv-ats` (default), `cv-ats-junior` (students), `cv-ats-en`
+   (US, in English), `cv` (to hand over in person) or `cv-academic`
+   (teaching and research positions, no page limit). For a cover letter, use
+   `cover-letter`.
+3. Fill it in with real data only; ask for what is essential (name,
+   contact, experience).
+4. Compile and run the checker:
+
+   ```bash
+   python3 <skill>/scripts/check_ats.py <folder>/main.pdf --json [--job posting.txt]
+   ```
+5. Fix what it marks as `error` or `warning` and deliver.
+
+## Workflow: exam
+
+1. Read `guides/exams.md` and copy the `exam` template.
+2. Write questions and solutions together.
+3. Compile twice:
 
    ```bash
    python3 <skill>/scripts/compile.py exam/main.tex --name exam
    python3 <skill>/scripts/compile.py exam/main.tex --define solutions --name exam-solutions
    ```
-4. Comprueba el total de puntos y entrega los dos PDF.
+4. Check the total points and deliver both PDFs.
 
-## Flujo: convertir
+## Workflow: convert
 
 ```bash
-python3 <skill>/scripts/convert.py entrada.docx -o <carpeta-de-trabajo>/ --json
+python3 <skill>/scripts/convert.py input.docx -o <working-folder>/ --json
 ```
 
-No reescribas el documento a mano. Después sigue `guides/conversion.md` para
-repasar el resultado y compila.
+Do not rewrite the document by hand. Then follow `guides/conversion.md` to
+go over the result, and compile.
 
-## Flujo: transcribir
+## Workflow: transcribe
 
-Escaneos, fotos o manuscritos. Lee `guides/scanned-documents.md` antes de empezar.
+Scans, photos or handwriting. Read `guides/scanned-documents.md` before
+starting.
 
 1. `scripts/transcribe.py prepare ORIGINAL --profile general|notes|math|business|legal`
-   (`--halves` para letra a mano o pequeña).
-2. `scripts/transcribe.py status CARPETA` → siguiente lote: mira sus imágenes y
-   escribe la transcripción en `parts/batch-NN.tex`; borra la línea
-   `% meowtex: pending`. Un lote por paso.
-3. Fidelidad ante todo: `\doubtful{}` e `\unreadable[]` en vez de inventar.
-4. Compila, revisa con `review.py` (lista las marcas sin resolver) y entrega
-   la versión limpia: `compile.py main.tex --define clean --name final`.
+   (`--halves` for handwriting or small print).
+2. `scripts/transcribe.py status FOLDER` → next batch: look at its images and
+   write the transcription in `parts/batch-NN.tex`; delete the line
+   `% meowtex: pending`. One batch per step.
+3. Faithfulness first: `\doubtful{}` and `\unreadable[]` instead of guessing.
+4. Compile, check with `review.py` (it lists the unresolved marks) and
+   deliver the clean version: `compile.py main.tex --define clean --name final`.
 
-## Flujo: depurar
+## Workflow: debug
 
-1. Compila con `--json` y lee `errors[]` (campos `file`, `line`, `explanation` y `solution`).
-2. Corrige **solo el primer error** y vuelve a compilar; los siguientes suelen
-   ser consecuencia del primero.
-3. Si el error no está explicado, sigue `guides/errors.md`.
+1. Compile with `--json` and read `errors[]` (fields `file`, `line`,
+   `explanation` and `solution`).
+2. Fix **only the first error** and compile again; the next ones are usually
+   a consequence of the first.
+3. If the error is not explained, follow `guides/errors.md`.
 
-## Compilar y revisar
+## Compile and review
 
 ```bash
-python3 <skill>/scripts/compile.py <carpeta>/main.tex --preview --json
+python3 <skill>/scripts/compile.py <folder>/main.tex --preview --json
 ```
 
-- El compilador elige pdfLaTeX, XeLaTeX o LuaLaTeX, y ejecuta Biber o BibTeX
-  y las pasadas necesarias. No llames a `pdflatex` a mano.
-- `ok: false` → [Depurar](#flujo-depurar).
-- `avisos`: corrige citas o referencias sin definir, líneas fuera del margen
-  y caracteres que la fuente no tiene.
-- Abre las imágenes de `vistas` y revisa portada, márgenes, tablas, saltos de
-  página, número de páginas y que no quede texto de ejemplo.
-- Antes de entregar, pasa la revisión del código fuente:
+- The compiler picks pdfLaTeX, XeLaTeX or LuaLaTeX, and runs Biber or
+  BibTeX and the passes needed. Do not call `pdflatex` by hand.
+- `ok: false` → [Debug](#workflow-debug).
+- `warnings`: fix undefined citations or references, lines running into the
+  margin and characters the font does not have.
+- Open the images in `previews` and check the title page, margins, tables,
+  page breaks, page count and that no sample text is left.
+- Before delivering, run the source review:
 
   ```bash
-  python3 <skill>/scripts/review.py <carpeta>/main.tex --json
+  python3 <skill>/scripts/review.py <folder>/main.tex --json
   ```
 
-  Corrige todos los `error` (rompen la compilación o imprimen algo mal) y los
-  `warning` que tengan sentido en el documento. Las `note` son sugerencias.
-  `estadisticas` da palabras, palabras por sección, legibilidad y recuentos:
-  úsalas si piden un límite de palabras.
+  Fix every `error` (they break the build or print something wrong) and the
+  `warning`s that make sense for the document. `note`s are suggestions.
+  `statistics` gives words, words per section, readability and counts: use
+  them when there is a word limit.
 
-## Archivos
+## Files
 
 ```
-templates/<nombre>/main.tex   plantillas
-tex/                          paquetes (el compilador los encuentra solo)
-guides/                        guías por tema (léelas cuando la tabla lo indique)
-docs/reference.md            referencia completa de opciones y comandos
-examples/                     galerías: idiomas, diagramas, matemáticas, código, conversión
-scripts/compile.py           compila, explica errores, vistas previas
-scripts/convert.py          Markdown/Word → LaTeX
-scripts/table.py            CSV/Excel/JSON → tabla booktabs
-scripts/review.py           revisión del .tex y estadísticas
-scripts/doi.py              entradas .bib a partir de DOI
-scripts/merge.py            un PDF por fila de datos (correspondencia)
-scripts/diff.py             PDF con los cambios entre dos versiones (latexdiff)
-scripts/pdf.py              merge, extract, compress, protect, stamp, PDF/A
-scripts/transcribe.py       escaneos y manuscritos: páginas, lotes y estado
-scripts/diagram.py          Mermaid, Graphviz y PlantUML → PDF
-scripts/chart.py            CSV/Excel/JSON → gráfico pgfplots
-scripts/check_ats.py        revisión ATS de un CV en PDF
-scripts/matrices.py           pasos de matrices con fracciones exactas
-scripts/new.sh              copia una plantilla con tus preferencias
-scripts/preferences.py      preferencias por defecto (idioma, paleta, fuente, papel, citas)
+templates/<name>/main.tex     templates (main.en.tex: English version)
+tex/                          packages (the compiler finds them on its own)
+guides/                       guides by topic (read them when the table says so)
+docs/reference.md             full reference of options and commands
+examples/                     galleries: languages, diagrams, maths, code, charts, palettes, conversion
+scripts/compile.py            compiles, explains errors, previews
+scripts/convert.py            Markdown/Word → LaTeX
+scripts/table.py              CSV/Excel/JSON → booktabs table
+scripts/review.py             review of the .tex and statistics
+scripts/doi.py                .bib entries from DOIs
+scripts/merge.py              one PDF per data row (mail merge)
+scripts/diff.py               PDF with the changes between two versions (latexdiff)
+scripts/pdf.py                merge, extract, compress, protect, stamp, PDF/A
+scripts/transcribe.py         scans and handwriting: pages, batches and status
+scripts/diagram.py            Mermaid, Graphviz and PlantUML → PDF
+scripts/chart.py              CSV/Excel/JSON → pgfplots chart
+scripts/check_ats.py          ATS check of a CV in PDF
+scripts/matrices.py           matrix steps with exact fractions
+scripts/new.sh                copies a template with your preferences
+scripts/preferences.py        default preferences (language, palette, font, paper, citations)
 ```
 
-## Dependencias
+## Dependencies
 
-Si falta TeX y puedes instalar paquetes (Debian/Ubuntu), instala lo que indica
-la sección «Requirements» de `README.md` (o «Requisitos» de `README.es.md`). Si falta un paquete concreto, el
-compilador lo dirá: instala solo ese.
+If TeX is missing and you can install packages (Debian/Ubuntu), install
+what the "Requirements" section of `README.md` lists. If a specific package
+is missing, the compiler will say so: install only that one.

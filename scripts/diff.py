@@ -128,8 +128,8 @@ def version_git(new: Path, rev: str, tmp: Path) -> Path:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="diff.py", description="PDF con los cambios entre dos versiones de un documento LaTeX.")
-    ap.add_argument("files", nargs="+", help="VIEJO.tex NUEVO.tex, o solo NUEVO.tex con --git")
+    ap = argparse.ArgumentParser(prog="diff.py", description="PDF with the changes between two versions of a LaTeX document.")
+    ap.add_argument("files", nargs="+", help="OLD.tex NEW.tex, or only NEW.tex with --git")
     ap.add_argument("-o", "--output")
     ap.add_argument("--git", metavar="REV")
     ap.add_argument("--keep", action="store_true")

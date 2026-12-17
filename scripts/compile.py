@@ -270,7 +270,7 @@ ERRORS = [
              "Build the form without --pdfa, or the paper version (--define printable) with --pdfa."),
       "pt": ("Os formulários preenchíveis não são compatíveis com --pdfa nem --tagged nesta versão do TeX Live.",
              "Gere o formulário sem --pdfa, ou a versão em papel (--define printable) com --pdfa.")}),
-    (r"necesita XeLaTeX o LuaLaTeX",
+    (r"needs XeLaTeX or LuaLaTeX",
      {"es": ("El idioma elegido solo funciona con un motor Unicode.",
              "Añade '% !TEX program = xelatex' en la primera línea."),
       "en": ("The chosen language only works with a Unicode engine.",
@@ -527,7 +527,7 @@ class Compiler:
         self.define = [d.lstrip("\\") for d in (args.define or [])]
         for d in self.define:
             if not re.fullmatch(r"[A-Za-z]+", d):
-                print(f"--define: '{d}' no es un nombre de macro válido (solo letras)", file=sys.stderr)
+                print(f"--define: '{d}' is not a valid macro name (letters only)", file=sys.stderr)
                 raise SystemExit(2)
         self.metadata = document_metadata(tex, args)
         variant = sorted(self.define)
@@ -782,27 +782,27 @@ def message_language(arg: str | None) -> str:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
         prog="compile.py",
-        description="Compila un documento LaTeX a PDF con detección automática de motor, "
-                    "bibliografía y pasadas, y explica los errores.")
-    ap.add_argument("document", help="archivo .tex principal")
+        description="Compiles a LaTeX document to PDF with automatic engine, "
+                    "bibliography and pass detection, and explains the errors.")
+    ap.add_argument("document", help="main .tex file")
     ap.add_argument("--engine", choices=["auto", "pdflatex", "xelatex", "lualatex"], default=None)
-    ap.add_argument("--output", help="carpeta para el PDF (por defecto, la del .tex)")
-    ap.add_argument("--name", help="nombre del PDF sin extensión (por defecto, el del .tex)")
-    ap.add_argument("--preview", action="store_true", help="genera imágenes PNG de las páginas")
+    ap.add_argument("--output", help="folder for the PDF (default: that of the .tex)")
+    ap.add_argument("--name", help="PDF name without extension (default: that of the .tex)")
+    ap.add_argument("--preview", action="store_true", help="generate PNG images of the pages")
     ap.add_argument("--preview-dpi", type=int, default=110)
-    ap.add_argument("--preview-pages", help="rango de páginas para las vistas, p. ej. 1-3")
+    ap.add_argument("--preview-pages", help="page range for the previews, e.g. 1-3")
     ap.add_argument("--define", action="append", metavar="MACRO",
-                    help="define una macro vacía antes de compilar (p. ej. solutions); repetible")
+                    help="define an empty macro before compiling (e.g. solutions); repeatable")
     ap.add_argument("--pdfa", nargs="?", const="2b", choices=["1b", "2b", "2u", "3b", "3u"],
-                    help="PDF/A para archivo (por defecto 2b)")
+                    help="PDF/A for archiving (default 2b)")
     ap.add_argument("--tagged", action="store_true",
-                    help="PDF etiquetado (accesible, lectores de pantalla); experimental")
+                    help="tagged PDF (accessible, screen readers); experimental")
     ap.add_argument("--max-passes", type=int, default=5)
     ap.add_argument("--threshold-overfull", type=float, default=2.0,
-                    help="ignora desbordes menores que estos puntos (por defecto 2)")
-    ap.add_argument("--clean", action="store_true", help="borra la carpeta auxiliar al terminar")
-    ap.add_argument("--messages", choices=sorted(UI), help="idioma de los mensajes (es, en, pt)")
-    ap.add_argument("--json", action="store_true", help="imprime el resultado en JSON (para agentes)")
+                    help="ignore overfull boxes smaller than these points (default 2)")
+    ap.add_argument("--clean", action="store_true", help="delete the auxiliary folder when done")
+    ap.add_argument("--messages", choices=sorted(UI), help="message language (es, en, pt)")
+    ap.add_argument("--json", action="store_true", help="print the result as JSON (for agents)")
     ap.add_argument("--quiet", action="store_true")
     args = ap.parse_args(argv)
     lang = message_language(args.messages)

@@ -194,7 +194,7 @@ def plantuml(source: Path, output: Path, format: str, color: str | None, ui: dic
         run(cmd + [str(source)], source.name, ui)
         generated = next(Path(tmp).glob("*." + ("png" if format == "png" else "svg")), None)
         if not generated:
-            raise Failure(ui["failure"].format(x=source.name, e="plantuml no generó ningún archivo"))
+            raise Failure(ui["failure"].format(x=source.name, e="plantuml produced no file"))
         if format == "pdf":
             run(["rsvg-convert", "-f", "pdf", "-o", str(output), str(generated)], source.name, ui)
         else:
@@ -221,7 +221,7 @@ def generate(source: Path, output: Path | None = None, format: str = "pdf",
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="meowTeX · diagramas Mermaid, Graphviz y PlantUML")
+    ap = argparse.ArgumentParser(description="meowTeX · Mermaid, Graphviz and PlantUML diagrams")
     ap.add_argument("sources", nargs="+")
     ap.add_argument("-o", "--output")
     ap.add_argument("--format", choices=["pdf", "png", "svg"], default="pdf")

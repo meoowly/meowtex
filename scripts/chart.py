@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """meowTeX · CSV, Excel or JSON data -> pgfplots chart in the meowTeX style.
 
-  scripts/chart.py ventas.csv --type bars --caption "Ventas por trimestre"
-  scripts/chart.py series.xlsx --type lines --x Año --y Ingresos,Gastos
-  scripts/chart.py cuota.csv --type donut -o cuota.tex
-  scripts/chart.py notas.csv --type boxplot --ylabel Nota
-  scripts/chart.py datos.json --type scatter --document -o grafico.tex
+  scripts/chart.py sales.csv --type bars --caption "Sales by quarter"
+  scripts/chart.py series.xlsx --type lines --x Year --y Revenue,Costs
+  scripts/chart.py share.csv --type donut -o share.tex
+  scripts/chart.py grades.csv --type boxplot --ylabel Grade
+  scripts/chart.py data.json --type scatter --document -o chart.tex
 
 The first column (or --x) gives the categories or x values; every other
 numeric column (or the ones listed in --y) is a series.
@@ -133,11 +133,11 @@ def radar(categories: list[str], names: list[str], series: list[list[float]], ar
     """Radar (spider) chart: one spoke per category, one polygon per series."""
     n = len(categories)
     if n < 3:
-        raise ValueError("un gráfico de radar necesita al menos 3 filas (ejes)")
+        raise ValueError("a radar chart needs at least 3 rows (axes)")
     top = max(max(s) for s in series)
     vmax = args.max or nice(top)
     if vmax <= 0:
-        raise ValueError("un gráfico de radar necesita valores positivos")
+        raise ValueError("a radar chart needs positive values")
     R, levels = 2.3, 4
     angles = [90 - 360.0 * k / n for k in range(n)]
     out = [r"\begin{tikzpicture}[font=\small]"]
@@ -189,7 +189,7 @@ def histogram(header_row, columns, iys, commas, args) -> list[str]:
     data = [[v for t in columns[i] if (v := number(t, commas[i])) is not None] for i in iys]
     values = [v for s in data for v in s]
     if len(values) < 2:
-        raise ValueError("un histograma necesita al menos dos valores")
+        raise ValueError("a histogram needs at least two values")
     lo, hi = min(values), max(values)
     bins = args.bins or max(5, min(20, math.ceil(math.log2(len(max(data, key=len))) + 1)))
     width = nice((hi - lo) / bins if hi > lo else 1.0)
@@ -235,7 +235,7 @@ def boxplot(header_row, columns, iys, commas, args) -> list[str]:
     for k, i in enumerate(iys):
         s = sorted(v for t in columns[i] if (v := number(t, commas[i])) is not None)
         if not s:
-            raise ValueError(f"la columna «{header_row[i]}» no tiene valores")
+            raise ValueError(f"column '{header_row[i]}' has no values")
         q1, med, q3 = quantile(s, 0.25), quantile(s, 0.5), quantile(s, 0.75)
         iqr = q3 - q1
         inside = [v for v in s if q1 - 1.5 * iqr <= v <= q3 + 1.5 * iqr]
@@ -256,7 +256,7 @@ def heatmap(header_row, rows, ix, iys, commas, args) -> list[str]:
     cells = [[number(f[i], commas[i]) for i in iys] for f in rows]
     values = [v for row in cells for v in row if v is not None]
     if not values:
-        raise ValueError("no hay valores para el mapa de calor")
+        raise ValueError("there are no values for the heat map")
     lo, hi = min(values), max(values)
     options = common_options(args)
     options += [f"xtick={{0,...,{len(xlabels) - 1}}}", f"xticklabels={{{list_tex(xlabels)}}}",
@@ -291,7 +291,7 @@ def bubble(header_row, rows, columns, ix, commas, args) -> list[str]:
     ycol = index(args.y.split(",")[0].strip()) if args.y else (rest[0] if rest else None)
     scol = index(args.size) if args.size else next((i for i in rest if i != ycol), None)
     if None in (xcol, ycol, scol):
-        raise ValueError("un gráfico de burbujas necesita tres columnas numéricas: x, y y tamaño (--size)")
+        raise ValueError("a bubble chart needs three numeric columns: x, y and size (--size)")
     options = common_options(args)
     if not args.xlabel:
         options.append("xlabel={" + escape(header_row[xcol]) + "}")
@@ -320,7 +320,7 @@ def axes(header_row, rows, ix, iys, errors, commas, args) -> list[str]:
     xs_text = [f[ix] for f in rows]
     x_numeric = is_numeric(xs_text) and type not in CATEGORICAL
     if type == "scatter" and not x_numeric:
-        raise ValueError("un gráfico de dispersión necesita una columna x numérica")
+        raise ValueError("a scatter chart needs a numeric x column")
     comma_x = column_comma(xs_text)
     xs = [number(t, comma_x) for t in xs_text] if x_numeric else list(range(1, len(rows) + 1))
     n_series = len(iys)
@@ -389,17 +389,17 @@ def axes(header_row, rows, ix, iys, errors, commas, args) -> list[str]:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Crea un gráfico pgfplots a partir de CSV, Excel o JSON.")
-    ap.add_argument("data", help="archivo .csv, .tsv, .xlsx o .json ('-' para stdin)")
+    ap = argparse.ArgumentParser(description="Creates a pgfplots chart from CSV, Excel or JSON.")
+    ap.add_argument("data", help=".csv, .tsv, .xlsx or .json file ('-' for stdin)")
     ap.add_argument("--type", choices=TYPES, default="bars")
     ap.add_argument("--sheet")
     ap.add_argument("--x")
     ap.add_argument("--y")
-    ap.add_argument("--error", help="columnas con el error de cada serie (barras de error)")
-    ap.add_argument("--size", help="columna del tamaño de las burbujas")
-    ap.add_argument("--bins", type=int, help="número de intervalos del histograma")
-    ap.add_argument("--max", type=float, help="valor exterior de la escala del radar")
-    ap.add_argument("--center", help="texto bajo el total del gráfico de rosquilla")
+    ap.add_argument("--error", help="columns with the error of each series (error bars)")
+    ap.add_argument("--size", help="column with the bubble size")
+    ap.add_argument("--bins", type=int, help="number of histogram bins")
+    ap.add_argument("--max", type=float, help="outer value of the radar scale")
+    ap.add_argument("--center", help="text below the total of the donut chart")
     ap.add_argument("--title")
     ap.add_argument("--xlabel")
     ap.add_argument("--ylabel")
@@ -409,9 +409,9 @@ def main(argv=None) -> int:
     ap.add_argument("--no-legend", action="store_true")
     ap.add_argument("--caption")
     ap.add_argument("--label")
-    ap.add_argument("--position", default="htbp", help="colocación del flotante (htbp, H...)")
+    ap.add_argument("--position", default="htbp", help="float placement (htbp, H...)")
     ap.add_argument("--document", action="store_true")
-    ap.add_argument("--language", default=None, help="idioma del documento con --document")
+    ap.add_argument("--language", default=None, help="document language with --document")
     ap.add_argument("-o", "--output")
     args = ap.parse_args(argv)
     if args.language is None:  # saved preference (scripts/preferences.py)
@@ -420,15 +420,15 @@ def main(argv=None) -> int:
     try:
         header_row, rows = read(args.data, args.sheet)
     except (OSError, ValueError, KeyError) as e:
-        print(f"No puedo leer {args.data}: {e}", file=sys.stderr)
+        print(f"cannot read {args.data}: {e}", file=sys.stderr)
         return 2
     if not header_row or not rows:
-        print("El archivo no tiene datos.", file=sys.stderr)
+        print("the file has no data.", file=sys.stderr)
         return 2
 
     def index(name: str) -> int:
         if name not in header_row:
-            raise KeyError(f"la columna «{name}» no existe. Hay: {', '.join(header_row)}")
+            raise KeyError(f"column '{name}' does not exist. Columns: {', '.join(header_row)}")
         return header_row.index(name)
 
     try:
@@ -444,16 +444,16 @@ def main(argv=None) -> int:
             iys = [index(c.strip()) for c in args.y.split(",")]
             bad = [header_row[i] for i in iys if not is_numeric(columns[i])]
             if bad:
-                raise ValueError(f"estas columnas no son numéricas: {', '.join(bad)}")
+                raise ValueError(f"these columns are not numeric: {', '.join(bad)}")
         else:
             iys = [i for i in range(len(header_row))
                    if (whole or i != ix) and i not in errors and is_numeric(columns[i])]
         if not iys:
-            raise ValueError("no hay ninguna columna numérica para dibujar")
+            raise ValueError("there is no numeric column to plot")
         if args.type in ("pie", "donut"):
             values = [number(f[iys[0]], commas[iys[0]]) or 0.0 for f in rows]
             if any(v < 0 for v in values) or math.fsum(values) <= 0:
-                raise ValueError("un gráfico de tarta necesita valores positivos")
+                raise ValueError("a pie chart needs positive values")
             body = pie([f[ix] for f in rows], values, args, hole=0.55 if args.type == "donut" else 0.0)
         elif args.type == "radar":
             series = [[number(f[i], commas[i]) or 0.0 for f in rows] for i in iys]

@@ -72,8 +72,8 @@
 \ifPDFTeX
   \mtx@isUnicode{\mtx@main}
   \ifin@
-    \PackageError{meowtex-language}{El idioma '\mtx@main' necesita XeLaTeX o LuaLaTeX}
-      {Anade '\@percentchar\space !TEX program = xelatex' en la primera linea del documento.}
+    \PackageError{meowtex-language}{Language '\mtx@main' needs XeLaTeX or LuaLaTeX}
+      {Add '\@percentchar\space !TEX program = xelatex' as the first line of the document.}
   \fi
   \mtx@checkenc{\mtx@main}
   \@for\mtx@x:=\mtx@secondary\do{\expandafter\mtx@checkenc\expandafter{\mtx@x}}
@@ -132,8 +132,8 @@
     \RequirePackage{lmodern}\RequirePackage{tgheros}\mtxi@sanstrue
   \else
     \ifx\mtxi@font\mtx@f@lmodern\else
-      \PackageWarning{meowtex-language}{Con pdfLaTeX solo hay pagella, termes, lmodern
-        y heros. Uso lmodern}%
+      \PackageWarning{meowtex-language}{With pdfLaTeX only pagella, termes, lmodern
+        and heros are available. Using lmodern}%
     \fi
     \RequirePackage{lmodern}
   \fi\fi\fi
@@ -147,8 +147,8 @@
     \IfFontExistsTF{texgyre#2-regular.otf}
       {#1{texgyre#2}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
          ItalicFont=*-italic, BoldItalicFont=*-bolditalic, #3]}
-      {\PackageWarning{meowtex-language}{No encuentro TeX Gyre #2 en OpenType
-         (instala fonts-texgyre). Uso Latin Modern}}}
+      {\PackageWarning{meowtex-language}{TeX Gyre #2 not found as OpenType
+         (install fonts-texgyre). Using Latin Modern}}}
   \newcommand{\mtx@math}[1]{%
     \IfFontExistsTF{#1}{\setmathfont{#1}}{\setmathfont{latinmodern-math.otf}}}
   \RequirePackage{amsmath}

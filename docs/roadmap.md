@@ -1,50 +1,54 @@
-# Hoja de ruta de meowTeX
+# meowTeX roadmap
 
-Revisión de las guías de [ndpvt-web/latex-document-skill](https://github.com/ndpvt-web/latex-document-skill)
-(carpeta `references/`, 27 guías y 4 perfiles de conversión) frente a lo que
-ya tiene meowTeX. El objetivo no es copiarlas, sino cubrir las mismas
-necesidades con un diseño propio, multilingüe y con el estilo sobrio de
-meowTeX.
+Review of the guides in [ndpvt-web/latex-document-skill](https://github.com/ndpvt-web/latex-document-skill)
+(the `references/` folder, 27 guides and 4 conversion profiles) against
+what meowTeX already has. The goal is not to copy them, but to cover the
+same needs with our own design: multilingual and with meowTeX's sober
+style.
 
-## Lo que meowTeX ya hace mejor
+## What meowTeX already does better
 
-- Motor de compilación con errores **explicados en es/en/pt** y detección de
-  motor por idioma y escritura (el original solo detecta CJK).
-- Normas de citación y formato (`format=apa`, siete normas de citas) al crear el documento.
-- Revisor ATS con puntuación y cobertura de palabras clave de una oferta.
-- Pasos de matrices con aritmética exacta, pseudocódigo traducido,
-  examen con solucionario del mismo archivo, conversor de Word sin pandoc.
+- Compilation engine with errors **explained in es/en/pt** and engine
+  detection by language and script (the original only detects CJK).
+- Citation and formatting styles (`format=apa`, seven citation styles) chosen
+  when the document is created.
+- ATS checker with a score and keyword coverage against a job posting.
+- Matrix steps with exact arithmetic, translated pseudocode, exams with an
+  answer key from the same file, a Word converter that does not need pandoc.
 
-## Lo que nos falta
+## What we were missing
 
-| # | Bloque | Qué incluye | Dependencias |
+| # | Block | What it includes | Dependencies |
 |---|---|---|---|
-| A ✓ | **Estructura de la skill** | `SKILL.md` como enrutador de flujos por tarea (crear, convertir, revisar, depurar…) y guías en `guides/` que Claude lee solo cuando las necesita. README bilingüe EN/ES. | — |
-| B ✓ | **Datos y gráficos** | `table.py`: CSV → tabla `booktabs` con números alineados según el idioma. `chart.py`: CSV, Excel o JSON → gráfico `pgfplots` nativo (barras, apiladas, horizontales, líneas, áreas, dispersión, tarta) en Latin Modern y con la paleta. | — |
-| C ✓ | **Calidad** | `review.py`: errores frecuentes (caracteres sin escapar, comillas rectas, `~` antes de `\ref`/`\cite`, `\\` para separar párrafos…), recuento de palabras y estadísticas, citas sin entrada en el `.bib` y entradas sin citar, paquetes no instalados. `doi.py`: entradas biblatex o BibTeX a partir de DOI. | red (DOI) |
-| D ✓ | **Documentos dinámicos** | `merge.py`: correspondencia desde CSV (cartas, diplomas, certificados). Contenido condicional con interruptores. Formularios PDF rellenables. `diff.py`: PDF con cambios marcados (latexdiff). | latexdiff |
-| E ✓ | **PDF** | Unir, extraer páginas, comprimir y proteger con contraseña; salida PDF/A y PDF etiquetado (accesible) desde `compile.py`. | qpdf |
-| F ✓ | **Más plantillas** | Chuleta o tarjeta de referencia (3 variantes), libro, informe de laboratorio, factura, carta de presentación para empleo, CV académico, artículo genérico a dos columnas, ficha de una página; marcas de agua y páginas apaisadas. | — |
-| G ✓ | **Diagramas externos** | Mermaid, Graphviz y PlantUML a PDF para incluirlos. | mmdc, graphviz, plantuml |
-| H ✓ | **PDF o manuscrito a LaTeX** | Flujo para pasar apuntes escaneados o a mano a LaTeX con la visión de Claude, por lotes de páginas, con perfiles (matemáticas, empresa, legal, general). | poppler |
+| A ✓ | **Skill structure** | `SKILL.md` as a router of workflows by task (create, convert, review, debug…) and guides in `guides/` that Claude reads only when it needs them. Bilingual EN/ES README. | — |
+| B ✓ | **Data and charts** | `table.py`: CSV → `booktabs` table with numbers aligned for the language. `chart.py`: CSV, Excel or JSON → native `pgfplots` chart (15 types, from bars and lines to box plots, heat maps and radar) in Latin Modern and with the palette. | — |
+| C ✓ | **Quality** | `review.py`: common mistakes (unescaped characters, straight quotes, `~` before `\ref`/`\cite`, `\\` to separate paragraphs…), word count and statistics, citations without a `.bib` entry and uncited entries, packages not installed. `doi.py`: biblatex or BibTeX entries from a DOI. | network (DOI) |
+| D ✓ | **Dynamic documents** | `merge.py`: mail merge from CSV (letters, diplomas, certificates). Conditional content with switches. Fillable PDF forms. `diff.py`: PDF with tracked changes (latexdiff). | latexdiff |
+| E ✓ | **PDF** | Merge, extract pages, compress and password-protect; PDF/A and tagged (accessible) PDF output from `compile.py`. | qpdf |
+| F ✓ | **More templates** | Cheat sheet or reference card (3 variants), book, lab report, invoice, cover letter, academic CV, generic two-column article, one-pager; watermarks and landscape pages. | — |
+| G ✓ | **External diagrams** | Mermaid, Graphviz and PlantUML to PDF for inclusion. | mmdc, graphviz, plantuml |
+| H ✓ | **PDF or handwriting to LaTeX** | Workflow to turn scanned or handwritten notes into LaTeX with Claude's vision, in batches of pages, with profiles (maths, business, legal, general). | poppler |
+| I ✓ | **Palettes and preferences** | 13 palettes (two-tone and single-hue), saved preferences (language, font, colour, paper, citations) applied to every new document. | — |
+| J ✓ | **English versions** | Every template and example in Spanish (`main.tex`) and English (`main.en.tex`). | — |
 
-Orden propuesto: A → B → C → F → D → E → H → G (de más útil y sin
-dependencias a más especializado). Cada bloque se entrega con pruebas en
-`test.sh`, documentación y un avance.
+Order followed: A → B → C → F → D → E → H → G (from most useful and
+dependency-free to more specialised). Each block ships with tests in
+`test.sh`, documentation and a progress report.
 
-## Nueva estructura de la skill
+## Skill structure
 
 ```
-SKILL.md            enrutador: qué flujo seguir según la petición
-guides/              una guía por tema, en español, cargada bajo demanda
+SKILL.md            router: which workflow to follow for each request
+guides/             one guide per topic, loaded on demand
   cv-ats.md  citation-styles.md  long-documents.md  errors.md
   tables-images.md  diagrams.md  math.md  code.md
   exams.md  poster.md  presentations.md  languages-fonts.md  conversion.md
   dynamic-documents.md  pdf.md  scanned-documents.md
-scripts/            herramientas (compile, review, convert, table, chart, doi…)
-templates/          plantillas
+scripts/            tools (compile, review, convert, table, chart, doi…)
+templates/          templates
+examples/           feature galleries
 ```
 
-`SKILL.md` queda corto: tabla de decisión, el flujo común (elegir plantilla
-→ redactar → compilar → revisar la vista previa → entregar) y, para cada tipo
-de tarea, qué guía leer y qué script usar.
+`SKILL.md` stays short: a decision table, the common workflow (pick a
+template → write → compile → check the preview → deliver) and, for each
+kind of task, which guide to read and which script to use.

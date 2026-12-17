@@ -290,15 +290,15 @@ def message_language(arg: str | None) -> str:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Preferencias por defecto de meowTeX para documentos nuevos.")
+    ap = argparse.ArgumentParser(description="meowTeX default preferences for new documents.")
     ap.add_argument("--messages", choices=sorted(UI))
     sub = ap.add_subparsers(dest="command", required=True)
     p = sub.add_parser("show")
     p.add_argument("--json", action="store_true")
-    p.add_argument("--dir", help="carpeta del documento (busca meowtex.json hacia arriba)")
+    p.add_argument("--dir", help="document folder (looks for meowtex.json upwards)")
     p = sub.add_parser("set")
-    p.add_argument("pairs", nargs="+", metavar="clave=valor")
-    p.add_argument("--project", metavar="DIR", help="guarda en DIR/meowtex.json")
+    p.add_argument("pairs", nargs="+", metavar="key=value")
+    p.add_argument("--project", metavar="DIR", help="save to DIR/meowtex.json")
     p = sub.add_parser("unset")
     p.add_argument("keys", nargs="+")
     p.add_argument("--project", metavar="DIR")

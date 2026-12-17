@@ -783,14 +783,14 @@ def review(primary: Path, lang: str, packages: bool = True) -> dict:
                     pos = from_pos + visible[from_pos:].find(fr.strip()[:20]) if fr.strip() else from_pos
                     prob("note", "long_sentence", f, max(pos, from_pos), n=n_ws)
     for idx, (f, pos, title) in enumerate(sections):
-        fin = len(f.text)
+        end = len(f.text)
         if idx + 1 < len(sections) and sections[idx + 1][0] is f:
-            fin = sections[idx + 1][1]
-        vis = next(v for g, v, _ in all_visible if g is f)[pos:fin]
+            end = sections[idx + 1][1]
+        vis = next(v for g, v, _ in all_visible if g is f)[pos:end]
         vis = re.sub(r"\\[A-Za-z@]+\*?|[{}\[\]~]", " ", vis)
         by_section.append({"section": title, "words": len(WORD.findall(vis))})
     leg = readability(language, words, sentences)
-    estad = {
+    statistics = {
         "words": len(words), "sentences": sentences,
         "mean_sentence": round(len(words) / sentences, 1) if sentences else 0,
         "paragraphs": paragraphs, "reading_min": max(1, round(len(words) / 230)) if words else 0,
@@ -809,7 +809,7 @@ def review(primary: Path, lang: str, packages: bool = True) -> dict:
     order = {"error": 0, "warning": 1, "note": 2}
     problems.sort(key=lambda p: (order[p.type], p.file, p.line or 0))
     return {"document": str(primary), "problems": [asdict(p) for p in problems],
-            "statistics": estad,
+            "statistics": statistics,
             "summary": {t: sum(1 for p in problems if p.type == t) for t in order}}
 
 
@@ -866,16 +866,16 @@ def message_language(arg: str | None) -> str:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="review.py",
-                                 description="Revisa un documento LaTeX: errores frecuentes, "
-                                             "referencias, citas, paquetes y estadísticas.")
-    ap.add_argument("document", help="archivo .tex principal (o la carpeta que contiene main.tex)")
-    ap.add_argument("--json", action="store_true", help="informe en JSON")
-    ap.add_argument("--statistics", action="store_true", help="solo las estadísticas")
+                                 description="Reviews a LaTeX document: common mistakes, "
+                                             "references, citations, packages and statistics.")
+    ap.add_argument("document", help="main .tex file (or the folder that contains main.tex)")
+    ap.add_argument("--json", action="store_true", help="report as JSON")
+    ap.add_argument("--statistics", action="store_true", help="statistics only")
     ap.add_argument("--level", choices=["error", "warning", "note"], default="note",
-                    help="muestra desde este nivel (por defecto, todo)")
-    ap.add_argument("--strict", action="store_true", help="los avisos también hacen fallar")
-    ap.add_argument("--no-packages", action="store_true", help="no comprueba si los paquetes están instalados")
-    ap.add_argument("--messages", choices=sorted(UI), help="idioma de los mensajes (es, en, pt)")
+                    help="show from this level up (default: everything)")
+    ap.add_argument("--strict", action="store_true", help="warnings also make it fail")
+    ap.add_argument("--no-packages", action="store_true", help="do not check whether packages are installed")
+    ap.add_argument("--messages", choices=sorted(UI), help="message language (es, en, pt)")
     args = ap.parse_args(argv)
     lang = message_language(args.messages)
 

@@ -1,41 +1,41 @@
-# Guía: pósteres
+# Guide: posters
 
-Plantilla `poster` (`tikzposter` + `meowtex-poster`).
+`poster` template (`tikzposter` + `meowtex-poster`).
 
-## Tamaño
+## Size
 
-| Uso | Opciones de clase |
+| Use | Class options |
 |---|---|
-| Congreso europeo típico (A0 vertical) | `a0paper, portrait` |
-| Congresos que piden horizontal | `a0paper, landscape` |
-| Tamaño reducido o impresión en oficina | `a1paper` o `a2paper` |
-| EE. UU. (48 × 36 in) | `a0paper, landscape` y ajusta con `\geometry{paperwidth=48in, paperheight=36in}` |
+| Typical European conference (A0 portrait) | `a0paper, portrait` |
+| Conferences that ask for landscape | `a0paper, landscape` |
+| Smaller size or office printing | `a1paper` or `a2paper` |
+| US (48 × 36 in) | `a0paper, landscape` and adjust with `\geometry{paperwidth=48in, paperheight=36in}` |
 
-Pregunta siempre si la organización fija tamaño y orientación.
+Always ask whether the organisers set the size and orientation.
 
-## Tipografía
+## Type
 
-A 25 pt de base: título ≈ 80 pt, encabezados de bloque ≈ 40 pt, texto
-≈ 25–28 pt. Debe leerse a dos metros. Si tienes que bajar de 20 pt para que
-quepa, sobra texto.
+With a 25 pt base: title ≈ 80 pt, block headings ≈ 40 pt, text
+≈ 25–28 pt. It must be readable from two metres. If you have to go below
+20 pt to make it fit, there is too much text.
 
-## Estructura
+## Structure
 
-- Vertical: dos columnas (`\column{0.5}`); horizontal: tres.
-- Recorrido de lectura: de arriba abajo por columnas.
-- Bloques típicos: Introducción, Objetivos, Métodos, Resultados (el más
-  grande), Conclusiones, Referencias (cortas), Agradecimientos.
-- Un **mensaje principal** visible con `\keyresult{…}`.
-- Más figura y menos texto: 300–800 palabras en total.
+- Portrait: two columns (`\column{0.5}`); landscape: three.
+- Reading path: top to bottom, column by column.
+- Typical blocks: Introduction, Objectives, Methods, Results (the largest),
+  Conclusions, References (short), Acknowledgements.
+- One visible **main message** with `\keyresult{…}`.
+- More figures, less text: 300–800 words in total.
 
-## Figuras y diagramas
+## Figures and diagrams
 
-- Gráficos `pgfplots` con `width=0.9\linewidth` y líneas gruesas (2–3 pt).
-- Diagramas de `meowtex-diagrams` y tablas pensadas para un artículo:
-  envuélvelos en `\begin{scaled}[2.5] … \end{scaled}`.
+- `pgfplots` charts with `width=0.9\linewidth` and thick lines (2–3 pt).
+- `meowtex-diagrams` diagrams and tables designed for a paper: wrap them
+  in `\begin{scaled}[2.5] … \end{scaled}`.
 
-## Comprobación
+## Check
 
-Mira la vista previa reducida: si sobra más de un 15 % de espacio abajo,
-agranda figuras o añade un bloque; si no cabe, recorta texto. Columnas de
-altura parecida.
+Look at the reduced preview: if more than 15 % of the space is left at the
+bottom, enlarge figures or add a block; if it does not fit, cut text.
+Columns of similar height.

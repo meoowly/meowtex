@@ -25,7 +25,7 @@ failures=()
 for p in "${templates[@]}"; do
   tex="$ROOT/templates/$p/main.tex"
   if [[ ! -f "$tex" ]]; then
-    echo "meowTeX: no existe la plantilla '$p'" >&2; failures+=("$p"); continue
+    echo "meowTeX: template '$p' does not exist" >&2; failures+=("$p"); continue
   fi
   "$PY" "$ROOT/scripts/compile.py" "$tex" --output "$OUT" --name "$p" "${options[@]}" \
     || failures+=("$p")

@@ -1,68 +1,68 @@
-# Guía: exámenes, tareas y apuntes
+# Guide: exams, homework and lecture notes
 
-## Examen
+## Exam
 
-Plantilla `exam` (clase `exam` + `meowtex-exam`). Las soluciones se
-escriben junto a cada pregunta y solo aparecen en el solucionario.
+`exam` template (`exam` class + `meowtex-exam`). Solutions are written next
+to each question and only appear in the answer key.
 
-### Antes de redactar, aclara
+### Before writing, clarify
 
-- Número de preguntas, puntos totales y duración.
-- Tipo de preguntas: opción múltiple, verdadero/falso, respuesta corta,
-  problemas con apartados, código.
-- Si quieren solucionario (casi siempre sí).
+- Number of questions, total points and duration.
+- Question types: multiple choice, true/false, short answer, problems with
+  parts, code.
+- Whether they want an answer key (almost always yes).
 
-### Tipos de pregunta
+### Question types
 
 ```latex
-\question[2] Enunciado con opción múltiple.
+\question[2] Multiple-choice question.
 \begin{choices}
-  \choice Incorrecta
-  \CorrectChoice Correcta
+  \choice Wrong
+  \CorrectChoice Right
 \end{choices}
 
-\question[1] La capital de Francia es \fillin[París][3cm].
+\question[1] The capital of France is \fillin[Paris][3cm].
 
-\question Problema con apartados.
+\question Problem with parts.
 \begin{parts}
-  \part[2] Primer apartado.
+  \part[2] First part.
   \begin{solutionorlines}[3cm]
-    Solución completa, con los pasos.
+    Full solution, with the steps.
   \end{solutionorlines}
 \end{parts}
 ```
 
-- Varias correctas: `checkboxes` en lugar de `choices`.
-- `solutionorlines[alto]`: líneas para responder (alumno) o la solución
-  (profesor). `solution[alto]` deja espacio en blanco; `solutionorbox`, un recuadro.
-- El espacio reservado debe ser realista para la respuesta esperada.
+- Several right answers: `checkboxes` instead of `choices`.
+- `solutionorlines[height]`: lines to answer on (student) or the solution
+  (teacher). `solution[height]` leaves blank space; `solutionorbox`, a box.
+- The space left must be realistic for the expected answer.
 
-### Calidad
+### Quality
 
-- Opciones de longitud parecida; la correcta no siempre en la misma posición.
-- Distractores plausibles (errores típicos), nunca absurdos.
-- Un concepto por pregunta; enunciados sin ambigüedad ni dobles negaciones.
-- Puntos proporcionales al tiempo que lleva cada pregunta.
+- Options of similar length; the right one not always in the same position.
+- Plausible distractors (typical mistakes), never absurd ones.
+- One concept per question; wording without ambiguity or double negatives.
+- Points in proportion to the time each question takes.
 
-### Compilar las dos versiones
+### Compile both versions
 
 ```bash
 python3 <skill>/scripts/compile.py exam/main.tex --name exam
 python3 <skill>/scripts/compile.py exam/main.tex --define solutions --name exam-solutions
 ```
 
-Comprueba en la cabecera que el total coincide con lo pedido y que el
-solucionario muestra «SOLUCIONES» y todas las respuestas.
+Check in the header that the total matches what was asked for and that the
+answer key shows "SOLUTIONS" and every answer.
 
-## Tarea
+## Homework
 
-Plantilla `homework`: `\compactheader` con título, asignatura, autor y fecha;
-ejercicios con `exercise` y `solution` (numeración 1, 2, 3). Copia el
-enunciado tal cual y escribe la solución con los pasos que se esperarían del
-alumno.
+`homework` template: `\compactheader` with title, course, author and date;
+exercises with `exercise` and `solution` (numbered 1, 2, 3). Copy the
+statement as it is and write the solution with the steps you would expect
+from a student.
 
-## Apuntes
+## Lecture notes
 
-Plantilla `notes` (opción `marginnotes`): margen ancho para `\margintext{…}`
-con aclaraciones breves. Alterna definiciones, ejemplos, diagramas y
-recuadros `note[Resumen]` al final de cada tema.
+`notes` template (`marginnotes` option): wide margin for `\margintext{…}`
+with short clarifications. Alternate definitions, examples, diagrams and
+`note[Summary]` boxes at the end of each topic.

@@ -520,7 +520,7 @@ python3 scripts/doi.py 10.1038/nature14539 10.1109/CVPR.2016.90 --bib references
 
 - **Options:** `compact` (2 cm margins), `marginnotes` (wide margin for notes), `sans`.
 
-Every option and command is documented in [`docs/reference.md`](docs/reference.md) (Spanish).
+Every option and command is documented in [`docs/reference.md`](docs/reference.md).
 
 ## Requirements
 
@@ -612,7 +612,7 @@ meowtex/
 5. Commits, PR descriptions and code comments in English; user-facing
    messages may be in several languages.
 
-Upcoming work is listed in the [roadmap](docs/roadmap.md) (Spanish).
+Upcoming work is listed in the [roadmap](docs/roadmap.md).
 
 ## License
 

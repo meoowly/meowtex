@@ -1,63 +1,65 @@
-# PDF: archivo, accesibilidad y operaciones
+# Guide: PDF archiving, accessibility and operations
 
-## Al compilar: PDF/A y PDF etiquetado
+## When compiling: PDF/A and tagged PDF
 
-| Petición | Opción de `compile.py` |
+| Request | `compile.py` option |
 |---|---|
-| «para depositar la tesis», «para archivo», «PDF/A» | `--pdfa` (PDF/A-2b; también `--pdfa 1b`, `2u`, `3b`, `3u`) |
-| «accesible», «para lectores de pantalla», «PDF etiquetado» | `--tagged` |
+| "to deposit the thesis", "for archiving", "PDF/A" | `--pdfa` (PDF/A-2b; also `--pdfa 1b`, `2u`, `3b`, `3u`) |
+| "accessible", "for screen readers", "tagged PDF" | `--tagged` |
 
 ```bash
-python3 <skill>/scripts/compile.py tesis/main.tex --pdfa
-python3 <skill>/scripts/compile.py informe/main.tex --pdfa --tagged
+python3 <skill>/scripts/compile.py thesis/main.tex --pdfa
+python3 <skill>/scripts/compile.py report/main.tex --pdfa --tagged
 ```
 
-- Funcionan con LaTeX moderno (`\DocumentMetadata`), sin cambiar el `.tex`.
-  El idioma del PDF se toma de `language=`.
-- Si el documento ya empieza con su propio `\DocumentMetadata`, se respeta.
-- Con `--pdfa`, el resultado JSON trae `pdfa` y avisa si alguna fuente no está
-  incrustada. Para un depósito oficial, recomienda validarlo con veraPDF.
-- `--tagged` es **experimental** en LaTeX. En TeX Live 2023 funciona con
+- They work with modern LaTeX (`\DocumentMetadata`), without changing the
+  `.tex`. The PDF language is taken from `language=`.
+- If the document already starts with its own `\DocumentMetadata`, it is
+  kept.
+- With `--pdfa`, the JSON result has `pdfa` warnings when a font is not
+  embedded. For an official deposit, recommend validating it with veraPDF.
+- `--tagged` is **experimental** in LaTeX. In TeX Live 2023 it works with
   `report`, `article-2col`, `book`, `one-pager`, `letter`, `cover-letter`,
-  todos los CV, `certificate`, `poster` y `cheatsheet-exam`. Falla con las
-  cajas de `tcolorbox` y con algunas clases (`exam`, `notes`, `homework`,
-  `thesis`, `apa`, `ieee-article`, `invoice`, `lab-report`, Beamer): el
-  compilador lo explica. Si la persona lo necesita sí o sí, quita las cajas o
-  entrega sin etiquetar y dilo.
-- Los formularios rellenables no admiten `--pdfa` ni `--tagged`.
+  every CV, `certificate`, `poster` and `cheatsheet-exam`. It fails with
+  `tcolorbox` boxes and with some classes (`exam`, `notes`, `homework`,
+  `thesis`, `apa`, `ieee-article`, `invoice`, `lab-report`, Beamer): the
+  compiler explains it. If the person absolutely needs it, remove the boxes
+  or deliver it untagged and say so.
+- Fillable forms do not support `--pdfa` or `--tagged`.
 
-## Después: `scripts/pdf.py`
+## Afterwards: `scripts/pdf.py`
 
-| Petición | Orden |
+| Request | Command |
 |---|---|
-| Unir varios PDF | `pdf.py merge a.pdf b.pdf c.pdf -o todo.pdf` |
-| Sacar unas páginas | `pdf.py extract tesis.pdf 1-3,7,10-z -o extracto.pdf` |
-| Un PDF por página (o por bloques) | `pdf.py split libro.pdf [--every 10] [-o carpeta]` |
-| Girar páginas | `pdf.py rotate escaneo.pdf 90 [--pages 2,4]` |
-| Reducir el tamaño (para correo o subirlo) | `pdf.py compress informe.pdf [--quality screen\|ebook\|printer\|high] [--web]` |
-| Poner contraseña | `pdf.py protect contrato.pdf --password X [--no-print] [--no-copy] [--no-modify]` |
-| Quitar la contraseña (sabiéndola) | `pdf.py unprotect contrato.pdf --password X` |
-| «BORRADOR», «COPIA» sobre un PDF ya hecho | `pdf.py stamp informe.pdf --text BORRADOR [--color rojo]` |
-| Pasar a PDF/A un PDF que no viene de LaTeX | `pdf.py pdfa documento.pdf` |
-| Páginas, tamaño, si está cifrado o etiquetado | `pdf.py info documento.pdf` |
+| Merge several PDFs | `pdf.py merge a.pdf b.pdf c.pdf -o all.pdf` |
+| Take out some pages | `pdf.py extract thesis.pdf 1-3,7,10-z -o excerpt.pdf` |
+| One PDF per page (or per block) | `pdf.py split book.pdf [--every 10] [-o folder]` |
+| Rotate pages | `pdf.py rotate scan.pdf 90 [--pages 2,4]` |
+| Reduce the size (for email or upload) | `pdf.py compress report.pdf [--quality screen\|ebook\|printer\|high] [--web]` |
+| Add a password | `pdf.py protect contract.pdf --password X [--no-print] [--no-copy] [--no-modify]` |
+| Remove the password (knowing it) | `pdf.py unprotect contract.pdf --password X` |
+| "DRAFT", "COPY" on a finished PDF | `pdf.py stamp report.pdf --text DRAFT [--color red]` |
+| Turn a PDF that does not come from LaTeX into PDF/A | `pdf.py pdfa document.pdf` |
+| Pages, size, whether it is encrypted or tagged | `pdf.py info document.pdf` |
 
-- La salida nunca sobrescribe la entrada: por defecto es
-  `<nombre>-<operación>.pdf` junto al original.
-- Páginas: `1-3,7` · `5-z` (z es la última) · `r1` (la última), `r2` (la penúltima).
-- `compress`: `ebook` (150 ppp) sirve casi siempre; `screen` (72 ppp) para
-  enviar por correo; `printer` o `alta` si se va a imprimir. Si no consigue
-  reducirlo, devuelve una copia optimizada sin pérdida y lo dice. `--web`
-  hace que la primera página se vea antes al abrirlo desde internet.
-- `protect` usa AES-256. Con restricciones (`--sin-…`) genera una contraseña
-  de propietario distinta y la muestra: pásasela a la persona, porque sin
-  ella no se pueden quitar las restricciones. Las contraseñas no aparecen en
-  la lista de procesos; también se pueden dar en `MEOW_PDF_PASSWORD`.
-- Para un documento LaTeX propio, es mejor la marca de agua al compilar
-  (`watermark=BORRADOR`) que `stamp`: queda debajo del texto y no se puede
-  quitar como una capa. `stamp --below` la pone detrás del contenido.
-- Nunca quites la contraseña de un PDF que la persona no diga que es suyo o
-  que tiene derecho a abrir.
+- The output never overwrites the input: by default it is
+  `<name>-<operation>.pdf` next to the original.
+- Pages: `1-3,7` · `5-z` (z is the last one) · `r1` (the last), `r2` (the
+  one before).
+- `compress`: `ebook` (150 dpi) is almost always fine; `screen` (72 dpi) for
+  email; `printer` or `high` if it will be printed. If it cannot make it
+  smaller, it returns a losslessly optimised copy and says so. `--web` makes
+  the first page show sooner when opened from the internet.
+- `protect` uses AES-256. With restrictions (`--no-…`) it generates a
+  different owner password and shows it: give it to the person, because
+  without it the restrictions cannot be removed. Passwords do not appear in
+  the process list; they can also be given in `MEOW_PDF_PASSWORD`.
+- For your own LaTeX document, a watermark at compile time
+  (`watermark=DRAFT`) is better than `stamp`: it sits under the text and
+  cannot be removed like a layer. `stamp --below` puts it behind the content.
+- Never remove the password from a PDF that the person does not say is
+  theirs or that they have the right to open.
 
-Necesita `qpdf` (todo salvo `compress` y `pdfa`) y Ghostscript (`compress`,
-`pdfa`). Si falta alguno, el script dice cómo instalarlo. `merge`, `extract`
-y `split` funcionan también solo con poppler.
+It needs `qpdf` (everything except `compress` and `pdfa`) and Ghostscript
+(`compress`, `pdfa`). If one is missing, the script says how to install it.
+`merge`, `extract` and `split` also work with poppler alone.

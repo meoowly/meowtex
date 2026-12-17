@@ -270,13 +270,13 @@ def review(pdf: Path, lang: str, job: str | None) -> dict:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="check_ats.py",
-                                 description="Comprueba si un CV en PDF es legible para un ATS.")
-    ap.add_argument("pdf", help="CV en PDF")
-    ap.add_argument("--job", help="archivo de texto con la oferta de empleo, para comparar palabras clave")
-    ap.add_argument("--messages", choices=sorted(UI), help="idioma de los mensajes (es, en, pt)")
-    ap.add_argument("--json", action="store_true", help="resultado en JSON")
+                                 description="Checks whether a PDF CV is readable by an ATS.")
+    ap.add_argument("pdf", help="CV as a PDF")
+    ap.add_argument("--job", help="text file with the job posting, to compare keywords")
+    ap.add_argument("--messages", choices=sorted(UI), help="message language (es, en, pt)")
+    ap.add_argument("--json", action="store_true", help="result as JSON")
     ap.add_argument("--minimum", type=int, default=0,
-                    help="sale con código 1 si la puntuación es menor (útil en CI)")
+                    help="exit with code 1 if the score is lower (useful in CI)")
     args = ap.parse_args(argv)
     cand = args.messages or os.environ.get("MEOW_LANG") or saved_messages() or os.environ.get("LANG", "es")[:2]
     lang = cand if cand in UI else "es"

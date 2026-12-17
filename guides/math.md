@@ -1,46 +1,47 @@
-# Guía: matemáticas
+# Guide: maths
 
-`\usepackage{meowtex-math}` añade entornos de teoremas traducidos y notación
-de matrices. Modelo en `examples/math/main.tex`.
+`\usepackage{meowtex-math}` adds translated theorem environments and matrix
+notation. Model in `examples/math/main.en.tex` (Spanish: `main.tex`).
 
-## Entornos
+## Environments
 
-| Entorno | Uso |
+| Environment | Use |
 |---|---|
-| `definition`, `theorem`, `lemma`, `proposition`, `corollary` | Resultados (comparten numeración) |
-| `example`, `exercise`, `remark` | Apoyo |
-| `proof`, `solution` | Terminan con □ |
+| `definition`, `theorem`, `lemma`, `proposition`, `corollary` | Results (they share numbering) |
+| `example`, `exercise`, `remark` | Support |
+| `proof`, `solution` | End with □ |
 
-Título opcional: `\begin{theorem}[Pitágoras]`. Opciones del paquete:
-`boxed` (cajas suaves), `bychapter`, `continuous` (1, 2, 3… para tareas).
+Optional title: `\begin{theorem}[Pythagoras]`. Package options: `boxed`
+(soft boxes), `bychapter`, `continuous` (1, 2, 3… for homework).
 
-## Cuentas: no las hagas a mano
+## Arithmetic: do not do it by hand
 
-Para eliminación de Gauss, Gauss-Jordan, inversas y determinantes:
+For Gaussian elimination, Gauss-Jordan, inverses and determinants:
 
 ```bash
-python3 <skill>/scripts/matrices.py gauss-jordan "2 1 -1 8; -3 -1 2 -11; -2 1 2 -3" --augmented 1 --language es
+python3 <skill>/scripts/matrices.py gauss-jordan "2 1 -1 8; -3 -1 2 -11; -2 1 2 -3" --augmented 1 --language en
 ```
 
-Pega la salida (un `align*`) en el documento. Usa fracciones exactas, así que
-los pasos son correctos. Para otras cuentas (derivadas, integrales,
-probabilidades), compruébalas antes de escribirlas; si puedes ejecutar Python,
-verifica el resultado numéricamente.
+Paste the output (an `align*`) into the document. It uses exact fractions,
+so the steps are correct. For other calculations (derivatives, integrals,
+probabilities), check them before writing them; if you can run Python,
+verify the result numerically.
 
-## Escribir fórmulas
+## Writing formulas
 
-- En línea `\( … \)`; destacadas `\[ … \]`; numeradas `equation`; varias
-  alineadas `align`. Evita `$$ … $$`.
-- Funciones con `\sin`, `\log`, `\max`; operadores propios con
-  `\operatorname{rang}`.
-- Paréntesis que se ajustan: `\left( … \right)`; en notación de conjuntos,
+- Inline `\( … \)`; display `\[ … \]`; numbered `equation`; several aligned
+  `align`. Avoid `$$ … $$`.
+- Functions with `\sin`, `\log`, `\max`; your own operators with
+  `\operatorname{rank}`.
+- Brackets that grow: `\left( … \right)`; in set notation,
   `\{ x : x > 0 \}`.
-- Números con unidades: `\SI{9.8}{\metre\per\second\squared}`.
-- Vectores en negrita `\mathbf{v}`; matrices con `\mat{1 & 2 \\ 3 & 4}`.
-- Tras una ecuación destacada que continúa la frase, no dejes línea en blanco.
+- Numbers with units: `\SI{9.8}{\metre\per\second\squared}`.
+- Bold vectors `\mathbf{v}`; matrices with `\mat{1 & 2 \\ 3 & 4}`.
+- After a display equation that continues the sentence, do not leave a
+  blank line.
 
-## Tareas y exámenes de matemáticas
+## Maths homework and exams
 
-`homework` usa `exercise` + `solution` con numeración continua; `exam` usa
-la clase `exam` (ver `guides/exams.md`). Escribe la solución completa,
-con los pasos intermedios que se esperarían del alumno.
+`homework` uses `exercise` + `solution` with continuous numbering; `exam`
+uses the `exam` class (see `guides/exams.md`). Write the full solution, with
+the intermediate steps you would expect from a student.

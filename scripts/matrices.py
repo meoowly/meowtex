@@ -177,14 +177,14 @@ def determinant(m: Matrix, F: str, t: dict) -> str:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="matrices.py",
-                                 description="Genera en LaTeX los pasos de operaciones con matrices.")
+                                 description="Writes the steps of matrix operations in LaTeX.")
     ap.add_argument("operation", choices=["gauss", "gauss-jordan", "inverse", "determinant"])
-    ap.add_argument("matrix", help='filas separadas por ";" (p. ej. "1 2; 3 4") o JSON')
+    ap.add_argument("matrix", help='rows separated by ";" (e.g. "1 2; 3 4") or JSON')
     ap.add_argument("--augmented", type=int, default=0,
-                    help="número de columnas tras la barra (sistemas de ecuaciones)")
+                    help="number of columns after the bar (systems of equations)")
     ap.add_argument("--language", choices=sorted(TEXTS), default=None,
-                    help="letra de las filas: F (es), R (en), L (pt)")
-    ap.add_argument("--by-line", type=int, default=2, help="pasos por línea (por defecto 2)")
+                    help="row letter: F (es), R (en), L (pt)")
+    ap.add_argument("--by-line", type=int, default=2, help="steps per line (default 2)")
     args = ap.parse_args(argv)
     if args.language is None:  # saved preference (scripts/preferences.py)
         args.language = preference("language") if preference("language") in TEXTS else "es"
@@ -192,7 +192,7 @@ def main(argv=None) -> int:
     try:
         m = read(args.matrix)
         if not m or any(len(f) != len(m[0]) for f in m):
-            raise ValueError("matriz mal formada / malformed matrix")
+            raise ValueError("malformed matrix")
         if args.operation in ("gauss", "gauss-jordan"):
             print(gauss(m, args.augmented, t["row"], args.operation == "gauss-jordan", args.by_line))
         elif args.operation == "inverse":

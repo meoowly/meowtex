@@ -1,89 +1,93 @@
-# Guía: diagramas
+# Guide: diagrams
 
-Usa `\usepackage{meowtex-diagrams}` y sus comandos cortos en lugar de TikZ a
-mano: mantienen el estilo y evitan errores de coordenadas. Modelo completo en
-`examples/diagrams/main.tex`; referencia en `docs/reference.md`.
+Use `\usepackage{meowtex-diagrams}` and its short commands instead of
+hand-written TikZ: they keep the style and avoid coordinate mistakes. Full
+model in `examples/diagrams/main.en.tex` (Spanish: `main.tex`); reference in
+`docs/reference.md`.
 
-## Qué diagrama usar
+## Which diagram to use
 
-| Para explicar… | Usa |
+| To explain… | Use |
 |---|---|
-| Un algoritmo o proceso con decisiones | `flowchart` (diagrama de flujo) |
-| Relaciones entre elementos, redes, rutas | `graphdiagram` o `\circulargraph` |
-| Jerarquías (organigrama, clasificación) | `\tree` |
-| Estructuras de datos (BST, montículos) | `\binarytree` |
-| Lenguajes formales, estados de un sistema | `automata` |
-| Datos numéricos | `pgfplots` (ver `guides/tables-images.md`) |
-| Un diagrama que ya existe en Mermaid, Graphviz o PlantUML | `\externaldiagram` (abajo) |
-| Secuencia de mensajes, clases UML, Gantt, entidad-relación | Mermaid o PlantUML con `\externaldiagram` |
+| An algorithm or process with decisions | `flowchart` |
+| Relationships between items, networks, routes | `graphdiagram` or `\circulargraph` |
+| Hierarchies (org chart, classification) | `\tree` |
+| Data structures (BST, heaps) | `\binarytree` |
+| Formal languages, states of a system | `automaton` |
+| Numeric data | `pgfplots` (see `guides/tables-images.md`) |
+| A diagram that already exists in Mermaid, Graphviz or PlantUML | `\externaldiagram` (below) |
+| Message sequences, UML classes, Gantt, entity-relationship | Mermaid or PlantUML with `\externaldiagram` |
 
-## Diagramas de flujo
+## Flowcharts
 
 ```latex
 \begin{flowchart}
-  \startnode{ini}{Inicio}
-  \ionode{leer}{Leer $n$}
-  \decisionnode{par}{¿$n$ es par?}
-  \processnode{mitad}{$n \gets n/2$}
-  \endnode{fin}{Fin}
-  \processnode[right=of par]{triple}{$n \gets 3n+1$}
-  \connectyes{par}{mitad}
-  \connectno{par}{triple}
-  \draw[mtx/arrow] (triple.south) |- (fin.east);
+  \startnode{start}{Start}
+  \ionode{read}{Read $n$}
+  \decisionnode{even}{Is $n$ even?}
+  \processnode{half}{$n \gets n/2$}
+  \endnode{stop}{End}
+  \processnode[right=of even]{triple}{$n \gets 3n+1$}
+  \connectyes{even}{half}
+  \connectno{even}{triple}
+  \draw[mtx/arrow] (triple.south) |- (stop.east);
 \end{flowchart}
 ```
 
-- Los nodos sin posición se apilan hacia abajo y se unen solos, salvo
-  después de una decisión: ahí conecta tú con `\connectyes` / `\connectno`.
-- Camino principal en vertical; ramas a los lados con `[left=of …]` o `[right=of …]`.
-- Bucles hacia atrás: `\connectback` (por la izquierda) o una línea
-  `|-` como en el ejemplo.
-- Texto de nodos corto (máximo 4–5 palabras); salto de línea con `\\`.
-- «Sí» y «No» salen en el idioma del documento.
+- Nodes without a position stack downwards and are joined automatically,
+  except after a decision: connect those yourself with `\connectyes` /
+  `\connectno`.
+- Main path vertical; branches to the sides with `[left=of …]` or
+  `[right=of …]`.
+- Loops back: `\connectback` (on the left) or a `|-` line as in the example.
+- Short node text (4–5 words at most); line break with `\\`.
+- "Yes" and "No" come out in the document's language.
 
-## Grafos
+## Graphs
 
-- Pocos vértices sin posición importante: `\circulargraph{A,B,C,D}{A-B/3, B-C/1, C-D}`.
-- Elige el orden de los vértices para que **las aristas no se crucen**;
-  si se cruzan, cambia el orden o usa `graphdiagram` con coordenadas.
-- Dirigido: opción `directed`. Pesos tras `/`.
+- A few vertices whose position does not matter:
+  `\circulargraph{A,B,C,D}{A-B/3, B-C/1, C-D}`.
+- Choose the order of the vertices so that **edges do not cross**; if they
+  cross, change the order or use `graphdiagram` with coordinates.
+- Directed: `directed` option. Weights after `/`.
 
-## Mermaid, Graphviz y PlantUML
+## Mermaid, Graphviz and PlantUML
 
-Si la persona trae un diagrama en `.mmd`, `.dot`/`.gv` o `.puml` (o lo tiene
-en Markdown entre ```` ```mermaid ````), no lo rehagas en TikZ: guárdalo como
-archivo junto al documento e inclúyelo.
+If the person brings a diagram in `.mmd`, `.dot`/`.gv` or `.puml` (or has it
+in Markdown inside ```` ```mermaid ````), do not redo it in TikZ: save it as
+a file next to the document and include it.
 
 ```latex
 \usepackage{meowtex-diagrams}
 ...
 \begin{figure}[H]
   \centering
-  \externaldiagram{flujo.mmd}          % o [width=0.7\linewidth]
+  \externaldiagram{flow.mmd}          % or [width=0.7\linewidth]
   \caption{...}
 \end{figure}
 ```
 
-`compile.py` genera `flujo.pdf` con `scripts/diagram.py` antes de compilar
-(y solo lo regenera si cambia la fuente), con Latin Modern y el color del
-documento. También a mano:
+`compile.py` generates `flow.pdf` with `scripts/diagram.py` before compiling
+(and only regenerates it when the source changes), with Latin Modern and
+the document's colour. Also by hand:
 
 ```bash
-python3 <skill>/scripts/diagram.py flujo.mmd clases.puml red.dot
-python3 <skill>/scripts/diagram.py flujo.mmd --format png    # para otra cosa
+python3 <skill>/scripts/diagram.py flow.mmd classes.puml network.dot
+python3 <skill>/scripts/diagram.py flow.mmd --format png    # for something else
 ```
 
-- Si falta la herramienta, el documento compila igual con un recuadro en
-  lugar del diagrama y el JSON trae un aviso `diagrama` con cómo instalarla.
-- Elige el tipo de Mermaid por lo que se explica: `flowchart TD` (proceso),
-  `sequenceDiagram` (mensajes entre partes), `classDiagram`, `erDiagram`,
-  `gantt`, `stateDiagram-v2`. Mejor `TD` que `LR` si tiene más de 5 pasos:
-  un diagrama ancho se reduce y su texto queda diminuto.
-- Para PlantUML no pongas `skinparam` de fuentes ni colores salvo que lo
-  pidan: el estilo de meowTeX ya se aplica. `--no-style` lo desactiva.
+- If the tool is missing, the document still compiles with a box instead
+  of the diagram and the JSON has a `diagram` warning that says how to
+  install it.
+- Choose the Mermaid type by what is being explained: `flowchart TD`
+  (process), `sequenceDiagram` (messages between parties), `classDiagram`,
+  `erDiagram`, `gantt`, `stateDiagram-v2`. Prefer `TD` to `LR` with more
+  than 5 steps: a wide diagram gets scaled down and its text becomes tiny.
+- In PlantUML do not add font or colour `skinparam`s unless asked: the
+  meowTeX style is already applied. `--no-style` turns it off.
 
-## Comprobación
+## Check
 
-Revisa la vista previa: flechas que se cruzan, etiquetas encima de líneas y
-nodos que se salen del margen son los fallos típicos. Para un póster,
-envuelve el diagrama en `scaled` (ver `guides/poster.md`).
+Look at the preview: crossing arrows, labels on top of lines and nodes
+running into the margin are the typical flaws. For a poster, wrap the
+diagram in `scaled` (see `guides/poster.md`).

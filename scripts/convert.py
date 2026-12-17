@@ -842,7 +842,7 @@ class Docx:
             return ""
         self.images += 1
         if Path(name).suffix.lower() not in (".png", ".jpg", ".jpeg", ".pdf"):
-            self.warnings.append(f"img/{name}: formato no admitido por pdfLaTeX (conviértelo a PNG).")
+            self.warnings.append(f"img/{name}: format not supported by pdfLaTeX (convert it to PNG).")
         return r"\mtxfit{\includegraphics{img/" + name + "}}"
 
     # -- blocks ------------------------------------------------------------
@@ -951,15 +951,15 @@ class Docx:
 # Main
 # ---------------------------------------------------------------------------
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Convierte Markdown o Word a LaTeX con meowTeX.")
-    ap.add_argument("input", help="archivo .md o .docx (con pandoc: también .odt, .html, .rtf, .epub)")
-    ap.add_argument("-o", "--output", help="archivo .tex o carpeta de salida")
-    ap.add_argument("--language", default="auto", help="es, en, pt, fr, de, it, ca... o auto")
+    ap = argparse.ArgumentParser(description="Converts Markdown or Word to LaTeX with meowTeX.")
+    ap.add_argument("input", help=".md or .docx file (with pandoc: also .odt, .html, .rtf, .epub)")
+    ap.add_argument("-o", "--output", help="output .tex file or folder")
+    ap.add_argument("--language", default="auto", help="es, en, pt, fr, de, it, ca... or auto")
     ap.add_argument("--doc-class", choices=["article", "report"], default="article")
-    ap.add_argument("--title-page", action="store_true", help="portada e índice en lugar de cabecera")
-    ap.add_argument("--citations", help="norma de citas para meowtex (apa, ieee...)")
+    ap.add_argument("--title-page", action="store_true", help="title page and contents instead of a header")
+    ap.add_argument("--citations", help="citation style for meowtex (apa, ieee...)")
     ap.add_argument("--engine", choices=["auto", "pandoc", "builtin"], default="auto")
-    ap.add_argument("--compile", action="store_true", help="compila el resultado con scripts/compile.py")
+    ap.add_argument("--compile", action="store_true", help="compile the result with scripts/compile.py")
     ap.add_argument("--messages", choices=sorted(UI), default="es")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)

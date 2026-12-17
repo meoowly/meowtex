@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """meowTeX · CSV, Excel or JSON data -> booktabs table in LaTeX.
 
-  scripts/table.py ventas.csv --caption "Ventas por región" --label tab:ventas
-  scripts/table.py datos.xlsx --sheet Resumen --columns Región,Total --total
-  scripts/table.py resultados.json --decimals 2 --long > tabla.tex
+  scripts/table.py sales.csv --caption "Sales by region" --label tab:sales
+  scripts/table.py data.xlsx --sheet Summary --columns Region,Total --total
+  scripts/table.py results.json --decimals 2 --long > table.tex
 
 Numeric columns become siunitx S columns aligned on the decimal marker (which
 then follows the document language); text columns are left-aligned, or X
@@ -59,16 +59,16 @@ def format_s(values: list[float], decimals: int | None) -> str:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Convierte CSV, Excel o JSON en una tabla booktabs.")
-    ap.add_argument("data", help="archivo .csv, .tsv, .xlsx o .json ('-' para stdin)")
+    ap = argparse.ArgumentParser(description="Turns CSV, Excel or JSON into a booktabs table.")
+    ap.add_argument("data", help=".csv, .tsv, .xlsx or .json file ('-' for stdin)")
     ap.add_argument("--sheet")
     ap.add_argument("--columns")
     ap.add_argument("--decimals", type=int)
     ap.add_argument("--total", action="store_true")
     ap.add_argument("--caption")
-    ap.add_argument("--caption-latex", action="store_true", help="la leyenda ya es LaTeX: no la escapes")
+    ap.add_argument("--caption-latex", action="store_true", help="the caption is already LaTeX: do not escape it")
     ap.add_argument("--label")
-    ap.add_argument("--position", default="htbp", help="colocación del flotante (htbp, H...)")
+    ap.add_argument("--position", default="htbp", help="float placement (htbp, H...)")
     ap.add_argument("--long", action="store_true")
     ap.add_argument("--width", action="store_true")
     ap.add_argument("--language", default=None)
@@ -79,24 +79,24 @@ def main(argv=None) -> int:
         args.language = preference("language") or "es"
 
     try:
-        cab, rows = read(args.data, args.sheet)
+        names, rows = read(args.data, args.sheet)
     except (OSError, ValueError, KeyError) as e:
-        print(f"No puedo leer {args.data}: {e}", file=sys.stderr)
+        print(f"cannot read {args.data}: {e}", file=sys.stderr)
         return 2
-    if not cab:
-        print("El archivo no tiene datos.", file=sys.stderr)
+    if not names:
+        print("the file has no data.", file=sys.stderr)
         return 2
     if args.columns:
         requested = [c.strip() for c in args.columns.split(",")]
-        missing = [c for c in requested if c not in cab]
+        missing = [c for c in requested if c not in names]
         if missing:
-            print(f"Columnas que no existen: {', '.join(missing)}. Hay: {', '.join(cab)}", file=sys.stderr)
+            print(f"columns that do not exist: {', '.join(missing)}. Columns: {', '.join(names)}", file=sys.stderr)
             return 2
-        idx = [cab.index(c) for c in requested]
-        cab = requested
+        idx = [names.index(c) for c in requested]
+        names = requested
         rows = [[f[i] for i in idx] for f in rows]
 
-    n = len(cab)
+    n = len(names)
     columns = [[f[i] for f in rows] for i in range(n)]
     numeric = [is_numeric(c) for c in columns]
     commas = [column_comma(c) for c in columns]
@@ -137,7 +137,7 @@ def main(argv=None) -> int:
         lines_body.append(" & ".join(cell(i, f[i], values[i][r] if numeric[i] else None)
                                         for i in range(n)) + r" \\")
     header = " & ".join("{" + escape(c) + "}" if numeric[i] else escape(c)
-                          for i, c in enumerate(cab)) + r" \\"
+                          for i, c in enumerate(names)) + r" \\"
     total = None
     if args.total:
         parts = []

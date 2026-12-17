@@ -1,34 +1,36 @@
-# Guía: CV aptos para ATS
+# Guide: ATS-friendly CVs
 
-Un ATS (*applicant tracking system*) convierte el PDF en texto plano y lo
-reparte en campos: contacto, experiencia, formación, competencias. Si el
-texto sale desordenado o con caracteres raros, el CV se descarta antes de
-que lo lea una persona. Las plantillas `cv-ats*` ya resuelven la parte
-técnica; esta guía trata del contenido.
+An ATS (*applicant tracking system*) turns the PDF into plain text and
+splits it into fields: contact, experience, education, skills. If the text
+comes out jumbled or with odd characters, the CV is discarded before a
+person reads it. The `cv-ats*` templates already solve the technical side;
+this guide is about the content.
 
-## Elegir plantilla
+## Choosing a template
 
-| Situación | Plantilla | Orden de secciones |
+| Situation | Template | Section order |
 |---|---|---|
-| Profesional con experiencia | `cv-ats` | Perfil → Experiencia → Formación → Competencias → Idiomas |
-| Estudiante o recién titulado | `cv-ats-junior` | Perfil → Formación → Proyectos → Experiencia → Competencias |
-| EE. UU. o Canadá, en inglés | `cv-ats-en` | Summary → Core Competencies → Experience → Education → Technical Skills |
-| Para entregar en mano | `cv` | Libre, diseño a dos columnas (no apto para ATS) |
+| Experienced professional | `cv-ats` | Profile → Experience → Education → Skills → Languages |
+| Student or recent graduate | `cv-ats-junior` | Profile → Education → Projects → Experience → Skills |
+| US or Canada, in English | `cv-ats-en` | Summary → Core Competencies → Experience → Education → Technical Skills |
+| To hand over in person | `cv` | Free, two-column layout (not ATS-friendly) |
 
-En EE. UU. y Canadá: sin foto, sin fecha de nacimiento, sin estado civil y
-en papel carta (`paper=letter`). En Europa la foto es opcional; en un CV ATS,
-omítela.
+Every template except `cv-ats-en` also has an English version
+(`main.en.tex`). In the US and Canada: no photo, no date of birth, no
+marital status, and letter paper (`paper=letter`). In Europe a photo is
+optional; in an ATS CV, leave it out.
 
-## Reglas técnicas (ya aplicadas por `ats`)
+## Technical rules (already applied by `ats`)
 
-- Una sola columna, orden de lectura natural.
-- Texto extraíble: fuentes incrustadas con mapa Unicode, sin ligaduras.
-- Sin iconos, sin tablas para maquetar, sin texto en imágenes.
-- Fechas en cada entrada, en formato homogéneo (`01/2022 -- 03/2024` o `Jan 2022 -- Mar 2024`).
+- A single column, natural reading order.
+- Extractable text: embedded fonts with a Unicode map, no ligatures.
+- No icons, no layout tables, no text in images.
+- Dates on every entry, in a consistent format (`01/2022 -- 03/2024` or
+  `Jan 2022 -- Mar 2024`).
 
-## Títulos de sección
+## Section titles
 
-Usa nombres estándar; el ATS los busca literalmente.
+Use standard names; the ATS looks for them literally.
 
 | es | en | pt | fr | de |
 |---|---|---|---|---|
@@ -39,55 +41,56 @@ Usa nombres estándar; el ATS los busca literalmente.
 | Proyectos | Projects | Projetos | Projets | Projekte |
 | Certificaciones | Certifications | Certificações | Certifications | Zertifikate |
 
-Evita títulos creativos («Mi viaje», «Lo que sé hacer»).
+Avoid creative titles ("My journey", "What I can do").
 
-## Redactar logros
+## Writing achievements
 
-Cada viñeta: **verbo de acción + qué hiciste + resultado medible**.
+Each bullet: **action verb + what you did + measurable result**.
 
-- Débil: «Responsable de la base de datos de clientes».
-- Bien: «Migré la base de clientes a PostgreSQL y reduje el tiempo de consulta un 40 %».
+- Weak: "Responsible for the customer database".
+- Good: "Migrated the customer database to PostgreSQL and cut query time by 40 %".
 
-Verbos útiles: *dirigí, diseñé, implanté, automaticé, reduje, aumenté,
-negocié, formé, coordiné, lancé* (en: *led, designed, built, automated,
-reduced, increased, negotiated, trained, launched*).
+Useful verbs: *led, designed, built, automated, reduced, increased,
+negotiated, trained, coordinated, launched* (es: *dirigí, diseñé, implanté,
+automaticé, reduje, aumenté, negocié, formé, coordiné, lancé*).
 
-Si la persona no da cifras, no las inventes: pregunta por volumen, plazo,
-equipo o resultado, o deja el logro sin cifra.
+If the person gives no figures, do not invent them: ask about volume,
+time frame, team or result, or leave the achievement without a figure.
 
-## Palabras clave de una oferta
+## Keywords from a job posting
 
-1. Compila y ejecuta `check_ats.py cv.pdf --job oferta.txt --json`.
-2. Revisa `keywords.missing`.
-3. Incorpora **solo las que sean ciertas** para esa persona, con la misma
-   forma que en la oferta (si pide «Power BI», escribe «Power BI»).
-4. Colócalas donde tengan contexto: en un logro mejor que en una lista suelta.
+1. Compile and run `check_ats.py cv.pdf --job posting.txt --json`.
+2. Look at `keywords.missing`.
+3. Add **only those that are true** for that person, in the same form as in
+   the posting (if it says "Power BI", write "Power BI").
+4. Place them where they have context: in an achievement rather than a
+   loose list.
 
-Nunca añadas herramientas, títulos o experiencia que la persona no tenga.
+Never add tools, degrees or experience the person does not have.
 
-## Longitud
+## Length
 
-1 página hasta unos 5 años de experiencia; 2 como máximo después. Si no
-cabe: recorta viñetas antiguas, une puestos cortos, quita competencias
-obvias («Microsoft Office», «trabajo en equipo»).
+1 page up to about 5 years of experience; 2 at most after that. If it does
+not fit: trim old bullets, merge short positions, remove obvious skills
+("Microsoft Office", "teamwork").
 
-## Antes de entregar
+## Before delivering
 
-- [ ] `check_ats.py` sin errores y puntuación ≥ 90.
-- [ ] Contacto completo: nombre, correo, teléfono, ciudad, LinkedIn si lo hay.
-- [ ] Todas las entradas tienen fechas.
-- [ ] Sin texto de ejemplo de la plantilla.
-- [ ] Número de páginas correcto en la vista previa.
+- [ ] `check_ats.py` without errors and a score ≥ 90.
+- [ ] Full contact details: name, email, phone, city, LinkedIn if any.
+- [ ] Every entry has dates.
+- [ ] No sample text from the template left.
+- [ ] Right page count in the preview.
 
-## CV académico y carta de presentación
+## Academic CV and cover letter
 
-- **`cv-academic`** es para plazas docentes, de investigación y
-  convocatorias: no tiene límite de páginas y el orden es puestos,
-  formación, publicaciones, proyectos, docencia, ponencias y gestión. Pon tu
-  nombre tal como aparece en las publicaciones con `\myname{Apellido, N.}` y
-  saldrá en negrita en cada `\cvpub`. No es para portales de empleo con ATS.
-- **`cover-letter`** usa la misma cabecera y paleta que el CV
-  (`letterhead=cv`, `color=ocean`). Una página, cuatro párrafos: el puesto y
-  dónde lo viste, lo que aportas con uno o dos resultados medibles, por qué
-  esa empresa y la disponibilidad para una entrevista. Nunca inventes logros:
-  usa solo los del CV de la persona.
+- **`cv-academic`** is for teaching and research positions and calls: it
+  has no page limit and the order is positions, education, publications,
+  projects, teaching, talks and service. Put your name as it appears in
+  publications with `\myname{Last, F.}` and it comes out in bold in each
+  `\cvpub`. It is not for job portals with an ATS.
+- **`cover-letter`** uses the same header and palette as the CV
+  (`letterhead=cv`, `color=ocean`). One page, four paragraphs: the position
+  and where you saw it, what you bring with one or two measurable results,
+  why that company, and availability for an interview. Never invent
+  achievements: use only those in the person's CV.

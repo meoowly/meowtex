@@ -72,7 +72,7 @@ def _json(data):
         return cab, [[str(data[k][i]) if i < len(data[k]) else "" for k in cab] for i in range(n)]
     if isinstance(data, list) and data and isinstance(data[0], list):
         return [str(c) for c in data[0]], [[str(c) for c in f] for f in data[1:]]
-    raise ValueError("JSON no reconocido")
+    raise ValueError("unrecognised JSON")
 
 
 NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"

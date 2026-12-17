@@ -1,132 +1,132 @@
-# Referencia de meowTeX
+# meowTeX reference
 
-## Paquetes
+## Packages
 
-| Paquete | Uso |
+| Package | Use |
 |---|---|
-| `meowtex` | Estilo de documentos (`article`, `report`, `book`). Carga `meowtex-language` y, si se pide, `meowtex-citations`. |
-| `meowtex-language` | Idioma, tipografía y formato numérico. Úsalo solo en Beamer, IEEE u otras clases con formato propio. |
-| `meowtex-citations` | Normas de citación con biblatex + Biber. Lo carga `meowtex` con `citations=`. |
-| `meowtex-cv` | Componentes de currículum. |
-| `meowtex-diagrams` | Diagramas de flujo, grafos, árboles y autómatas. |
-| `meowtex-math` | Teoremas traducidos y matrices paso a paso. |
-| `meowtex-code` | Código y pseudocódigo. Lo carga `meowtex`. |
-| `meowtex-exam` | Exámenes con la clase `exam` y solucionario. |
-| `meowtex-letter` | Cartas formales. |
-| `meowtex-poster` | Tema para pósteres con `tikzposter`. |
-| `meowtex-charts` | Estilos `pgfplots` para gráficos de datos. |
-| `meowtex-cheatsheet` | Chuletas, hojas de fórmulas y tarjetas de referencia. |
-| `meowtex-invoice` | Facturas y presupuestos con los totales calculados. |
-| `meowtex-dynamic` | Campos para correspondencia, texto condicional e interruptores de versión. |
-| `meowtex-forms` | Formularios PDF rellenables (o su versión para imprimir). |
-| `meowtex-transcription` | Marcas de lectura dudosa o ilegible para transcripciones. |
-| `meowtex-base` | Paletas de color. |
-| `beamerthememeowtex` | Tema Beamer: `\usetheme[color=blue]{meowtex}`. |
+| `meowtex` | Document style (`article`, `report`, `book`). Loads `meowtex-language` and, when asked, `meowtex-citations`. |
+| `meowtex-language` | Language, typeface and number format. Use it on its own only with Beamer, IEEE or other classes that bring their own layout. |
+| `meowtex-citations` | Citation styles with biblatex + Biber. Loaded by `meowtex` with `citations=`. |
+| `meowtex-cv` | CV / résumé components. |
+| `meowtex-diagrams` | Flowcharts, graphs, trees and automata. |
+| `meowtex-math` | Translated theorem environments and step-by-step matrices. |
+| `meowtex-code` | Code and pseudocode. Loaded by `meowtex`. |
+| `meowtex-exam` | Exams with the `exam` class and an answer key. |
+| `meowtex-letter` | Formal letters. |
+| `meowtex-poster` | Poster theme for `tikzposter`. |
+| `meowtex-charts` | `pgfplots` styles for data charts. |
+| `meowtex-cheatsheet` | Cheat sheets, formula sheets and reference cards. |
+| `meowtex-invoice` | Invoices and quotes with computed totals. |
+| `meowtex-dynamic` | Fields for mail merge, conditional text and version switches. |
+| `meowtex-forms` | Fillable PDF forms (or their printable version). |
+| `meowtex-transcription` | Doubtful and unreadable marks for transcriptions. |
+| `meowtex-base` | Colour palettes. |
+| `beamerthememeowtex` | Beamer theme: `\usetheme[color=blue]{meowtex}`. |
 
-## Opciones de `meowtex`
+## `meowtex` options
 
 ```latex
 \usepackage[language=es, secondary=en, citations=apa, format=standard,
             color=blue, font=pagella, compact]{meowtex}
 ```
 
-| Opción | Valores | Por defecto |
+| Option | Values | Default |
 |---|---|---|
-| `language` | `es` `en` `en-gb` `en-us` `pt` `pt-br` `fr` `de` `it` `ca` `gl` `eu` `nl` `pl` `ru` `uk` `el` `ar` `he` o un nombre de babel | `es` |
-| `secondary` | idiomas secundarios separados por `/` (`en/fr`) | — |
-| `font` | `lmodern` (Latin Modern) `termes` (tipo Times) `pagella` `heros` o una familia del sistema (solo XeLaTeX/LuaLaTeX) | `lmodern` (en `format=apa`, `termes`) |
-| `sans` | texto principal sin serifa | no |
-| `citations` | `apa` `ieee` `vancouver` `chicago` `iso690` `harvard` `numeric` | sin bibliografía |
+| `language` | `es` `en` `en-gb` `en-us` `pt` `pt-br` `fr` `de` `it` `ca` `gl` `eu` `nl` `pl` `ru` `uk` `el` `ar` `he` or a babel name | `es` |
+| `secondary` | secondary languages separated by `/` (`en/fr`) | — |
+| `font` | `lmodern` (Latin Modern) `termes` (Times-like) `pagella` `heros` or a system family (XeLaTeX/LuaLaTeX only) | `lmodern` (`termes` with `format=apa`) |
+| `sans` | sans-serif body text | no |
+| `citations` | `apa` `ieee` `vancouver` `chicago` `iso690` `harvard` `numeric` | no bibliography |
 | `format` | `standard`, `apa` | `standard` |
-| `color` | `blue` `ocean` `gray` `green` `burgundy` `slate` `teal` `earth` `navy-gold` `blues` `greens` `wine` `plum` (ver [paletas](#paletas)) | `blue` (`ocean` en los CV) |
-| `paper` | `a4` `letter` `a5` `legal` | `a4` (`letter` con `format=apa`) |
-| `compact` | márgenes de 2 cm | no |
-| `marginnotes` | margen derecho ancho para `\margintext` | no |
-| `watermark` | texto en diagonal en todas las páginas (`BORRADOR`, `CONFIDENCIAL`…) | — |
+| `color` | `blue` `ocean` `gray` `green` `burgundy` `slate` `teal` `earth` `navy-gold` `blues` `greens` `wine` `plum` (see [palettes](#palettes)) | `blue` (`ocean` for CVs) |
+| `paper` | `a4` `letter` `a5` `legal` | `a4` (`letter` with `format=apa`) |
+| `compact` | 2 cm margins | no |
+| `marginnotes` | wide right margin for `\margintext` | no |
+| `watermark` | diagonal text on every page (`DRAFT`, `CONFIDENTIAL`…) | — |
 
 ### `format=apa`
 
-Papel carta, márgenes de 2,54 cm, Times (TeX Gyre Termes) 12 pt, doble
-espacio, sangría de 1,27 cm, número de página arriba a la derecha, títulos de
-tablas y figuras en formato APA y los cinco niveles de encabezado:
+Letter paper, 2.54 cm margins, Times (TeX Gyre Termes) 12 pt, double
+spacing, 1.27 cm indent, page number at the top right, APA table and figure
+titles and the five heading levels:
 
-| Comando | Nivel APA |
+| Command | APA level |
 |---|---|
-| `\section` | 1: centrado, negrita |
-| `\subsection` | 2: alineado a la izquierda, negrita |
-| `\subsubsection` | 3: izquierda, negrita cursiva |
-| `\paragraph` | 4: sangrado, negrita, termina en punto |
-| `\subparagraph` | 5: sangrado, negrita cursiva, termina en punto |
+| `\section` | 1: centred, bold |
+| `\subsection` | 2: flush left, bold |
+| `\subsubsection` | 3: flush left, bold italic |
+| `\paragraph` | 4: indented, bold, ends with a period |
+| `\subparagraph` | 5: indented, bold italic, ends with a period |
 
-## Comandos de `meowtex`
+## `meowtex` commands
 
-| Comando / entorno | Descripción |
+| Command / environment | Description |
 |---|---|
-| `\subtitle{…}` | Subtítulo de la portada. |
-| `\institution{…}` | Institución o empresa. |
-| `\titlepageinfo{…}` | Líneas extra de portada (asignatura, director, versión…). Admite `\\`. |
-| `\shorttitle{…}` | Título para el encabezado de página (en `article`). |
-| `\compactheader` | Bloque de título compacto (título y `\subtitle` a la izquierda; `\author` y `\date` a la derecha). Para tareas y apuntes. |
-| `\margintext{…}` | Nota al margen; con la opción `marginnotes` hay sitio para ellas. |
-| `\mtxtitlepage` | Portada (en APA, portada de estudiante). |
-| `\mtxtitle` | Título centrado en negrita al inicio del texto (APA). |
-| `\keywords{…}` | «Palabras clave:» traducido al idioma activo. |
-| `note`, `warning`, `tip` | Recuadros. Título opcional: `\begin{note}[Título]`. |
-| `\mtxstring{keywords}` | Textos traducidos: `note`, `warning`, `tip`, `keywords`, `listing`. |
-| `\mtxdefinestrings{idioma}{nota}{aviso}{sugerencia}{palabras clave}{código}` | Añade o cambia traducciones. |
-| `\mtxpalette{nombre}` | Cambia la paleta en cualquier punto. |
-| `\mtxdefinepalette{nombre}{principal}{acento}{s3}{s4}{s5}{s6}` | Crea una paleta (colores HTML sin `#`); luego `color=nombre`. |
+| `\subtitle{…}` | Title page subtitle. |
+| `\institution{…}` | Institution or company. |
+| `\titlepageinfo{…}` | Extra title page lines (course, supervisor, version…). Accepts `\\`. |
+| `\shorttitle{…}` | Title for the running head (in `article`). |
+| `\compactheader` | Compact title block (title and `\subtitle` on the left; `\author` and `\date` on the right). For homework and notes. |
+| `\margintext{…}` | Margin note; the `marginnotes` option makes room for them. |
+| `\mtxtitlepage` | Title page (in APA, the student title page). |
+| `\mtxtitle` | Centred bold title at the start of the text (APA). |
+| `\keywords{…}` | "Keywords:" translated to the active language. |
+| `note`, `warning`, `tip` | Boxes. Optional title: `\begin{note}[Title]`. |
+| `\mtxstring{keywords}` | Translated strings: `note`, `warning`, `tip`, `keywords`, `listing`. |
+| `\mtxdefinestrings{language}{note}{warning}{tip}{keywords}{listing}` | Adds or changes translations. |
+| `\mtxpalette{name}` | Switches the palette at any point. |
+| `\mtxdefinepalette{name}{primary}{accent}{s3}{s4}{s5}{s6}` | Creates a palette (HTML colours without `#`); then `color=name`. |
 
-Colores: `mtxText`, `mtxPrimary`, `mtxAccent`, `mtxGray`, `mtxRule`,
-`mtxBackground`, las series `mtxSeries3`…`mtxSeries6` y, para escribir
-encima de cada relleno, `mtxOnPrimary`, `mtxOnAccent`,
-`mtxOnSeries3`…`mtxOnSeries6` (blanco o `mtxText` según lo oscuro que sea).
+Colours: `mtxText`, `mtxPrimary`, `mtxAccent`, `mtxGray`, `mtxRule`,
+`mtxBackground`, the series `mtxSeries3`…`mtxSeries6` and, for text on top
+of each fill, `mtxOnPrimary`, `mtxOnAccent`, `mtxOnSeries3`…`mtxOnSeries6`
+(white or `mtxText` depending on how dark the fill is).
 
-### Paletas
+### Palettes
 
-| Paleta | Principal | Acento | Carácter |
+| Palette | Primary | Accent | Character |
 |---|---|---|---|
-| `blue` | `#1F3A5F` | `#2E6DA4` | Predeterminada, azul marino con series variadas. |
-| `ocean` | `#14628F` | `#14628F` | Un solo azul; la de los CV. |
-| `gray` | `#2B2B2B` | `#6B6B6B` | Grises: para imprimir en blanco y negro. |
-| `green` | `#1E4D3B` | `#3C7A5E` | Verde oscuro. |
-| `burgundy` | `#5C1A1B` | `#8C2F2F` | Borgoña. |
-| `slate` | `#2F3E4E` | `#5C7A99` | Pizarra con cobre en las series. |
-| `teal` | `#0F4C5C` | `#2A8C82` | Verde azulado con ocre. |
-| `earth` | `#4E3426` | `#A0522D` | Marrón y siena, tonos cálidos. |
-| `navy-gold` | `#1B2A4A` | `#B08D2E` | Marino y dorado: certificados, portadas formales. |
-| `blues` | `#0B2545` | `#1F5F8B` | Gama de azules: todo en un tono. |
-| `greens` | `#1B4332` | `#2D6A4F` | Gama de verdes. |
-| `wine` | `#5E1224` | `#A4161A` | Carmesí y vino. |
-| `plum` | `#3C1E4F` | `#6F4A8E` | Ciruela y lavanda. |
+| `blue` | `#1F3A5F` | `#2E6DA4` | Default: navy with varied series. |
+| `ocean` | `#14628F` | `#14628F` | A single blue; the CV palette. |
+| `gray` | `#2B2B2B` | `#6B6B6B` | Greys: for black-and-white printing. |
+| `green` | `#1E4D3B` | `#3C7A5E` | Dark green. |
+| `burgundy` | `#5C1A1B` | `#8C2F2F` | Burgundy. |
+| `slate` | `#2F3E4E` | `#5C7A99` | Slate with copper series. |
+| `teal` | `#0F4C5C` | `#2A8C82` | Teal with ochre. |
+| `earth` | `#4E3426` | `#A0522D` | Brown and sienna, warm tones. |
+| `navy-gold` | `#1B2A4A` | `#B08D2E` | Navy and gold: certificates, formal title pages. |
+| `blues` | `#0B2545` | `#1F5F8B` | Range of blues: everything in one hue. |
+| `greens` | `#1B4332` | `#2D6A4F` | Range of greens. |
+| `wine` | `#5E1224` | `#A4161A` | Crimson and wine. |
+| `plum` | `#3C1E4F` | `#6F4A8E` | Plum and lavender. |
 
-Las de un solo tono (`blues`, `greens`, `wine`, `plum`) dan gráficos con
-todas las series en la misma familia: quedan muy unificados, pero con más de
-cuatro series cuesta distinguirlas; en ese caso usa una de dos tonos.
-Muestras de todas en [`examples/palettes`](../examples/palettes/main.tex).
+The single-hue palettes (`blues`, `greens`, `wine`, `plum`) draw every chart
+series in the same family: very unified, but with more than four series
+they are hard to tell apart; use a two-tone palette then. Samples of all of
+them in [`examples/palettes`](../examples/palettes/main.en.tex).
 
-| Comando o entorno | Uso |
+| Command or environment | Use |
 |---|---|
-| `\watermark{TEXTO}` | Pone (o, vacío, quita) la marca de agua desde la página actual. |
-| `\begin{landscapepage}` … `\end{landscapepage}` | Páginas apaisadas para tablas o figuras anchas; el visor las muestra giradas. |
+| `\watermark{TEXT}` | Sets (or, when empty, removes) the watermark from the current page on. |
+| `\begin{landscapepage}` … `\end{landscapepage}` | Landscape pages for wide tables or figures; viewers show them rotated. |
 
-Con la clase `book` (o `twoside`), el número de página va al exterior, el
-capítulo en la página par y la sección en la impar, y las páginas en blanco
-antes de un capítulo no llevan cabecera. En `\frontmatter` y
-`\backmatter` la cabecera muestra solo el título del capítulo.
+With the `book` class (or `twoside`), the page number goes on the outer
+edge, the chapter on even pages and the section on odd pages, and blank
+pages before a chapter have no header. In `\frontmatter` and `\backmatter`
+the header shows only the chapter title.
 
-Paquetes ya cargados: `amsmath` (+ `amssymb` o `unicode-math`), `graphicx`,
+Packages already loaded: `amsmath` (+ `amssymb` or `unicode-math`), `graphicx`,
 `booktabs`, `tabularx`, `enumitem`, `caption`, `siunitx`, `listings`, `tikz`,
 `tcolorbox`, `titlesec`, `fancyhdr`, `setspace`, `microtype`, `csquotes`, `hyperref`.
 
-## Normas de citación (`citations=`)
+## Citation styles (`citations=`)
 
-| Valor | Estilo biblatex | Cita típica |
+| Value | biblatex style | Typical citation |
 |---|---|---|
 | `apa` | `apa` | (Knuth, 1984) |
 | `ieee` | `ieee` | [1] |
 | `vancouver` | `vancouver` | (1) |
-| `chicago` | `biblatex-chicago`, autor-fecha | (Knuth 1984) |
+| `chicago` | `biblatex-chicago`, author-date | (Knuth 1984) |
 | `iso690` | `iso-authoryear` | (KNUTH, 1984) |
 | `harvard` | `authoryear` | (Knuth, 1984) |
 | `numeric` | `numeric-comp` | [1–3] |
@@ -134,42 +134,42 @@ Paquetes ya cargados: `amsmath` (+ `amssymb` o `unicode-math`), `graphicx`,
 ## `meowtex-cv`
 
 ```latex
-\usepackage[language=es, color=blue, font=heros, ats, paper=letter]{meowtex-cv}
+\usepackage[language=en, color=blue, font=heros, ats, paper=letter]{meowtex-cv}
 ```
 
-| Opción | Efecto |
+| Option | Effect |
 |---|---|
-| `ats` | Diseño para sistemas ATS: una columna, sin filas de dos columnas ni cuadros de nivel, separadores de texto, sin ligaduras ni guiones. |
-| `paper` | `a4` (por defecto) o `letter`. |
-| `color`, `language`, `font`… | Como en `meowtex`. |
+| `ats` | Layout for applicant tracking systems: one column, no two-column rows or level boxes, text separators, no ligatures or hyphenation. |
+| `paper` | `a4` (default) or `letter`. |
+| `color`, `language`, `font`… | As in `meowtex`. |
 
-El nombre y el puesto de `\cvheader` pasan a los metadatos del PDF (autor y título).
+The name and role in `\cvheader` go into the PDF metadata (author and title).
 
-| Comando | Descripción |
+| Command | Description |
 |---|---|
-| `\cvheader{Nombre}{Puesto}{Contacto}` | Cabecera; separa los datos con `\cvsep`. |
-| `\cvsection{Título}` | Sección. |
-| `\cventry{Fechas}{Puesto}{Organización}{Lugar}{Descripción}` | Experiencia o formación (admite `itemize`). |
-| `\cvskill{Categoría}{Elementos}` | Fila de competencias. |
-| `\cvlevel{Idioma}{1-5}{Texto}` | Nivel de idioma. |
-| `\cvcompetencies{A, B, C}` | Competencias clave en una línea, en negrita y separadas por «\|». |
-| `\cvlabelwidth` | Ancho de la columna izquierda (2,9 cm). |
-| `\cvitem{Etiqueta}{Texto}` | Fila simple (proyectos, ponencias, premios, docencia). |
-| `\myname{Apellido, N.}` | Tu nombre tal como aparece en las listas de autores. |
-| `\begin{cvpublications}` `\cvpub{Autores}{Título}{Revista, vol., págs.}{Año}{DOI}` | Publicaciones numeradas; tu nombre sale en negrita y el DOI, enlazado. |
+| `\cvheader{Name}{Role}{Contact}` | Header; separate the items with `\cvsep`. |
+| `\cvsection{Title}` | Section. |
+| `\cventry{Dates}{Role}{Organisation}{Place}{Description}` | Experience or education (accepts `itemize`). |
+| `\cvskill{Category}{Items}` | Skills row. |
+| `\cvlevel{Language}{1-5}{Text}` | Language level. |
+| `\cvcompetencies{A, B, C}` | Key skills on one line, bold and separated by "\|". |
+| `\cvlabelwidth` | Width of the left column (2.9 cm). |
+| `\cvitem{Label}{Text}` | Simple row (projects, talks, awards, teaching). |
+| `\myname{Last, F.}` | Your name as it appears in author lists. |
+| `\begin{cvpublications}` `\cvpub{Authors}{Title}{Journal, vol., pp.}{Year}{DOI}` | Numbered publications; your name in bold and the DOI linked. |
 
 ## `scripts/check_ats.py`
 
 ```
-check_ats.py CV.pdf [--job OFERTA.txt] [--messages es|en|pt] [--json] [--minimum N]
+check_ats.py CV.pdf [--job POSTING.txt] [--messages es|en|pt] [--json] [--minimum N]
 ```
 
-Comprueba: texto extraíble, fuentes incrustadas con mapa Unicode, ligaduras o
-glifos ilegibles, correo y teléfono, secciones estándar (experiencia,
-formación, competencias en varios idiomas), títulos que comparten línea
-(indicio de columnas), imágenes, número de páginas y fechas. Con `--job`,
-compara las palabras clave más frecuentes de la oferta con el CV. `--minimum`
-hace que salga con código 1 si la puntuación es menor.
+Checks: extractable text, embedded fonts with a Unicode map, ligatures or
+unreadable glyphs, email and phone, standard sections (experience,
+education, skills in several languages), headings that share a line (a
+sign of columns), images, page count and dates. With `--job`, it compares
+the most frequent keywords of the job posting with the CV. `--minimum`
+makes it exit with code 1 when the score is lower.
 
 ## `meowtex-diagrams`
 
@@ -177,71 +177,72 @@ hace que salga con código 1 si la puntuación es menor.
 \usepackage{meowtex-diagrams}
 ```
 
-### Diagramas de flujo
+### Flowcharts
 
 ```latex
 \begin{flowchart}
-  \startnode{ini}{Inicio}
+  \startnode{start}{Start}
   \processnode{p}{$i \gets 0$}
   \decisionnode{d}{$i < n$}
-  \processnode{q}{Procesar $a_i$}           % tras una decisión no se une solo
-  \endnode{fin}{Fin}
+  \processnode{q}{Process $a_i$}           % not joined automatically after a decision
+  \endnode{stop}{End}
   \connectyes{d}{q}
-  \connectno{d}{fin}
+  \connectno{d}{stop}
 \end{flowchart}
 ```
 
-| Comando | Forma |
+| Command | Shape |
 |---|---|
-| `\startnode`, `\endnode` | Terminal (rectángulo redondeado) |
-| `\processnode` | Rectángulo |
-| `\subroutinenode` | Rectángulo con doble borde |
-| `\decisionnode` | Rombo |
-| `\ionode` | Entrada/salida (paralelogramo) |
+| `\startnode`, `\endnode` | Terminal (rounded rectangle) |
+| `\processnode` | Rectangle |
+| `\subroutinenode` | Rectangle with a double border |
+| `\decisionnode` | Diamond |
+| `\ionode` | Input/output (parallelogram) |
 
-Todos aceptan `[posición]` (`right=of d`, `left=of d`…) como primer argumento
-opcional; sin posición, el nodo va debajo del anterior y se une con una
-flecha (salvo después de una decisión). Conexiones: `\connect[etiqueta]{a}{b}`,
-`\connectyes`, `\connectno`, `\connectelbow` (horizontal y luego vertical) y
-`\connectback` (vuelve por la izquierda). Para casos especiales vale
-cualquier `\draw[mtx/arrow] …` de TikZ.
+All of them take `[position]` (`right=of d`, `left=of d`…) as the first
+optional argument; without a position, the node goes below the previous one
+and is joined to it with an arrow (except after a decision). Connections:
+`\connect[label]{a}{b}`, `\connectyes`, `\connectno`, `\connectelbow`
+(horizontal, then vertical) and `\connectback` (returns on the left). For
+special cases any TikZ `\draw[mtx/arrow] …` works.
 
-### Grafos, árboles y autómatas
+### Graphs, trees and automata
 
-| Comando | Descripción |
+| Command | Description |
 |---|---|
-| `\begin{graphdiagram}…\end{graphdiagram}` | Lienzo para grafos. |
-| `\vertex[opc]{id}{(x,y)}{etiqueta}` | Vértice. |
-| `\edge[peso][opc]{a}{b}` / `\arc[peso][opc]{a}{b}` | Arista / arista dirigida (`opc`: `bend left`…). |
-| `\graphloop[peso]{a}` | Lazo sobre un vértice. |
-| `\circulargraph[directed, radius=2cm]{A,B,C}{A-B/3, B-C}` | Grafo con vértices en círculo; el peso va tras `/`. |
-| `\tree{[A [B] [C]]}` | Árbol jerárquico (sintaxis de `forest`). |
-| `\binarytree{[8 [3] [10]]}` | Árbol con nodos circulares; `[,phantom]` deja un hueco. |
-| `\begin{automaton}…\end{automaton}` | Lienzo para autómatas. |
-| `\state[initial, final, right=of q0]{id}{etiqueta}` | Estado. |
-| `\transition[bend left]{a}{b}{símbolos}` | Transición. |
-| `\stateloop[above]{a}{símbolos}` | Transición a sí mismo. |
+| `\begin{graphdiagram}…\end{graphdiagram}` | Canvas for graphs. |
+| `\vertex[opt]{id}{(x,y)}{label}` | Vertex. |
+| `\edge[weight][opt]{a}{b}` / `\arc[weight][opt]{a}{b}` | Edge / directed edge (`opt`: `bend left`…). |
+| `\graphloop[weight]{a}` | Loop on a vertex. |
+| `\circulargraph[directed, radius=2cm]{A,B,C}{A-B/3, B-C}` | Graph with its vertices on a circle; the weight goes after `/`. |
+| `\tree{[A [B] [C]]}` | Hierarchical tree (`forest` syntax). |
+| `\binarytree{[8 [3] [10]]}` | Tree with circular nodes; `[,phantom]` leaves a gap. |
+| `\begin{automaton}…\end{automaton}` | Canvas for automata. |
+| `\state[initial, final, right=of q0]{id}{label}` | State. |
+| `\transition[bend left]{a}{b}{symbols}` | Transition. |
+| `\stateloop[above]{a}{symbols}` | Transition to itself. |
 
-`\mtxyes` y `\mtxno` dan «Sí» y «No» en el idioma activo. Los estilos TikZ
-(`mtx/process`, `mtx/arrow`, `mtx/vertex`…) se pueden usar directamente.
+`\mtxyes` and `\mtxno` give "Yes" and "No" in the active language. The TikZ
+styles (`mtx/process`, `mtx/arrow`, `mtx/vertex`…) can be used directly.
 
-### Diagramas externos
+### External diagrams
 
-`\externaldiagram[opciones de includegraphics]{archivo.mmd|.dot|.gv|.puml}`
-incluye `archivo.pdf`. Sin opciones, a tamaño natural, reducido al ancho de
-línea y al 45 % del alto del texto si es mayor. Si el PDF no existe, muestra
-un recuadro con el nombre. `compile.py` genera los PDF que faltan o que son
-más antiguos que su fuente, con el color de la opción `color=` del documento.
+`\externaldiagram[includegraphics options]{file.mmd|.dot|.gv|.puml}`
+includes `file.pdf`. Without options, at natural size, scaled down to the
+line width and to 45 % of the text height if larger. If the PDF does not
+exist, it shows a box with the file name. `compile.py` generates the PDFs
+that are missing or older than their source, in the colour of the
+document's `color=` option.
 
 ```
-diagram.py FUENTE... [-o SALIDA] [--format pdf|png|svg] [--color PALETA|#RRGGBB]
+diagram.py SOURCE... [-o OUTPUT] [--format pdf|png|svg] [--color PALETTE|#RRGGBB]
            [--no-style] [--json] [--messages es|en|pt]
 ```
 
-Mermaid con `mmdc` (o `npx @mermaid-js/mermaid-cli`) y Chrome/Chromium
-(`PUPPETEER_EXECUTABLE_PATH` si no lo encuentra); Graphviz con `dot` (respeta
-`layout=`); PlantUML con `plantuml` y `rsvg-convert` para el PDF. Los
-atributos escritos en la fuente prevalecen sobre el estilo de meowTeX.
+Mermaid with `mmdc` (or `npx @mermaid-js/mermaid-cli`) and Chrome/Chromium
+(`PUPPETEER_EXECUTABLE_PATH` if it is not found); Graphviz with `dot`
+(honours `layout=`); PlantUML with `plantuml` and `rsvg-convert` for the PDF.
+Attributes written in the source take precedence over the meowTeX style.
 
 ## `meowtex-math`
 
@@ -249,484 +250,487 @@ atributos escritos en la fuente prevalecen sobre el estilo de meowTeX.
 \usepackage[boxed, bychapter]{meowtex-math}
 ```
 
-| Opción | Efecto |
+| Option | Effect |
 |---|---|
-| `boxed` | Teoremas y definiciones en recuadros suaves (por defecto, línea de color a la izquierda). |
-| `bychapter` | Numeración por capítulo en lugar de por sección. |
-| `continuous` | Numeración simple 1, 2, 3 (tareas, exámenes). |
+| `boxed` | Theorems and definitions in soft boxes (default: coloured line on the left). |
+| `bychapter` | Numbering by chapter instead of by section. |
+| `continuous` | Plain numbering 1, 2, 3 (homework, exams). |
 
-Entornos (nombre según el idioma; título opcional entre corchetes):
-`theorem`, `lemma`, `proposition`, `corollary` (cursiva); `definition`,
-`example`, `exercise` (normal); `remark` (sin número); `proof` y
-`solution` (terminan en □). Comparten numeración. Para otro idioma:
-`\mtxdefinenames{idioma}{Teorema}{Lema}…{Demostración}{Solución}`.
+Environments (named in the active language; optional title in brackets):
+`theorem`, `lemma`, `proposition`, `corollary` (italic); `definition`,
+`example`, `exercise` (upright); `remark` (unnumbered); `proof` and
+`solution` (end with □). They share one counter. For another language:
+`\mtxdefinenames{language}{Theorem}{Lemma}…{Proof}{Solution}`.
 
-| Comando | Resultado |
+| Command | Result |
 |---|---|
-| `\mat{1 & 2 \\ 3 & 4}` | Matriz entre corchetes. |
-| `\determinant{…}` | Determinante (barras). |
-| `\augmented{k}{…}` | Matriz aumentada con la barra antes de las últimas `k` columnas. |
-| `\rowops{F_2 \to F_2 - 3F_1, F_3 \to F_3 + F_1}` | Flecha con las operaciones de fila. |
-| `\pivot{x}` | Resalta un pivote. |
+| `\mat{1 & 2 \\ 3 & 4}` | Matrix in brackets. |
+| `\determinant{…}` | Determinant (bars). |
+| `\augmented{k}{…}` | Augmented matrix with the bar before the last `k` columns. |
+| `\rowops{R_2 \to R_2 - 3R_1, R_3 \to R_3 + R_1}` | Arrow with the row operations. |
+| `\pivot{x}` | Highlights a pivot. |
 
 ### `scripts/matrices.py`
 
 ```
-matrices.py gauss|gauss-jordan|inversa|determinante MATRIZ [--augmented K] [--language es|en|pt] [--by-line N]
+matrices.py gauss|gauss-jordan|inverse|determinant MATRIX [--augmented K] [--language es|en|pt] [--by-line N]
 ```
 
-`MATRIZ`: filas separadas por `;` (admite fracciones como `1/2`) o JSON
-(`[[1,2],[3,4]]`). Devuelve un `align*` listo para pegar. Las filas se
-llaman F (es), R (en) o L (pt).
+`MATRIX`: rows separated by `;` (fractions such as `1/2` are accepted) or
+JSON (`[[1,2],[3,4]]`). It returns an `align*` ready to paste. Rows are
+called F (es), R (en) or L (pt).
 
 ## `meowtex-code`
 
 ```latex
-\usepackage[nonumbers, noend, nopseudocode]{meowtex-code}   % meowtex ya lo carga
+\usepackage[nonumbers, noend, nopseudocode]{meowtex-code}   % meowtex already loads it
 ```
 
-| Opción | Efecto |
+| Option | Effect |
 |---|---|
-| `nonumbers` | Sin números de línea por defecto. |
-| `noend` | Pseudocódigo sin líneas «fin si», «fin para» (estilo Cormen). |
-| `nopseudocode` | No carga `algorithm` ni `algpseudocode`. |
+| `nonumbers` | No line numbers by default. |
+| `noend` | Pseudocode without "end if", "end for" lines (Cormen style). |
+| `nopseudocode` | Does not load `algorithm` or `algpseudocode`. |
 
-| Entorno o comando | Uso |
+| Environment or command | Use |
 |---|---|
-| `\begin{code}[claves]{lenguaje}` | Código en recuadro. |
-| `\begin{codetext}[claves]` | Igual, sin resaltado. |
-| `\codefile[claves]{lenguaje}{ruta}` | Código leído de un archivo. |
-| `\begin{terminal}` | Sesión de consola (fondo oscuro). |
-| `\begin{codeoutput}` | Salida de un programa. |
-| `\inlinecode{...}` o `\inlinecode\|...\|` | Código en línea (no dentro de títulos ni pies). |
-| `\callout{n}` | Marca numerada; dentro del código, `(*@\callout{1}@*)`. |
+| `\begin{code}[keys]{language}` | Code in a box. |
+| `\begin{codetext}[keys]` | The same, without highlighting. |
+| `\codefile[keys]{language}{path}` | Code read from a file. |
+| `\begin{terminal}` | Console session (dark background). |
+| `\begin{codeoutput}` | Program output. |
+| `\inlinecode{...}` or `\inlinecode\|...\|` | Inline code (not inside headings or captions). |
+| `\callout{n}` | Numbered marker; inside code, `(*@\callout{1}@*)`. |
 
-Claves: `file=` (título del recuadro), `caption=` (leyenda numerada,
-entra en `\lstlistoflistings`), `from=` (primer número de línea),
-`lines=3-8` (solo esas líneas), `nonumbers`, y cualquier clave de tcolorbox.
-`(*@\label{lin:x}@*)` en una línea permite citarla con `\ref{lin:x}`.
+Keys: `file=` (box title), `caption=` (numbered caption, listed in
+`\lstlistoflistings`), `from=` (first line number), `lines=3-8` (only those
+lines), `nonumbers`, and any tcolorbox key. `(*@\label{lin:x}@*)` on a line
+lets you refer to it with `\ref{lin:x}`.
 
-Lenguajes añadidos a los de `listings`: JavaScript, TypeScript, Go, Rust,
+Languages added to those of `listings`: JavaScript, TypeScript, Go, Rust,
 Kotlin, Swift, JSON, YAML.
 
-### Pseudocódigo
+### Pseudocode
 
-`\begin{algo}[Título][etiqueta][posición]` crea un flotante «Algoritmo
-n» con estilo de reglas y líneas numeradas; `pseudocode` es la versión sin
-flotante. Dentro, los comandos de `algpseudocode`: `\Require`/`\Input`,
-`\Ensure`/`\Output`, `\State`, `\If`/`\ElsIf`/`\Else`/`\EndIf`,
-`\For`/`\ForAll`/`\EndFor`, `\While`/`\EndWhile`, `\Repeat`/`\Until`,
-`\Loop`/`\EndLoop`, `\Function`/`\EndFunction`, `\Procedure`/`\EndProcedure`,
-`\Call`, `\Return`, `\Comment`. `\kw{a}` da a otra palabra el mismo estilo.
-`\listofalgorithms` genera el índice.
+`\begin{algo}[Title][label][placement]` creates an "Algorithm n" float with
+rules and numbered lines; `pseudocode` is the non-floating version. Inside,
+the `algpseudocode` commands: `\Require`/`\Input`, `\Ensure`/`\Output`,
+`\State`, `\If`/`\ElsIf`/`\Else`/`\EndIf`, `\For`/`\ForAll`/`\EndFor`,
+`\While`/`\EndWhile`, `\Repeat`/`\Until`, `\Loop`/`\EndLoop`,
+`\Function`/`\EndFunction`, `\Procedure`/`\EndProcedure`, `\Call`,
+`\Return`, `\Comment`. `\kw{a}` gives another word the same style.
+`\listofalgorithms` prints the list.
 
-Las palabras clave siguen al idioma activo (es, en, pt, fr, de, it, ca, gl).
-Para otro: `\mtxdefinepseudocode{idioma}{if, then, else, end, for, for all,
+Keywords follow the active language (es, en, pt, fr, de, it, ca, gl). For
+another one: `\mtxdefinepseudocode{language}{if, then, else, end, for, for all,
 do, while, repeat, until, loop, procedure, function, return, Input, Output}`.
 
 ## `meowtex-exam`
 
 ```latex
 \documentclass[11pt,a4paper]{exam}
-\usepackage[language=es, color=blue, solutions]{meowtex-exam}
+\usepackage[language=en, color=blue, solutions]{meowtex-exam}
 ```
 
-`solutions` (o `compile.py --define solutions`) imprime el solucionario:
-soluciones, opciones correctas y huecos rellenos, con «SOLUCIONES» en la
-cabecera.
+`solutions` (or `compile.py --define solutions`) prints the answer key:
+solutions, correct choices and filled blanks, with "SOLUTIONS" in the
+header.
 
-| Comando | Uso |
+| Command | Use |
 |---|---|
-| `\institution`, `\course`, `\title`, `\date`, `\duration` | Datos de la cabecera. |
-| `\examheader` | Bloque de título con duración y puntos totales. |
-| `\studentfields[name,id,group]` | Línea para nombre, DNI y grupo. |
-| `instructions` | Recuadro con lista de instrucciones (`\item`). |
-| `\scoretable` | Tabla de puntos por pregunta. |
+| `\institution`, `\course`, `\title`, `\date`, `\duration` | Header data. |
+| `\examheader` | Title block with duration and total points. |
+| `\studentfields[name,id,group]` | Line for name, ID and group. |
+| `instructions` | Box with a list of instructions (`\item`). |
+| `\scoretable` | Table of points per question. |
 
-Todo lo de la clase `exam` sigue igual: `\question[2]`, `parts`/`\part`,
-`choices`/`checkboxes` con `\CorrectChoice`, `\fillin[respuesta]`,
+Everything in the `exam` class still works: `\question[2]`, `parts`/`\part`,
+`choices`/`checkboxes` with `\CorrectChoice`, `\fillin[answer]`,
 `solution`, `solutionorlines`, `solutionorbox`, `\bonusquestion`.
-Textos traducidos para es, en, en-gb, pt, pt-br, fr, de, it, ca, gl;
-otros con `\mtxdefineexam{idioma}{...}` (ver el paquete).
+Strings translated for es, en, en-gb, pt, pt-br, fr, de, it, ca, gl;
+others with `\mtxdefineexam{language}{...}` (see the package).
 
 ## `meowtex-letter`
 
 ```latex
 \documentclass[11pt]{article}
-\usepackage[language=es, paper=a4, color=blue]{meowtex-letter}
+\usepackage[language=en, paper=a4, color=blue]{meowtex-letter}
 ```
 
-`letterhead=cv` cambia el membrete por la cabecera de los CV (nombre centrado
-y datos de contacto en una línea): úsalo con `color=ocean` para que carta
-y CV formen un conjunto. `noletterhead` lo quita (papel ya impreso).
+`letterhead=cv` replaces the letterhead with the CV header (centred name
+and contact details on one line): use it with `color=ocean` so that letter
+and CV match. `noletterhead` removes it (pre-printed paper).
 
-| Comando | Uso |
+| Command | Use |
 |---|---|
-| `\sender{Nombre}{Dirección \\ con saltos}` | Membrete (opción `noletterhead` para papel ya impreso). |
-| `\contact{tel \| correo}` | Línea de contacto; `\|` separa los datos. |
-| `\recipient{…}` | Bloque del destinatario. |
-| `\place{Madrid}`, `\letterdate{…}` | Lugar y fecha (por defecto, hoy en el idioma de la carta). |
-| `\reference{…}`, `\subject{…}` | Referencia y asunto. |
-| `\closing{…}`, `\signature{Nombre}{Cargo}` | Cierre y firma. |
-| `\enclosures{…}`, `\copyto{…}` | Anexos y copias. |
-| `\begin{letter}{Saludo}` … `\end{letter}` | Cuerpo de la carta. |
+| `\sender{Name}{Address \\ with line breaks}` | Letterhead (`noletterhead` option for pre-printed paper). |
+| `\contact{phone \| email}` | Contact line; `\|` separates the items. |
+| `\recipient{…}` | Recipient block. |
+| `\place{London}`, `\letterdate{…}` | Place and date (default: today, in the letter's language). |
+| `\reference{…}`, `\subject{…}` | Reference and subject. |
+| `\closing{…}`, `\signature{Name}{Role}` | Closing and signature. |
+| `\enclosures{…}`, `\copyto{…}` | Enclosures and copies. |
+| `\begin{letter}{Salutation}` … `\end{letter}` | Letter body. |
 
 ## `meowtex-poster`
 
 ```latex
 \documentclass[25pt, a0paper, portrait, margin=0mm, innermargin=20mm]{tikzposter}
-\usepackage[language=es, color=blue]{meowtex-poster}
+\usepackage[language=en, color=blue]{meowtex-poster}
 ```
 
-Opción `serif` para Latin Modern Roman (por defecto, Latin Modern Sans).
-`\title`, `\author`, `\institute`, `\posterinfo{congreso · lugar · fecha}`,
-`\maketitle`; bloques con `\block{Título}{Texto}` dentro de
-`\begin{columns}\column{0.5}…\end{columns}`. `\keyresult{…}` resalta un
-resultado. `\begin{scaled}[2.5]…\end{scaled}` dibuja su contenido a 10 pt
-y lo amplía: úsalo para diagramas y figuras pensados para un artículo.
+`serif` option for Latin Modern Roman (default: Latin Modern Sans).
+`\title`, `\author`, `\institute`, `\posterinfo{conference · place · date}`,
+`\maketitle`; blocks with `\block{Title}{Text}` inside
+`\begin{columns}\column{0.5}…\end{columns}`. `\keyresult{…}` highlights a
+result. `\begin{scaled}[2.5]…\end{scaled}` draws its content at 10 pt and
+enlarges it: use it for diagrams and figures designed for a paper.
 
 ## `meowtex-cheatsheet`
 
 ```latex
 \documentclass{article}
-\usepackage[language=es, columns=3, landscape]{meowtex-cheatsheet}
+\usepackage[language=en, columns=3, landscape]{meowtex-cheatsheet}
 ```
 
-| Opción | Efecto |
+| Option | Effect |
 |---|---|
-| `columns=N` | Número de columnas (3). |
-| `landscape` | Página horizontal. |
-| `dense` | Letra de 7 pt, márgenes de 0,7 cm, bloques sin fondo y líneas entre columnas. |
-| `balanced` | Equilibra las columnas (para contenido de menos de una página; los bloques no se parten). |
-| `color`, `paper` | Paleta y `a4`/`letter`. |
+| `columns=N` | Number of columns (3). |
+| `landscape` | Landscape page. |
+| `dense` | 7 pt type, 0.7 cm margins, blocks without background and rules between columns. |
+| `balanced` | Balances the columns (for content shorter than a page; blocks are not split). |
+| `color`, `paper` | Palette and `a4`/`letter`. |
 
-| Comando | Uso |
+| Command | Use |
 |---|---|
-| `\sheetheader{Título}{Subtítulo}` | Título a todo el ancho. |
-| `\begin{block}{Título}` | Bloque con título; se parte entre columnas salvo con `balanced`. |
-| `\begin{keylist}[ancho]` `\keyitem{orden}{descripción}` | Tabla de órdenes, atajos o términos. |
-| `\formula{Nombre}{\(…\)}` | Fórmula con su nombre a la izquierda. |
-| `\sheetfooter{Texto}` | Línea final pequeña. |
+| `\sheetheader{Title}{Subtitle}` | Full-width title. |
+| `\begin{block}{Title}` | Block with a title; split across columns except with `balanced`. |
+| `\begin{keylist}[width]` `\keyitem{command}{description}` | Table of commands, shortcuts or terms. |
+| `\formula{Name}{\(…\)}` | Formula with its name on the left. |
+| `\sheetfooter{Text}` | Small closing line. |
 
 ## `meowtex-invoice`
 
 ```latex
 \documentclass[11pt]{article}
-\usepackage[language=es, currency=EUR]{meowtex-invoice}
+\usepackage[language=en-gb, currency=GBP]{meowtex-invoice}
 ```
 
-Opciones: `currency=EUR|USD|GBP|CHF|MXN|ARS|COP|CLP|BRL|JPY` (otro código se
-escribe tal cual), `symbol=…`, `quote` (presupuesto en lugar de
-factura), `color`, `paper`.
+Options: `currency=EUR|USD|GBP|CHF|MXN|ARS|COP|CLP|BRL|JPY` (any other code
+is printed as is), `symbol=…`, `quote` (a quote instead of an invoice),
+`color`, `paper`.
 
-| Comando | Uso |
+| Command | Use |
 |---|---|
-| `\issuer{Nombre}{Dirección\\NIF}`, `\issuercontact{…}` | Quien factura. |
-| `\client{Nombre}{Dirección\\NIF}` | A quien se factura. |
-| `\invoicenumber{…}`, `\letterdate{…}`, `\duedate{…}` | Datos de la factura (en un presupuesto, `\duedate` es la validez). |
-| `\tax{IVA}{21}` | Impuesto sobre la base. |
-| `\withholding{IRPF}{15}` | Retención que se resta. |
-| `\begin{lineitems}` `\lineitem[unidad]{Descripción}{cantidad}{precio}` | Líneas; al cerrar imprime base, impuesto, retención y total. |
-| `\payment{…}`, `\notes{…}` | Texto al final. |
+| `\issuer{Name}{Address\\Tax ID}`, `\issuercontact{…}` | Who issues the invoice. |
+| `\client{Name}{Address\\Tax ID}` | Who is billed. |
+| `\invoicenumber{…}`, `\letterdate{…}`, `\duedate{…}` | Invoice data (in a quote, `\duedate` is the validity date). |
+| `\tax{VAT}{20}` | Tax on the subtotal. |
+| `\withholding{IRPF}{15}` | Withholding that is subtracted. |
+| `\begin{lineitems}` `\lineitem[unit]{Description}{quantity}{price}` | Line items; at the end it prints subtotal, tax, withholding and total. |
+| `\payment{…}`, `\notes{…}` | Closing text. |
 
-Los importes se calculan con `l3fp` y se redondean al céntimo (mitades
-hacia arriba). Escribe los números con punto decimal; se imprimen con el
-formato del idioma (`1 929,90 €`, `€1,929.90`). Revisa los requisitos
-legales de tu país.
+Amounts are computed with `l3fp` and rounded to the cent (halves up). Write
+numbers with a decimal point; they are printed in the language's format
+(`1 929,90 €`, `€1,929.90`). Check the legal requirements of your country.
 
 ## `meowtex-charts`
 
 ```latex
-\usepackage{meowtex-charts}   % después de meowtex
+\usepackage{meowtex-charts}   % after meowtex
 ```
 
-Carga `pgfplots` (`compat=1.18`) y define estilos de eje que se combinan con
-cualquier opción de `pgfplots`:
+Loads `pgfplots` (`compat=1.18`) and defines axis styles that combine with
+any `pgfplots` option:
 
-| Estilo | Gráfico |
+| Style | Chart |
 |---|---|
-| `mtx` | Base: ejes a la izquierda, rejilla horizontal suave, leyenda sin marco. |
-| `mtx/bars`, `mtx/stacked`, `mtx/bars-h` | Barras agrupadas, apiladas y horizontales. Leyenda debajo. |
-| `mtx/lines` | Líneas con marcadores distintos (legibles en blanco y negro). |
-| `mtx/combo` | Barras y líneas en el mismo eje: la serie en barras lleva `\addplot[mtx/bar]`. |
-| `mtx/steps` | Líneas en escalón, sin marcadores. |
-| `mtx/scatter` | Solo puntos, rejilla en los dos ejes. |
-| `mtx/bubble` | Burbujas: cada punto con su propio `mark size`. |
-| `mtx/area` | Áreas apiladas (`\addplot … \closedcycle;`). |
-| `mtx/histogram` | Histograma con `ybar interval`: puntos `(borde,frecuencia)`, el último repetido. |
-| `mtx/boxplot` | Diagramas de caja verticales; cada caja con `\addplot[mtx/box=color, boxplot prepared={…}]`. |
-| `mtx/heatmap` | Mapa de calor con `matrix plot*`, mapa de color de la paleta y barra de color. |
-| `mtx/errors` | Añade barras de error: `\addplot+[mtx/errors] coordinates {(x,y) +- (0,e)};` |
-| `mtx/legend below` | Leyenda centrada bajo el eje, en una fila. |
+| `mtx` | Base: axes on the left, soft horizontal grid, legend without a frame. |
+| `mtx/bars`, `mtx/stacked`, `mtx/bars-h` | Grouped, stacked and horizontal bars. Legend below. |
+| `mtx/lines` | Lines with distinct markers (readable in black and white). |
+| `mtx/combo` | Bars and lines on the same axis: the bar series uses `\addplot[mtx/bar]`. |
+| `mtx/steps` | Step lines, without markers. |
+| `mtx/scatter` | Points only, grid on both axes. |
+| `mtx/bubble` | Bubbles: each point with its own `mark size`. |
+| `mtx/area` | Stacked areas (`\addplot … \closedcycle;`). |
+| `mtx/histogram` | Histogram with `ybar interval`: points `(edge,frequency)`, the last one repeated. |
+| `mtx/boxplot` | Vertical box plots; each box with `\addplot[mtx/box=colour, boxplot prepared={…}]`. |
+| `mtx/heatmap` | Heat map with `matrix plot*`, a colour map from the palette and a colour bar. |
+| `mtx/errors` | Adds error bars: `\addplot+[mtx/errors] coordinates {(x,y) +- (0,e)};` |
+| `mtx/legend below` | Legend centred below the axis, in one row. |
 
-Colores de las series: `mtxPrimary`, `mtxAccent`, `mtxSeries3`…`mtxSeries6`.
-Listas de ciclo: `mtx-lines`, `mtx-fill`, `mtx-points`, `mtx-area`. Con un
-idioma de coma decimal (`es`, `fr`, `de`, `pt`…) los números de los ejes usan
-coma y espacio fino como separador de miles a partir de 10 000.
+Series colours: `mtxPrimary`, `mtxAccent`, `mtxSeries3`…`mtxSeries6`. Cycle
+lists: `mtx-lines`, `mtx-fill`, `mtx-points`, `mtx-area`. With a
+decimal-comma language (`es`, `fr`, `de`, `pt`…) axis numbers use a comma,
+and a thin space as thousands separator from 10 000 on.
 
-## `scripts/table.py` y `scripts/chart.py`
+## `scripts/table.py` and `scripts/chart.py`
 
 ```
-table.py DATOS [--sheet H] [--columns A,B] [--decimals N] [--total]
+table.py DATA [--sheet S] [--columns A,B] [--decimals N] [--total]
          [--caption T] [--label K] [--position P] [--long] [--width]
-         [--language L] [--document] [-o SALIDA]
-chart.py DATOS --type bars|bars-h|stacked|combo|lines|steps|area|scatter|
+         [--language L] [--document] [-o OUTPUT]
+chart.py DATA --type bars|bars-h|stacked|combo|lines|steps|area|scatter|
                 bubble|heatmap|histogram|boxplot|pie|donut|radar
          [--x COL] [--y A,B] [--error A,B] [--size COL] [--bins N]
          [--max N] [--center T] [--title T] [--xlabel T] [--ylabel T]
          [--width L] [--height L] [--labels] [--no-legend]
-         [--caption T] [--label K] [--position P] [--document] [-o SALIDA]
+         [--caption T] [--label K] [--position P] [--document] [-o OUTPUT]
 ```
 
-`DATOS` puede ser `.csv`/`.tsv` (separador `,` `;` `|` o tabulador), `.xlsx`
-(primera hoja o `--sheet nombre|número`), `.json` (lista de objetos, objeto de
-columnas o `{"x": […], "series": {…}}`) o `-` para leer de la entrada
-estándar. Los números se aceptan como `1.234,5` o `1,234.5`, con `%`, símbolos
-de moneda, espacios de miles o negativos contables `(3)`; el código generado
-los lleva con punto y LaTeX los muestra según el idioma. `--document` escribe
-un documento completo que compila solo, útil para revisar el resultado.
+`DATA` can be `.csv`/`.tsv` (separator `,` `;` `|` or tab), `.xlsx` (first
+sheet or `--sheet name|number`), `.json` (list of objects, object of columns
+or `{"x": […], "series": {…}}`) or `-` to read standard input. Numbers are
+accepted as `1.234,5` or `1,234.5`, with `%`, currency symbols, thousands
+spaces or accounting negatives `(3)`; the generated code uses a decimal
+point and LaTeX prints them according to the language. `--document` writes
+a complete document that compiles on its own, handy to check the result.
 
-`histogram` y `boxplot` usan todas las columnas numéricas (también la
-primera) salvo que indiques `--x`; `bubble` toma x, y y tamaño de las tres
-primeras columnas numéricas y rotula cada burbuja con la primera columna de
-texto; `heatmap` usa la primera columna como filas y el resto como columnas;
-`radar` dibuja un eje por fila y un polígono por serie. Tarta, rosquilla y
-radar se dibujan en TikZ, sin `pgfplots`.
+`histogram` and `boxplot` use every numeric column (the first one too)
+unless you give `--x`; `bubble` takes x, y and size from the first three
+numeric columns and labels each bubble with the first text column;
+`heatmap` uses the first column as rows and the rest as columns; `radar`
+draws one axis per row and one polygon per series. Pie, donut and radar are
+drawn in TikZ, without `pgfplots`.
 
 ## `scripts/review.py`
 
 ```
-review.py DOCUMENTO [--json] [--statistics] [--level error|warning|note]
+review.py DOCUMENT [--json] [--statistics] [--level error|warning|note]
           [--strict] [--no-packages] [--messages es|en|pt]
 ```
 
-Sigue `\input` e `\include`. Sale con 1 si hay errores (o avisos, con
-`--strict`). Una línea que termina en `% review: ignore` no se revisa.
+Follows `\input` and `\include`. Exits with 1 when there are errors (or
+warnings, with `--strict`). A line that ends with `% review: ignore` is not
+checked.
 
-| Nivel | Comprobaciones |
+| Level | Checks |
 |---|---|
-| `error` | `25%` (empieza un comentario), `&` fuera de tablas y alineaciones, `_`/`^`/`#` en texto, `\ref` a etiquetas inexistentes, etiquetas duplicadas, citas sin entrada en el `.bib`, claves duplicadas en el `.bib`, `.bib` o `\input` inexistentes, paquetes o clase no instalados. |
-| `warning` | Falta `~` antes de `\ref`/`\cite`, comillas rectas, `\\` para separar párrafos, `$$…$$`, `eqnarray`, `\bf`/`\it`…, espacio antes de `\footnote`, `\label` antes de `\caption`, flotantes sin `\caption`, entradas del `.bib` sin campos obligatorios, paquetes obsoletos (`subfigure`, `times`, `a4wide`…). |
-| `note` | Etiquetas sin citar, entradas del `.bib` sin citar, palabras repetidas, `TODO`/`FIXME`, frases de más de 45 palabras, flotantes sin `\label`. |
+| `error` | `25%` (starts a comment), `&` outside tables and alignments, `_`/`^`/`#` in text, `\ref` to missing labels, duplicate labels, citations without a `.bib` entry, duplicate `.bib` keys, missing `.bib` or `\input` files, packages or class not installed. |
+| `warning` | Missing `~` before `\ref`/`\cite`, straight quotes, `\\` to separate paragraphs, `$$…$$`, `eqnarray`, `\bf`/`\it`…, space before `\footnote`, `\label` before `\caption`, floats without `\caption`, `.bib` entries missing required fields, obsolete packages (`subfigure`, `times`, `a4wide`…). |
+| `note` | Unreferenced labels, uncited `.bib` entries, repeated words, `TODO`/`FIXME`, sentences longer than 45 words, floats without `\label`. |
 
-Estadísticas (`estadisticas` en el JSON): palabras del cuerpo (sin comandos,
-matemáticas ni números), palabras por sección, frases, media por frase,
-párrafos, tiempo de lectura, legibilidad (Fernández Huerta en español, Flesch
-en inglés y su adaptación en portugués; 0 = muy difícil, 100 = muy fácil),
-figuras, tablas, ecuaciones numeradas, notas al pie, obras citadas y entradas
-del `.bib`.
+Statistics (`statistics` in the JSON): body words (without commands, maths
+or numbers), words per section, sentences, mean per sentence, paragraphs,
+reading time, readability (Fernández Huerta for Spanish, Flesch for English
+and its adaptation for Portuguese; 0 = very hard, 100 = very easy),
+figures, tables, numbered equations, footnotes, works cited and `.bib`
+entries.
 
 ## `scripts/doi.py`
 
 ```
-doi.py [DOI ...] [--file LISTA] [--bib ARCHIVO.bib] [--format biblatex|bibtex]
-       [--csl JSON] [--email DIRECCIÓN] [--json] [--messages es|en|pt]
+doi.py [DOI ...] [--file LIST] [--bib FILE.bib] [--format biblatex|bibtex]
+       [--csl JSON] [--email ADDRESS] [--json] [--messages es|en|pt]
 ```
 
-Acepta `10.xxxx/…`, `doi:10.xxxx/…` o `https://doi.org/…`. Consulta doi.org
-(CSL-JSON, válido para Crossref, DataCite y otras agencias) y, si falla, la
-API de Crossref. Tipos: artículo, ponencia, capítulo, libro, informe, tesis,
-conjunto de datos y preprint. Con `--bib` añade al final del archivo y salta
-los DOI que ya están. `--csl` usa metadatos ya descargados (sin red).
+Accepts `10.xxxx/…`, `doi:10.xxxx/…` or `https://doi.org/…`. It queries
+doi.org (CSL-JSON, valid for Crossref, DataCite and other agencies) and,
+if that fails, the Crossref API. Types: article, conference paper, chapter,
+book, report, thesis, dataset and preprint. With `--bib` it appends to the
+end of the file and skips DOIs already there. `--csl` uses metadata that
+was already downloaded (no network).
 
 ## `meowtex-dynamic`
 
 ```latex
-\usepackage{meowtex-dynamic}             % marcas grises en los campos vacíos
-\usepackage[strict]{meowtex-dynamic}   % un campo vacío es un error
-\usepackage[marks=false]{meowtex-dynamic}   % un campo vacío no imprime nada
+\usepackage{meowtex-dynamic}             % grey marks for empty fields
+\usepackage[strict]{meowtex-dynamic}   % an empty field is an error
+\usepackage[marks=false]{meowtex-dynamic}   % an empty field prints nothing
 ```
 
-| Comando | Uso |
+| Command | Use |
 |---|---|
-| `\setfield{campo}{valor}`, `\fields{a=1, b=2}` | Dar valor a campos (también en el preámbulo). |
-| `\field{campo}` | Imprime el valor. |
-| `\fieldtext{campo}` | Valor expandible, para metadatos (`pdftitle`) o nombres. |
-| `\iffield{campo}{con valor}{vacío}` | Según la celda tenga algo o no. |
-| `\iffieldis{campo}{valor}{sí}{no}` | Compara el valor (sin espacios en los extremos). |
-| `\recordnumber`, `\recordcount` | Número de fila y total durante `merge.py`. |
-| `\switchon{a, b}`, `\switchoff{a}` | Interruptores. |
-| `\ifswitch{a}{sí}{no}`, `\when{a}{texto}`, `\whennot{a}{texto}` | Texto según el interruptor; `!a` niega. |
-| `\begin{variant}{a} … \end{variant}` | Bloque que solo aparece si `a` está activo (`{!a}`: si no lo está). No admite `\verb`. |
+| `\setfield{field}{value}`, `\fields{a=1, b=2}` | Give fields a value (also in the preamble). |
+| `\field{field}` | Prints the value. |
+| `\fieldtext{field}` | Expandable value, for metadata (`pdftitle`) or names. |
+| `\iffield{field}{has value}{empty}` | Depending on whether the cell has something. |
+| `\iffieldis{field}{value}{yes}{no}` | Compares the value (trimmed). |
+| `\recordnumber`, `\recordcount` | Row number and total during `merge.py`. |
+| `\switchon{a, b}`, `\switchoff{a}` | Switches. |
+| `\ifswitch{a}{yes}{no}`, `\when{a}{text}`, `\whennot{a}{text}` | Text depending on the switch; `!a` negates it. |
+| `\begin{variant}{a} … \end{variant}` | Block shown only when `a` is on (`{!a}`: when it is off). Does not accept `\verb`. |
 
-`compile.py --define a` activa el interruptor `a` sin editar el archivo.
+`compile.py --define a` turns switch `a` on without editing the file.
 
 ## `scripts/merge.py`
 
 ```
-merge.py PLANTILLA DATOS [-o CARPETA] [--name PATRÓN] [--merge] [--rows 1-3,7]
-         [--sheet H] [--latex] [--keep] [--json] [--messages es|en|pt]
+merge.py TEMPLATE DATA [-o FOLDER] [--name PATTERN] [--merge] [--rows 1-3,7]
+         [--sheet S] [--latex] [--keep] [--json] [--messages es|en|pt]
 ```
 
-`DATOS` como en `table.py` (CSV, Excel, JSON). Cada columna es un campo con el
-nombre de su cabecera. Por defecto, un PDF por fila en `<carpeta de la
-plantilla>/merge/`, llamado `<plantilla>-{n}`; `--name` admite `{columna}` y
-`{n}` (los valores se convierten a nombres de archivo seguros, y dos filas con
-el mismo nombre reciben `-2`, `-3`…). `--merge` hace un solo PDF con la
-numeración de páginas reiniciada en cada registro. Los valores se escapan
-salvo con `--latex`. Las filas totalmente vacías se saltan.
+`DATA` as in `table.py` (CSV, Excel, JSON). Each column is a field named
+after its header. By default, one PDF per row in `<template folder>/merge/`,
+called `<template>-{n}`; `--name` accepts `{column}` and `{n}` (values are
+turned into safe file names, and two rows with the same name get `-2`,
+`-3`…). `--merge` makes a single PDF with page numbering restarted for each
+record. Values are escaped except with `--latex`. Fully empty rows are
+skipped.
 
 ## `meowtex-forms`
 
 ```latex
-\usepackage{meowtex-forms}              % campos interactivos (AcroForm)
-\usepackage[printable]{meowtex-forms}    % solo recuadros, para rellenar a mano
+\usepackage{meowtex-forms}              % interactive fields (AcroForm)
+\usepackage[printable]{meowtex-forms}    % boxes only, to fill in by hand
 ```
 
-| Comando | Campo |
+| Command | Field |
 |---|---|
-| `\textfield[claves]{nombre}{Etiqueta}` | Texto de una línea. |
-| `\areafield[claves]{nombre}{Etiqueta}` | Texto de varias líneas (`lines=4`). |
-| `\checkfield[claves]{nombre}{Texto}` | Casilla de verificación (`value=x` la marca). |
-| `\radiofield[claves]{nombre}{Etiqueta}{A, B, C}` | Botones de opción; `value=A` la preselecciona. |
-| `\menufield[claves]{nombre}{Etiqueta}{A, B, C}` | Lista desplegable. |
-| `\formsection{Título}` | Título de sección con filete. |
-| `\formbuttons` | Botones «Borrar» e «Imprimir» (traducidos). |
+| `\textfield[keys]{name}{Label}` | Single-line text. |
+| `\areafield[keys]{name}{Label}` | Multi-line text (`lines=4`). |
+| `\checkfield[keys]{name}{Text}` | Check box (`value=x` ticks it). |
+| `\radiofield[keys]{name}{Label}{A, B, C}` | Radio buttons; `value=A` preselects one. |
+| `\menufield[keys]{name}{Label}{A, B, C}` | Drop-down list. |
+| `\formsection{Title}` | Section title with a rule. |
+| `\formbuttons` | "Clear" and "Print" buttons (translated). |
 
-Claves: `width=` (por defecto `\linewidth`), `lines=`, `value=`,
-`required` (asterisco y campo obligatorio), `max=` (caracteres), `help=`
-(texto gris bajo el campo). Todo va dentro de `\begin{form}`.
-`compile.py --define printable` da la versión en papel.
+Keys: `width=` (default `\linewidth`), `lines=`, `value=`, `required`
+(asterisk and mandatory field), `max=` (characters), `help=` (grey text
+below the field). Everything goes inside `\begin{form}`.
+`compile.py --define printable` gives the paper version.
 
 ## `scripts/diff.py`
 
 ```
-diff.py ANTERIOR.tex NUEVO.tex [-o SALIDA.pdf] [--keep] [--json]
-diff.py DOCUMENTO.tex --git REVISIÓN [-o SALIDA.pdf]
+diff.py OLD.tex NEW.tex [-o OUTPUT.pdf] [--keep] [--json]
+diff.py DOCUMENT.tex --git REVISION [-o OUTPUT.pdf]
 ```
 
-Usa `latexdiff` con `\input`/`\include` expandidos. Lo añadido se subraya en
-el color primario y lo borrado se tacha en rojo, palabra a palabra (sin
-`ulem`). Con `--git`, compara con el archivo en esa revisión (commit, etiqueta
-o rama). El JSON trae `anadidos` y `borrados` (número de cambios).
+Uses `latexdiff` with `\input`/`\include` expanded. Additions are
+underlined in the primary colour and deletions struck through in red, word
+by word (without `ulem`). With `--git`, it compares with the file at that
+revision (commit, tag or branch). The JSON includes `added` and `deleted`
+(number of changes).
 
 ## `scripts/convert.py`
 
 ```
-convert.py ENTRADA [-o SALIDA] [--language auto|es|en|...] [--doc-class article|report]
-             [--title-page] [--citations NORMA] [--engine auto|pandoc|builtin]
+convert.py INPUT [-o OUTPUT] [--language auto|es|en|...] [--doc-class article|report]
+             [--title-page] [--citations STYLE] [--engine auto|pandoc|builtin]
              [--compile] [--messages es|en|pt] [--json]
 ```
 
-| Origen | Resultado |
+| Source | Result |
 |---|---|
-| `#`, `##`… (o estilos «Título 1»… de Word) | `\section`, `\subsection`… Un único `#` al principio pasa a ser el título. |
-| Metadatos YAML (`title`, `author`, `date`, `lang`) o propiedades del .docx | `\title`, `\author`, `\date`, idioma. |
-| Listas, casillas `- [x]` | `itemize` / `enumerate`, ☒ / ☐. |
-| Tablas | `booktabs`; columnas `X` si el texto es largo. |
+| `#`, `##`… (or Word "Heading 1"… styles) | `\section`, `\subsection`… A single `#` at the start becomes the title. |
+| YAML metadata (`title`, `author`, `date`, `lang`) or .docx properties | `\title`, `\author`, `\date`, language. |
+| Lists, `- [x]` check boxes | `itemize` / `enumerate`, ☒ / ☐. |
+| Tables | `booktabs`; `X` columns for long text. |
 | `` ```python `` | `\begin{code}{Python}`; `console` → `terminal`; `output` → `codeoutput`. |
 | `> [!NOTE]`, `> [!TIP]`, `> [!WARNING]` | `note`, `tip`, `warning`. |
-| `::: note`, `::: {.theorem title="…"}` | Recuadros o entornos de `meowtex-math`. |
-| `$…$`, `$$…$$`, ecuaciones de Word | `\(…\)`, `\[…\]`. |
-| Imágenes | Tamaño natural, reducidas al ancho del texto si no caben. Las de Word se extraen en `img/`. |
+| `::: note`, `::: {.theorem title="…"}` | Boxes or `meowtex-math` environments. |
+| `$…$`, `$$…$$`, Word equations | `\(…\)`, `\[…\]`. |
+| Images | Natural size, scaled down to the text width if they do not fit. Word images are extracted to `img/`. |
 
-`--engine auto` usa pandoc si está instalado y el conversor interno si no.
-El interno no admite HTML incrustado (lo quita y avisa) ni `.odt`/`.html`.
+`--engine auto` uses pandoc when it is installed and the built-in converter
+otherwise. The built-in one does not accept embedded HTML (it removes it and
+warns) or `.odt`/`.html`.
 
-## Tema Beamer
+## Beamer theme
 
 ```latex
 \documentclass[aspectratio=169]{beamer}
-\usepackage[language=es, font=heros]{meowtex-language}
-\usetheme[color=blue]{meowtex}     % opción: nodividers
+\usepackage[language=en, font=heros]{meowtex-language}
+\usetheme[color=blue]{meowtex}     % option: nodividers
 ```
 
 ## `scripts/preferences.py`
 
 ```
-preferences.py ask                      preguntas en la terminal
-preferences.py set CLAVE=VALOR... [--project DIR]
-preferences.py unset CLAVE... | reset [--project DIR]
+preferences.py ask                      questions in the terminal
+preferences.py set KEY=VALUE... [--project DIR]
+preferences.py unset KEY... | reset [--project DIR]
 preferences.py show [--json] [--dir DIR]
-preferences.py apply ARCHIVO.tex [--dry-run]
+preferences.py apply FILE.tex [--dry-run]
 preferences.py path
 ```
 
-| Clave | Valores | Por defecto | Dónde se usa |
+| Key | Values | Default | Used by |
 |---|---|---|---|
 | `language` | `es`, `en`, `pt`, `fr`, `de`… | `es` | `new.sh`, `chart.py`, `table.py`, `matrices.py`, `transcribe.py` |
-| `font` | `lmodern`, `termes`, `pagella`, `heros` o una fuente del sistema | `lmodern` | `new.sh` (salvo `format=apa`) |
-| `color` | cualquier [paleta](#paletas) | `blue` | `new.sh`: documentos, exámenes, cartas, pósteres, diapositivas |
-| `cv_color` | cualquier paleta | `ocean` | `new.sh`: CV y `letterhead=cv` |
-| `paper` | `a4`, `letter`, `a5`, `legal` | `a4` | `new.sh` (paquetes con `paper=`) |
-| `citations` | `apa`, `ieee`, `vancouver`, `chicago`, `iso690`, `harvard`, `numeric` | `apa` | `new.sh` en plantillas con bibliografía |
-| `messages` | `es`, `en`, `pt` | `es` | idioma de los avisos de todos los scripts |
-| `engine` | `auto`, `pdflatex`, `xelatex`, `lualatex` | `auto` | `compile.py` sin `--engine` |
+| `font` | `lmodern`, `termes`, `pagella`, `heros` or a system font | `lmodern` | `new.sh` (except `format=apa`) |
+| `color` | any [palette](#palettes) | `blue` | `new.sh`: documents, exams, letters, posters, slides |
+| `cv_color` | any palette | `ocean` | `new.sh`: CVs and `letterhead=cv` |
+| `paper` | `a4`, `letter`, `a5`, `legal` | `a4` | `new.sh` (packages with `paper=`) |
+| `citations` | `apa`, `ieee`, `vancouver`, `chicago`, `iso690`, `harvard`, `numeric` | `apa` | `new.sh` in templates with a bibliography |
+| `messages` | `es`, `en`, `pt` | `es` | language of the messages of every script |
+| `engine` | `auto`, `pdflatex`, `xelatex`, `lualatex` | `auto` | `compile.py` without `--engine` |
 
-Orden de búsqueda: `meowtex.json` en la carpeta del documento o en una
-superior (proyecto), `$MEOWTEX_PREFERENCES` y
+Lookup order: `meowtex.json` in the document folder or a parent folder
+(project), `$MEOWTEX_PREFERENCES` and
 `$XDG_CONFIG_HOME/meowtex/preferences.json` (`~/.config/…`). `new.sh`
-escribe las preferencias en la copia de la plantilla (con `--defaults` la
-deja tal cual) y, si existe `main.<idioma>.tex`, usa esa versión. Una
-plantilla conserva opciones con un comentario `% meowtex: keep language, paper`.
-`MEOW_LANG` y `--messages` mandan sobre `messages`.
+writes the preferences into the template copy (with `--defaults` it leaves
+it as is) and, if `main.<language>.tex` exists, uses that version. A
+template keeps options with a comment `% meowtex: keep language, paper`.
+`MEOW_LANG` and `--messages` override `messages`.
 
 ## `scripts/compile.py`
 
 ```
-compile.py DOCUMENTO [--engine auto|pdflatex|xelatex|lualatex] [--output DIR]
-            [--name NOMBRE] [--define MACRO]... [--pdfa [1b|2b|2u|3b|3u]] [--tagged]
+compile.py DOCUMENT [--engine auto|pdflatex|xelatex|lualatex] [--output DIR]
+            [--name NAME] [--define MACRO]... [--pdfa [1b|2b|2u|3b|3u]] [--tagged]
             [--preview] [--preview-dpi N] [--preview-pages A-B]
             [--max-passes N] [--threshold-overfull PT] [--clean]
             [--messages es|en|pt] [--json] [--quiet]
 ```
 
-- `DOCUMENTO` puede ser un `.tex` o una carpeta con `main.tex`.
-- Los auxiliares quedan en `.meowtex-aux/` junto al documento; el PDF, junto
-  al `.tex` (o en `--output`).
-- Idioma de los mensajes: `--messages`, la variable `MEOW_LANG` o el `LANG` del sistema.
-- `--pdfa` (por defecto 2b) y `--tagged` añaden `\DocumentMetadata` antes
-  del documento (salvo que ya lo tenga), con el idioma de `language=`. Tras
-  compilar se comprueba que el PDF declara PDF/A y que todas las fuentes están
-  incrustadas. `--tagged` es experimental: ver `guides/pdf.md`.
-- Código de salida: 0 si se generó el PDF, 1 si falló la compilación, 2 si
-  falta el archivo o el motor.
+- `DOCUMENT` can be a `.tex` file or a folder with `main.tex`.
+- Auxiliary files stay in `.meowtex-aux/` next to the document; the PDF,
+  next to the `.tex` (or in `--output`).
+- Message language: `--messages`, the `MEOW_LANG` variable or the system `LANG`.
+- `--pdfa` (2b by default) and `--tagged` add `\DocumentMetadata` before the
+  document (unless it already has it), with the language from `language=`.
+  After compiling it checks that the PDF declares PDF/A and that every font
+  is embedded. `--tagged` is experimental: see `guides/pdf.md`.
+- Exit code: 0 if the PDF was produced, 1 if compilation failed, 2 if the
+  file or the engine is missing.
 
-Orden de decisión del motor: comentario `% !TEX program = …` → paquetes
-(`luacode`, `luatexja` → LuaLaTeX; `fontspec`, `polyglossia`, `xeCJK`… →
-XeLaTeX) → opciones de meowTeX (`language=ar|he` → LuaLaTeX; otros idiomas no
-latinos o `font=` de sistema → XeLaTeX) → escritura del texto → pdfLaTeX.
+Engine decision order: `% !TEX program = …` comment → packages (`luacode`,
+`luatexja` → LuaLaTeX; `fontspec`, `polyglossia`, `xeCJK`… → XeLaTeX) →
+meowTeX options (`language=ar|he` → LuaLaTeX; other non-Latin languages or
+a system `font=` → XeLaTeX) → script of the text → pdfLaTeX.
 
 ## `meowtex-transcription`
 
 ```latex
-\usepackage{meowtex-transcription}           % versión de trabajo
-\usepackage[clean]{meowtex-transcription}   % versión final (o --define clean)
+\usepackage{meowtex-transcription}           % working version
+\usepackage[clean]{meowtex-transcription}   % final version (or --define clean)
 ```
 
-| Comando | Versión de trabajo | Con `clean` |
+| Command | Working version | With `clean` |
 |---|---|---|
-| `\doubtful{texto}` | Texto resaltado en amarillo | Texto normal |
-| `\unreadable`, `\unreadable[conjetura]` | `[?]`, `[conjetura?]` en rojo | `[…]` |
-| `\originalpage{n}` | «Pág. n» en el margen | Nada |
-| `\transcribernote{texto}` | Nota al margen en cursiva | Nada |
-| `\struckout{texto}` | `[tachado: texto]` en gris | Nada |
+| `\doubtful{text}` | Text highlighted in yellow | Plain text |
+| `\unreadable`, `\unreadable[guess]` | `[?]`, `[guess?]` in red | `[…]` |
+| `\originalpage{n}` | "p. n" in the margin | Nothing |
+| `\transcribernote{text}` | Italic margin note | Nothing |
+| `\struckout{text}` | `[struck out: text]` in grey | Nothing |
 
-La versión de trabajo termina con un recuadro que cuenta las lecturas dudosas
-y los pasajes ilegibles. `review.py` los lista como `transcription_mark`.
+The working version ends with a box that counts the doubtful readings and
+unreadable passages. `review.py` lists them as `transcription_mark`.
 
 ## `scripts/transcribe.py`
 
 ```
-transcribe.py prepare ORIGINAL... [-o CARPETA] [--profile general|notes|math|business|legal]
+transcribe.py prepare ORIGINAL... [-o FOLDER] [--profile general|notes|math|business|legal]
               [--language es] [--batch N] [--dpi 150] [--halves] [--gray] [--title T] [--json]
-transcribe.py status CARPETA [--json]
+transcribe.py status FOLDER [--json]
 ```
 
-`ORIGINAL` puede ser uno o varios PDF, imágenes o una carpeta de imágenes.
-`prepare` crea `pages/pNNN.png` (y `pNNNa/b.png` con `--halves`; `pNNN.txt`
-si el PDF tiene texto digital), `parts/batch-NN.tex` por lote con las reglas
-del perfil, `main.tex` y `manifest.json`. Un lote está hecho cuando su archivo
-ya no tiene la línea `% meowtex: pending`. `status` da los lotes hechos y
-pendientes, el siguiente con sus imágenes y el número de marcas.
+`ORIGINAL` can be one or more PDFs, images or a folder of images. `prepare`
+creates `pages/pNNN.png` (and `pNNNa/b.png` with `--halves`; `pNNN.txt` if
+the PDF has digital text), one `parts/batch-NN.tex` per batch with the
+profile rules, `main.tex` and `manifest.json`. A batch is done when its file
+no longer has the line `% meowtex: pending`. `status` gives the batches
+done and pending, the next one with its images and the number of marks.
 
 ## `scripts/pdf.py`
 
 ```
 pdf.py info PDF
-pdf.py merge PDF PDF... [-o SALIDA]
-pdf.py extract PDF PÁGINAS [-o SALIDA]          # 1-3,7,10-z · r1 = última
-pdf.py split PDF [--every N] [-o CARPETA]
+pdf.py merge PDF PDF... [-o OUTPUT]
+pdf.py extract PDF PAGES [-o OUTPUT]          # 1-3,7,10-z · r1 = last
+pdf.py split PDF [--every N] [-o FOLDER]
 pdf.py rotate PDF 90|180|270|-90 [--pages P]
 pdf.py compress PDF [--quality screen|ebook|printer|high] [--web]
 pdf.py protect PDF --password X [--owner-password Y] [--no-print] [--no-copy] [--no-modify]
@@ -735,19 +739,19 @@ pdf.py stamp PDF --text T [--color gray|red|blue|<xcolor>] [--opacity 0.15] [--a
 pdf.py pdfa PDF [--level 1b|2b|3b]
 ```
 
-Todas aceptan `-o`, `--json` y `--messages es|en|pt`. La salida por defecto es
-`<nombre>-<operación>.pdf` y nunca la propia entrada. Los PDF que piden
-contraseña para abrirse se rechazan salvo en `info` y `unprotect`. La
-contraseña puede ir en `MEOW_PDF_PASSWORD` y se pasa a qpdf por un archivo
-temporal privado. `compress` usa Ghostscript y después una pasada sin
-pérdida con qpdf; nunca devuelve un archivo mayor que el original. `pdfa`
-convierte con Ghostscript y el perfil sRGB.
+All of them accept `-o`, `--json` and `--messages es|en|pt`. The default
+output is `<name>-<operation>.pdf` and never the input itself. PDFs that
+need a password to open are rejected except in `info` and `unprotect`. The
+password can go in `MEOW_PDF_PASSWORD` and is passed to qpdf through a
+private temporary file. `compress` uses Ghostscript and then a lossless
+qpdf pass; it never returns a file larger than the original. `pdfa`
+converts with Ghostscript and the sRGB profile.
 
-## Limitaciones conocidas
+## Known limitations
 
-- En árabe y hebreo, los recuadros `note`/`warning`/`tip` y las columnas `S`
-  de `siunitx` aún no se alinean bien; usa texto y columnas normales.
-- `--tagged` falla con `tcolorbox` y con algunas clases en TeX Live 2023
-  (ver `guides/pdf.md`); los formularios rellenables no admiten `--pdfa`.
-- Con pdfLaTeX, el ruso necesita fuentes escalables (`cm-super`); es más
-  sencillo usar XeLaTeX con una fuente OpenType.
+- In Arabic and Hebrew, the `note`/`warning`/`tip` boxes and `siunitx` `S`
+  columns do not align well yet; use plain text and normal columns.
+- `--tagged` fails with `tcolorbox` and with some classes in TeX Live 2023
+  (see `guides/pdf.md`); fillable forms do not support `--pdfa`.
+- With pdfLaTeX, Russian needs scalable fonts (`cm-super`); it is simpler to
+  use XeLaTeX with an OpenType font.

@@ -1,84 +1,88 @@
-# Guía: normas de citación y formato
+# Guide: citation and formatting styles
 
-## Qué opción usar
+## Which option to use
 
-| La persona pide | Plantilla | Opciones |
+| The person asks for | Template | Options |
 |---|---|---|
-| «Normas APA» (trabajo, ensayo, TFG en psicología o educación) | `apa` | `format=apa, citations=apa` |
-| Artículo para IEEE | `ieee-article` | clase IEEEtran, `\bibliographystyle{IEEEtran}` |
-| Vancouver (ciencias de la salud) | `report` o `thesis` | `citations=vancouver` |
-| Chicago autor-fecha (humanidades, historia) | `report` o `thesis` | `citations=chicago` |
-| ISO 690 (muchas universidades europeas) | `report` o `thesis` | `citations=iso690` |
-| Harvard | `report` o `thesis` | `citations=harvard` |
-| «Numeradas», sin norma concreta | `report` | `citations=numeric` |
+| "APA style" (paper, essay, thesis in psychology or education) | `apa` | `format=apa, citations=apa` |
+| IEEE article | `ieee-article` | IEEEtran class, `\bibliographystyle{IEEEtran}` |
+| Vancouver (health sciences) | `report` or `thesis` | `citations=vancouver` |
+| Chicago author-date (humanities, history) | `report` or `thesis` | `citations=chicago` |
+| ISO 690 (many European universities) | `report` or `thesis` | `citations=iso690` |
+| Harvard | `report` or `thesis` | `citations=harvard` |
+| "Numbered", no specific style | `report` | `citations=numeric` |
 
-`format=apa` cambia la página entera (Times 12, doble espacio, márgenes de
-2,54 cm, encabezados APA, portada de estudiante). `citations=` solo cambia citas
-y bibliografía. Se pueden combinar.
+`format=apa` changes the whole page (Times 12, double spacing, 2.54 cm
+margins, APA headings, student title page). `citations=` only changes
+citations and bibliography. They can be combined.
 
-Si piden una guía de su universidad que no está en la lista, parte de la
-norma más cercana, ajusta márgenes, interlineado y fuente, y di qué has supuesto.
+If they ask for their university's guide and it is not on the list, start
+from the closest style, adjust margins, line spacing and font, and say what
+you assumed.
 
-## Citar
+## Citing
 
 ```latex
-\addbibresource{references.bib}   % en el preámbulo
+\addbibresource{references.bib}   % in the preamble
 ...
-\textcite{garcia2024} demostró ...   % narrativa: García (2024) demostró
-... como se ha visto \parencite{garcia2024}.   % (García, 2024)
-... \parencite[p.~12]{garcia2024}             % con página
-\printbibliography                 % donde vaya la bibliografía
+\textcite{garcia2024} showed ...   % narrative: García (2024) showed
+... as seen before \parencite{garcia2024}.   % (García, 2024)
+... \parencite[p.~12]{garcia2024}             % with a page
+\printbibliography                 % where the bibliography goes
 ```
 
-En IEEE (BibTeX): `\cite{clave}` y al final
+In IEEE (BibTeX): `\cite{key}` and at the end
 `\bibliographystyle{IEEEtran}\bibliography{references}`.
 
-## El archivo .bib
+## The .bib file
 
-| Tipo | Para | Campos mínimos |
+| Type | For | Minimum fields |
 |---|---|---|
-| `@article` | artículo de revista | author, title, journal, year, volume, pages, doi |
-| `@book` | libro | author, title, publisher, year |
-| `@incollection` | capítulo de libro | author, title, booktitle, editor, publisher, year, pages |
-| `@inproceedings` | ponencia de congreso | author, title, booktitle, year, pages |
-| `@thesis` | tesis | author, title, institution, year, type |
-| `@online` | página web | author o organization, title, url, urldate, year |
-| `@report` | informe técnico | author, title, institution, year, number |
+| `@article` | journal article | author, title, journal, year, volume, pages, doi |
+| `@book` | book | author, title, publisher, year |
+| `@incollection` | book chapter | author, title, booktitle, editor, publisher, year, pages |
+| `@inproceedings` | conference paper | author, title, booktitle, year, pages |
+| `@thesis` | thesis | author, title, institution, year, type |
+| `@online` | web page | author or organization, title, url, urldate, year |
+| `@report` | technical report | author, title, institution, year, number |
 
-Reglas:
+Rules:
 
-- Autores separados por `and`: `author = {García López, Ana and Smith, John}`.
-- Organizaciones entre llaves dobles: `author = {{Organización Mundial de la Salud}}`.
-- Mayúsculas que deben conservarse, entre llaves: `title = {Redes {LSTM} en {España}}`.
-- Incluye el DOI cuando exista; APA e IEEE lo muestran.
+- Authors separated by `and`: `author = {García López, Ana and Smith, John}`.
+- Organisations in double braces: `author = {{World Health Organization}}`.
+- Capitals that must be kept, in braces: `title = {{LSTM} networks in {Spain}}`.
+- Include the DOI when there is one; APA and IEEE show it.
 
-## Referencias desde DOI
+## References from DOIs
 
-Si la persona da DOI (o enlaces `https://doi.org/…`), no escribas la entrada
-a mano:
+If the person gives DOIs (or `https://doi.org/…` links), do not write the
+entry by hand:
 
 ```bash
 python3 scripts/doi.py 10.1038/nature14539 10.1109/CVPR.2016.90 --bib references.bib
 ```
 
-Consulta los metadatos oficiales (doi.org y Crossref), protege acrónimos con
-llaves, pone `--` en los rangos de páginas y genera claves como
-`lecun2015deep`. No duplica un DOI que ya esté en el `.bib`. Con
-`--format bibtex` usa los campos de BibTeX clásico (`journal`, `year`,
-`month`) para `IEEEtran` o natbib. Necesita red; si no hay, dilo y pide los
-datos de la referencia.
+It queries the official metadata (doi.org and Crossref), protects acronyms
+with braces, puts `--` in page ranges and generates keys such as
+`lecun2015deep`. It does not duplicate a DOI already in the `.bib`. With
+`--format bibtex` it uses classic BibTeX fields (`journal`, `year`, `month`)
+for `IEEEtran` or natbib. It needs the network; if there is none, say so
+and ask for the details of the reference.
 
-## Nunca inventes referencias
+## Never invent references
 
-Usa solo las fuentes que te den. Si la persona pide «añade bibliografía» sin
-dar fuentes, pídelas o propón buscarlas y que las confirme. Una referencia
-inventada en un trabajo académico es un problema serio para quien lo entrega.
+Use only the sources you are given. If the person asks to "add a
+bibliography" without giving sources, ask for them or offer to look for
+them and have them confirmed. An invented reference in academic work is a
+serious problem for whoever submits it.
 
-## Errores frecuentes
+## Common errors
 
-- **Citas como `[?]` o «clave en negrita»:** el `.bib` no tiene esa clave o
-  no se compiló con Biber. `compile.py` ejecuta Biber solo; revisa la clave.
-- **«Empty bibliography»:** falta `\addbibresource` o no hay ninguna cita.
-- **Caracteres raros en la bibliografía:** guarda el `.bib` en UTF-8.
-- `scripts/review.py` compara las citas con el `.bib`: claves que faltan,
-  claves duplicadas, entradas sin citar y campos obligatorios ausentes.
+- **Citations shown as `[?]` or a bold key:** the `.bib` does not have that
+  key or Biber was not run. `compile.py` runs Biber on its own; check the
+  key.
+- **"Empty bibliography":** `\addbibresource` is missing or there is no
+  citation.
+- **Odd characters in the bibliography:** save the `.bib` as UTF-8.
+- `scripts/review.py` compares the citations with the `.bib`: missing keys,
+  duplicate keys, uncited entries and missing required fields.

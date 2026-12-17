@@ -124,7 +124,7 @@ def fields(header: list[str], row: list[str], latex: bool) -> str:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="meowTeX · combinación de correspondencia (mail merge)")
+    ap = argparse.ArgumentParser(description="meowTeX · mail merge")
     ap.add_argument("template")
     ap.add_argument("data")
     ap.add_argument("-o", "--output")

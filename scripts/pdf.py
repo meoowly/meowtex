@@ -251,7 +251,7 @@ def cmd_info(a, ui, h, res):
             lines.append(f"  {k}: {d[k]}")
     for k in ("encrypted", "form", "tagged"):
         if k in d:
-            lines.append(f"  {k}: {'sí' if d[k] else 'no'}")
+            lines.append(f"  {k}: {'yes' if d[k] else 'no'}")
     return "\n".join(lines)
 
 
@@ -496,7 +496,7 @@ COMMANDS = {"info": cmd_info, "merge": cmd_merge, "extract": cmd_extract, "split
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="meowTeX · operaciones con PDF")
+    ap = argparse.ArgumentParser(description="meowTeX · PDF operations")
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("-o", "--output")
     common.add_argument("--json", action="store_true")

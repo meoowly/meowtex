@@ -81,50 +81,50 @@ UI = {
 }
 
 # Per profile: default batch size, extra packages, document class and the
-# rules repeated at the top of every batch file (in Spanish, like the guides).
+# rules repeated at the top of every batch file (read by Claude, in English).
 PROFILES = {
     "general": {
         "batch": 5, "doc_class": "article", "packages": [],
         "rules": [
-            "Transcribe el texto tal cual: no resumas, no corrijas el estilo, no completes huecos.",
-            "Respeta títulos, listas, tablas y notas al pie con sus equivalentes LaTeX.",
-            "Lectura insegura: \\doubtful{text}. Ilegible: \\unreadable o \\unreadable[conjetura].",
-            "Figuras o fotos: \\begin{figure} con una descripción en \\caption y % FIGURA: qué muestra.",
+            "Transcribe the text as it is: do not summarise, fix the style or fill gaps.",
+            "Keep headings, lists, tables and footnotes with their LaTeX equivalents.",
+            "Uncertain reading: \\doubtful{text}. Unreadable: \\unreadable or \\unreadable[guess].",
+            "Figures or photos: \\begin{figure} with a description in \\caption and % FIGURE: what it shows.",
         ]},
     "notes": {
         "batch": 3, "doc_class": "article", "packages": ["meowtex-math"],
         "rules": [
-            "Apuntes a mano: conserva la estructura (títulos subrayados -> \\section, recuadros -> nota).",
-            "Fórmulas en entornos de amsmath; flechas y llaves del margen como \\transcribernote.",
-            "Abreviaturas del autor (q, xq, tb...): transcríbelas como están salvo que pidan desarrollarlas.",
-            "Lo tachado no se copia, salvo que importe: \\struckout{...}.",
-            "Lectura insegura: \\doubtful{...}. Ilegible: \\unreadable[conjetura].",
+            "Handwritten notes: keep the structure (underlined titles -> \\section, boxes -> note).",
+            "Formulas in amsmath environments; arrows and braces in the margin as \\transcribernote.",
+            "The author's abbreviations: transcribe them as they are unless asked to expand them.",
+            "Crossed-out text is not copied unless it matters: \\struckout{...}.",
+            "Uncertain reading: \\doubtful{...}. Unreadable: \\unreadable[guess].",
         ]},
     "math": {
         "batch": 3, "doc_class": "article", "packages": ["meowtex-math"],
         "rules": [
-            "Cada fórmula exactamente como en la imagen: índices, primas, signos, límites.",
-            "Displays en equation/align (con la misma numeración si el original numera).",
-            "Teoremas, definiciones y demostraciones con teorema/definicion/demostracion de meowtex-math.",
-            "Matrices con pmatrix/bmatrix según los delimitadores del original.",
-            "Símbolo dudoso: \\doubtful{$...$}; nunca inventes un paso que no está.",
+            "Every formula exactly as in the image: subscripts, primes, signs, limits.",
+            "Displays in equation/align (with the same numbering if the original numbers them).",
+            "Theorems, definitions and proofs with the theorem/definition/proof environments of meowtex-math.",
+            "Matrices with pmatrix/bmatrix according to the delimiters of the original.",
+            "Doubtful symbol: \\doubtful{$...$}; never invent a step that is not there.",
         ]},
     "business": {
         "batch": 5, "doc_class": "article", "packages": [],
         "rules": [
-            "Tablas con booktabs; cifras con \\num{} y columnas S alineadas en la coma decimal.",
-            "Comprueba que los totales de cada tabla suman; si no cuadran, \\transcribernote{no suma}.",
-            "Fechas, importes, nombres y referencias: copia carácter a carácter.",
-            "Membretes y sellos: % MEMBRETE / % SELLO con su texto, sin imitar el logotipo.",
+            "Tables with booktabs; figures with \\num{} and S columns aligned on the decimal marker.",
+            "Check that the totals of each table add up; if they do not, \\transcribernote{does not add up}.",
+            "Dates, amounts, names and references: copy them character by character.",
+            "Letterheads and stamps: % LETTERHEAD / % STAMP with their text, without imitating the logo.",
         ]},
     "legal": {
         "batch": 4, "doc_class": "article", "packages": [],
         "rules": [
-            "Texto literal: ni una palabra cambiada, ni ortografía modernizada, ni resumen.",
-            "Conserva la numeración del original (artículos, cláusulas, apartados) como texto, no automática.",
-            "Firmas, sellos y rúbricas: [Firma], [Sello: texto legible], sin reproducirlos.",
-            "Notas manuscritas al margen: \\transcribernote{Nota manuscrita: ...}.",
-            "Cualquier lectura insegura se marca con \\doubtful: aquí una letra cambia el sentido.",
+            "Literal text: not a single word changed, no modernised spelling, no summary.",
+            "Keep the numbering of the original (articles, clauses, sections) as text, not automatic.",
+            "Signatures, stamps and flourishes: [Signature], [Stamp: readable text], without reproducing them.",
+            "Handwritten notes in the margin: \\transcribernote{Handwritten note: ...}.",
+            "Mark any uncertain reading with \\doubtful: here one letter changes the meaning.",
         ]},
 }
 
@@ -223,16 +223,16 @@ def prepare(a, ui) -> dict:
             f"% Batch {len(batches) + 1}: original pages {span}. Profile: {a.profile}.",
             PENDING + "  (delete this line when the batch is transcribed)",
             "%",
-            "% Reglas del perfil:",
+            "% Profile rules:",
             *[f"%   - {r}" for r in profile["rules"]],
             "%",
         ]
         for pg in group:
-            lines.append(f"% Página {pg['n']}: {', '.join(pg['images'])}"
-                          + (f"  (texto digital: {pg['text']})" if pg["text"] else ""))
+            lines.append(f"% Page {pg['n']}: {', '.join(pg['images'])}"
+                          + (f"  (digital text: {pg['text']})" if pg["text"] else ""))
         lines.append("")
         for pg in group:
-            lines += [f"\\originalpage{{{pg['n']}}}", f"% TODO: transcribir la página {pg['n']}.", ""]
+            lines += [f"\\originalpage{{{pg['n']}}}", f"% TODO: transcribe page {pg['n']}.", ""]
         (target / "parts" / f"{name}.tex").write_text("\n".join(lines), encoding="utf-8")
         batches.append({"name": name, "file": f"parts/{name}.tex",
                       "pages": [pg["n"] for pg in group]})
@@ -302,7 +302,7 @@ def status(folder: Path, ui) -> dict:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="meowTeX · de escaneos o manuscritos a LaTeX")
+    ap = argparse.ArgumentParser(description="meowTeX · from scans or handwriting to LaTeX")
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--json", action="store_true")
     common.add_argument("--messages", choices=sorted(UI))

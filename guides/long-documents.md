@@ -1,56 +1,58 @@
-# Guía: documentos largos (informes, tesis, libros)
+# Guide: long documents (reports, theses, books)
 
-Un documento de más de cinco páginas generado de una vez tiende a los mismos
-defectos. Repasa esta lista **antes de compilar** y otra vez sobre la vista previa.
+A document of more than five pages generated in one go tends to have the
+same flaws. Go through this list **before compiling** and again on the
+preview.
 
-## Defectos típicos y cómo evitarlos
+## Typical flaws and how to avoid them
 
-1. **Todo en viñetas.** Las listas sirven para enumerar elementos paralelos
-   (requisitos, pasos). Las ideas, argumentos y conclusiones van en párrafos.
-   Regla práctica: no más de una lista por sección y nunca dos seguidas.
-2. **Secciones clónicas.** Si todas las secciones son «párrafo + lista +
-   tabla», el lector se aburre. Alterna prosa, una figura, una tabla, un
-   recuadro `note` o un ejemplo cuando el contenido lo pida.
-3. **`\newpage` por todas partes.** Deja que LaTeX pagine. `\chapter` ya
-   empieza página; usa `\clearpage` solo antes de apéndices o bibliografía.
-4. **Figuras gigantes o clavadas.** Ancho entre `0.6\linewidth` y
-   `0.85\linewidth`; posición `[htbp]`, nunca `[H]` salvo que sea
-   imprescindible. Refiérete a ellas con `\ref`, no con «la figura de abajo».
-5. **Medidas fijas.** Usa `\linewidth`, `\textwidth`, `em`; no `15cm`.
-6. **Tablas que se salen.** Con texto largo, `tabularx` y columnas `X`;
-   con muchas columnas, `\small` o girar con `landscape` (paquete `pdflscape`).
-7. **Sangría tras una ecuación.** Si el párrafo continúa la misma frase,
-   empieza la línea siguiente sin dejar línea en blanco.
-8. **Viudas y huérfanas.** `meowtex` ya las penaliza; si quedan, reescribe
-   una frase antes que forzar saltos.
-9. **Caracteres sin escapar.** `%` corta la línea en silencio; `&` y `_`
-   rompen la compilación. Revisa cifras («50 %»), URLs y nombres de archivo.
-10. **Comillas rectas.** Escribe «» en español, “” en inglés (o `\enquote{}`).
+1. **Everything in bullets.** Lists are for parallel items (requirements,
+   steps). Ideas, arguments and conclusions go in paragraphs. Rule of
+   thumb: no more than one list per section and never two in a row.
+2. **Cloned sections.** If every section is "paragraph + list + table", the
+   reader gets bored. Alternate prose, a figure, a table, a `note` box or an
+   example when the content calls for it.
+3. **`\newpage` everywhere.** Let LaTeX paginate. `\chapter` already starts
+   a page; use `\clearpage` only before appendices or the bibliography.
+4. **Huge or pinned figures.** Width between `0.6\linewidth` and
+   `0.85\linewidth`; placement `[htbp]`, never `[H]` unless essential. Refer
+   to them with `\ref`, not with "the figure below".
+5. **Fixed sizes.** Use `\linewidth`, `\textwidth`, `em`; not `15cm`.
+6. **Tables that overflow.** With long text, `tabularx` and `X` columns;
+   with many columns, `\small` or a rotated page with `landscapepage`.
+7. **Indent after an equation.** If the paragraph continues the same
+   sentence, start the next line without leaving a blank line.
+8. **Widows and orphans.** `meowtex` already penalises them; if some are
+   left, rewrite a sentence rather than forcing breaks.
+9. **Unescaped characters.** `%` silently cuts the line; `&` and `_` break
+   the build. Check figures ("50 %"), URLs and file names.
+10. **Straight quotes.** Write «» in Spanish, “” in English (or use
+    `\enquote{}`, which follows the language).
 
-## Libro
+## Book
 
-Para un libro usa la plantilla `book`: clase `book` a doble cara, con
-`\frontmatter` (portada, créditos, dedicatoria, índice y prefacio con
-números romanos), `\mainmatter` (partes y capítulos) y `\backmatter`. Las
-cabeceras muestran el capítulo en la página par y la sección en la impar.
-Pon cada capítulo en su archivo y usa `\include`, que además permite
-compilar solo algunos con `\includeonly{…}`.
+For a book use the `book` template: two-sided `book` class, with
+`\frontmatter` (title page, copyright, dedication, contents and preface
+with roman numerals), `\mainmatter` (parts and chapters) and `\backmatter`.
+Running heads show the chapter on even pages and the section on odd pages.
+Put each chapter in its own file and use `\include`, which also lets you
+compile only some of them with `\includeonly{…}`.
 
-## Estructura recomendada
+## Recommended structure
 
-| Documento | Estructura |
+| Document | Structure |
 |---|---|
-| Informe | Resumen ejecutivo → Introducción → Análisis (2–4 secciones) → Conclusiones y recomendaciones → Anexos |
-| Tesis/TFG | Portada → Resumen (y *abstract*) → Índice → Introducción → Estado del arte → Metodología → Resultados → Discusión → Conclusiones → Bibliografía → Anexos |
-| Libro | Partes opcionales → capítulos de extensión parecida → índice alfabético si es técnico |
+| Report | Executive summary → Introduction → Analysis (2–4 sections) → Conclusions and recommendations → Appendices |
+| Thesis | Title page → Abstract (in both languages if required) → Contents → Introduction → State of the art → Methodology → Results → Discussion → Conclusions → Bibliography → Appendices |
+| Book | Optional parts → chapters of similar length → index if it is technical |
 
-Cada sección abre con un párrafo que diga qué contiene, y cada capítulo de
-tesis cierra con un párrafo de síntesis.
+Each section opens with a paragraph that says what it contains, and each
+thesis chapter closes with a summary paragraph.
 
-## Comprobación antes de entregar
+## Check before delivering
 
-- [ ] `compile.py` sin avisos de referencias o citas sin definir.
-- [ ] Sin líneas fuera del margen (avisos `overfull`).
-- [ ] Índice, figuras y tablas numerados y citados en el texto.
-- [ ] Ninguna página casi vacía por una figura que no cabía.
-- [ ] Sin texto de ejemplo de la plantilla.
+- [ ] `compile.py` without undefined reference or citation warnings.
+- [ ] No lines in the margin (`overfull` warnings).
+- [ ] Contents, figures and tables numbered and referred to in the text.
+- [ ] No nearly empty page because of a figure that did not fit.
+- [ ] No sample text from the template left.

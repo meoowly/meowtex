@@ -41,8 +41,8 @@
 \else\ifx\mtxc@style\mtx@n@numeric
   \RequirePackage[backend=biber, style=numeric-comp, sorting=none]{biblatex}
 \else
-  \PackageError{meowtex-citations}{Norma '\mtxc@style' desconocida}
-    {Usa apa, ieee, vancouver, chicago, iso690, harvard o numeric.}
+  \PackageError{meowtex-citations}{Unknown citation style '\mtxc@style'}
+    {Use apa, ieee, vancouver, chicago, iso690, harvard or numeric.}
 \fi\fi\fi\fi\fi\fi\fi
 
 \let\mtxcitestyle\mtxc@style

@@ -298,12 +298,12 @@ def language(arg: str | None) -> str:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="doi.py", description="Crea entradas BibTeX/biblatex a partir de DOIs.")
-    ap.add_argument("dois", nargs="*", help="DOIs o enlaces https://doi.org/...")
+    ap = argparse.ArgumentParser(prog="doi.py", description="Creates BibTeX/biblatex entries from DOIs.")
+    ap.add_argument("dois", nargs="*", help="DOIs or https://doi.org/... links")
     ap.add_argument("--file")
     ap.add_argument("--bib")
     ap.add_argument("--format", choices=["biblatex", "bibtex"], default="biblatex")
-    ap.add_argument("--csl", action="append", help="CSL-JSON o JSON de Crossref ya descargado (repetible)")
+    ap.add_argument("--csl", action="append", help="CSL-JSON or Crossref JSON already downloaded (repeatable)")
     ap.add_argument("--email", default=os.environ.get("MEOW_MAILTO"))
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--messages", choices=sorted(UI))

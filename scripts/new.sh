@@ -15,16 +15,16 @@ PY="${PYTHON:-python3}"
 template="${1:-}"; target="${2:-}"; mode="${3:-}"
 
 if [[ -z "$template" || -z "$target" ]]; then
-  echo "Uso: $0 <plantilla> <carpeta-destino> [--defaults]"
-  echo "Plantillas disponibles:"
+  echo "Usage: $0 <template> <target-folder> [--defaults]"
+  echo "Available templates:"
   for d in "$ROOT"/templates/*/; do echo "  - $(basename "$d")"; done
   exit 1
 fi
 if [[ ! -d "$ROOT/templates/$template" ]]; then
-  echo "meowTeX: la plantilla '$template' no existe." >&2; exit 1
+  echo "meowTeX: template '$template' does not exist." >&2; exit 1
 fi
 if [[ -e "$target" ]]; then
-  echo "meowTeX: '$target' ya existe; elige otra carpeta." >&2; exit 1
+  echo "meowTeX: '$target' already exists; choose another folder." >&2; exit 1
 fi
 
 mkdir -p "$target"
@@ -43,5 +43,5 @@ else
   rm -f "$target"/main.??.tex "$target"/main.??-??.tex
 fi
 
-echo "meowTeX: documento creado en $target"
-echo "Compílalo con:  python3 $ROOT/scripts/compile.py $target/main.tex"
+echo "meowTeX: document created in $target"
+echo "Compile it with:  python3 $ROOT/scripts/compile.py $target/main.tex"

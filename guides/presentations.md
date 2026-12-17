@@ -1,36 +1,36 @@
-# Guía: presentaciones (Beamer)
+# Guide: presentations (Beamer)
 
-Plantilla `presentation` (16:9, tema `meowtex`, Latin Modern Sans).
+`presentation` template (16:9, `meowtex` theme, Latin Modern Sans).
 
-## Contenido
+## Content
 
-- Una idea por diapositiva; el título de la diapositiva la resume
-  («Las ventas crecen en el sur», mejor que «Ventas»).
-- Máximo 5–6 líneas o viñetas, con frases cortas. El detalle va en lo que se
-  dice, no en la diapositiva.
-- Calcula 1–2 minutos por diapositiva.
-- Estructura: título → agenda (si dura más de 10 min) → contenido por
-  secciones → conclusiones → preguntas.
+- One idea per slide; the slide title sums it up ("Sales grow in the
+  south" is better than "Sales").
+- At most 5–6 lines or bullets, with short sentences. The detail goes in
+  what is said, not on the slide.
+- Allow 1–2 minutes per slide.
+- Structure: title → agenda (if longer than 10 min) → content by sections →
+  conclusions → questions.
 
-## Elementos
+## Elements
 
 ```latex
-\begin{frame}{Título}
+\begin{frame}{Title}
   \begin{columns}[T]
-    \column{0.5\textwidth} Texto
+    \column{0.5\textwidth} Text
     \column{0.5\textwidth} \includegraphics[width=\linewidth]{fig.pdf}
   \end{columns}
 \end{frame}
 ```
 
-- Bloques: `block`, `alertblock`, `exampleblock`.
-- Revelar por partes: `\pause` o `\item<2->`; con moderación.
-- Código: `\begin{frame}[fragile]` y `\usepackage{meowtex-code}`.
-- Diagramas: `meowtex-diagrams` funciona igual que en un documento.
-- Paleta: `\usetheme[color=NOMBRE]{meowtex}` con cualquiera de las 13 paletas
-  (`blue`, `slate`, `teal`, `wine`, `blues`…; lista en `docs/reference.md`).
+- Blocks: `block`, `alertblock`, `exampleblock`.
+- Reveal in steps: `\pause` or `\item<2->`; sparingly.
+- Code: `\begin{frame}[fragile]` and `\usepackage{meowtex-code}`.
+- Diagrams: `meowtex-diagrams` works the same as in a document.
+- Palette: `\usetheme[color=NAME]{meowtex}` with any of the 13 palettes
+  (`blue`, `slate`, `teal`, `wine`, `blues`…; list in `docs/reference.md`).
 
-## Versión para imprimir
+## Printable version
 
-`\documentclass[handout]{beamer}` junta las pausas en una sola diapositiva;
-útil para repartir.
+`\documentclass[handout]{beamer}` collapses the pauses into a single
+slide; handy for handouts.

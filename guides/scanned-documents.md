@@ -1,90 +1,96 @@
-# De escaneos, fotos o manuscritos a LaTeX
+# Guide: from scans, photos or handwriting to LaTeX
 
-Para apuntes a mano, fotos de una pizarra, PDF escaneados o documentos en
-papel que hay que pasar a LaTeX. Tú lees las imágenes; los scripts preparan
-las páginas, reparten el trabajo en lotes y llevan la cuenta de lo que falta.
+For handwritten notes, photos of a whiteboard, scanned PDFs or paper
+documents that have to become LaTeX. You read the images; the scripts
+prepare the pages, split the work into batches and keep track of what is
+left.
 
-## 1. Preparar
+## 1. Prepare
 
 ```bash
-python3 <skill>/scripts/transcribe.py prepare apuntes.pdf --profile notes --halves
-python3 <skill>/scripts/transcribe.py prepare foto1.jpg foto2.jpg --profile general --language en
+python3 <skill>/scripts/transcribe.py prepare notes.pdf --profile notes --halves
+python3 <skill>/scripts/transcribe.py prepare photo1.jpg photo2.jpg --profile general --language en
 ```
 
-| Perfil | Para | Lote |
+| Profile | For | Batch |
 |---|---|---|
-| `general` | Texto impreso o mecanografiado | 5 páginas |
-| `notes` | Apuntes a mano, pizarras | 3 |
-| `math` | Ejercicios, demostraciones, fórmulas | 3 |
-| `business` | Informes, facturas, tablas con cifras | 5 |
-| `legal` | Contratos, actas, escrituras: texto literal | 4 |
+| `general` | Printed or typewritten text | 5 pages |
+| `notes` | Handwritten notes, whiteboards | 3 |
+| `math` | Exercises, proofs, formulas | 3 |
+| `business` | Reports, invoices, tables with figures | 5 |
+| `legal` | Contracts, minutes, deeds: literal text | 4 |
 
-- `--halves` (manuscritos y letra pequeña) guarda también la mitad superior e
-  inferior de cada página (`pNNNa`, `pNNNb`) a la misma resolución: míralas en
-  vez de la página entera.
-- `--dpi 200` si la letra es muy pequeña; `--gray` reduce el tamaño de las
-  imágenes de documentos en blanco y negro.
-- Si el PDF tiene texto digital, se guarda en `pages/pNNN.txt`. Úsalo como
-  borrador, pero compara siempre con la imagen: fórmulas, tablas y acentos
-  suelen salir mal en esa capa.
+- `--halves` (handwriting and small print) also saves the top and bottom
+  half of each page (`pNNNa`, `pNNNb`) at the same resolution: look at them
+  instead of the whole page.
+- `--dpi 200` if the writing is very small; `--gray` reduces the size of
+  the images of black-and-white documents.
+- If the PDF has digital text, it is saved in `pages/pNNN.txt`. Use it as a
+  draft, but always compare with the image: formulas, tables and accents
+  often come out wrong in that layer.
 
-Crea `<nombre>-latex/` con `pages/`, `parts/batch-NN.tex` (uno por lote, con
-las reglas del perfil y la lista de imágenes), `main.tex` y `manifest.json`.
+It creates `<name>-latex/` with `pages/`, `parts/batch-NN.tex` (one per
+batch, with the profile rules and the list of images), `main.tex` and
+`manifest.json`.
 
-## 2. Transcribir lote a lote
+## 2. Transcribe batch by batch
 
 ```bash
-python3 <skill>/scripts/transcribe.py status apuntes-latex
+python3 <skill>/scripts/transcribe.py status notes-latex
 ```
 
-dice el siguiente lote y sus imágenes. Para cada lote:
+gives the next batch and its images. For each batch:
 
-1. Mira las imágenes del lote (las mitades, si las hay) y lee las reglas que
-   hay al principio de `parts/batch-NN.tex`.
-2. Escribe la transcripción en ese archivo, debajo de cada
-   `\originalpage{n}`. Borra la línea `% meowtex: pending` al terminar.
-3. Compila de vez en cuando (`compile.py main.tex`) para no acumular errores.
+1. Look at the batch images (the halves, if there are any) and read the
+   rules at the top of `parts/batch-NN.tex`.
+2. Write the transcription in that file, below each `\originalpage{n}`.
+   Delete the line `% meowtex: pending` when you finish.
+3. Compile now and then (`compile.py main.tex`) so that errors do not pile up.
 
-No hagas más de un lote por paso: con muchas páginas a la vez se pierden
-detalles. Si la persona tiene prisa, dile cuántos lotes son y ve avisando.
+Do not do more than one batch per step: with many pages at once, details
+get lost. If the person is in a hurry, tell them how many batches there are
+and keep them posted.
 
-### Reglas para todos los perfiles
+### Rules for every profile
 
-- **Fidelidad:** transcribe lo que hay. No resumas, no completes, no
-  «corrijas» cifras ni pasos de un cálculo. Si algo parece un error del
-  original, transcríbelo y añade `\transcribernote{¿error en el original?}`.
-- **Dudas:** `\doubtful{texto}` para una lectura insegura; `\unreadable` o
-  `\unreadable[conjetura]` para lo que no se puede leer. Mejor marcar de más que
-  inventar.
-- **Estructura:** títulos → `\section`; listas → `itemize`/`enumerate`;
-  recuadros → `note`/`warning`; tablas → `booktabs`; notas al pie del original →
+- **Faithfulness:** transcribe what is there. Do not summarise, complete or
+  "correct" figures or steps of a calculation. If something looks like a
+  mistake in the original, transcribe it and add
+  `\transcribernote{error in the original?}`.
+- **Doubts:** `\doubtful{text}` for an uncertain reading; `\unreadable` or
+  `\unreadable[guess]` for what cannot be read. Better to mark too much than
+  to invent.
+- **Structure:** headings → `\section`; lists → `itemize`/`enumerate`;
+  boxes → `note`/`warning`; tables → `booktabs`; footnotes of the original →
   `\footnote`.
-- **Figuras:** si el original tiene un dibujo o una foto, recórtala de la
-  página y enlázala:
+- **Figures:** if the original has a drawing or a photo, crop it from the
+  page and link it:
 
   ```bash
-  pdftoppm -r 200 -f 3 -l 3 -x 300 -y 900 -W 1000 -H 700 -png -singlefile original.pdf figuras/fig3
+  pdftoppm -r 200 -f 3 -l 3 -x 300 -y 900 -W 1000 -H 700 -png -singlefile original.pdf figures/fig3
   ```
 
-  (coordenadas en píxeles a esos ppp). Un diagrama sencillo (flujo, árbol,
-  grafo) puede rehacerse con `meowtex-diagrams`: ver `guides/diagrams.md`.
-- **Tachado:** se omite; si importa (un acta, un contrato), `\struckout{…}`.
-- **Firmas y sellos:** `[Firma]`, `[Sello: texto]`. Nunca los reproduzcas.
+  (coordinates in pixels at that dpi). A simple diagram (flowchart, tree,
+  graph) can be redrawn with `meowtex-diagrams`: see `guides/diagrams.md`.
+- **Crossed-out text:** left out; if it matters (minutes, a contract),
+  `\struckout{…}`.
+- **Signatures and stamps:** `[Signature]`, `[Stamp: text]`. Never
+  reproduce them.
 
-## 3. Revisar y entregar
+## 3. Review and deliver
 
-1. `transcribe.py status` debe decir que no queda ningún lote.
-2. Compila la versión de trabajo y mira la vista previa junto a las imágenes
-   originales, página a página (las notas «Pág. n» del margen ayudan).
-3. `review.py main.tex` lista cada `\doubtful` e `\unreadable` sin resolver.
-   Resuelve los que puedas mirando otra vez la imagen y enseña el resto a la
-   persona: es quien puede leer su letra.
-4. En `business`, comprueba que los totales de las tablas suman.
-5. Versión final, sin marcas:
+1. `transcribe.py status` must say that no batch is left.
+2. Compile the working version and look at the preview next to the original
+   images, page by page (the "p. n" notes in the margin help).
+3. `review.py main.tex` lists every unresolved `\doubtful` and `\unreadable`.
+   Resolve what you can by looking at the image again and show the rest to
+   the person: they are the one who can read their handwriting.
+4. In `business`, check that the table totals add up.
+5. Final version, without marks:
 
    ```bash
    python3 <skill>/scripts/compile.py main.tex --define clean --name final
    ```
 
-Entrega `final.pdf` y la carpeta con el `.tex`. Di cuántas lecturas dudosas
-quedan y dónde, si quedan.
+Deliver `final.pdf` and the folder with the `.tex`. Say how many doubtful
+readings are left and where, if any.

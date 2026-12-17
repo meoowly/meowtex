@@ -557,7 +557,7 @@ python3 scripts/doi.py 10.1038/nature14539 10.1109/CVPR.2016.90 --bib references
 - **Opciones:** `compact` (márgenes de 2 cm), `sans` (texto sin serifa).
 
 La referencia completa de opciones y comandos está en
-[`docs/reference.md`](docs/reference.md).
+[`docs/reference.md`](docs/reference.md) (en inglés).
 
 ## Requisitos
 
@@ -604,7 +604,7 @@ IEEE con estos resultados»*.
 ```
 meowtex/
 ├── SKILL.md                 instrucciones para Claude (enrutador de flujos)
-├── guides/                  guías por tema que Claude lee bajo demanda
+├── guides/                  guías por tema (en inglés) que Claude lee bajo demanda
 ├── scripts/
 │   ├── compile.py           motor de compilación
 │   ├── new.sh               crea un documento desde una plantilla
@@ -655,7 +655,7 @@ meowtex/
 5. Commits, descripciones de PR y comentarios del código, en inglés; los
    mensajes para el usuario pueden estar en varios idiomas.
 
-Lo que viene está en la [hoja de ruta](docs/roadmap.md).
+Lo que viene está en la [hoja de ruta](docs/roadmap.md) (en inglés).
 
 ## Licencia
 

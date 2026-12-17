@@ -1,108 +1,110 @@
-# Guía: tablas e imágenes
+# Guide: tables and images
 
-## Tablas
+## Tables
 
-Siempre `booktabs`, sin líneas verticales:
+Always `booktabs`, no vertical rules:
 
 ```latex
 \begin{table}[htbp]
   \centering
-  \caption{Ventas por región.}\label{tab:ventas}
+  \caption{Sales by region.}\label{tab:sales}
   \begin{tabular}{l S[table-format=4.1] S[table-format=+2.1]}
     \toprule
-    Región & {Ventas (k€)} & {Variación (\%)} \\
+    Region & {Sales (k€)} & {Change (\%)} \\
     \midrule
-    Norte  & 1340.5 & +2.3 \\
-    Sur    &  910.0 & -1.8 \\
+    North  & 1340.5 & +2.3 \\
+    South  &  910.0 & -1.8 \\
     \bottomrule
   \end{tabular}
 \end{table}
 ```
 
-- Columnas `S` (siunitx) alinean por la coma decimal y la muestran según el
-  idioma (coma en español). Escribe los números con punto en el código.
-- La leyenda de una tabla va **encima**; la de una figura, **debajo**.
-- Texto largo en celdas: `tabularx` con columnas `X`
+- `S` columns (siunitx) align on the decimal marker and print it for the
+  language (a comma in Spanish). Write numbers with a point in the code.
+- A table caption goes **above**; a figure caption, **below**.
+- Long text in cells: `tabularx` with `X` columns
   (`\begin{tabularx}{\linewidth}{l X X}`).
-- Tabla de más de una página: `longtable` (cabecera con `\endhead`).
-- Muchas columnas: `\small` o `\resizebox{\linewidth}{!}{...}` como último recurso.
-- Resalta lo importante con `\textbf`, no con colores de fondo.
+- Table longer than a page: `longtable` (header with `\endhead`).
+- Many columns: `\small`, or `\resizebox{\linewidth}{!}{...}` as a last
+  resort.
+- Highlight what matters with `\textbf`, not with background colours.
 
-## Imágenes
+## Images
 
 ```latex
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.8\linewidth]{figuras/esquema.pdf}
-  \caption{Esquema del sistema.}\label{fig:esquema}
+  \includegraphics[width=0.8\linewidth]{figures/overview.pdf}
+  \caption{Overview of the system.}\label{fig:overview}
 \end{figure}
 ```
 
-- Formatos: PDF para gráficos vectoriales, PNG para capturas, JPG para fotos.
-  pdfLaTeX no admite SVG ni WebP: conviértelos antes.
-- Ancho relativo (`\linewidth`), nunca en centímetros.
-- Dos imágenes lado a lado: dos `minipage` de `0.48\linewidth` dentro de
-  una `figure`, cada una con su `\caption` si hace falta.
-- Cita siempre en el texto: «como muestra la figura~\ref{fig:esquema}».
+- Formats: PDF for vector graphics, PNG for screenshots, JPG for photos.
+  pdfLaTeX does not accept SVG or WebP: convert them first.
+- Relative width (`\linewidth`), never in centimetres.
+- Two images side by side: two `minipage`s of `0.48\linewidth` inside one
+  `figure`, each with its own `\caption` if needed.
+- Always refer to it in the text: "as figure~\ref{fig:overview} shows".
 
-## Tablas desde datos
+## Tables from data
 
-Con un CSV, Excel (`.xlsx`) o JSON, genera la tabla en lugar de copiarla:
-
-```bash
-python3 scripts/table.py ventas.csv --caption "Ventas por región" --label tab:ventas --total -o tabla.tex
-```
-
-Detecta el separador (`,` `;` tabulador) y si los números usan coma o punto
-decimal, alinea las columnas numéricas con `S`, iguala los decimales de cada
-columna y escapa `&`, `%`, `_` o comillas. Opciones útiles: `--columns`,
-`--decimals`, `--long` (`longtable`, necesita `\usepackage{longtable}`),
-`--position H`.
-
-## Gráficos
-
-Para gráficos de datos usa `pgfplots` con `\usepackage{meowtex-charts}`:
-hereda la fuente del documento, usa la paleta (`mtxPrimary`, `mtxAccent`,
-`mtxSeries3`…`mtxSeries6`) y muestra los números con la coma decimal del
-idioma. Lo más rápido es generarlo:
+With a CSV, Excel (`.xlsx`) or JSON file, generate the table instead of
+copying it:
 
 ```bash
-python3 scripts/chart.py ventas.csv --type bars --ylabel "Miles de €" --caption "Ventas" -o grafico.tex
+python3 scripts/table.py sales.csv --caption "Sales by region" --label tab:sales --total -o table.tex
 ```
 
-| Mensaje | Tipo |
+It detects the separator (`,` `;` tab) and whether numbers use a decimal
+comma or point, aligns numeric columns with `S`, evens out the decimals of
+each column and escapes `&`, `%`, `_` or quotes. Useful options:
+`--columns`, `--decimals`, `--long` (`longtable`, needs
+`\usepackage{longtable}`), `--position H`.
+
+## Charts
+
+For data charts use `pgfplots` with `\usepackage{meowtex-charts}`: it
+inherits the document font, uses the palette (`mtxPrimary`, `mtxAccent`,
+`mtxSeries3`…`mtxSeries6`) and prints numbers with the language's decimal
+marker. The quickest way is to generate it:
+
+```bash
+python3 scripts/chart.py sales.csv --type bars --ylabel "Thousands of €" --caption "Sales" -o chart.tex
+```
+
+| Message | Type |
 |---|---|
-| Comparar categorías | `bars` (`bars-h` si los nombres son largos) |
-| Composición por categoría | `stacked` |
-| Real frente a objetivo | `combo` (primera serie en barras, el resto en líneas) |
-| Evolución en el tiempo | `lines` (`area` si se suman) |
-| Valores que cambian a saltos (tipos, tarifas) | `steps` |
-| Medidas con incertidumbre | `lines` o `bars` con `--error COL` |
-| Distribución de una variable | `histogram` (`--bins N`) |
-| Comparar distribuciones entre grupos | `boxplot` |
-| Relación entre dos medidas | `scatter` |
-| Relación con una tercera medida | `bubble` (`--size COL`) |
-| Intensidad en una tabla (día × hora…) | `heatmap` |
-| Partes de un total, hasta 6 | `pie` o `donut` (total en el centro) |
-| Perfil en varias dimensiones | `radar` (`--max N` fija la escala) |
+| Compare categories | `bars` (`bars-h` if the names are long) |
+| Composition by category | `stacked` |
+| Actual against target | `combo` (first series as bars, the rest as lines) |
+| Change over time | `lines` (`area` if they add up) |
+| Values that change in jumps (rates, tariffs) | `steps` |
+| Measurements with uncertainty | `lines` or `bars` with `--error COL` |
+| Distribution of one variable | `histogram` (`--bins N`) |
+| Compare distributions between groups | `boxplot` |
+| Relationship between two measures | `scatter` |
+| Relationship with a third measure | `bubble` (`--size COL`) |
+| Intensity in a table (day × hour…) | `heatmap` |
+| Parts of a whole, up to 6 | `pie` or `donut` (total in the centre) |
+| Profile across several dimensions | `radar` (`--max N` sets the scale) |
 
-A mano, cada estilo es una clave del eje:
+By hand, each style is an axis key:
 
 ```latex
 \begin{tikzpicture}
-  \begin{axis}[mtx/lines, xtick=data, xlabel={Año}, ylabel={Ingresos (M€)}]
+  \begin{axis}[mtx/lines, xtick=data, xlabel={Year}, ylabel={Revenue (M€)}]
     \addplot coordinates {(2022,4.1) (2023,4.8) (2024,5.6)};
     \addplot coordinates {(2022,3.9) (2023,4.0) (2024,4.4)};
-    \legend{Ingresos, Gastos}
+    \legend{Revenue, Costs}
   \end{axis}
 \end{tikzpicture}
 ```
 
-Estilos: `mtx/bars`, `mtx/bars-h`, `mtx/stacked`, `mtx/combo` (con
-`\addplot[mtx/bar]` para la serie en barras), `mtx/lines`, `mtx/steps`,
+Styles: `mtx/bars`, `mtx/bars-h`, `mtx/stacked`, `mtx/combo` (with
+`\addplot[mtx/bar]` for the bar series), `mtx/lines`, `mtx/steps`,
 `mtx/area`, `mtx/scatter`, `mtx/bubble`, `mtx/histogram`, `mtx/boxplot`
-(con `\addplot[mtx/box=color, boxplot prepared={…}]`), `mtx/heatmap` y
-`mtx/errors` para barras de error. Tarta, rosquilla y radar se dibujan en
-TikZ: genéralos con `chart.py`. Revisa siempre: ejes con unidades, leyenda que
-no tape datos, como mucho 6 series y nada de 3D ni sombras. Galería en
+(with `\addplot[mtx/box=colour, boxplot prepared={…}]`), `mtx/heatmap` and
+`mtx/errors` for error bars. Pie, donut and radar are drawn in TikZ:
+generate them with `chart.py`. Always check: axes with units, a legend that
+does not cover data, 6 series at most and no 3D or shadows. Gallery in
 `examples/charts/`.

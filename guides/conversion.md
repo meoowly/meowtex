@@ -1,37 +1,39 @@
-# Guía: convertir Markdown y Word a LaTeX
+# Guide: converting Markdown and Word to LaTeX
 
 ```bash
-python3 <skill>/scripts/convert.py entrada.(md|docx|odt|html) -o <carpeta>/ --json
+python3 <skill>/scripts/convert.py input.(md|docx|odt|html) -o <folder>/ --json
 ```
 
-Usa pandoc si está instalado; si no, su conversor interno (Markdown y
-`.docx`). Opciones útiles: `--language es`, `--doc-class report` (capítulos),
-`--title-page` (portada e índice), `--citations apa`, `--compile`.
+It uses pandoc if it is installed; otherwise its built-in converter
+(Markdown and `.docx`). Useful options: `--language es`, `--doc-class report`
+(chapters), `--title-page` (title page and contents), `--citations apa`,
+`--compile`.
 
-## Qué convierte
+## What it converts
 
-- Títulos (un único `#` al principio pasa a ser el título del documento).
-- Metadatos YAML (`title`, `author`, `date`, `lang`) o propiedades del `.docx`.
-- Listas, casillas, tablas (con `booktabs`), imágenes (las de Word van a `img/`),
-  enlaces, notas al pie, fórmulas y ecuaciones de Word.
-- Bloques de código con lenguaje → `code`; `console` → `terminal`;
+- Headings (a single `#` at the start becomes the document title).
+- YAML metadata (`title`, `author`, `date`, `lang`) or `.docx` properties.
+- Lists, check boxes, tables (with `booktabs`), images (Word images go to
+  `img/`), links, footnotes, formulas and Word equations.
+- Code blocks with a language → `code`; `console` → `terminal`;
   `output` → `codeoutput`.
-- `> [!NOTE]`, `> [!TIP]`, `> [!WARNING]` → recuadros `note`, `tip`, `warning`.
-- `::: theorem` y similares → entornos de `meowtex-math`.
+- `> [!NOTE]`, `> [!TIP]`, `> [!WARNING]` → `note`, `tip`, `warning` boxes.
+- `::: theorem` and similar → `meowtex-math` environments.
 
-## Después de convertir, repasa
+## After converting, go over
 
-1. **Título, autor y fecha** en el preámbulo; si faltan, pregúntalos o
-   déjalos vacíos.
-2. **Plantilla:** si la persona quiere una tesis, un trabajo APA o un
-   informe con portada, copia el cuerpo a esa plantilla en lugar de
-   entregar el documento genérico.
-3. **Tablas anchas:** cambia a `tabularx` o reduce con `\small`.
-4. **Imágenes:** ajusta anchos (`width=0.7\linewidth`) si alguna domina la página.
-5. **Diagramas Mermaid:** quedan como texto; rehazlos con
-   `meowtex-diagrams` (ver `guides/diagrams.md`).
-6. **Avisos de `convert.py`:** imágenes que faltan, HTML ignorado.
-7. Compila con `compile.py --preview` y revisa como cualquier documento.
+1. **Title, author and date** in the preamble; if they are missing, ask for
+   them or leave them empty.
+2. **Template:** if the person wants a thesis, an APA paper or a report with
+   a title page, copy the body into that template instead of delivering the
+   generic document.
+3. **Wide tables:** switch to `tabularx` or shrink them with `\small`.
+4. **Images:** adjust widths (`width=0.7\linewidth`) if one dominates the page.
+5. **Mermaid diagrams:** they stay as text; redo them with
+   `meowtex-diagrams` (see `guides/diagrams.md`) or include the source with
+   `\externaldiagram`.
+6. **`convert.py` warnings:** missing images, ignored HTML.
+7. Compile with `compile.py --preview` and check it like any other document.
 
-No resumas ni reescribas el contenido salvo que lo pidan: la conversión debe
-conservar el texto original.
+Do not summarise or rewrite the content unless asked: the conversion must
+keep the original text.
