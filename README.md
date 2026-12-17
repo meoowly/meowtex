@@ -330,14 +330,42 @@ python3 scripts/chart.py sales.csv --type bars --ylabel "k€" -o chart.tex
   `1,234.5` (also with `%`, currency symbols or `(3)` negatives).
 - Tables use `booktabs` and `siunitx` columns aligned on the decimal marker,
   with an optional total row or `longtable` for long data.
-- Charts: grouped, stacked and horizontal bars, lines, areas, scatter and pie,
-  styled by the `meowtex-charts` package (palette colours, light grid,
-  markers that stay readable in black and white).
+- Charts: fifteen types (bars, lines, distributions, relationships and
+  proportions, listed below) plus error bars, styled by the `meowtex-charts`
+  package (palette colours, light grid, markers that stay readable in black
+  and white).
 - Numbers are displayed with the document language's decimal marker.
 
-<img src="docs/img/charts.png" alt="Charts generated from CSV and JSON files">
+<table>
+  <tr>
+    <td align="center"><img src="docs/img/charts/bars.png" width="200" alt="Grouped bars"><br><sub>Grouped bars · <code>bars</code></sub></td>
+    <td align="center"><img src="docs/img/charts/stacked.png" width="200" alt="Stacked bars"><br><sub>Stacked bars · <code>stacked</code></sub></td>
+    <td align="center"><img src="docs/img/charts/hbars.png" width="200" alt="Horizontal bars"><br><sub>Horizontal bars · <code>bars-h</code></sub></td>
+    <td align="center"><img src="docs/img/charts/combo.png" width="200" alt="Bars + line"><br><sub>Bars + line · <code>combo</code></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/img/charts/lines.png" width="200" alt="Lines"><br><sub>Lines · <code>lines</code></sub></td>
+    <td align="center"><img src="docs/img/charts/area.png" width="200" alt="Stacked areas"><br><sub>Stacked areas · <code>area</code></sub></td>
+    <td align="center"><img src="docs/img/charts/steps.png" width="200" alt="Steps"><br><sub>Steps · <code>steps</code></sub></td>
+    <td align="center"><img src="docs/img/charts/errors.png" width="200" alt="Error bars"><br><sub>Error bars · <code>lines --error</code></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/img/charts/histogram.png" width="200" alt="Histogram"><br><sub>Histogram · <code>histogram</code></sub></td>
+    <td align="center"><img src="docs/img/charts/boxplot.png" width="200" alt="Box plot"><br><sub>Box plot · <code>boxplot</code></sub></td>
+    <td align="center"><img src="docs/img/charts/scatter.png" width="200" alt="Scatter"><br><sub>Scatter · <code>scatter</code></sub></td>
+    <td align="center"><img src="docs/img/charts/bubble.png" width="200" alt="Bubbles"><br><sub>Bubbles · <code>bubble</code></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/img/charts/heatmap.png" width="200" alt="Heat map"><br><sub>Heat map · <code>heatmap</code></sub></td>
+    <td align="center"><img src="docs/img/charts/pie.png" width="200" alt="Pie"><br><sub>Pie · <code>pie</code></sub></td>
+    <td align="center"><img src="docs/img/charts/donut.png" width="200" alt="Donut"><br><sub>Donut · <code>donut</code></sub></td>
+    <td align="center"><img src="docs/img/charts/radar.png" width="200" alt="Radar"><br><sub>Radar · <code>radar</code></sub></td>
+  </tr>
+</table>
 
-Gallery in [`examples/charts/`](examples/charts/main.tex).
+Every chart above comes from the files in
+[`examples/charts/data`](examples/charts/data); `examples/charts/generate.sh`
+lists the exact commands.
 
 ## Dynamic documents
 

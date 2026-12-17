@@ -74,9 +74,17 @@ python3 scripts/chart.py ventas.csv --type bars --ylabel "Miles de €" --captio
 |---|---|
 | Comparar categorías | `bars` (`bars-h` si los nombres son largos) |
 | Composición por categoría | `stacked` |
+| Real frente a objetivo | `combo` (primera serie en barras, el resto en líneas) |
 | Evolución en el tiempo | `lines` (`area` si se suman) |
-| Partes de un total, hasta 6 | `pie` |
+| Valores que cambian a saltos (tipos, tarifas) | `steps` |
+| Medidas con incertidumbre | `lines` o `bars` con `--error COL` |
+| Distribución de una variable | `histogram` (`--bins N`) |
+| Comparar distribuciones entre grupos | `boxplot` |
 | Relación entre dos medidas | `scatter` |
+| Relación con una tercera medida | `bubble` (`--size COL`) |
+| Intensidad en una tabla (día × hora…) | `heatmap` |
+| Partes de un total, hasta 6 | `pie` o `donut` (total en el centro) |
+| Perfil en varias dimensiones | `radar` (`--max N` fija la escala) |
 
 A mano, cada estilo es una clave del eje:
 
@@ -90,7 +98,11 @@ A mano, cada estilo es una clave del eje:
 \end{tikzpicture}
 ```
 
-Estilos: `mtx/bars`, `mtx/bars-h`, `mtx/stacked`, `mtx/lines`,
-`mtx/scatter`, `mtx/area`. Revisa siempre: ejes con unidades, leyenda que
+Estilos: `mtx/bars`, `mtx/bars-h`, `mtx/stacked`, `mtx/combo` (con
+`\addplot[mtx/bar]` para la serie en barras), `mtx/lines`, `mtx/steps`,
+`mtx/area`, `mtx/scatter`, `mtx/bubble`, `mtx/histogram`, `mtx/boxplot`
+(con `\addplot[mtx/box=color, boxplot prepared={…}]`), `mtx/heatmap` y
+`mtx/errors` para barras de error. Tarta, rosquilla y radar se dibujan en
+TikZ: genéralos con `chart.py`. Revisa siempre: ejes con unidades, leyenda que
 no tape datos, como mucho 6 series y nada de 3D ni sombras. Galería en
 `examples/charts/`.

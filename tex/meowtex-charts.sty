@@ -10,10 +10,13 @@
 %   \end{tikzpicture}
 %
 % Styles: mtx (base: applied by every style below), mtx/bars,
-%   mtx/bars-h, mtx/stacked, mtx/lines, mtx/scatter, mtx/area
+%   mtx/bars-h, mtx/stacked, mtx/lines, mtx/steps, mtx/scatter,
+%   mtx/bubble, mtx/area, mtx/combo, mtx/histogram, mtx/boxplot,
+%   mtx/heatmap; mtx/errors adds error bars to any plot
 % Colours cycle through mtxPrimary, mtxAccent, then muted greys and
 % complementary tones that stay distinguishable in greyscale print.
-% scripts/chart.py writes complete charts (also pie charts) from CSV/JSON.
+% scripts/chart.py writes complete charts from CSV/Excel/JSON, including
+% the ones drawn directly in TikZ (pie, donut, radar).
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{meowtex-charts}[2026/12/17 v0.6 meowTeX: charts]
 
@@ -21,6 +24,7 @@
 \RequirePackage{pgfplots}
 \RequirePackage{pgfplotstable}  % tables, linear regression
 \pgfplotsset{compat=1.18}
+\usepgfplotslibrary{statistics}  % box plots
 \usetikzlibrary{patterns}
 
 % Series colours (after the palette's primary and accent)
@@ -70,7 +74,12 @@
     legend cell align=left, enlarge x limits=0.04,
     scaled ticks=false,
     every node near coord/.append style={font=\scriptsize, text=mtxText},
+    error bars/error bar style={mtxText!75, line width=0.6pt},
+    error bars/error mark options={rotate=90, mtxText!75, mark size=2.5pt,
+      line width=0.6pt},
   },
+  mtx/legend below/.style={legend style={at={(0.5,-0.15)}, anchor=north,
+    legend columns=-1, /tikz/every even column/.append style={column sep=0.8em}}},
   mtx/bars/.style={mtx, ybar, bar width=10pt, cycle list name=mtx-fill,
     enlarge x limits=0.15, ymin=0, xtick=data,
     legend style={at={(0.5,-0.15)}, anchor=north, legend columns=-1,
@@ -93,6 +102,36 @@
     enlarge x limits=false, ymin=0,
     legend style={at={(0.5,-0.15)}, anchor=north, legend columns=-1,
       /tikz/every even column/.append style={column sep=0.8em}}},
+  % Step lines (rates, prices, levels that change at given moments)
+  mtx/steps/.style={mtx, cycle list name=mtx-lines, const plot, no markers,
+    legend pos=north west},
+  % Bubbles: give each point its own "mark size" (chart.py scales them)
+  mtx/bubble/.style={mtx, xmajorgrids, enlargelimits=0.12},
+  % Bars and lines on the same axis: \addplot[mtx/bar] then lines
+  mtx/combo/.style={mtx, mtx/legend below, enlarge x limits=0.15, ymin=0,
+    xtick=data, cycle list name=mtx-lines},
+  mtx/bar/.style={ybar, bar width=14pt, fill=mtxPrimary!85,
+    draw=mtxPrimary!80!black, mark=none, line width=0.4pt, solid, area legend},
+  % Histogram from bin edges: \addplot coordinates {(edge,count) ...};
+  % the last count is repeated for the closing edge.
+  mtx/histogram/.style={mtx, ybar interval=0.92, cycle list name=mtx-fill,
+    ymin=0, enlarge x limits=false, x tick label as interval=false, mtx/legend below},
+  mtx/box/.style={draw=#1!85!black, fill=#1!30, line width=0.7pt,
+    mark=*, mark size=1.3pt, mark options={fill=#1, draw=#1!85!black},
+    boxplot/every median/.style={draw=#1!85!black, line width=1.6pt}},
+  mtx/boxplot/.style={mtx, boxplot/draw direction=y, boxplot/box extend=0.45,
+    enlarge x limits=0.12, xmajorgrids=false},
+  % Heat map of a table: matrix plot* with a palette colour map
+  mtx/heatmap/.style={mtx, enlargelimits=false, ymajorgrids=false,
+    axis lines=box, axis line style={mtxRule}, tick style={draw=none},
+    y dir=reverse, axis on top,
+    colormap={mtx}{color=(mtxBackground) color=(mtxAccent!55)
+      color=(mtxPrimary)},
+    colorbar, colorbar style={width=0.25cm, axis line style={mtxRule},
+      tick style={draw=none}, tick label style={font=\scriptsize,
+      text=mtxText}, ymajorgrids=false}},
+  % Error bars: \addplot+[mtx/errors] coordinates {(x,y) +- (0,e) ...};
+  mtx/errors/.style={error bars/.cd, y dir=both, y explicit},
 }
 
 % Decimal comma for languages that use it (checked when the document starts,

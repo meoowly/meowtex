@@ -69,11 +69,15 @@ copies los números a mano: genera el código con los scripts.
 2. Tabla: `scripts/table.py datos.csv --caption "…" --label tab:x -o tabla.tex`
    (`--total`, `--decimals N`, `--columns A,B`, `--long` para varias páginas,
    `--sheet` para Excel).
-3. Gráfico: `scripts/chart.py datos.csv --type bars|barras-h|apiladas|lineas|dispersion|area|tarta
-   --caption "…" -o grafico.tex` (`--x`, `--y A,B`, `--xlabel`, `--ylabel`,
-   `--labels`). Elige el tipo por el mensaje: comparar categorías → barras;
-   evolución → líneas; partes de un total (≤ 6) → tarta; relación entre dos
-   medidas → dispersión.
+3. Gráfico: `scripts/chart.py datos.csv --type TIPO --caption "…" -o grafico.tex`
+   (`--x`, `--y A,B`, `--xlabel`, `--ylabel`, `--labels`, `--error A,B`).
+   Elige el tipo por el mensaje: comparar categorías → `bars` (`bars-h` con
+   nombres largos, `stacked` para composición, `combo` para real frente a
+   objetivo); evolución → `lines` (`area` si se suman, `steps` si cambia a
+   saltos); distribución → `histogram` o `boxplot`; relación → `scatter`
+   (`bubble` con una tercera medida); tabla de intensidades → `heatmap`;
+   partes de un total (≤ 6) → `pie` o `donut`; perfil en varias dimensiones
+   → `radar`. Incertidumbre → `--error` con las columnas de error.
 4. Añade `\usepackage{meowtex-charts}` al documento e incluye con `\input{grafico}`.
 5. Compila y mira la vista previa: etiquetas que se pisan, leyenda tapando
    datos, ejes sin unidades.

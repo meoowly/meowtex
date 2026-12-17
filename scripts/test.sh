@@ -142,6 +142,15 @@ cases=(
   "chart|share.csv|--type pie"
   "chart|measurements.json|--type scatter"
   "chart|products.xlsx|--sheet Visitas --type lines"
+  "chart|monthly.csv|--type combo"
+  "chart|rates.csv|--type steps"
+  "chart|experiment.csv|--type lines --y Tratamiento --error Error"
+  "chart|grades.csv|--type histogram"
+  "chart|grades.csv|--type boxplot"
+  "chart|models.csv|--type bubble"
+  "chart|activity.csv|--type heatmap"
+  "chart|share.csv|--type donut"
+  "chart|skills.csv|--type radar"
 )
 i=0
 for case_ in "${cases[@]}"; do
@@ -153,6 +162,13 @@ for case_ in "${cases[@]}"; do
 done
 if ! "$PY" "$ROOT/scripts/chart.py" "$DT/share.csv" --type scatter >/dev/null 2>&1; then
   ok "scatter without numeric x -> clear error"; else fail "scatter without numeric x"; fi
+# Box plot statistics: quartiles by linear interpolation, 1.5 IQR outliers
+out="$(printf 'v\n1\n2\n3\n4\n5\n6\n7\n8\n40\n' | "$PY" "$ROOT/scripts/chart.py" - --type boxplot)"
+if [[ "$out" == *"lower quartile=3,"* && "$out" == *"median=5,"* && "$out" == *"upper quartile=7,"* \
+      && "$out" == *"upper whisker=8"* && "$out" == *"{40"* ]]; then
+  ok "box plot quartiles and outliers"; else fail "box plot statistics"; echo "$out"; fi
+out="$("$PY" "$ROOT/scripts/chart.py" "$DT/grades.csv" --type histogram --bins 5 --y "Grupo A")"
+if [[ "$out" == *"(4,10)"* && "$out" == *"(10,3)"* ]]; then ok "histogram bins"; else fail "histogram bins"; echo "$out"; fi
 
 echo "== Document review (scripts/review.py)"
 RV="$ROOT/scripts/review.py"

@@ -7,8 +7,9 @@
 #
 # Images are grouped by topic (academic, teaching, career, business,
 # presentations) and rendered at a fixed width so the gallery stays even.
-# Feature images (docs/img/features, docs/img/charts) are produced by their
-# own examples and are not touched here.
+# Chart previews (docs/img/charts) are cut from examples/charts/generated,
+# one image per chart. Feature images (docs/img/features) are made by hand
+# from their examples and are not touched here.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -70,8 +71,33 @@ for entry in "${previews[@]}"; do
     "$src" "$IMG/$topic/$name" 2>/dev/null || failures+=("$name")
 done
 
+# One page per chart: the preview package crops every tikzpicture
+charts=(bars stacked hbars combo lines area steps errors histogram boxplot
+        scatter bubble heatmap pie donut radar)
+CT="$(mktemp -d)"
+{
+  echo '\documentclass[11pt]{article}'
+  echo '\usepackage[language=es]{meowtex}'
+  echo '\usepackage{meowtex-charts}'
+  echo '\usepackage[active,tightpage]{preview}'
+  echo '\PreviewEnvironment{tikzpicture}'
+  echo '\setlength\PreviewBorder{8pt}'
+  echo '\begin{document}'
+  for c in "${charts[@]}"; do echo "\\input{$ROOT/examples/charts/generated/$c}"; done
+  echo '\end{document}'
+} >"$CT/charts.tex"
+if python3 "$ROOT/scripts/compile.py" "$CT/charts.tex" --output "$CT" --quiet; then
+  mkdir -p "$IMG/charts"
+  for k in "${!charts[@]}"; do
+    pdftoppm -f $((k + 1)) -l $((k + 1)) -png -singlefile -scale-to-x 560 -scale-to-y -1 \
+      "$CT/charts.pdf" "$IMG/charts/${charts[$k]}" || failures+=("${charts[$k]}")
+  done
+else
+  failures+=("charts")
+fi
+
 if [[ ${#failures[@]} -gt 0 ]]; then
   echo "meowTeX: previews not generated: ${failures[*]}" >&2
   exit 1
 fi
-echo "meowTeX: ${#previews[@]} previews in $IMG"
+echo "meowTeX: $((${#previews[@]} + ${#charts[@]})) previews in $IMG"

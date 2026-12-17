@@ -5,15 +5,22 @@
 %  Every figure and table here was written by scripts/chart.py or
 %  scripts/table.py from the files in data/ (CSV with decimal comma,
 %  CSV with decimal point and JSON). The exact command is shown above
-%  each one. Regenerate them with the same commands after editing data/.
+%  each one. Regenerate them all with ./generate.sh after editing data/.
 % =============================================================
 \documentclass[11pt]{article}
 \usepackage[language=es]{meowtex}
 \usepackage{meowtex-charts}
 
-% Command line above each chart; starts a new page if the chart would not fit
-\newcommand{\orden}[1]{\par\vskip 0pt plus 9cm\penalty-200\vskip 0pt plus -9cm
+% Command line above each chart; starts a new page if the chart would not
+% fit. Sections also move to the next page when their first chart would not
+% fit under the heading.
+\makeatletter
+\newcommand{\cmdline}[1]{\par
+  \if@nobreak\else\vskip 0pt plus 9cm\penalty-200\vskip 0pt plus -9cm\fi
   \noindent{\footnotesize\ttfamily\color{mtxGray}#1}\par\nopagebreak\smallskip}
+\makeatother
+\newcommand{\chartsection}[1]{\par\vskip 0pt plus 10cm\penalty-200
+  \vskip 0pt plus -10cm\section{#1}}
 
 \title{Tablas y gráficos desde datos}
 \subtitle{Galería de \texttt{table.py} y \texttt{chart.py}}
@@ -22,42 +29,75 @@
 \begin{document}
 \maketitle
 
-Los datos de partida están en \texttt{data/}: \texttt{sales.csv} usa
+Hay quince tipos de gráfico (barras agrupadas, apiladas, horizontales y
+combinadas con líneas, líneas, áreas, escalones, histograma, caja,
+dispersión, burbujas, mapa de calor, tarta, rosquilla y radar) y barras
+de error para los que las admiten. Los datos de partida
+están en \texttt{data/}: \texttt{sales.csv} usa
 punto y coma y coma decimal (\texttt{1.240,5}), \texttt{trend.csv} usa
 punto decimal y \texttt{measurements.json} es una lista de objetos. Los
 scripts detectan el formato y escriben los números en el código fuente sin
 formato; al compilar se muestran con el separador del idioma del documento.
 
 \section{Tabla con total}
-\orden{scripts/table.py data/sales.csv --total --position H --caption "..."} % review: ignore
+\cmdline{scripts/table.py data/sales.csv --total --position H --caption "..."} % review: ignore
 \input{generated/sales-table}
 
 La tabla~\ref{tab:ventas} alinea las cifras por la coma decimal con
 columnas \texttt{S} de \texttt{siunitx}.
 
 \newpage
-\section{Barras}
-\orden{scripts/chart.py data/sales.csv --type bars --ylabel "Miles de €"} % review: ignore
+\chartsection{Comparar categorías}
+\cmdline{scripts/chart.py data/sales.csv --type bars --ylabel "Miles de €"} % review: ignore
 \input{generated/bars}
 
-\orden{scripts/chart.py data/sales.csv --type stacked --labels}
+\cmdline{scripts/chart.py data/sales.csv --type stacked --labels}
 \input{generated/stacked}
 
-\orden{scripts/chart.py data/sales.csv --type bars-h --y T4 --labels}
+\cmdline{scripts/chart.py data/sales.csv --type bars-h --y T4 --labels}
 \input{generated/hbars}
 
-\section{Series temporales}
-\orden{scripts/chart.py data/trend.csv --type lines --ylabel "Millones de €"} % review: ignore
+\cmdline{scripts/chart.py data/monthly.csv --type combo}
+\input{generated/combo}
+
+\chartsection{Evolución en el tiempo}
+\cmdline{scripts/chart.py data/trend.csv --type lines --ylabel "Millones de €"} % review: ignore
 \input{generated/lines}
 
-\orden{scripts/chart.py data/trend.csv --type area}
+\cmdline{scripts/chart.py data/trend.csv --type area}
 \input{generated/area}
 
-\section{Proporciones y dispersión}
-\orden{scripts/chart.py data/share.csv --type pie}
+\cmdline{scripts/chart.py data/rates.csv --type steps --xlabel Mes}
+\input{generated/steps}
+
+\cmdline{scripts/chart.py data/experiment.csv --type lines --error "Error,Error placebo"}
+\input{generated/errors}
+
+\chartsection{Distribuciones}
+\cmdline{scripts/chart.py data/grades.csv --type histogram --y "Grupo A" --xlabel Nota}
+\input{generated/histogram}
+
+\cmdline{scripts/chart.py data/grades.csv --type boxplot --ylabel Nota}
+\input{generated/boxplot}
+
+\chartsection{Relaciones}
+\cmdline{scripts/chart.py data/measurements.json --type scatter --xlabel ... --ylabel ...}
+\input{generated/scatter}
+
+\cmdline{scripts/chart.py data/models.csv --type bubble}
+\input{generated/bubble}
+
+\cmdline{scripts/chart.py data/activity.csv --type heatmap}
+\input{generated/heatmap}
+
+\chartsection{Proporciones y perfiles}
+\cmdline{scripts/chart.py data/share.csv --type pie}
 \input{generated/pie}
 
-\orden{scripts/chart.py data/measurements.json --type scatter --xlabel ... --ylabel ...}
-\input{generated/scatter}
+\cmdline{scripts/chart.py data/share.csv --type donut --center "\% del total"}
+\input{generated/donut}
+
+\cmdline{scripts/chart.py data/skills.csv --type radar}
+\input{generated/radar}
 
 \end{document}

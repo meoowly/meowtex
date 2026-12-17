@@ -365,14 +365,42 @@ python3 scripts/chart.py ventas.csv --type bars --ylabel "Miles de €" -o grafi
   (también con `%`, símbolos de moneda o negativos `(3)`).
 - Las tablas usan `booktabs` y columnas `siunitx` alineadas por la coma, con
   fila de total opcional o `longtable` para datos largos.
-- Gráficos: barras agrupadas, apiladas y horizontales, líneas, áreas,
-  dispersión y tarta, con el estilo del paquete `meowtex-charts` (colores de
-  la paleta, rejilla suave, marcadores legibles en blanco y negro).
+- Gráficos: quince tipos (barras, líneas, distribuciones, relaciones y
+  proporciones, abajo) más barras de error, con el estilo del paquete
+  `meowtex-charts` (colores de la paleta, rejilla suave, marcadores legibles
+  en blanco y negro).
 - Los números se muestran con el separador decimal del idioma del documento.
 
-<img src="docs/img/charts.png" alt="Gráficos generados desde archivos CSV y JSON">
+<table>
+  <tr>
+    <td align="center"><img src="docs/img/charts/bars.png" width="200" alt="Barras agrupadas"><br><sub>Barras agrupadas · <code>bars</code></sub></td>
+    <td align="center"><img src="docs/img/charts/stacked.png" width="200" alt="Barras apiladas"><br><sub>Barras apiladas · <code>stacked</code></sub></td>
+    <td align="center"><img src="docs/img/charts/hbars.png" width="200" alt="Barras horizontales"><br><sub>Barras horizontales · <code>bars-h</code></sub></td>
+    <td align="center"><img src="docs/img/charts/combo.png" width="200" alt="Barras y línea"><br><sub>Barras y línea · <code>combo</code></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/img/charts/lines.png" width="200" alt="Líneas"><br><sub>Líneas · <code>lines</code></sub></td>
+    <td align="center"><img src="docs/img/charts/area.png" width="200" alt="Áreas apiladas"><br><sub>Áreas apiladas · <code>area</code></sub></td>
+    <td align="center"><img src="docs/img/charts/steps.png" width="200" alt="Escalones"><br><sub>Escalones · <code>steps</code></sub></td>
+    <td align="center"><img src="docs/img/charts/errors.png" width="200" alt="Barras de error"><br><sub>Barras de error · <code>lines --error</code></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/img/charts/histogram.png" width="200" alt="Histograma"><br><sub>Histograma · <code>histogram</code></sub></td>
+    <td align="center"><img src="docs/img/charts/boxplot.png" width="200" alt="Diagrama de caja"><br><sub>Diagrama de caja · <code>boxplot</code></sub></td>
+    <td align="center"><img src="docs/img/charts/scatter.png" width="200" alt="Dispersión"><br><sub>Dispersión · <code>scatter</code></sub></td>
+    <td align="center"><img src="docs/img/charts/bubble.png" width="200" alt="Burbujas"><br><sub>Burbujas · <code>bubble</code></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/img/charts/heatmap.png" width="200" alt="Mapa de calor"><br><sub>Mapa de calor · <code>heatmap</code></sub></td>
+    <td align="center"><img src="docs/img/charts/pie.png" width="200" alt="Tarta"><br><sub>Tarta · <code>pie</code></sub></td>
+    <td align="center"><img src="docs/img/charts/donut.png" width="200" alt="Rosquilla"><br><sub>Rosquilla · <code>donut</code></sub></td>
+    <td align="center"><img src="docs/img/charts/radar.png" width="200" alt="Radar"><br><sub>Radar · <code>radar</code></sub></td>
+  </tr>
+</table>
 
-Galería en [`examples/charts/`](examples/charts/main.tex).
+Todos salen de los archivos de
+[`examples/charts/data`](examples/charts/data); `examples/charts/generate.sh`
+tiene las órdenes exactas.
 
 ## Documentos dinámicos
 

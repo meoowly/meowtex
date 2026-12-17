@@ -420,8 +420,16 @@ cualquier opción de `pgfplots`:
 | `mtx` | Base: ejes a la izquierda, rejilla horizontal suave, leyenda sin marco. |
 | `mtx/bars`, `mtx/stacked`, `mtx/bars-h` | Barras agrupadas, apiladas y horizontales. Leyenda debajo. |
 | `mtx/lines` | Líneas con marcadores distintos (legibles en blanco y negro). |
+| `mtx/combo` | Barras y líneas en el mismo eje: la serie en barras lleva `\addplot[mtx/bar]`. |
+| `mtx/steps` | Líneas en escalón, sin marcadores. |
 | `mtx/scatter` | Solo puntos, rejilla en los dos ejes. |
+| `mtx/bubble` | Burbujas: cada punto con su propio `mark size`. |
 | `mtx/area` | Áreas apiladas (`\addplot … \closedcycle;`). |
+| `mtx/histogram` | Histograma con `ybar interval`: puntos `(borde,frecuencia)`, el último repetido. |
+| `mtx/boxplot` | Diagramas de caja verticales; cada caja con `\addplot[mtx/box=color, boxplot prepared={…}]`. |
+| `mtx/heatmap` | Mapa de calor con `matrix plot*`, mapa de color de la paleta y barra de color. |
+| `mtx/errors` | Añade barras de error: `\addplot+[mtx/errors] coordinates {(x,y) +- (0,e)};` |
+| `mtx/legend below` | Leyenda centrada bajo el eje, en una fila. |
 
 Colores de las series: `mtxPrimary`, `mtxAccent`, `mtxSeries3`…`mtxSeries6`.
 Listas de ciclo: `mtx-lines`, `mtx-fill`, `mtx-points`, `mtx-area`. Con un
@@ -434,8 +442,10 @@ coma y espacio fino como separador de miles a partir de 10 000.
 table.py DATOS [--sheet H] [--columns A,B] [--decimals N] [--total]
          [--caption T] [--label K] [--position P] [--long] [--width]
          [--language L] [--document] [-o SALIDA]
-chart.py DATOS --type bars|bars-h|stacked|lines|scatter|area|pie
-         [--x COL] [--y A,B] [--title T] [--xlabel T] [--ylabel T]
+chart.py DATOS --type bars|bars-h|stacked|combo|lines|steps|area|scatter|
+                bubble|heatmap|histogram|boxplot|pie|donut|radar
+         [--x COL] [--y A,B] [--error A,B] [--size COL] [--bins N]
+         [--max N] [--center T] [--title T] [--xlabel T] [--ylabel T]
          [--width L] [--height L] [--labels] [--no-legend]
          [--caption T] [--label K] [--position P] [--document] [-o SALIDA]
 ```
@@ -447,6 +457,13 @@ estándar. Los números se aceptan como `1.234,5` o `1,234.5`, con `%`, símbolo
 de moneda, espacios de miles o negativos contables `(3)`; el código generado
 los lleva con punto y LaTeX los muestra según el idioma. `--document` escribe
 un documento completo que compila solo, útil para revisar el resultado.
+
+`histogram` y `boxplot` usan todas las columnas numéricas (también la
+primera) salvo que indiques `--x`; `bubble` toma x, y y tamaño de las tres
+primeras columnas numéricas y rotula cada burbuja con la primera columna de
+texto; `heatmap` usa la primera columna como filas y el resto como columnas;
+`radar` dibuja un eje por fila y un polígono por serie. Tarta, rosquilla y
+radar se dibujan en TikZ, sin `pgfplots`.
 
 ## `scripts/review.py`
 
