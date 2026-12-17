@@ -127,6 +127,65 @@ done
 if ! "$PY" "$ROOT/scripts/chart.py" "$DT/share.csv" --tipo dispersion >/dev/null 2>&1; then
   ok "dispersión sin x numérica -> error claro"; else mal "dispersión sin x numérica"; fi
 
+echo "== Revisión de documentos (scripts/review.py)"
+RV="$ROOT/scripts/review.py"
+codigos="$("$PY" "$RV" "$ROOT/tests/review/problems.tex" --json --mensajes es | "$PY" -c \
+  'import json,sys; print(" ".join(sorted({p["codigo"] for p in json.load(sys.stdin)["problemas"]})))')"
+faltan=""
+for c in porcentaje ampersand subrayado ref_indefinida cita_sin_entrada etiqueta_duplicada \
+         clave_duplicada paquete_falta tilde comillas barras_parrafo fuente_antigua dolares_dobles \
+         espacio_nota label_antes_caption flotante_sin_caption eqnarray bib_campo paquete_obsoleto \
+         entrada_sin_citar palabra_repetida pendiente; do
+  [[ " $codigos " == *" $c "* ]] || faltan="$faltan $c"
+done
+if [[ -z "$faltan" ]]; then ok "detecta los 22 problemas de prueba"; else mal "no detecta:$faltan"; fi
+if "$PY" "$RV" "$ROOT/tests/review/problems.tex" --mensajes es >/dev/null; then mal "código de salida con errores"; else ok "sale con 1 si hay errores"; fi
+# No false errors on our own templates and galleries
+limpias=1
+for d in "$ROOT"/templates/*/ "$ROOT"/examples/*/; do
+  [[ -f "$d/main.tex" ]] || continue
+  if ! "$PY" "$RV" "$d/main.tex" --nivel error >/dev/null; then
+    limpias=0; mal "falso error en $(basename "$d")"; "$PY" "$RV" "$d/main.tex" --nivel error | head -5
+  fi
+done
+[[ $limpias -eq 1 ]] && ok "plantillas y ejemplos sin errores"
+palabras="$("$PY" "$RV" "$ROOT/templates/report/main.tex" --json | "$PY" -c 'import json,sys; print(json.load(sys.stdin)["estadisticas"]["palabras"])')"
+if [[ "$palabras" -gt 100 ]]; then ok "recuento de palabras ($palabras)"; else mal "recuento de palabras ($palabras)"; fi
+
+echo "== Referencias desde DOI (scripts/doi.py, sin red)"
+DO="$ROOT/scripts/doi.py"
+salida="$("$PY" "$DO" --csl "$ROOT/tests/doi/article.csl.json" --csl "$ROOT/tests/doi/proceedings.crossref.json")"
+if [[ "$salida" == *"@article{lecun2015deep,"* && "$salida" == *"pages        = {436--444}"* \
+      && "$salida" == *"@inproceedings{he2016deep,"* && "$salida" == *"date      = {2016-06}"* ]]; then
+  ok "CSL-JSON y Crossref -> biblatex"; else mal "CSL-JSON y Crossref"; echo "$salida"; fi
+salida="$("$PY" "$DO" --csl "$ROOT/tests/doi/article.csl.json" --formato bibtex)"
+if [[ "$salida" == *"journal = {Nature}"* && "$salida" == *"month   = may,"* ]]; then ok "formato bibtex"; else mal "formato bibtex"; echo "$salida"; fi
+if "$PY" - "$ROOT/scripts" <<'PYEOF'
+import sys; sys.path.insert(0, sys.argv[1])
+from doi import normalizar_doi, proteger, marcado
+assert normalizar_doi("https://doi.org/10.1000/xyz123") == "10.1000/xyz123"
+assert normalizar_doi("doi:10.1000/ABC.") == "10.1000/ABC" and normalizar_doi("hola") is None
+assert proteger("Sequencing DNA with LaTeX on an iPhone") == "Sequencing {DNA} with {LaTeX} on an {iPhone}"
+assert marcado("The <i>E. coli</i> genome & H<sub>2</sub>O") == r"The \textit{E. coli} genome \& H\textsubscript{2}O"
+PYEOF
+then ok "DOI, acrónimos y marcado de títulos"; else mal "DOI, acrónimos y marcado"; fi
+BD="$OUT/doi"; rm -rf "$BD"; mkdir -p "$BD"
+"$PY" "$DO" --csl "$ROOT/tests/doi/article.csl.json" --bib "$BD/refs.bib" >/dev/null
+"$PY" "$DO" --csl "$ROOT/tests/doi/article.csl.json" --csl "$ROOT/tests/doi/proceedings.crossref.json" \
+  --bib "$BD/refs.bib" >/dev/null 2>&1
+cat > "$BD/main.tex" <<'TEXEOF'
+\documentclass{article}
+\usepackage[idioma=es, citas=ieee]{meowtex}
+\addbibresource{refs.bib}
+\begin{document}
+Redes profundas~\cite{lecun2015deep} y residuales~\cite{he2016deep}.
+\printbibliography
+\end{document}
+TEXEOF
+if [[ "$(grep -c '^@' "$BD/refs.bib")" -eq 2 ]] && "$PY" "$C" "$BD/main.tex" --silencioso \
+   && pdftotext "$BD/main.pdf" - | grep -q "Deep residual learning\|Deep Residual Learning"; then
+  ok "--bib sin duplicados y compila con biblatex"; else mal "--bib"; fi
+
 echo "== Skill: las guías citadas en SKILL.md existen"
 faltan=""
 for g in $(grep -o "guides/[a-z0-9-]*\.md" "$ROOT/SKILL.md" | sort -u); do

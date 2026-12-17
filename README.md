@@ -103,6 +103,27 @@ python3 scripts/compile.py paper.tex --mensajes en          # messages in Englis
 python3 scripts/compile.py doc.tex --motor lualatex --json  # force engine, JSON output
 ```
 
+## Reviewing a document
+
+`scripts/review.py` reads the source (following `\input`/`\include`) and
+reports problems with file and line before you compile or hand it in:
+
+- **Errors:** `25%` (starts a comment), `&`, `_` or `^` in running text,
+  `\ref` to missing labels, duplicate labels, citations with no `.bib`
+  entry, duplicate `.bib` keys, packages that are not installed.
+- **Warnings:** missing `~` before `\ref`/`\cite`, straight quotes, `\\`
+  between paragraphs, `$$…$$`, `eqnarray`, `\bf`, `\label` before
+  `\caption`, `.bib` entries missing required fields, obsolete packages.
+- **Notes:** unused labels and entries, repeated words, `TODO`, very long
+  sentences.
+- **Statistics:** words (total and per section), sentences, reading time,
+  readability score, figures, tables, equations and citations.
+
+```bash
+python3 scripts/review.py thesis/main.tex                 # report + statistics
+python3 scripts/review.py thesis/main.tex --estadisticas  # word count only
+```
+
 ## ATS-friendly CVs
 
 Many companies screen CVs with an ATS (*applicant tracking system*) that reads
@@ -284,6 +305,14 @@ languages. For non-Latin scripts, pick a font that covers them
 spacing, 2.54 cm margins, indentation, heading levels and student title
 page), and the `ieee-article` template uses IEEE's official class.
 
+Have DOIs? `scripts/doi.py` writes the entries for you from the official
+metadata (doi.org and Crossref), with acronyms protected, `--` page ranges
+and readable keys, and never adds the same DOI twice:
+
+```bash
+python3 scripts/doi.py 10.1038/nature14539 10.1109/CVPR.2016.90 --bib references.bib
+```
+
 ## Style
 
 - **Typography:** Latin Modern, LaTeX's classic typeface (default, also for
@@ -342,6 +371,8 @@ meowtex/
 │   ├── check_ats.py         checks whether a CV PDF is ATS-readable
 │   ├── matrices.py          Gauss, inverse and determinant steps in LaTeX
 │   ├── convert.py           Markdown or Word → LaTeX (with or without pandoc)
+│   ├── review.py            lint, citation check and statistics
+│   ├── doi.py               .bib entries from DOIs
 │   ├── table.py             CSV, Excel or JSON → booktabs table
 │   ├── chart.py             CSV, Excel or JSON → pgfplots chart
 │   ├── build.sh             builds every template into build/
@@ -353,7 +384,7 @@ meowtex/
 ├── templates/               report, thesis, apa, ieee-article, cv, cv-ats*, presentation,
 │                            exam, homework, notes, letter, poster
 ├── examples/                galleries: languages, diagrams, maths, code, charts, conversion
-├── tests/errors/            deliberately broken documents to test diagnostics
+├── tests/                   broken documents and sample data for the test suite
 └── docs/                    reference, roadmap and screenshots
 ```
 

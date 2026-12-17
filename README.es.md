@@ -109,6 +109,27 @@ Error en main.tex, línea 4:
   Cómo arreglarlo: Rodea la expresión con $...$, o escapa el carácter si es texto: \_ \^{} \&.
 ```
 
+## Revisar un documento
+
+`scripts/review.py` lee el código fuente (siguiendo `\input`/`\include`) e
+indica los problemas con archivo y línea antes de compilar o entregar:
+
+- **Errores:** `25%` (empieza un comentario), `&`, `_` o `^` en texto
+  normal, `\ref` a etiquetas inexistentes, etiquetas duplicadas, citas sin
+  entrada en el `.bib`, claves duplicadas, paquetes no instalados.
+- **Avisos:** falta `~` antes de `\ref`/`\cite`, comillas rectas, `\\` entre
+  párrafos, `$$…$$`, `eqnarray`, `\bf`, `\label` antes de `\caption`,
+  entradas del `.bib` sin campos obligatorios, paquetes obsoletos.
+- **Notas:** etiquetas y entradas sin citar, palabras repetidas, `TODO`,
+  frases muy largas.
+- **Estadísticas:** palabras (total y por sección), frases, tiempo de
+  lectura, legibilidad, figuras, tablas, ecuaciones y citas.
+
+```bash
+python3 scripts/review.py tesis/main.tex                  # informe + estadísticas
+python3 scripts/review.py tesis/main.tex --estadisticas   # solo el recuento
+```
+
 ## CV aptos para ATS
 
 Muchas empresas filtran los CV con un ATS (*applicant tracking system*) que
@@ -315,6 +336,14 @@ Además, `formato=apa` aplica el **formato de página APA 7** (Times 12 pt, dobl
 espacio, márgenes de 2,54 cm, sangría, encabezados por niveles y portada de
 estudiante), y la plantilla `ieee-article` usa la clase oficial del IEEE.
 
+¿Tienes DOI? `scripts/doi.py` escribe las entradas a partir de los metadatos
+oficiales (doi.org y Crossref), con acrónimos protegidos, `--` en las páginas
+y claves legibles, y nunca añade dos veces el mismo DOI:
+
+```bash
+python3 scripts/doi.py 10.1038/nature14539 10.1109/CVPR.2016.90 --bib references.bib
+```
+
 ## Estilo
 
 - **Tipografía:** Latin Modern, la clásica de LaTeX (por defecto, también en
@@ -375,6 +404,8 @@ meowtex/
 │   ├── check_ats.py         revisa si un CV en PDF es legible para un ATS
 │   ├── matrices.py          pasos de Gauss, inversa y determinante en LaTeX
 │   ├── convert.py           Markdown o Word → LaTeX (con pandoc o sin él)
+│   ├── review.py            revisión del código, citas y estadísticas
+│   ├── doi.py               entradas .bib a partir de DOI
 │   ├── table.py             CSV, Excel o JSON → tabla booktabs
 │   ├── chart.py             CSV, Excel o JSON → gráfico pgfplots
 │   ├── build.sh             compila todas las plantillas en build/
@@ -391,7 +422,7 @@ meowtex/
 ├── examples/code/           listados de código y pseudocódigo
 ├── examples/charts/         tablas y gráficos generados desde CSV, Excel y JSON
 ├── examples/conversion/     Markdown y Word de prueba para convert.py
-├── tests/errors/            documentos rotos a propósito para probar el diagnóstico
+├── tests/                   documentos rotos y datos de muestra para las pruebas
 └── docs/                    referencia, hoja de ruta y capturas
 ```
 

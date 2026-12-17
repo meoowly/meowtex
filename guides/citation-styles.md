@@ -52,6 +52,22 @@ Reglas:
 - Mayúsculas que deben conservarse, entre llaves: `title = {Redes {LSTM} en {España}}`.
 - Incluye el DOI cuando exista; APA e IEEE lo muestran.
 
+## Referencias desde DOI
+
+Si la persona da DOI (o enlaces `https://doi.org/…`), no escribas la entrada
+a mano:
+
+```bash
+python3 scripts/doi.py 10.1038/nature14539 10.1109/CVPR.2016.90 --bib references.bib
+```
+
+Consulta los metadatos oficiales (doi.org y Crossref), protege acrónimos con
+llaves, pone `--` en los rangos de páginas y genera claves como
+`lecun2015deep`. No duplica un DOI que ya esté en el `.bib`. Con
+`--formato bibtex` usa los campos de BibTeX clásico (`journal`, `year`,
+`month`) para `IEEEtran` o natbib. Necesita red; si no hay, dilo y pide los
+datos de la referencia.
+
 ## Nunca inventes referencias
 
 Usa solo las fuentes que te den. Si la persona pide «añade bibliografía» sin
@@ -64,3 +80,5 @@ inventada en un trabajo académico es un problema serio para quien lo entrega.
   no se compiló con Biber. `compile.py` ejecuta Biber solo; revisa la clave.
 - **«Empty bibliography»:** falta `\addbibresource` o no hay ninguna cita.
 - **Caracteres raros en la bibliografía:** guarda el `.bib` en UTF-8.
+- `scripts/review.py` compara las citas con el `.bib`: claves que faltan,
+  claves duplicadas, entradas sin citar y campos obligatorios ausentes.

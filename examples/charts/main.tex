@@ -29,7 +29,7 @@ scripts detectan el formato y escriben los números en el código fuente sin
 formato; al compilar se muestran con el separador del idioma del documento.
 
 \section{Tabla con total}
-\orden{scripts/table.py data/sales.csv --total --posicion H --leyenda "..."}
+\orden{scripts/table.py data/sales.csv --total --posicion H --leyenda "..."} % review: ignore
 \input{generated/sales-table}
 
 La tabla~\ref{tab:ventas} alinea las cifras por la coma decimal con
@@ -37,7 +37,7 @@ columnas \texttt{S} de \texttt{siunitx}.
 
 \newpage
 \section{Barras}
-\orden{scripts/chart.py data/sales.csv --tipo barras --ylabel "Miles de €"}
+\orden{scripts/chart.py data/sales.csv --tipo barras --ylabel "Miles de €"} % review: ignore
 \input{generated/bars}
 
 \orden{scripts/chart.py data/sales.csv --tipo apiladas --etiquetas}
@@ -47,7 +47,7 @@ columnas \texttt{S} de \texttt{siunitx}.
 \input{generated/hbars}
 
 \section{Series temporales}
-\orden{scripts/chart.py data/trend.csv --tipo lineas --ylabel "Millones de €"}
+\orden{scripts/chart.py data/trend.csv --tipo lineas --ylabel "Millones de €"} % review: ignore
 \input{generated/lines}
 
 \orden{scripts/chart.py data/trend.csv --tipo area}

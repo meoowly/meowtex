@@ -44,6 +44,8 @@ meowTeX. `<skill>` es la carpeta de esta skill.
 | Documento en ruso, árabe, chino… o con varios idiomas | dentro de cualquier flujo | `guides/languages-fonts.md` |
 | Pasar un `.md`, `.docx`, `.odt` o `.html` a LaTeX | [Convertir](#flujo-convertir) | `guides/conversion.md` |
 | «No compila», «arregla este .tex» | [Depurar](#flujo-depurar) | `guides/errors.md` |
+| «Revísalo», «cuántas palabras tiene», antes de entregar | [Compilar y revisar](#compilar-y-revisar) | `guides/errors.md` |
+| Añadir referencias a partir de DOI | dentro de cualquier flujo | `guides/citation-styles.md` |
 
 `docs/reference.md` tiene todas las opciones y comandos de los paquetes.
 Consúltala cuando necesites algo que no está en la plantilla.
@@ -150,6 +152,16 @@ python3 <skill>/scripts/compile.py <carpeta>/main.tex --vista --json
   y caracteres que la fuente no tiene.
 - Abre las imágenes de `vistas` y revisa portada, márgenes, tablas, saltos de
   página, número de páginas y que no quede texto de ejemplo.
+- Antes de entregar, pasa la revisión del código fuente:
+
+  ```bash
+  python3 <skill>/scripts/review.py <carpeta>/main.tex --json
+  ```
+
+  Corrige todos los `error` (rompen la compilación o imprimen algo mal) y los
+  `aviso` que tengan sentido en el documento. Las `nota` son sugerencias.
+  `estadisticas` da palabras, palabras por sección, legibilidad y recuentos:
+  úsalas si piden un límite de palabras.
 
 ## Archivos
 
@@ -162,6 +174,8 @@ examples/                     galerías: idiomas, diagramas, matemáticas, códi
 scripts/compile.py           compila, explica errores, vistas previas
 scripts/convert.py          Markdown/Word → LaTeX
 scripts/table.py            CSV/Excel/JSON → tabla booktabs
+scripts/review.py           revisión del .tex y estadísticas
+scripts/doi.py              entradas .bib a partir de DOI
 scripts/chart.py            CSV/Excel/JSON → gráfico pgfplots
 scripts/check_ats.py        revisión ATS de un CV en PDF
 scripts/matrices.py           pasos de matrices con fracciones exactas

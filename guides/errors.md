@@ -3,6 +3,16 @@
 `compile.py --json` ya traduce los errores más comunes. Esta guía es para
 cuando la explicación no basta.
 
+## Antes de compilar
+
+`scripts/review.py main.tex` encuentra en el código fuente muchos de estos
+errores con su línea: `%` tras un número, `&`, `_` o `^` en texto normal,
+`\ref` a etiquetas que no existen, citas sin entrada en el `.bib` y
+paquetes no instalados. También avisa de fallos que compilan pero se ven
+mal (falta `~` antes de `\ref` o `\cite`, comillas rectas, `\\` entre
+párrafos, `$$…$$`, `\label` antes de `\caption`). Si una línea es correcta a
+propósito, termínala con `% review: ignore`.
+
 ## Método
 
 1. Arregla **solo el primer error**. Los demás suelen ser consecuencia.

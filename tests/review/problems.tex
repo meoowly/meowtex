@@ -1,0 +1,60 @@
+% Deliberately wrong document for scripts/review.py (see scripts/test.sh).
+% Each problem the test expects is named in a comment above it.
+\documentclass[11pt]{article}
+\usepackage[idioma=es]{meowtex}
+\usepackage{subfigure}
+\usepackage{paquete-que-no-existe}
+\addbibresource{problems.bib}
+
+\begin{document}
+
+\section{Introducción}\label{sec:intro}
+% porcentaje
+El rendimiento mejoró un 25% respecto al año anterior.
+% ampersand
+Investigación & desarrollo.
+% subrayado
+El archivo datos_2024.csv tiene las medidas.
+% tilde, ref_indefinida
+Como muestra la figura \ref{fig:noexiste}, el método converge.
+% cita_sin_entrada
+Según trabajos previos~\cite{fantasma2020}, funciona.
+% comillas
+El llamado "efecto rebote" aparece pronto.\\
+
+% barras_parrafo (above), fuente_antigua
+Esto es {\bf importante}.
+% dolares_dobles
+$$ E = mc^2 $$
+% espacio_nota
+Una afirmación \footnote{Con su nota.} discutible.
+% palabra_repetida
+Esto es es un error.
+% pendiente
+TODO: revisar esta sección.
+
+\begin{figure}[htbp]
+  \centering
+  \rule{2cm}{1cm}
+  % label_antes_caption
+  \label{fig:cuadro}
+  \caption{Un cuadro.}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  % flotante_sin_caption
+  \begin{tabular}{ll} a & b \\ \end{tabular}
+\end{table}
+
+% eqnarray
+\begin{eqnarray}
+  a & = & b
+\end{eqnarray}
+
+% etiqueta_duplicada
+\section{Otra}\label{sec:intro}
+Correcto~\cite{bueno2021} y ya, con 50\,\% bien escrito y \(x_1\) en matemáticas.
+Ver la sección~\ref{sec:intro}. La figura~\ref{fig:cuadro}.
+
+\end{document}

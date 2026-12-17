@@ -1,0 +1,17 @@
+{
+  "type": "article-journal",
+  "DOI": "10.1038/nature14539",
+  "URL": "https://doi.org/10.1038/nature14539",
+  "title": "Deep learning",
+  "container-title": "Nature",
+  "publisher": "Springer Science and Business Media LLC",
+  "volume": "521",
+  "issue": "7553",
+  "page": "436-444",
+  "author": [
+    {"family": "LeCun", "given": "Yann"},
+    {"family": "Bengio", "given": "Yoshua"},
+    {"family": "Hinton", "given": "Geoffrey"}
+  ],
+  "issued": {"date-parts": [[2015, 5, 27]]}
+}

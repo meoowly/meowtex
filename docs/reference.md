@@ -357,6 +357,42 @@ de moneda, espacios de miles o negativos contables `(3)`; el código generado
 los lleva con punto y LaTeX los muestra según el idioma. `--documento` escribe
 un documento completo que compila solo, útil para revisar el resultado.
 
+## `scripts/review.py`
+
+```
+review.py DOCUMENTO [--json] [--estadisticas] [--nivel error|aviso|nota]
+          [--estricto] [--sin-paquetes] [--mensajes es|en|pt]
+```
+
+Sigue `\input` e `\include`. Sale con 1 si hay errores (o avisos, con
+`--estricto`). Una línea que termina en `% review: ignore` no se revisa.
+
+| Nivel | Comprobaciones |
+|---|---|
+| `error` | `25%` (empieza un comentario), `&` fuera de tablas y alineaciones, `_`/`^`/`#` en texto, `\ref` a etiquetas inexistentes, etiquetas duplicadas, citas sin entrada en el `.bib`, claves duplicadas en el `.bib`, `.bib` o `\input` inexistentes, paquetes o clase no instalados. |
+| `aviso` | Falta `~` antes de `\ref`/`\cite`, comillas rectas, `\\` para separar párrafos, `$$…$$`, `eqnarray`, `\bf`/`\it`…, espacio antes de `\footnote`, `\label` antes de `\caption`, flotantes sin `\caption`, entradas del `.bib` sin campos obligatorios, paquetes obsoletos (`subfigure`, `times`, `a4wide`…). |
+| `nota` | Etiquetas sin citar, entradas del `.bib` sin citar, palabras repetidas, `TODO`/`FIXME`, frases de más de 45 palabras, flotantes sin `\label`. |
+
+Estadísticas (`estadisticas` en el JSON): palabras del cuerpo (sin comandos,
+matemáticas ni números), palabras por sección, frases, media por frase,
+párrafos, tiempo de lectura, legibilidad (Fernández Huerta en español, Flesch
+en inglés y su adaptación en portugués; 0 = muy difícil, 100 = muy fácil),
+figuras, tablas, ecuaciones numeradas, notas al pie, obras citadas y entradas
+del `.bib`.
+
+## `scripts/doi.py`
+
+```
+doi.py [DOI ...] [--archivo LISTA] [--bib ARCHIVO.bib] [--formato biblatex|bibtex]
+       [--csl JSON] [--correo DIRECCIÓN] [--json] [--mensajes es|en|pt]
+```
+
+Acepta `10.xxxx/…`, `doi:10.xxxx/…` o `https://doi.org/…`. Consulta doi.org
+(CSL-JSON, válido para Crossref, DataCite y otras agencias) y, si falla, la
+API de Crossref. Tipos: artículo, ponencia, capítulo, libro, informe, tesis,
+conjunto de datos y preprint. Con `--bib` añade al final del archivo y salta
+los DOI que ya están. `--csl` usa metadatos ya descargados (sin red).
+
 ## `scripts/convert.py`
 
 ```
