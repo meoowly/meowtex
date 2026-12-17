@@ -1,0 +1,107 @@
+% meowtex-cv.sty — componentes para curriculos de meowTeX.
+%
+% Comandos:
+%   \cvcabecera{Nombre}{Puesto}{contacto 1 \cvsep contacto 2 ...}
+%   \cvseccion{Titulo}
+%   \cventrada{Fechas}{Puesto}{Organizacion}{Lugar}{Descripcion}
+%   \cvhabilidad{Categoria}{elementos}
+%   \cvnivel{Idioma}{nivel 1-5}{texto}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{meowtex-cv}[2026/12/17 v0.1 meowTeX: curriculo]
+
+\newif\ifmeowcv@ingles \meowcv@inglesfalse
+\DeclareOption{ingles}{\meowcv@inglestrue}
+\ProcessOptions\relax
+
+\RequirePackage{iftex}
+\ifPDFTeX
+  \RequirePackage[T1]{fontenc}
+  \RequirePackage[utf8]{inputenc}
+  % Lato si esta instalada (texlive-fonts-extra); si no, TeX Gyre Heros
+  % (tex-gyre) o, como ultimo recurso, Helvetica (texlive-fonts-recommended).
+  \IfFileExists{lato.sty}
+    {\RequirePackage[default]{lato}}
+    {\IfFileExists{tgheros.sty}
+      {\RequirePackage{tgheros}}
+      {\RequirePackage[scaled=0.92]{helvet}}%
+     \renewcommand{\familydefault}{\sfdefault}}
+\else
+  \RequirePackage{fontspec}
+\fi
+\ifmeowcv@ingles
+  \RequirePackage[english]{babel}
+\else
+  \RequirePackage[spanish,es-noshorthands]{babel}
+\fi
+\RequirePackage{meowtex-base}
+\RequirePackage[a4paper,top=1.4cm,bottom=1.6cm,left=1.8cm,right=1.8cm]{geometry}
+\RequirePackage{enumitem}
+\RequirePackage{microtype}
+\RequirePackage[hidelinks]{hyperref}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlist{nosep, leftmargin=1.1em, label=\textcolor{meowPrincipal}{\textbullet}}
+
+\newcommand{\cvsep}{\quad\textcolor{meowAcento}{\textbullet}\quad}
+
+\newcommand{\cvcabecera}[3]{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[meowNoche] (current page.north west) rectangle
+      ([yshift=-3.9cm]current page.north east);
+    \fill[meowPrincipal] ([yshift=-3.9cm]current page.north west) rectangle
+      ([yshift=-4.05cm]current page.north east);
+    \node[anchor=north east, inner sep=0pt]
+      at ([xshift=-1.8cm, yshift=-1.1cm]current page.north east)
+      {\meowlogo[1.4cm][white]};
+  \end{tikzpicture}\par
+  \vspace*{-0.6cm}%
+  {\color{white}\fontsize{30}{34}\selectfont\bfseries #1\par}
+  \vspace{0.15cm}
+  {\color{meowPrincipal!45}\Large #2\par}
+  \vspace{0.35cm}
+  {\color{white}\small #3\par}
+  \vspace{1.0cm}
+}
+
+\newcommand{\cvseccion}[1]{%
+  \par\vspace{0.7em}
+  {\color{meowPrincipal}\large\bfseries\MakeUppercase{#1}}%
+  \hspace{0.6em}{\color{meowPrincipal!30}\leaders\hrule height 0.7pt\hfill}\par
+  \vspace{0.4em}
+}
+
+% Fila de dos columnas: etiqueta a la izquierda, contenido a la derecha.
+\newlength{\cvanchoetiqueta}
+\setlength{\cvanchoetiqueta}{2.8cm}
+\newcommand{\meow@cvfila}[2]{%
+  \par\noindent
+  \begin{minipage}[t]{\cvanchoetiqueta}\raggedright #1\end{minipage}%
+  \begin{minipage}[t]{\dimexpr\linewidth-\cvanchoetiqueta\relax}#2\end{minipage}\par
+}
+
+\newcommand{\cventrada}[5]{%
+  \meow@cvfila
+    {\small\textcolor{meowGris}{#1}}
+    {\textbf{\textcolor{meowNoche}{#2}}\ \textcolor{meowGris}{·}\ \textcolor{meowPrincipal}{#3}%
+      \hfill{\small\textcolor{meowGris}{#4}}\par\vspace{2pt}
+     \small #5}%
+  \vspace{0.7em}
+}
+
+\newcommand{\cvhabilidad}[2]{%
+  \meow@cvfila{\small\textbf{\textcolor{meowNoche}{#1}}}{\small #2}%
+  \vspace{0.25em}
+}
+
+% Puntos de nivel: \cvnivel{Ingles}{4}{C1}
+\newcommand{\cvnivel}[3]{%
+  \meow@cvfila{\small\textbf{\textcolor{meowNoche}{#1}}}{%
+    \foreach \i in {1,...,5}{%
+      \ifnum\i>#2\relax\textcolor{meowPrincipal!20}{$\bullet$}%
+      \else\textcolor{meowPrincipal}{$\bullet$}\fi}%
+    \quad\small\textcolor{meowGris}{#3}}%
+  \vspace{0.15em}
+}
+
+\endinput

@@ -1,0 +1,40 @@
+name: Compilar plantillas
+
+on:
+  push:
+    branches: [Dev, main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pdf:
+    name: Compilar PDF de ejemplo
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar TeX Live
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+            latexmk texlive-latex-recommended texlive-latex-extra texlive-lang-spanish \
+            texlive-fonts-recommended texlive-science lmodern tex-gyre
+
+      - name: Compilar todas las plantillas
+        run: scripts/build.sh
+
+      - name: Probar la creación de un documento nuevo
+        run: |
+          scripts/nuevo.sh informe /tmp/prueba
+          scripts/build.sh /tmp/prueba/main.tex
+
+      - name: Subir los PDF
+        uses: actions/upload-artifact@v4
+        with:
+          name: meowtex-pdf
+          path: build/*.pdf
+          if-no-files-found: error

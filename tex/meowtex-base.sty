@@ -1,0 +1,50 @@
+% meowtex-base.sty — paleta de colores, logotipo y utilidades comunes de meowTeX.
+% Lo usan tanto los documentos (meowtex.sty) como el tema Beamer.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{meowtex-base}[2026/12/17 v0.1 meowTeX: base comun]
+
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+
+% ---------------------------------------------------------------
+% Paleta "Gato Nocturno"
+% ---------------------------------------------------------------
+\definecolor{meowNoche}{HTML}{1F1B2E}   % texto y fondos oscuros
+\definecolor{meowLavanda}{HTML}{6C4AB6} % color principal
+\definecolor{meowRosa}{HTML}{E8618C}    % acento (nariz del gato)
+\definecolor{meowMenta}{HTML}{3BB7A0}   % acento secundario
+\definecolor{meowCrema}{HTML}{FBF7F0}   % fondos claros
+\definecolor{meowGris}{HTML}{6B6779}    % texto secundario
+
+\colorlet{meowPrincipal}{meowLavanda}
+\colorlet{meowAcento}{meowRosa}
+
+% ---------------------------------------------------------------
+% Logotipo: una cabeza de gato minimalista en TikZ.
+%   \meowlogo          tamano por defecto (1em)
+%   \meowlogo[2cm]     tamano personalizado
+%   \meowlogo[1em][white] color de relleno personalizado
+% ---------------------------------------------------------------
+\NewDocumentCommand{\meowlogo}{O{1em} O{meowPrincipal}}{%
+  \begin{tikzpicture}[x=#1/10, y=#1/10, baseline=0.5pt]
+    % orejas
+    \fill[#2] (1,6) -- (1.6,10) -- (4.2,7.6) -- cycle;
+    \fill[#2] (9,6) -- (8.4,10) -- (5.8,7.6) -- cycle;
+    % cabeza
+    \fill[#2] (5,4.6) ellipse [x radius=4.3, y radius=3.9];
+    % ojos
+    \fill[white] (3.4,5.2) ellipse [x radius=0.75, y radius=1.0];
+    \fill[white] (6.6,5.2) ellipse [x radius=0.75, y radius=1.0];
+    \fill[meowNoche] (3.5,5.0) ellipse [x radius=0.3, y radius=0.65];
+    \fill[meowNoche] (6.7,5.0) ellipse [x radius=0.3, y radius=0.65];
+    % nariz
+    \fill[meowAcento] (4.5,3.3) -- (5.5,3.3) -- (5,2.7) -- cycle;
+  \end{tikzpicture}%
+}
+
+% Nombre del proyecto con estilo: \meowTeX
+\NewDocumentCommand{\meowTeX}{}{%
+  {\textcolor{meowPrincipal}{\textbf{meow}}\TeX}%
+}
+
+\endinput

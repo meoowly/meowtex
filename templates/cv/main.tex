@@ -1,0 +1,49 @@
+% =============================================================
+%  meowTeX · Plantilla de CURRÍCULUM VITAE
+%  Compilar:  ./scripts/build.sh cv
+% =============================================================
+\documentclass[10pt]{article}
+\usepackage{meowtex-cv}
+
+\begin{document}
+
+\cvcabecera{Lucía Gatón Ruiz}{Desarrolladora de software}{%
+  \href{mailto:lucia@ejemplo.com}{lucia@ejemplo.com}\cvsep
+  +34 600 000 000\cvsep
+  Madrid, España\cvsep
+  \href{https://github.com/}{github.com/usuario}}
+
+\cvseccion{Perfil}
+Desarrolladora con seis años de experiencia en aplicaciones web y
+automatización de documentos. Me interesan la tipografía, las
+herramientas para desarrolladores y los gatos que duermen sobre el
+teclado.
+
+\cvseccion{Experiencia}
+\cventrada{2022 -- actualidad}{Desarrolladora sénior}{Empresa Ejemplo}{Madrid}{%
+  \begin{itemize}
+    \item Diseñé un servicio que genera 40\,000 facturas mensuales en PDF.
+    \item Reduje el tiempo de compilación de los informes en un 60\,\%.
+    \item Mentora de tres personas del equipo.
+  \end{itemize}}
+\cventrada{2019 -- 2022}{Desarrolladora}{Estudio Digital}{Valencia}{%
+  \begin{itemize}
+    \item Mantenimiento de una plataforma de reservas con 200\,000 usuarios.
+    \item Migración de la infraestructura a contenedores.
+  \end{itemize}}
+
+\cvseccion{Formación}
+\cventrada{2015 -- 2019}{Grado en Ingeniería Informática}{Universidad de Ejemplo}{Madrid}{%
+  Trabajo de fin de grado: \emph{Generación automática de documentos con \LaTeX}.}
+
+\cvseccion{Habilidades}
+\cvhabilidad{Lenguajes}{Python, TypeScript, Go, SQL, \LaTeX}
+\cvhabilidad{Herramientas}{Docker, GitHub Actions, PostgreSQL, Linux}
+\cvhabilidad{Métodos}{Integración continua, pruebas automatizadas, revisión de código}
+
+\cvseccion{Idiomas}
+\cvnivel{Español}{5}{Nativo}
+\cvnivel{Inglés}{4}{C1}
+\cvnivel{Francés}{2}{A2}
+
+\end{document}

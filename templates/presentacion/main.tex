@@ -1,0 +1,98 @@
+% =============================================================
+%  meowTeX · Plantilla de PRESENTACIÓN (Beamer)
+%  Compilar:  ./scripts/build.sh presentacion
+% =============================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usetheme{meowtex}
+
+\title{Presentaciones con estilo gatuno}
+\subtitle{Una plantilla Beamer de meowTeX}
+\author{Nombre Apellido}
+\institute{Organización · Evento}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Índice}
+  \tableofcontents
+\end{frame}
+
+\section{Introducción}
+
+\begin{frame}{¿Por qué otra plantilla?}{Motivación}
+  \begin{itemize}
+    \item Diseño coherente con el resto de documentos de \meowTeX.
+    \item Español configurado desde el principio: acentos, «comillas» y ¿signos?
+    \item Colores pensados para proyectar bien.
+      \begin{itemize}
+        \item Fondo crema, texto oscuro.
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Bloques}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \begin{block}{Definición}
+      Un \alert{gato} es un pequeño felino doméstico.
+    \end{block}
+    \begin{exampleblock}{Ejemplo}
+      Michi duerme 16 horas al día.
+    \end{exampleblock}
+    \column{0.48\textwidth}
+    \begin{alertblock}{Cuidado}
+      No dejes el portátil abierto cerca del gato.
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\section{Resultados}
+
+\begin{frame}{Una tabla y una fórmula}
+  \begin{columns}[c]
+    \column{0.5\textwidth}
+    \centering
+    \begin{tabular}{lr}
+      \toprule
+      Actividad & Horas \\
+      \midrule
+      Dormir    & 16 \\
+      Comer     & 2  \\
+      Jugar     & 3  \\
+      Juzgarte  & 3  \\
+      \bottomrule
+    \end{tabular}
+    \column{0.5\textwidth}
+    \[
+      \text{felicidad} = \int_0^{24} \text{siesta}(t)\,dt
+    \]
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Paso a paso}
+  \begin{enumerate}
+    \item<1-> Escribe el contenido.
+    \item<2-> Compila con \texttt{scripts/build.sh}.
+    \item<3-> Presenta y recibe aplausos.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[meowNoche] (current page.south west) rectangle (current page.north east);
+    \node[text=white, align=center] at (current page.center)
+      {\meowlogo[2cm][white]\\[0.8cm]{\Huge\bfseries ¡Gracias!}\\[0.3cm]
+       {\color{meowPrincipal!45}¿Preguntas?}};
+  \end{tikzpicture}
+\end{frame}
+
+\end{document}

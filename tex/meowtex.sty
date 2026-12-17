@@ -1,0 +1,190 @@
+% meowtex.sty — estilo de documento de meowTeX (informes, articulos, tesis).
+%
+% Uso:   \usepackage[<opciones>]{meowtex}
+% Opciones:
+%   ingles      compone en ingles en lugar de espanol
+%   sinlogo     no muestra el gato en encabezados ni portada
+%   compacto    margenes mas estrechos
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{meowtex}[2026/12/17 v0.1 meowTeX: estilo de documentos]
+
+\newif\ifmeow@ingles   \meow@inglesfalse
+\newif\ifmeow@logo     \meow@logotrue
+\newif\ifmeow@compacto \meow@compactofalse
+\DeclareOption{ingles}{\meow@inglestrue}
+\DeclareOption{sinlogo}{\meow@logofalse}
+\DeclareOption{compacto}{\meow@compactotrue}
+\ProcessOptions\relax
+
+% ---------------------------------------------------------------
+% Codificacion, idioma y tipografia
+% ---------------------------------------------------------------
+\RequirePackage{iftex}
+\ifPDFTeX
+  \RequirePackage[T1]{fontenc}
+  \RequirePackage[utf8]{inputenc}
+  \RequirePackage{lmodern}
+\else
+  \RequirePackage{fontspec}
+\fi
+\ifmeow@ingles
+  \RequirePackage[spanish,english]{babel}
+\else
+  % es-tabla: "Tabla" en lugar de "Cuadro"; es-noshorthands evita
+  % conflictos de los atajos de babel con otros paquetes.
+  \RequirePackage[english,spanish,es-tabla,es-noshorthands]{babel}
+\fi
+\RequirePackage{microtype}
+\RequirePackage{csquotes}
+\RequirePackage{meowtex-base}
+
+% ---------------------------------------------------------------
+% Pagina
+% ---------------------------------------------------------------
+\ifmeow@compacto
+  \RequirePackage[a4paper,margin=2cm,headheight=18pt]{geometry}
+\else
+  \RequirePackage[a4paper,top=2.8cm,bottom=2.6cm,left=3cm,right=2.6cm,headheight=18pt]{geometry}
+\fi
+\setlength{\parskip}{0.45em}
+
+% ---------------------------------------------------------------
+% Paquetes de uso frecuente
+% ---------------------------------------------------------------
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}
+\RequirePackage{tabularx}
+\RequirePackage{enumitem}
+\RequirePackage[font=small,labelfont={bf,color=meowPrincipal}]{caption}
+\RequirePackage{siunitx}
+\ifmeow@ingles\else
+  \sisetup{output-decimal-marker={,}, group-separator={\,}}
+\fi
+\RequirePackage{listings}
+\lstset{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{meowPrincipal}\bfseries,
+  commentstyle=\color{meowGris}\itshape,
+  stringstyle=\color{meowMenta},
+  numbers=left, numberstyle=\tiny\color{meowGris},
+  frame=leftline, rulecolor=\color{meowPrincipal},
+  breaklines=true, showstringspaces=false,
+  extendedchars=true,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+           {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {¿}{{?`}}1 {¡}{{!`}}1
+}
+\setlist{itemsep=0.2em, topsep=0.3em}
+\setlist[itemize,1]{label=\textcolor{meowPrincipal}{\textbullet}}
+
+% ---------------------------------------------------------------
+% Titulos de secciones
+% ---------------------------------------------------------------
+\RequirePackage{titlesec}
+\@ifundefined{chapter}{}{%
+  \titleformat{\chapter}[display]
+    {\normalfont\bfseries\color{meowNoche}}
+    {\color{meowPrincipal}\LARGE\chaptertitlename~\thechapter}
+    {0.6em}{\Huge}[\vspace{0.3em}{\color{meowAcento}\titlerule[1.2pt]}]
+  \titlespacing*{\chapter}{0pt}{0pt}{2em}
+}
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{meowNoche}}
+  {\textcolor{meowPrincipal}{\thesection}}{0.8em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{meowNoche}}
+  {\textcolor{meowPrincipal}{\thesubsection}}{0.8em}{}
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\color{meowGris}}
+  {\thesubsubsection}{0.8em}{}
+
+% ---------------------------------------------------------------
+% Encabezados y pies
+% ---------------------------------------------------------------
+\RequirePackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{meowPrincipal!40}\hrule width\headwidth height\headrulewidth}}
+% En report/book se muestra el capitulo; en article, el titulo del documento.
+\@ifundefined{chapter}
+  {\fancyhead[L]{\small\color{meowGris}\@title}}
+  {\fancyhead[L]{\small\color{meowGris}\nouppercase{\leftmark}}}
+\ifmeow@logo
+  \fancyhead[R]{\meowlogo[1.1em]}
+\fi
+\fancyfoot[C]{\small\color{meowGris}\thepage}
+\fancypagestyle{plain}{%
+  \fancyhf{}\renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{\small\color{meowGris}\thepage}}
+
+% ---------------------------------------------------------------
+% Cajas destacadas: nota, aviso, idea
+% ---------------------------------------------------------------
+\RequirePackage[most]{tcolorbox}
+\newcommand{\meow@caja}[3]{%
+  \newtcolorbox{#1}[1][#2]{enhanced, breakable,
+    colback=#3!6, colframe=#3, boxrule=0pt, leftrule=3pt, arc=2pt,
+    fonttitle=\bfseries, coltitle=#3!80!black, attach title to upper={\ \ },
+    title=##1}}
+\ifmeow@ingles
+  \meow@caja{nota}{Note.}{meowPrincipal}
+  \meow@caja{aviso}{Warning.}{meowAcento}
+  \meow@caja{idea}{Tip.}{meowMenta}
+\else
+  \meow@caja{nota}{Nota.}{meowPrincipal}
+  \meow@caja{aviso}{Atenci\'on.}{meowAcento}
+  \meow@caja{idea}{Idea.}{meowMenta}
+\fi
+
+% ---------------------------------------------------------------
+% Metadatos extra y portada: \subtitulo, \institucion, \meowportada
+% ---------------------------------------------------------------
+\newcommand{\meow@subtitulo}{}
+\newcommand{\meow@institucion}{}
+\newcommand{\subtitulo}[1]{\renewcommand{\meow@subtitulo}{#1}}
+\newcommand{\institucion}[1]{\renewcommand{\meow@institucion}{#1}}
+
+\newcommand{\meowportada}{%
+  \hypersetup{pageanchor=false}%
+  \begin{titlepage}
+    \setlength{\parindent}{0pt}%
+    \vspace*{9.4cm}
+    \noindent\begin{tikzpicture}[remember picture, overlay]
+      \fill[meowNoche] (current page.north west) rectangle
+        ([yshift=-10cm]current page.north east);
+      \fill[meowPrincipal] ([yshift=-10cm]current page.north west) rectangle
+        ([yshift=-10.35cm]current page.north east);
+      \ifmeow@logo
+        \node[anchor=north west, inner sep=0pt]
+          at ([xshift=\Gm@lmargin, yshift=-2cm]current page.north west)
+          {\meowlogo[2cm][white]};
+      \fi
+      % El titulo crece hacia arriba desde el borde inferior de la banda.
+      \node[anchor=south west, inner sep=0pt, text width=\textwidth,
+            align=left, text=white, font=\fontsize{26}{32}\selectfont\bfseries]
+        at ([xshift=\Gm@lmargin, yshift=-9.2cm]current page.north west)
+        {\raggedright\hyphenpenalty=10000 \@title};
+    \end{tikzpicture}\par
+    \ifx\meow@subtitulo\@empty\else
+      {\Large\color{meowPrincipal}\meow@subtitulo\par}\vspace{1.5cm}
+    \fi
+    {\large\bfseries\color{meowNoche}\@author\par}
+    \vspace{0.4cm}
+    \ifx\meow@institucion\@empty\else
+      {\color{meowGris}\meow@institucion\par}
+    \fi
+    \vfill
+    {\color{meowGris}\@date\par}
+  \end{titlepage}
+  \hypersetup{pageanchor=true}%
+}
+
+% ---------------------------------------------------------------
+% Enlaces (se carga al final, como recomienda hyperref)
+% ---------------------------------------------------------------
+\RequirePackage[hidelinks]{hyperref}
+\hypersetup{colorlinks=true, linkcolor=meowPrincipal, urlcolor=meowMenta,
+  citecolor=meowAcento, pdfcreator={meowTeX}}
+
+\endinput

@@ -1,0 +1,103 @@
+% beamerthememeowtex.sty — tema Beamer de meowTeX.
+%
+% Uso:  \usetheme{meowtex}
+% Opciones:  \usetheme[claro]{meowtex}   fondo claro en las diapositivas
+%            \usetheme[sinlogo]{meowtex} sin el gato en el pie
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthememeowtex}[2026/12/17 v0.1 meowTeX: tema Beamer]
+
+\newif\ifmeowb@logo \meowb@logotrue
+\DeclareOptionBeamer{sinlogo}{\meowb@logofalse}
+\DeclareOptionBeamer{claro}{}
+\ProcessOptionsBeamer
+
+\RequirePackage{meowtex-base}
+
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=1.2cm, text margin right=1.2cm}
+
+% ---------- Colores ----------
+\setbeamercolor{normal text}{fg=meowNoche, bg=meowCrema}
+\setbeamercolor{structure}{fg=meowPrincipal}
+\setbeamercolor{alerted text}{fg=meowAcento}
+\setbeamercolor{example text}{fg=meowMenta}
+\setbeamercolor{frametitle}{fg=meowNoche}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{subtitle}{fg=meowPrincipal!45}
+\setbeamercolor{author}{fg=white}
+\setbeamercolor{institute}{fg=white!70!meowNoche}
+\setbeamercolor{date}{fg=white!70!meowNoche}
+\setbeamercolor{block title}{fg=white, bg=meowPrincipal}
+\setbeamercolor{block body}{fg=meowNoche, bg=meowPrincipal!8}
+\setbeamercolor{block title alerted}{fg=white, bg=meowAcento}
+\setbeamercolor{block body alerted}{fg=meowNoche, bg=meowAcento!8}
+\setbeamercolor{block title example}{fg=white, bg=meowMenta}
+\setbeamercolor{block body example}{fg=meowNoche, bg=meowMenta!8}
+\setbeamercolor{footline}{fg=meowGris}
+
+% ---------- Listas ----------
+\setbeamertemplate{itemize item}{\textcolor{meowPrincipal}{\small$\bullet$}}
+\setbeamertemplate{itemize subitem}{\textcolor{meowAcento}{\tiny$\blacktriangleright$}}
+\setbeamertemplate{enumerate item}{\textcolor{meowPrincipal}{\bfseries\insertenumlabel.}}
+\setbeamertemplate{blocks}[rounded]
+
+% ---------- Titulo de cada diapositiva ----------
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.5cm}%
+  {\usebeamerfont{frametitle}\Large\bfseries\insertframetitle\par}%
+  \ifx\insertframesubtitle\@empty\else
+    {\small\color{meowGris}\insertframesubtitle\par}%
+  \fi
+  \vspace{0.15cm}%
+  {\color{meowAcento}\rule{1.5cm}{2pt}}%
+}
+
+% ---------- Pie: seccion, logo y numero ----------
+\setbeamertemplate{footline}{%
+  \usebeamercolor[fg]{footline}%
+  \hbox to \paperwidth{%
+    \hspace{1.2cm}\scriptsize\insertsectionhead\hfill
+    \ifmeowb@logo\raisebox{-1pt}{\meowlogo[0.9em]}\hspace{0.6em}\fi
+    \scriptsize\insertframenumber/\inserttotalframenumber\hspace{1.2cm}}%
+  \vspace{0.35cm}%
+}
+
+% ---------- Portada ----------
+\defbeamertemplate*{title page}{meowtex}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[meowNoche] (current page.south west) rectangle (current page.north east);
+    \fill[meowPrincipal] ([yshift=0.9cm]current page.south west) rectangle
+      ([yshift=1.0cm]current page.south east);
+    \node[anchor=north east, inner sep=0pt]
+      at ([xshift=-1.2cm, yshift=-1.0cm]current page.north east)
+      {\meowlogo[1.6cm][white]};
+    \node[anchor=south west, inner sep=0pt, text width=0.8\paperwidth, align=left]
+      at ([xshift=1.2cm, yshift=4.3cm]current page.south west)
+      {\usebeamercolor[fg]{title}\usebeamerfont{title}\LARGE\bfseries\inserttitle};
+    \node[anchor=north west, inner sep=0pt, text width=0.8\paperwidth, align=left]
+      at ([xshift=1.2cm, yshift=4.0cm]current page.south west)
+      {\usebeamercolor[fg]{subtitle}\large\insertsubtitle\par\vspace{0.6cm}
+       \usebeamercolor[fg]{author}\normalsize\bfseries\insertauthor\par\vspace{0.1cm}
+       \usebeamercolor[fg]{institute}\mdseries\small\insertinstitute\par
+       \usebeamercolor[fg]{date}\small\insertdate};
+  \end{tikzpicture}%
+}
+
+% ---------- Separador de seccion automatico ----------
+\AtBeginSection[]{%
+  \begingroup
+  \setbeamertemplate{footline}{}%
+  \begin{frame}[plain]
+    \begin{tikzpicture}[remember picture, overlay]
+      \fill[meowPrincipal] (current page.south west) rectangle (current page.north east);
+      \node[anchor=west, text=white, font=\Huge\bfseries, text width=0.75\paperwidth]
+        at ([xshift=1.2cm]current page.west) {\insertsectionhead};
+      \node[anchor=east, opacity=0.25]
+        at ([xshift=-1.2cm]current page.east) {\meowlogo[3cm][white]};
+    \end{tikzpicture}
+  \end{frame}
+  \endgroup
+}
+
+\endinput

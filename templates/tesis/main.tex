@@ -1,0 +1,122 @@
+% =============================================================
+%  meowTeX · Plantilla de TESIS / TRABAJO DE FIN DE GRADO
+%  Compilar:  ./scripts/build.sh tesis
+% =============================================================
+\documentclass[11pt,openany]{report}
+\usepackage{meowtex}
+
+\title{Título de la tesis: una frase clara y concreta}
+\subtitulo{Trabajo de Fin de Grado}
+\author{Nombre Apellido Apellido}
+\institucion{Facultad de Ciencias · Universidad de Ejemplo\\
+             Dirigido por: Dra. Nombre Apellido}
+\date{Madrid, \the\year}
+
+\begin{document}
+
+\meowportada
+
+% ---------- Preliminares ----------
+\pagenumbering{roman}
+
+\chapter*{Dedicatoria}
+\begin{flushright}
+  \itshape A quien me acompañó en las noches largas\\
+  (y al gato que se sentaba sobre el teclado).
+\end{flushright}
+
+\chapter*{Resumen}
+\addcontentsline{toc}{chapter}{Resumen}
+Aquí va un resumen de entre 200 y 300 palabras: el problema, el método,
+los resultados principales y la conclusión.
+
+\noindent\textbf{Palabras clave:} LaTeX, plantillas, tipografía, documentación.
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\begin{otherlanguage}{english}
+The same summary, in English.
+
+\noindent\textbf{Keywords:} LaTeX, templates, typography, documentation.
+\end{otherlanguage}
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+% ---------- Cuerpo ----------
+\cleardoublepage
+\pagenumbering{arabic}
+
+\chapter{Introducción}\label{cap:intro}
+
+\section{Motivación}
+Explica por qué el problema es relevante. Las referencias se citan así:
+\cite{knuth1984} o varias a la vez \cite{lamport1994,mittelbach2004}.
+
+\section{Objetivos}
+\begin{enumerate}
+  \item Objetivo general.
+  \item Objetivos específicos.
+\end{enumerate}
+
+\section{Estructura del documento}
+El Capítulo~\ref{cap:estado} revisa el estado del arte y el
+Capítulo~\ref{cap:conclusiones} presenta las conclusiones.
+
+\chapter{Estado del arte}\label{cap:estado}
+
+\section{Trabajos previos}
+Resume y compara los enfoques existentes.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Comparativa de enfoques.}
+  \label{tab:comparativa}
+  \begin{tabularx}{0.9\textwidth}{l X c}
+    \toprule
+    Enfoque & Descripción & Año \\
+    \midrule
+    Método A & Basado en reglas, fácil de interpretar. & 2018 \\
+    Método B & Aprendizaje automático supervisado. & 2021 \\
+    Propuesta & Combina ambos enfoques. & \the\year \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Marco teórico}
+\begin{equation}\label{eq:bayes}
+  P(A \mid B) = \frac{P(B \mid A)\,P(A)}{P(B)}
+\end{equation}
+La ecuación~\eqref{eq:bayes} es el teorema de Bayes.
+
+\begin{figure}[htbp]
+  \centering
+  \meowlogo[3cm]
+  \caption{Sustituye este gato por tu figura con \texttt{\textbackslash includegraphics}.}
+  \label{fig:ejemplo}
+\end{figure}
+
+\chapter{Conclusiones}\label{cap:conclusiones}
+
+\section{Aportaciones}
+Enumera las contribuciones del trabajo.
+
+\section{Trabajo futuro}
+Líneas abiertas para continuar la investigación.
+
+% ---------- Final ----------
+\bibliographystyle{plain}
+\bibliography{referencias}
+
+\appendix
+\chapter{Material complementario}
+Código, tablas extensas o demostraciones.
+
+\begin{lstlisting}[language=Python, caption={Ejemplo de código.}]
+def saludar(nombre):
+    # Devuelve un saludo en español
+    return f"¡Hola, {nombre}!"
+\end{lstlisting}
+
+\end{document}
