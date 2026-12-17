@@ -1,0 +1,19 @@
+@startuml
+class Invoice {
+  number : String
+  date : Date
+  total() : Decimal
+}
+class Line {
+  description : String
+  quantity : int
+  price : Decimal
+  amount() : Decimal
+}
+class Customer {
+  name : String
+  taxId : String
+}
+Invoice "1" *-- "1..*" Line : contains
+Customer "1" -- "0..*" Invoice : receives
+@enduml

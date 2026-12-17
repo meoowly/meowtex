@@ -1,0 +1,8 @@
+flowchart TD
+  A([Application received]) --> B{Complete?}
+  B -- Yes --> C[Technical review]
+  B -- No --> D[Request documents] --> B
+  C --> E{Approved?}
+  E -- Yes --> F[Contract signed]
+  E -- No --> G[Explain the reasons]
+  F --> H([Registered in the system])

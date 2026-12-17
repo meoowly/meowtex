@@ -1,0 +1,101 @@
+% =============================================================
+%  meowTeX · CHARTS AND TABLES FROM DATA gallery (English version)
+%  Build:    scripts/compile.py examples/charts/main.en.tex
+%
+%  Every figure and table here was written by scripts/chart.py or
+%  scripts/table.py from the files in data/en/. The exact command is shown above
+%  each one. Regenerate them all with ./generate.sh en after editing data/en/.
+% =============================================================
+\documentclass[11pt]{article}
+\usepackage[language=en]{meowtex}
+\usepackage{meowtex-charts}
+
+% Command line above each chart; starts a new page if the chart would not
+% fit. Sections also move to the next page when their first chart would not
+% fit under the heading.
+\makeatletter
+\newcommand{\cmdline}[1]{\par
+  \if@nobreak\else\vskip 0pt plus 9cm\penalty-200\vskip 0pt plus -9cm\fi
+  \noindent{\footnotesize\ttfamily\color{mtxGray}#1}\par\nopagebreak\smallskip}
+\makeatother
+\newcommand{\chartsection}[1]{\par\vskip 0pt plus 10cm\penalty-200
+  \vskip 0pt plus -10cm\section{#1}}
+
+\title{Tables and charts from data}
+\subtitle{Gallery of \texttt{table.py} and \texttt{chart.py}}
+\author{meowTeX}
+
+\begin{document}
+\maketitle
+
+There are fifteen chart types (grouped, stacked and horizontal bars, bars
+combined with lines, lines, areas, steps, histogram, box plot, scatter,
+bubbles, heat map, pie, donut and radar) and error bars for the ones that
+take them. The source data is in \texttt{data/en/}: \texttt{sales.csv} uses
+semicolons and thousands separators (\texttt{1,240.5}), \texttt{trend.csv}
+plain decimal points and \texttt{measurements.json} is a list of objects.
+The scripts detect the format and write plain numbers in the source code;
+when compiling they are shown with the separators of the document language.
+
+\section{Table with a total}
+\cmdline{scripts/table.py data/en/sales.csv --total --position H --caption "..."} % review: ignore
+\input{generated/en/sales-table}
+
+Table~\ref{tab:sales} aligns the figures on the decimal point with
+\texttt{siunitx} \texttt{S} columns.
+
+\newpage
+\chartsection{Comparing categories}
+\cmdline{scripts/chart.py data/en/sales.csv --type bars --ylabel "Thousands of \$"} % review: ignore
+\input{generated/en/bars}
+
+\cmdline{scripts/chart.py data/en/sales.csv --type stacked --labels}
+\input{generated/en/stacked}
+
+\cmdline{scripts/chart.py data/en/sales.csv --type bars-h --y Q4 --labels}
+\input{generated/en/hbars}
+
+\cmdline{scripts/chart.py data/en/monthly.csv --type combo}
+\input{generated/en/combo}
+
+\chartsection{Change over time}
+\cmdline{scripts/chart.py data/en/trend.csv --type lines --ylabel "Millions of \$"} % review: ignore
+\input{generated/en/lines}
+
+\cmdline{scripts/chart.py data/en/trend.csv --type area}
+\input{generated/en/area}
+
+\cmdline{scripts/chart.py data/en/rates.csv --type steps --xlabel Month}
+\input{generated/en/steps}
+
+\cmdline{scripts/chart.py data/en/experiment.csv --type lines --error "Error,Placebo error"}
+\input{generated/en/errors}
+
+\chartsection{Distributions}
+\cmdline{scripts/chart.py data/en/grades.csv --type histogram --y "Group A" --xlabel Grade}
+\input{generated/en/histogram}
+
+\cmdline{scripts/chart.py data/en/grades.csv --type boxplot --ylabel Grade}
+\input{generated/en/boxplot}
+
+\chartsection{Relationships}
+\cmdline{scripts/chart.py data/en/measurements.json --type scatter --xlabel ... --ylabel ...}
+\input{generated/en/scatter}
+
+\cmdline{scripts/chart.py data/en/models.csv --type bubble}
+\input{generated/en/bubble}
+
+\cmdline{scripts/chart.py data/en/activity.csv --type heatmap}
+\input{generated/en/heatmap}
+
+\chartsection{Proportions and profiles}
+\cmdline{scripts/chart.py data/en/share.csv --type pie}
+\input{generated/en/pie}
+
+\cmdline{scripts/chart.py data/en/share.csv --type donut --center "\% of total"}
+\input{generated/en/donut}
+
+\cmdline{scripts/chart.py data/en/skills.csv --type radar}
+\input{generated/en/radar}
+
+\end{document}

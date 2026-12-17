@@ -61,10 +61,11 @@ for f in "$ROOT"/examples/languages/*.tex; do
 done
 
 echo "== Example galleries"
-for d in "$ROOT"/examples/*/; do
-  [[ -f "$d/main.tex" ]] || continue
-  n="$(basename "$d")"
-  if "$PY" "$C" "$d/main.tex" --output "$OUT/examples" --name "$n" --quiet; then ok "$n"; else fail "$n"; fi
+for f in "$ROOT"/examples/*/main.tex "$ROOT"/examples/*/main.*.tex "$ROOT"/templates/*/main.*.tex; do
+  [[ -f "$f" ]] || continue
+  d="$(dirname "$f")"; n="$(basename "$d")"; v="$(basename "$f" .tex)"; v="${v#main}"; n="$n${v/./-}"
+  kind="examples"; [[ "$d" == "$ROOT/templates/"* ]] && kind="."
+  if "$PY" "$C" "$f" --output "$OUT/$kind" --name "$n" --quiet; then ok "$n"; else fail "$n"; fi
 done
 
 echo "== Error diagnostics"
@@ -210,10 +211,10 @@ if [[ -z "$missing" ]]; then ok "finds the 22 test problems"; else fail "not fou
 if "$PY" "$RV" "$ROOT/tests/review/problems.tex" --messages es >/dev/null; then fail "exit code with errors"; else ok "exits with 1 on errors"; fi
 # No false errors on our own templates and galleries
 clean=1
-for d in "$ROOT"/templates/*/ "$ROOT"/examples/*/; do
-  [[ -f "$d/main.tex" ]] || continue
-  if ! "$PY" "$RV" "$d/main.tex" --level error >/dev/null; then
-    clean=0; fail "false error in $(basename "$d")"; "$PY" "$RV" "$d/main.tex" --level error | head -5
+for f in "$ROOT"/templates/*/main*.tex "$ROOT"/examples/*/main*.tex; do
+  [[ -f "$f" ]] || continue
+  if ! "$PY" "$RV" "$f" --level error >/dev/null; then
+    clean=0; fail "false error in ${f#$ROOT/}"; "$PY" "$RV" "$f" --level error | head -5
   fi
 done
 [[ $clean -eq 1 ]] && ok "templates and examples without errors"

@@ -1,0 +1,65 @@
+% =============================================================
+%  meowTeX · EXTERNAL DIAGRAMS gallery (Mermaid, Graphviz, PlantUML)
+%  English version of main.tex
+%  Build:    scripts/compile.py examples/external-diagrams/main.en.tex
+%
+%  \externaldiagram{file} includes file.pdf; compile.py generates it with
+%  scripts/diagram.py when it is missing or older than its source, in the
+%  document's palette and in Latin Modern.
+% =============================================================
+\documentclass[11pt]{article}
+\usepackage[language=en]{meowtex}
+\usepackage{meowtex-diagrams}
+
+\title{Diagrams from Mermaid, Graphviz and PlantUML}
+\author{meowTeX}
+\date{}
+
+\begin{document}
+\maketitle
+
+When a diagram already exists in Mermaid, Graphviz or PlantUML (in a
+project's documentation, in a repository, produced by another tool), there is
+no need to redraw it in TikZ: it is included as it is and takes the
+document's typeface and colours. For new, simple diagrams the commands of
+\texttt{meowtex-diagrams} are still the best choice.
+
+\section{Mermaid: flowchart}
+
+Figure~\ref{fig:flow} summarises how an application is processed.
+
+\begin{figure}[H]
+  \centering
+  \externaldiagram{flow.en.mmd}
+  \caption{Processing an application (\texttt{flow.en.mmd}).}
+  \label{fig:flow}
+\end{figure}
+
+\section{Mermaid: sequence diagram}
+
+\begin{figure}[H]
+  \centering
+  \externaldiagram{sequence.en.mmd}
+  \caption{Registering from the website (\texttt{sequence.en.mmd}).}
+  \label{fig:sequence}
+\end{figure}
+
+\section{Graphviz: dependencies between modules}
+
+\begin{figure}[H]
+  \centering
+  \externaldiagram{modules.en.dot}
+  \caption{Modules of the application (\texttt{modules.en.dot}).}
+  \label{fig:modules}
+\end{figure}
+
+\section{PlantUML: class diagram}
+
+\begin{figure}[H]
+  \centering
+  \externaldiagram[scale=0.9]{classes.en.puml}
+  \caption{Data model of the invoicing (\texttt{classes.en.puml}).}
+  \label{fig:classes}
+\end{figure}
+
+\end{document}

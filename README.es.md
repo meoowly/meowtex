@@ -149,6 +149,9 @@ Plantillas agrupadas por uso. Todas compilan tal cual y aceptan las mismas opcio
   </tr>
 </table>
 
+Cada galería de [`examples/`](examples) está en español (`main.tex`) y en
+inglés (`main.en.tex`).
+
 Los PDF de todas las plantillas y ejemplos se generan en cada *push*: abre la
 última ejecución de **Build and test** y descarga el artefacto `meowtex-pdf`. Para regenerar
 estas capturas, ejecuta `scripts/previews.sh`.
@@ -280,7 +283,7 @@ compilador genera el PDF con `scripts/diagram.py` cuando cambia la fuente, en
 Latin Modern y con el color del documento. Galería en
 [`examples/external-diagrams/`](examples/external-diagrams/main.tex).
 
-<img src="docs/img/features/external-diagrams.png" width="300" alt="Diagrama de secuencia de Mermaid y grafo de Graphviz en un documento">
+<img src="docs/img/features/external-diagrams.png" width="300" alt="Diagrama de secuencia de Mermaid en un documento">
 
 ## Matemáticas
 

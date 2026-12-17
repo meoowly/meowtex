@@ -1,0 +1,11 @@
+sequenceDiagram
+  participant U as User
+  participant W as Web
+  participant S as Server
+  participant B as Database
+  U->>W: Submits the form
+  W->>S: POST /registrations
+  S->>B: Stores the application
+  B-->>S: id = 1042
+  S-->>W: 201 Created
+  W-->>U: Confirmation by email

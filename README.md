@@ -149,6 +149,9 @@ Templates grouped by what they are for. Every one compiles as is and takes the s
   </tr>
 </table>
 
+Every example gallery in [`examples/`](examples) comes in Spanish
+(`main.tex`) and English (`main.en.tex`).
+
 PDFs of every template and example are built on each push: open the latest
 **Build and test** run and download the `meowtex-pdf` artifact. To regenerate
 these previews, run `scripts/previews.sh`.
@@ -250,7 +253,7 @@ python3 scripts/check_ats.py my-cv.pdf --job posting.txt --messages en
 - **Trees:** `\tree{[Root [Child] [Child]]}` for hierarchies and `\binarytree` for data structures.
 - **Automata:** `\state[initial, final]`, `\transition` and `\stateloop`.
 
-<img src="docs/img/features/diagrams.png" width="420" alt="Flowchart of a linear search">
+<img src="docs/img/features/diagrams-en.png" width="420" alt="Flowchart of a linear search">
 
 Full gallery in [`examples/diagrams/`](examples/diagrams/main.tex).
 
@@ -260,7 +263,7 @@ compiler builds the PDF with `scripts/diagram.py` when the source changes, in
 Latin Modern and the document's colour. Gallery in
 [`examples/external-diagrams/`](examples/external-diagrams/main.tex).
 
-<img src="docs/img/features/external-diagrams.png" width="300" alt="Mermaid sequence diagram and Graphviz graph in a document">
+<img src="docs/img/features/external-diagrams-en.png" width="300" alt="Mermaid sequence diagram in a document">
 
 ## Mathematics
 
@@ -279,7 +282,7 @@ determinant, so the working has no arithmetic slips.
 python3 scripts/matrices.py gauss-jordan "2 1 -1 8; -3 -1 2 -11; -2 1 2 -3" --augmented 1 --language en
 ```
 
-<img src="docs/img/features/math.png" width="420" alt="Step-by-step Gauss-Jordan reduction">
+<img src="docs/img/features/math-en.png" width="420" alt="Step-by-step Gauss-Jordan reduction">
 
 ## Code and pseudocode
 
@@ -294,13 +297,13 @@ Pygments or `--shell-escape`, so it compiles anywhere:
 - `terminal` for shell sessions, `codeoutput` for program output and `\inlinecode{...}` inline.
 - Besides the `listings` languages: JavaScript, TypeScript, Go, Rust, Kotlin, Swift, JSON and YAML.
 
-<img src="docs/img/features/code.png" width="420" alt="Binary search in Python with numbered callouts">
+<img src="docs/img/features/code-en.png" width="420" alt="Binary search in Python with numbered callouts">
 
 **Pseudocode** uses the familiar `algpseudocode` syntax (`\If`, `\For`,
 `\While`, `\Function`, `\Return`…), but the keywords come out in the document
 language: "while … do / end while", "mientras … hacer", "pour tout … faire"…
 
-<img src="docs/img/features/pseudocode.png" width="420" alt="Euclid's algorithm with Spanish keywords">
+<img src="docs/img/features/pseudocode-en.png" width="420" alt="Euclid's algorithm in pseudocode">
 
 Full gallery in [`examples/code/`](examples/code/main.tex).
 
@@ -347,33 +350,33 @@ python3 scripts/chart.py sales.csv --type bars --ylabel "k€" -o chart.tex
 
 <table>
   <tr>
-    <td align="center"><img src="docs/img/charts/bars.png" width="200" alt="Grouped bars"><br><sub>Grouped bars · <code>bars</code></sub></td>
-    <td align="center"><img src="docs/img/charts/stacked.png" width="200" alt="Stacked bars"><br><sub>Stacked bars · <code>stacked</code></sub></td>
-    <td align="center"><img src="docs/img/charts/hbars.png" width="200" alt="Horizontal bars"><br><sub>Horizontal bars · <code>bars-h</code></sub></td>
-    <td align="center"><img src="docs/img/charts/combo.png" width="200" alt="Bars + line"><br><sub>Bars + line · <code>combo</code></sub></td>
+    <td align="center"><img src="docs/img/charts/en/bars.png" width="200" alt="Grouped bars"><br><sub>Grouped bars · <code>bars</code></sub></td>
+    <td align="center"><img src="docs/img/charts/en/stacked.png" width="200" alt="Stacked bars"><br><sub>Stacked bars · <code>stacked</code></sub></td>
+    <td align="center"><img src="docs/img/charts/en/hbars.png" width="200" alt="Horizontal bars"><br><sub>Horizontal bars · <code>bars-h</code></sub></td>
+    <td align="center"><img src="docs/img/charts/en/combo.png" width="200" alt="Bars + line"><br><sub>Bars + line · <code>combo</code></sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/img/charts/lines.png" width="200" alt="Lines"><br><sub>Lines · <code>lines</code></sub></td>
-    <td align="center"><img src="docs/img/charts/area.png" width="200" alt="Stacked areas"><br><sub>Stacked areas · <code>area</code></sub></td>
-    <td align="center"><img src="docs/img/charts/steps.png" width="200" alt="Steps"><br><sub>Steps · <code>steps</code></sub></td>
-    <td align="center"><img src="docs/img/charts/errors.png" width="200" alt="Error bars"><br><sub>Error bars · <code>lines --error</code></sub></td>
+    <td align="center"><img src="docs/img/charts/en/lines.png" width="200" alt="Lines"><br><sub>Lines · <code>lines</code></sub></td>
+    <td align="center"><img src="docs/img/charts/en/area.png" width="200" alt="Stacked areas"><br><sub>Stacked areas · <code>area</code></sub></td>
+    <td align="center"><img src="docs/img/charts/en/steps.png" width="200" alt="Steps"><br><sub>Steps · <code>steps</code></sub></td>
+    <td align="center"><img src="docs/img/charts/en/errors.png" width="200" alt="Error bars"><br><sub>Error bars · <code>lines --error</code></sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/img/charts/histogram.png" width="200" alt="Histogram"><br><sub>Histogram · <code>histogram</code></sub></td>
-    <td align="center"><img src="docs/img/charts/boxplot.png" width="200" alt="Box plot"><br><sub>Box plot · <code>boxplot</code></sub></td>
-    <td align="center"><img src="docs/img/charts/scatter.png" width="200" alt="Scatter"><br><sub>Scatter · <code>scatter</code></sub></td>
-    <td align="center"><img src="docs/img/charts/bubble.png" width="200" alt="Bubbles"><br><sub>Bubbles · <code>bubble</code></sub></td>
+    <td align="center"><img src="docs/img/charts/en/histogram.png" width="200" alt="Histogram"><br><sub>Histogram · <code>histogram</code></sub></td>
+    <td align="center"><img src="docs/img/charts/en/boxplot.png" width="200" alt="Box plot"><br><sub>Box plot · <code>boxplot</code></sub></td>
+    <td align="center"><img src="docs/img/charts/en/scatter.png" width="200" alt="Scatter"><br><sub>Scatter · <code>scatter</code></sub></td>
+    <td align="center"><img src="docs/img/charts/en/bubble.png" width="200" alt="Bubbles"><br><sub>Bubbles · <code>bubble</code></sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/img/charts/heatmap.png" width="200" alt="Heat map"><br><sub>Heat map · <code>heatmap</code></sub></td>
-    <td align="center"><img src="docs/img/charts/pie.png" width="200" alt="Pie"><br><sub>Pie · <code>pie</code></sub></td>
-    <td align="center"><img src="docs/img/charts/donut.png" width="200" alt="Donut"><br><sub>Donut · <code>donut</code></sub></td>
-    <td align="center"><img src="docs/img/charts/radar.png" width="200" alt="Radar"><br><sub>Radar · <code>radar</code></sub></td>
+    <td align="center"><img src="docs/img/charts/en/heatmap.png" width="200" alt="Heat map"><br><sub>Heat map · <code>heatmap</code></sub></td>
+    <td align="center"><img src="docs/img/charts/en/pie.png" width="200" alt="Pie"><br><sub>Pie · <code>pie</code></sub></td>
+    <td align="center"><img src="docs/img/charts/en/donut.png" width="200" alt="Donut"><br><sub>Donut · <code>donut</code></sub></td>
+    <td align="center"><img src="docs/img/charts/en/radar.png" width="200" alt="Radar"><br><sub>Radar · <code>radar</code></sub></td>
   </tr>
 </table>
 
 Every chart above comes from the files in
-[`examples/charts/data`](examples/charts/data); `examples/charts/generate.sh`
+[`examples/charts/data/en`](examples/charts/data/en); `examples/charts/generate.sh en`
 lists the exact commands.
 
 ## Dynamic documents
@@ -510,8 +513,8 @@ python3 scripts/doi.py 10.1038/nature14539 10.1109/CVPR.2016.90 --bib references
 
 <table>
   <tr>
-    <td align="center"><img src="docs/img/features/palettes.png" width="400" alt="Two-tone palettes"></td>
-    <td align="center" valign="top"><img src="docs/img/features/palettes-shades.png" width="400" alt="Palettes in shades of one hue"></td>
+    <td align="center"><img src="docs/img/features/palettes-en.png" width="400" alt="Two-tone palettes"></td>
+    <td align="center" valign="top"><img src="docs/img/features/palettes-shades-en.png" width="400" alt="Palettes in shades of one hue"></td>
   </tr>
 </table>
 
