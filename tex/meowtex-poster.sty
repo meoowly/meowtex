@@ -1,0 +1,164 @@
+% meowtex-poster.sty — sober theme for scientific posters with tikzposter:
+% full-width title band, white blocks on a light background, block titles
+% with a coloured rule, Latin Modern Sans by default.
+%
+% Usage:
+%   \documentclass[25pt, a0paper, portrait]{tikzposter}
+%   \usepackage[idioma=es, color=azul]{meowtex-poster}
+%   \title{...} \author{...} \institute{...}
+%   \begin{document}\maketitle
+%   \begin{columns}\column{0.5} \block{Title}{Text} ... \end{columns}
+%   \end{document}
+%
+% Options: idioma, otros, fuente (meowtex-idioma); color=azul|oceano|gris|
+%          verde|burdeos; serif (Latin Modern Roman instead of Sans)
+% Extras: \datosposter{conference · city · date} under the institute line;
+%         \destacado{text} for a key-result callout inside a block.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{meowtex-poster}[2026/12/17 v0.5 meowTeX: posters]
+
+\@ifclassloaded{tikzposter}{}{\PackageError{meowtex-poster}
+  {Este paquete necesita la clase tikzposter}{Usa \string\documentclass{tikzposter}.}}
+
+\RequirePackage{kvoptions}
+\SetupKeyvalOptions{family=mtxp, prefix=mtxp@}
+\DeclareStringOption[azul]{color}
+\DeclareBoolOption{serif}
+\DeclareDefaultOption{\PassOptionsToPackage{\CurrentOption}{meowtex-idioma}}
+\ProcessKeyvalOptions*
+
+\RequirePackage{meowtex-idioma}
+\RequirePackage{meowtex-base}
+\mtxpaleta{\mtxp@color}
+\RequirePackage{booktabs}
+% Tables scaled to poster size
+\setlength{\tabcolsep}{0.6em}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\heavyrulewidth}{2pt}
+\setlength{\lightrulewidth}{1.2pt}
+\ifmtxp@serif\else\renewcommand{\familydefault}{\sfdefault}\fi
+\tikzposterlatexaffectionproofoff
+
+% ---------------------------------------------------------------
+% Colours
+% ---------------------------------------------------------------
+\definecolorstyle{mtx}{
+  \colorlet{colorOne}{mtxPrimario}\colorlet{colorTwo}{mtxAcento}
+  \colorlet{colorThree}{mtxGris}
+}{
+  \colorlet{backgroundcolor}{mtxFondo}
+  \colorlet{framecolor}{mtxLinea}
+  \colorlet{titlefgcolor}{white}
+  \colorlet{titlebgcolor}{mtxPrimario}
+  \colorlet{blocktitlebgcolor}{white}
+  \colorlet{blocktitlefgcolor}{mtxPrimario}
+  \colorlet{blockbodybgcolor}{white}
+  \colorlet{blockbodyfgcolor}{mtxTexto}
+  \colorlet{innerblocktitlebgcolor}{mtxFondo}
+  \colorlet{innerblocktitlefgcolor}{mtxPrimario}
+  \colorlet{innerblockbodybgcolor}{mtxFondo}
+  \colorlet{innerblockbodyfgcolor}{mtxTexto}
+  \colorlet{notefgcolor}{mtxTexto}
+  \colorlet{notebgcolor}{mtxFondo}
+  \colorlet{notefrcolor}{mtxLinea}
+}
+
+% ---------------------------------------------------------------
+% Background, title band and blocks
+% ---------------------------------------------------------------
+\definebackgroundstyle{mtx}{
+  \draw[draw=none, fill=backgroundcolor] (bottomleft) rectangle (topright);
+}
+\definetitlestyle{mtx}{
+  width=\paperwidth, roundedcorners=0, linewidth=0pt, innersep=2.2cm,
+  titletotopverticalspace=0mm, titletoblockverticalspace=18mm,
+  titlegraphictotitledistance=12mm
+}{
+  \draw[draw=none, fill=titlebgcolor]
+    (\titleposleft,\titleposbottom) rectangle (\titleposright,\titlepostop);
+  \draw[draw=none, fill=mtxAcento]
+    (\titleposleft,\titleposbottom) rectangle (\titleposright,\titleposbottom+6mm);
+}
+\defineblockstyle{mtx}{
+  titlewidthscale=1, bodywidthscale=1, titleleft,
+  titleoffsetx=0pt, titleoffsety=0pt, bodyoffsetx=0pt, bodyoffsety=0pt,
+  bodyverticalshift=0pt, roundedcorners=0, linewidth=0pt,
+  titleinnersep=10mm, bodyinnersep=10mm
+}{
+  \draw[draw=none, fill=blockbodybgcolor]
+    (blockbody.south west) rectangle (blocktitle.north east);
+  \ifBlockHasTitle
+    \draw[draw=none, fill=blocktitlefgcolor]
+      ([xshift=10mm]blocktitle.south west) rectangle
+      ([xshift=-10mm, yshift=2.5pt]blocktitle.south east);
+  \fi
+}
+\usecolorstyle{mtx}
+\usebackgroundstyle{mtx}
+\usetitlestyle{mtx}
+\useblockstyle{mtx}
+\useinnerblockstyle{Default}
+\usenotestyle{Default}
+
+% Title: left-aligned, no small caps.
+\def\mtx@datos{}
+\newcommand{\datosposter}[1]{\def\mtx@datos{#1}}
+\renewcommand{\TP@maketitle}{%
+  \raggedright
+  \color{titlefgcolor}%
+  {\fontsize{80}{92}\selectfont\bfseries\@title\par}%
+  \vspace{0.8em}%
+  {\huge\@author\par}%
+  \vspace{0.4em}%
+  {\LARGE\@institute\par}%
+  \ifx\mtx@datos\@empty\else
+    \vspace{0.4em}{\Large\color{white!80!mtxPrimario}\mtx@datos\par}\fi}
+
+% The class puts the title inside \scalebox, so long titles never wrap.
+\def\title#1{\gdef\@title{#1}}
+% \maketitle rewritten: the title is boxed once at the band width (the
+% class passes "a-2b" to \parbox without calc) and measured directly.
+\newsavebox{\mtx@titulo}
+\newlength{\mtx@ancho}
+\renewcommand\maketitle[1][]{%
+  \normalsize\setkeys{title}{#1}%
+  \setlength{\mtx@ancho}{\titlewidth}\addtolength{\mtx@ancho}{-2\TP@titleinnersep}%
+  \pgfinterruptpicture % TikZ uses \nullfont outside nodes
+    \global\sbox{\mtx@titulo}{\parbox{\mtx@ancho}{\normalsize\TP@maketitle}}%
+  \endpgfinterruptpicture
+  \setlength{\titleheight}{\ht\mtx@titulo}\addtolength{\titleheight}{\dp\mtx@titulo}%
+  \addtolength{\titleheight}{2\TP@titleinnersep}%
+  \global\TP@titleheight=\titleheight
+  \setlength{\titleposleft}{-0.5\titlewidth}%
+  \setlength{\titleposright}{0.5\titlewidth}%
+  \setlength{\titlepostop}{0.5\textheight}%
+  \addtolength{\titlepostop}{-\TP@titletotopverticalspace}%
+  \setlength{\titleposbottom}{\titlepostop}\addtolength{\titleposbottom}{-\titleheight}%
+  \TP@titlestyle
+  \node[inner sep=0pt, anchor=north west]
+    at (\titleposleft+\TP@titleinnersep, \titlepostop-\TP@titleinnersep)
+    {\usebox{\mtx@titulo}};
+  \normalsize
+  \setlength{\TP@blocktop}{\titleposbottom}%
+  \addtolength{\TP@blocktop}{-\TP@titletoblockverticalspace}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+% \begin{escalado}[factor] ... \end{escalado}: draws its content at 10 pt and
+% scales it up (default 2.5), so meowtex-diagramas, tables or anything made
+% for an article keep their proportions on the poster.
+\newsavebox{\mtx@caja}
+\NewDocumentEnvironment{escalado}{O{2.5}}
+  {\begin{lrbox}{\mtx@caja}%
+   % The class fixes the size commands for 25 pt; restore article sizes.
+   \def\tiny{\fontsize{5}{6}\selectfont}\def\scriptsize{\fontsize{7}{8}\selectfont}%
+   \def\footnotesize{\fontsize{8}{9.5}\selectfont}\def\small{\fontsize{9}{11}\selectfont}%
+   \def\normalsize{\fontsize{10}{12}\selectfont}\def\large{\fontsize{12}{14}\selectfont}%
+   \normalsize}
+  {\end{lrbox}\scalebox{#1}{\usebox{\mtx@caja}}}
+
+\newcommand{\destacado}[1]{%
+  \par\smallskip\noindent\colorbox{mtxFondo}{\parbox{\dimexpr\linewidth-2\fboxsep}{%
+    \centering\color{mtxPrimario}\bfseries\Large #1}}\par\smallskip}
+
+\endinput

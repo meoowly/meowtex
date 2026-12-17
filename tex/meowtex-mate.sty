@@ -7,6 +7,7 @@
 %   recuadros     theorem-like environments in light boxes (default: plain,
 %                 with a coloured rule for theorems and definitions)
 %   porcapitulo   number by chapter instead of by section
+%   continua      plain numbering 1, 2, 3... (homework, exams, short notes)
 %
 % Environments (names follow the document language):
 %   teorema, lema, proposicion, corolario, definicion, ejemplo, ejercicio,
@@ -28,6 +29,7 @@
 \SetupKeyvalOptions{family=mtxm, prefix=mtxm@}
 \DeclareBoolOption{recuadros}
 \DeclareBoolOption{porcapitulo}
+\DeclareBoolOption{continua}
 \ProcessKeyvalOptions*
 
 \RequirePackage{meowtex-base}
@@ -92,6 +94,7 @@
 
 \ifmtxm@porcapitulo\def\mtx@contador{chapter}\else\def\mtx@contador{section}\fi
 \@ifundefined{c@\mtx@contador}{\def\mtx@contador{}}{}
+\ifmtxm@continua\def\mtx@contador{}\fi
 
 % The printed name is looked up when the environment is used, so it
 % follows \selectlanguage and otherlanguage.

@@ -29,6 +29,11 @@ for p in "${plantillas[@]}"; do
   fi
   "$PY" "$ROOT/scripts/compilar.py" "$tex" --salida "$OUT" --nombre "$p" "${opciones[@]}" \
     || fallos+=("$p")
+  # Exams: also build the answer key
+  if grep -q "meowtex-examen" "$tex"; then
+    "$PY" "$ROOT/scripts/compilar.py" "$tex" --salida "$OUT" --nombre "$p-soluciones" \
+      --definir soluciones "${opciones[@]}" || fallos+=("$p-soluciones")
+  fi
   echo
 done
 

@@ -27,7 +27,12 @@ persona (o en el que te escriba, si no dice nada).
 | CV de estudiante o recién titulado | `cv-ats-junior` |
 | *résumé* para EE. UU. o Canadá, o en inglés | `cv-ats-en` |
 | CV para entregar en mano o con diseño más visual | `cv` |
-| informe, reporte, memoria, documentación, apuntes | `informe` |
+| informe, reporte, memoria, documentación | `informe` |
+| apuntes de clase, notas de una asignatura | `apuntes` |
+| examen, prueba, control, test (con o sin soluciones) | `examen` |
+| tarea, deberes, boletín o hoja de ejercicios resueltos | `tarea` |
+| carta formal, carta de presentación, solicitud | `carta` |
+| póster científico o de congreso | `poster` |
 | tesis, TFG, TFM, trabajo largo con capítulos | `tesis` |
 | trabajo, ensayo o artículo «con normas APA» | `apa` |
 | artículo o *paper* para un congreso o revista IEEE | `articulo-ieee` |
@@ -95,6 +100,22 @@ código, marca líneas con `(*@\llamada{1}@*)` y explícalas después en una lis
 (`\State`, `\If`, `\For`, `\While`, `\Function`, `\Return`, `\Comment`);
 las palabras clave se traducen solas, no las escribas a mano. Modelo en
 `ejemplos/codigo/main.tex`.
+
+### Examen
+
+Escribe la solución de cada pregunta en `solution`/`solutionorlines` y marca
+las correctas con `\CorrectChoice`. Entrega **dos PDF**: el del alumno
+(`compilar.py examen.tex`) y el solucionario
+(`compilar.py examen.tex --definir soluciones --nombre examen-soluciones`).
+Comprueba que la suma de puntos es la que pidió la persona (aparece en la
+cabecera como «Total»).
+
+### Póster
+
+Los bloques van en `\begin{columns}\column{0.5} \block{Título}{Texto} ...`.
+Envuelve diagramas de `meowtex-diagramas` en `\begin{escalado}...\end{escalado}`.
+Revisa la vista previa: si sobra mucho espacio abajo, agranda figuras; si no
+cabe, recorta texto (un póster se lee de pie, a dos metros).
 
 ## 3. Redactar
 

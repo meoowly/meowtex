@@ -1,0 +1,134 @@
+% =============================================================
+%  meowTeX · SCIENTIFIC POSTER template (tikzposter, A0 portrait)
+%  Build:    scripts/compilar.py templates/poster/main.tex
+%
+%  Size:     a0paper | a1paper | a2paper; portrait | landscape
+%  Language: idioma=es | en | pt | fr | de | it | ca | gl
+%  Palette:  color=azul | oceano | gris | verde | burdeos
+%  Font:     Latin Modern Sans; add `serif` for Latin Modern Roman
+%  Layout:   \begin{columns} \column{0.5} \block{Title}{Body} ... \end{columns}
+% =============================================================
+\documentclass[25pt, a0paper, portrait, margin=0mm, innermargin=20mm,
+  blockverticalspace=18mm, colspace=18mm, subcolspace=10mm]{tikzposter}
+\usepackage[idioma=es, color=azul]{meowtex-poster}
+\usepackage{meowtex-diagramas}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\title{Predicción de la demanda hospitalaria con modelos de series temporales}
+\author{Ana García López, Luis Fernández Gómez y Marta Ruiz Sanz}
+\institute{Laboratorio de Ciencia de Datos · Universidad de Ejemplo}
+\datosposter{Congreso Nacional de Estadística Aplicada · Madrid · junio de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{columns}
+\column{0.5}
+
+\block{Introducción}{
+  La planificación de camas y personal depende de anticipar cuántos pacientes
+  llegarán a urgencias. Comparamos tres modelos de series temporales con datos
+  diarios de cinco hospitales públicos entre 2019 y 2025.
+
+  \destacado{El modelo híbrido reduce el error de predicción un 18\,\%.}
+}
+
+\block{Datos}{
+  Registros diarios anonimizados de urgencias, unidos a la temperatura media
+  y al calendario laboral de cada provincia.
+  \begin{center}
+  \begin{tabular}{lrr}
+    \toprule
+    Hospital & Días & Admisiones/día \\
+    \midrule
+    H1 · Madrid & 2\,557 & 231 \\
+    H2 · Valencia & 2\,557 & 184 \\
+    H3 · Sevilla & 2\,190 & 167 \\
+    H4 · Zaragoza & 2\,557 & 142 \\
+    H5 · Bilbao & 2\,374 & 128 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+}
+
+\block{Objetivos}{
+  \begin{itemize}
+    \item Predecir las admisiones diarias con siete días de antelación.
+    \item Cuantificar el efecto de la temperatura y los festivos.
+    \item Ofrecer intervalos de confianza útiles para la gestión.
+  \end{itemize}
+}
+
+\block{Metodología}{
+  \begin{center}
+    \begin{escalado}[2.6]
+    \begin{flujo}
+        \inicio{datos}{Datos diarios}
+        \proceso{limpieza}{Limpieza y variables\\ de calendario}
+        \proceso{ajuste}{Ajuste y validación\\ cruzada temporal}
+        \decision{error}{¿Error\\ aceptable?}
+        \fin{final}{Modelo final}
+        \proceso[right=of error]{hiper}{Ajustar\\ hiperparámetros}
+        \conectasi{error}{final}
+        \conectano{error}{hiper}
+        \draw[mtx/flecha] (hiper.north) |- (ajuste.east);
+      \end{flujo}
+    \end{escalado}
+  \end{center}
+}
+
+\column{0.5}
+
+\block{Resultados}{
+  \begin{center}
+  \begin{tikzpicture}
+    \begin{axis}[width=0.92\linewidth, height=16cm,
+        xlabel={Día}, ylabel={Admisiones},
+        xtick=data, ytick={180,200,...,260}, legend pos=north west, legend style={draw=none, fill=none},
+        axis lines=left, tick style={color=mtxGris}, grid=major,
+        grid style={color=mtxLinea!60}]
+      \addplot[color=mtxGris, mark=*, mark size=3pt, line width=2pt]
+        coordinates {(1,212) (2,198) (3,240) (4,231) (5,260) (6,205) (7,190)};
+      \addlegendentry{Observado}
+      \addplot[color=mtxPrimario, line width=3pt]
+        coordinates {(1,208) (2,204) (3,236) (4,238) (5,252) (6,210) (7,196)};
+      \addlegendentry{Modelo híbrido}
+    \end{axis}
+  \end{tikzpicture}
+  \end{center}
+
+  \begin{center}
+  \begin{tabular}{lrr}
+    \toprule
+    Modelo & MAE & Cobertura IC 95\,\% \\
+    \midrule
+    ARIMA & 14,2 & 91\,\% \\
+    Prophet & 13,1 & 93\,\% \\
+    Híbrido & \textbf{11,6} & \textbf{95\,\%} \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+}
+
+\block{Conclusiones}{
+  \begin{itemize}
+    \item Las variables de calendario explican la mayor parte de la variación semanal.
+    \item El modelo híbrido es el más preciso y el mejor calibrado.
+    \item La herramienta está en prueba en dos hospitales.
+  \end{itemize}
+}
+
+\block{Agradecimientos}{
+  Trabajo financiado por el proyecto PID2025-000000 del Plan Estatal de
+  Investigación. Agradecemos a los servicios de urgencias su colaboración.
+}
+
+\block{Referencias}{
+  \small
+  [1] Hyndman, R. J. y Athanasopoulos, G. (2021). \emph{Forecasting: Principles and Practice}. OTexts.\par
+  [2] Taylor, S. J. y Letham, B. (2018). Forecasting at scale. \emph{The American Statistician}, 72(1), 37--45.
+}
+
+\end{columns}
+\end{document}

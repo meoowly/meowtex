@@ -10,6 +10,7 @@
 %                                   (Times 12 pt, double spacing, 2.54 cm
 %                                   margins, 1.27 cm indent, APA headings)
 %   compacto                        2 cm margins
+%   margen                          wide right margin for \notamargen (notes)
 % Language and font options (passed on to meowtex-idioma):
 %   idioma=es|en|pt|fr|de|it|ca|...  otros=en/fr  fuente=lmodern|termes|pagella|...  sans
 \NeedsTeXFormat{LaTeX2e}
@@ -21,6 +22,7 @@
 \DeclareStringOption[]{citas}
 \DeclareStringOption[estandar]{formato}
 \DeclareBoolOption{compacto}
+\DeclareBoolOption{margen}
 \DeclareDefaultOption{\PassOptionsToPackage{\CurrentOption}{meowtex-idioma}}
 \ProcessKeyvalOptions*
 
@@ -43,11 +45,14 @@
   \RequirePackage[doublespacing]{setspace}
   \setlength{\parindent}{1.27cm}
   \setlength{\parskip}{0pt}
+\else\ifmtx@margen
+  \RequirePackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.2cm,right=5.4cm,
+    marginparwidth=4cm,marginparsep=0.6cm,headheight=15pt]{geometry}
 \else\ifmtx@compacto
   \RequirePackage[a4paper,margin=2cm,headheight=15pt]{geometry}
 \else
   \RequirePackage[a4paper,top=2.8cm,bottom=2.6cm,left=3cm,right=2.6cm,headheight=15pt]{geometry}
-\fi
+\fi\fi
   \RequirePackage{setspace}
   \setlength{\parskip}{0.35em}
 \fi
@@ -164,6 +169,20 @@
 \newcommand{\institucion}[1]{\def\mtx@institucion{#1}}
 % Extra title-page lines (course, supervisor, version...)
 \newcommand{\datosportada}[1]{\def\mtx@extra{#1}}
+
+% Compact header for homework, notes and short documents: title and
+% \subtitulo on the left, \author and \date on the right.
+\newcommand{\cabecera}{\par\thispagestyle{plain}\begingroup\parindent=0pt
+  \ifx\mtx@institucion\@empty\else
+    {\small\scshape\color{mtxGris}\mtx@institucion}\par\smallskip\fi
+  \begin{tabularx}{\linewidth}{@{}X r@{}}
+    \leavevmode{\Large\bfseries\color{mtxPrimario}\mtx@titulodoc} & {\small\@author}\\[2pt]
+    \ifx\mtx@subtitulo\@empty\else{\large\mtx@subtitulo}\fi & {\small\color{mtxGris}\@date}\\
+  \end{tabularx}\par
+  \vspace{4pt}{\color{mtxLinea}\hrule height 0.6pt}\vspace{14pt}\endgroup}
+
+% Margin note (best with the `margen` option)
+\newcommand{\notamargen}[1]{\marginpar{\raggedright\footnotesize\color{mtxGris}#1}}
 
 \newcommand{\mtxportada}{\ifmtx@apa\mtx@portadaapa\else\mtx@portada\fi}
 

@@ -1,0 +1,43 @@
+% =============================================================
+%  meowTeX · FORMAL LETTER template
+%  Build:    scripts/compilar.py templates/carta/main.tex
+%
+%  Language: idioma=es | en | en-gb | pt | fr | de | it | ca | gl
+%            (date, "Asunto", "Anexos"... follow the language)
+%  Paper:    papel=a4 | carta      Palette: color=azul | gris | verde | burdeos
+%  sinmembrete: no letterhead, for paper that already has one printed
+% =============================================================
+\documentclass[11pt]{article}
+\usepackage[idioma=es]{meowtex-carta}
+
+\remitente{Laboratorio de Ciencia de Datos}{Universidad de Ejemplo \\ Av. de la Ciencia 12 \\ 28040 Madrid}
+\contacto{+34 910 000 000 | datos@ejemplo.edu}
+
+\destinatario{Dra. Ana Martínez Ruiz \\ Directora de Investigación \\
+  Fundación para la Innovación \\ Calle Mayor 5 \\ 08001 Barcelona}
+\lugar{Madrid}
+\referencia{FI-2026/045}
+\asunto{Solicitud de colaboración en el proyecto de análisis de datos sanitarios}
+
+\despedida{Atentamente,}
+\firma{Dr. Luis Fernández Gómez}{Director del Laboratorio de Ciencia de Datos}
+\anexos{memoria técnica del proyecto; presupuesto detallado}
+\copia{Vicerrectorado de Investigación}
+
+\begin{document}
+\begin{carta}{Estimada Dra. Martínez:}
+
+Me dirijo a usted para proponer una colaboración entre nuestro laboratorio y la
+Fundación para la Innovación en el marco del proyecto de análisis de datos
+sanitarios que presentamos en la última convocatoria.
+
+El proyecto tiene una duración prevista de dieciocho meses y persigue
+desarrollar modelos que anticipen la demanda hospitalaria con datos
+anonimizados. La participación de la Fundación aportaría su experiencia en
+transferencia tecnológica y facilitaría la validación con centros asociados.
+
+Adjunto la memoria técnica y el presupuesto. Quedo a su disposición para
+concertar una reunión en la fecha que le resulte más conveniente.
+
+\end{carta}
+\end{document}

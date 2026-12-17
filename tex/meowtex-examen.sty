@@ -1,0 +1,204 @@
+% meowtex-examen.sty — exams with the `exam` class: translated labels,
+% a sober header, student fields and an answer key from the same source.
+%
+% Usage:
+%   \documentclass[11pt,a4paper]{exam}
+%   \usepackage[idioma=es]{meowtex-examen}
+%
+% Options:
+%   idioma, otros, fuente   passed to meowtex-idioma
+%   color=azul|gris|...     palette
+%   soluciones              print the answer key (solutions, correct choices)
+% The answer key can also be produced without editing the file:
+%   scripts/compilar.py examen.tex --definir soluciones --nombre examen-soluciones
+%
+% Header data and commands:
+%   \institucion{...} \asignatura{...} \title{...} \date{...} \duracion{...}
+%   \cabeceraexamen               title block (marks the answer key version)
+%   \camposalumno[Name,ID,Group]  lines for the student to fill in
+%   \begin{instrucciones} ... \end{instrucciones}
+%   \tablanotas                   grade table by question (\gradetable)
+% Everything from the exam class works as usual: questions, \question[2],
+% parts, choices/checkboxes with \CorrectChoice, \fillin, solution,
+% solutionorlines, \bonusquestion...
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{meowtex-examen}[2026/12/17 v0.5 meowTeX: exams]
+
+\@ifclassloaded{exam}{}{\PackageError{meowtex-examen}
+  {Este paquete necesita la clase exam}{Usa \string\documentclass{exam}.}}
+
+\RequirePackage{kvoptions}
+\SetupKeyvalOptions{family=mtxe, prefix=mtxe@}
+\DeclareStringOption[azul]{color}
+\DeclareBoolOption{soluciones}
+\DeclareDefaultOption{\PassOptionsToPackage{\CurrentOption}{meowtex-idioma}}
+\ProcessKeyvalOptions*
+
+\RequirePackage{meowtex-idioma}
+\RequirePackage{meowtex-base}
+\mtxpaleta{\mtxe@color}
+\RequirePackage[a4paper, top=2.2cm, bottom=2.4cm, left=2.3cm, right=2.3cm,
+  headheight=14pt, headsep=0.6cm, footskip=1cm]{geometry}
+\RequirePackage{amsmath}
+\RequirePackage{iftex}
+\ifPDFTeX\RequirePackage{amssymb}\fi
+\RequirePackage{tabularx}
+\RequirePackage[most]{tcolorbox}
+
+\addpoints
+\ifmtxe@soluciones\printanswers\fi
+\ifdefined\soluciones\printanswers\fi
+
+% ---------------------------------------------------------------
+% Strings: {lang}{point}{points}{question}{score}{total}{solution}
+%          {name}{id}{group}{page}{of}{continues}{answer key}{duration}
+%          {instructions}{Points (capitalised)}{bonus}
+% ---------------------------------------------------------------
+\ExplSyntaxOn
+\clist_const:Nn \c__mtxe_claves_clist
+  { punto, puntos, pregunta, nota, total, solucion, nombre, documento, grupo,
+    pagina, de, sigue, clave, duracion, instrucciones, Puntos, extra }
+\NewDocumentCommand{\mtxdefinirexamen}{m m}
+  {
+    \seq_set_from_clist:Nn \l_tmpa_seq {#2}
+    \clist_map_inline:Nn \c__mtxe_claves_clist
+      {
+        \seq_pop_left:NN \l_tmpa_seq \l_tmpb_tl
+        \tl_set_eq:cN { mtx@e@#1@##1 } \l_tmpb_tl
+      }
+  }
+\ExplSyntaxOff
+\mtxdefinirexamen{spanish}{punto, puntos, Pregunta, Nota, Total, Soluci\'on,
+  Nombre y apellidos, DNI, Grupo, P\'agina, de, Contin\'ua en la p\'agina siguiente,
+  Soluciones, Duraci\'on, Instrucciones, Puntos, extra}
+\mtxdefinirexamen{english}{point, points, Question, Score, Total, Solution,
+  Name, Student ID, Group, Page, of, Continued on next page,
+  Answer key, Time allowed, Instructions, Points, bonus}
+\mtxdefinirexamen{american}{point, points, Question, Score, Total, Solution,
+  Name, Student ID, Section, Page, of, Continued on next page,
+  Answer key, Time allowed, Instructions, Points, bonus}
+\mtxdefinirexamen{british}{mark, marks, Question, Mark, Total, Solution,
+  Name, Candidate number, Group, Page, of, Continued overleaf,
+  Mark scheme, Time allowed, Instructions, Marks, bonus}
+\mtxdefinirexamen{portuguese}{ponto, pontos, Quest\~ao, Nota, Total, Resolu\c c\~ao,
+  Nome, N.\textsuperscript{o} de estudante, Turma, P\'agina, de, Continua na p\'agina seguinte,
+  Resolu\c c\~oes, Dura\c c\~ao, Instru\c c\~oes, Pontos, extra}
+\mtxdefinirexamen{brazilian}{ponto, pontos, Quest\~ao, Nota, Total, Resolu\c c\~ao,
+  Nome, Matr\'icula, Turma, P\'agina, de, Continua na pr\'oxima p\'agina,
+  Gabarito, Dura\c c\~ao, Instru\c c\~oes, Pontos, extra}
+\mtxdefinirexamen{french}{point, points, Question, Note, Total, Solution,
+  Nom et pr\'enom, N\textsuperscript{o} \'etudiant, Groupe, Page, sur, Suite page suivante,
+  Corrig\'e, Dur\'ee, Consignes, Points, bonus}
+\mtxdefinirexamen{ngerman}{Punkt, Punkte, Aufgabe, Punkte erreicht, Summe, L\"osung,
+  Name, Matrikelnummer, Gruppe, Seite, von, Fortsetzung auf der n\"achsten Seite,
+  L\"osungen, Bearbeitungszeit, Hinweise, Punkte, Zusatz}
+\mtxdefinirexamen{italian}{punto, punti, Domanda, Voto, Totale, Soluzione,
+  Nome e cognome, Matricola, Gruppo, Pagina, di, Continua alla pagina successiva,
+  Soluzioni, Durata, Istruzioni, Punti, bonus}
+\mtxdefinirexamen{catalan}{punt, punts, Pregunta, Nota, Total, Soluci\'o,
+  Nom i cognoms, DNI, Grup, P\`agina, de, Continua a la p\`agina seg\"uent,
+  Solucions, Durada, Instruccions, Punts, extra}
+\mtxdefinirexamen{galician}{punto, puntos, Pregunta, Nota, Total, Soluci\'on,
+  Nome e apelidos, DNI, Grupo, P\'axina, de, Contin\'ua na p\'axina seguinte,
+  Solucions, Duraci\'on, Instruci\'ons, Puntos, extra}
+
+% \mtxexamen{key}: string in the active language (English fallback).
+\newcommand{\mtxexamen}[1]{%
+  \ifcsname mtx@e@\languagename @#1\endcsname
+    \csname mtx@e@\languagename @#1\endcsname
+  \else\csname mtx@e@english@#1\endcsname\fi}
+
+% ---------------------------------------------------------------
+% Exam class settings
+% ---------------------------------------------------------------
+\AtBeginDocument{%
+  \pointpoints{\mtxexamen{punto}}{\mtxexamen{puntos}}%
+  \bonuspointpoints{\mtxexamen{punto}, \mtxexamen{extra}}%
+    {\mtxexamen{puntos}, \mtxexamen{extra}}%
+  \hqword{\mtxexamen{pregunta}:}\hpword{\mtxexamen{Puntos}:}%
+  \hsword{\mtxexamen{nota}:}\htword{\mtxexamen{total}}%
+  \vqword{\mtxexamen{pregunta}}\vpword{\mtxexamen{Puntos}}%
+  \vsword{\mtxexamen{nota}}\vtword{\mtxexamen{total}}%
+  \renewcommand{\solutiontitle}{\noindent
+    \textbf{\color{mtxPrimario}\mtxexamen{solucion}.}\enspace}}
+\renewcommand{\questionlabel}{\textbf{\color{mtxPrimario}\thequestion.}}
+\renewcommand{\partlabel}{\textbf{(\thepartno)}}
+\pointformat{\textcolor{mtxGris}{\small(\thepoints)}}
+\bonuspointformat{\textcolor{mtxGris}{\small(\thepoints)}}
+\CorrectChoiceEmphasis{\color{mtxAcento}\bfseries}
+\checkboxchar{$\square$}
+\checkedchar{$\blacksquare$}
+% Solutions: light box with a coloured rule on the left, breakable.
+\renewenvironment{TheSolution}
+  {\begin{tcolorbox}[enhanced, breakable, colback=mtxFondo, colframe=mtxFondo,
+     borderline west={1.5pt}{0pt}{mtxAcento}, arc=0pt, boxrule=0pt,
+     left=8pt, right=6pt, top=3pt, bottom=3pt, before skip=4pt, after skip=8pt]%
+   \solutiontitle\ignorespaces}
+  {\end{tcolorbox}}
+\renewcommand{\thechoice}{\alph{choice}}
+\renewcommand{\choicelabel}{\thechoice)}
+
+\pagestyle{headandfoot}
+\firstpageheader{}{}{}
+\runningheader{\small\color{mtxGris}\mtx@asignatura}{}%
+  {\small\color{mtxGris}\@title\ifprintanswers\ ---\ \mtxexamen{clave}\fi}
+\runningheadrule
+\footer{}{\small\color{mtxGris}\mtxexamen{pagina}~\thepage~\mtxexamen{de}~\numpages}%
+  {\iflastpage{}{\small\color{mtxGris}\itshape\mtxexamen{sigue}}}
+
+% ---------------------------------------------------------------
+% Header block and student fields
+% ---------------------------------------------------------------
+\let\mtx@institucion\@empty\let\mtx@asignatura\@empty\let\mtx@duracion\@empty
+\providecommand{\institucion}[1]{\def\mtx@institucion{#1}}
+\newcommand{\asignatura}[1]{\def\mtx@asignatura{#1}}
+\newcommand{\duracion}[1]{\def\mtx@duracion{#1}}
+
+\newcommand{\cabeceraexamen}{%
+  \begingroup\parindent=0pt
+  \ifx\mtx@institucion\@empty\else
+    {\small\scshape\color{mtxGris}\mtx@institucion}\par\smallskip\fi
+  \begin{tabularx}{\linewidth}{@{}X r@{}}
+    \leavevmode{\Large\bfseries\color{mtxPrimario}\@title} &
+      \ifprintanswers{\small\bfseries\color{mtxAcento}\MakeUppercase{\mtxexamen{clave}}}\fi\\[2pt]
+    \leavevmode\ifx\mtx@asignatura\@empty\else{\large\mtx@asignatura}\fi &
+      {\small\@date}\\
+    \leavevmode\ifx\mtx@duracion\@empty\else
+      {\small\color{mtxGris}\mtxexamen{duracion}: \mtx@duracion}\fi &
+      {\small\color{mtxGris}\mtxexamen{total}: \numpoints~\mtxexamen{puntos}}\\
+  \end{tabularx}\par
+  \vspace{4pt}{\color{mtxLinea}\hrule height 0.6pt}\vspace{10pt}
+  \endgroup}
+
+% \camposalumno[nombre,documento,grupo]: one line with the fields to fill
+% in; the name gets three times the room of the others.
+\newcommand{\mtx@raya}[1]{\leaders\hrule height -1.6pt depth 2pt\hskip 1em plus #1fil}
+\newcommand{\camposalumno}[1][nombre,documento,grupo]{%
+  \begingroup\parindent=0pt
+  \def\mtx@sep{}\def\mtx@nombre{nombre}%
+  \hbox to \linewidth{%
+    \@for\mtx@campo:=#1\do{%
+      \mtx@sep\mtxexamen{\mtx@campo}:\,%
+      \ifx\mtx@campo\mtx@nombre\mtx@raya{3}\else\mtx@raya{1}\fi
+      \def\mtx@sep{\hspace{1.2em}}}}%
+  \par\vspace{12pt}\endgroup}
+
+\newenvironment{instrucciones}
+  {\begin{tcolorbox}[enhanced, colback=mtxFondo, colframe=mtxLinea,
+     boxrule=0.4pt, arc=1.5pt, left=6pt, right=6pt, top=4pt, bottom=4pt,
+     fontupper=\small, before skip=0pt, after skip=14pt]
+   \textbf{\mtxexamen{instrucciones}}\par\smallskip
+   \begin{itemize}\setlength{\itemsep}{1pt}\setlength{\topsep}{0pt}}
+  {\end{itemize}\end{tcolorbox}}
+
+\newcommand{\tablanotas}{\begin{center}\small\gradetable[h][questions]\end{center}}
+
+% Colours for exam's own boxes and lines
+\colorsolutionboxes
+\definecolor{SolutionBoxColor}{named}{mtxLinea}
+\colorfillwithlines
+\definecolor{FillWithLinesColor}{named}{mtxLinea}
+\colorfillwithdottedlines
+\definecolor{FillWithDottedLinesColor}{named}{mtxLinea}
+
+\endinput

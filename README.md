@@ -30,6 +30,11 @@ de citación (APA, IEEE, Vancouver, Chicago, ISO 690…) listas para usar y una
 | [`cv-ats-junior`](templates/cv-ats-junior/main.tex) | CV apto para ATS para recién titulados: formación y proyectos primero. | `meowtex-cv` con `ats` |
 | [`cv-ats-en`](templates/cv-ats-en/main.tex) | *Résumé* en inglés de EE. UU., carta, híbrido (competencias primero). | `meowtex-cv` con `ats` |
 | [`presentacion`](templates/presentacion/main.tex) | Diapositivas 16:9 con un tema Beamer sobrio. | `beamer` + tema `meowtex` |
+| [`examen`](templates/examen/main.tex) | Examen con tabla de puntos y **solucionario generado del mismo archivo**. | `exam` + `meowtex-examen` |
+| [`tarea`](templates/tarea/main.tex) | Tarea o boletín de ejercicios resueltos. | `article` + `meowtex-mate` |
+| [`apuntes`](templates/apuntes/main.tex) | Apuntes de clase con margen ancho para notas, teoremas, código y pseudocódigo. | `article` + `meowtex` |
+| [`carta`](templates/carta/main.tex) | Carta formal con membrete, fecha, asunto, firma y anexos. | `article` + `meowtex-carta` |
+| [`poster`](templates/poster/main.tex) | Póster científico A0 en dos columnas. | `tikzposter` + `meowtex-poster` |
 
 <table>
   <tr>
@@ -42,6 +47,17 @@ de citación (APA, IEEE, Vancouver, Chicago, ISO 690…) listas para usar y una
     <td align="center"><img src="docs/img/apa.png" width="180" alt="Trabajo en formato APA"><br><sub>apa</sub></td>
     <td align="center"><img src="docs/img/articulo-ieee.png" width="180" alt="Artículo IEEE"><br><sub>articulo-ieee</sub></td>
     <td colspan="2" align="center"><img src="docs/img/presentacion.png" width="360" alt="Portada de la presentación"><br><sub>presentacion</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/img/examen.png" width="180" alt="Examen"><br><sub>examen</sub></td>
+    <td align="center"><img src="docs/img/examen-soluciones.png" width="180" alt="Solucionario del examen"><br><sub>examen (solucionario)</sub></td>
+    <td align="center"><img src="docs/img/tarea.png" width="180" alt="Tarea"><br><sub>tarea</sub></td>
+    <td align="center"><img src="docs/img/apuntes.png" width="180" alt="Apuntes"><br><sub>apuntes</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/img/carta.png" width="180" alt="Carta formal"><br><sub>carta</sub></td>
+    <td align="center"><img src="docs/img/poster.png" width="180" alt="Póster científico"><br><sub>poster</sub></td>
+    <td></td><td></td>
   </tr>
 </table>
 
@@ -193,6 +209,28 @@ el idioma del documento: «mientras … hacer / fin mientras», «pour tout … 
 
 Galería completa en [`ejemplos/codigo/`](ejemplos/codigo/main.tex).
 
+## Docencia y documentos académicos
+
+- **Examen con solucionario.** Las soluciones se escriben junto a cada pregunta
+  y solo aparecen en la versión del profesor, que sale del mismo archivo:
+
+  ```bash
+  python3 scripts/compilar.py examen.tex                                   # alumnos
+  python3 scripts/compilar.py examen.tex --definir soluciones --nombre examen-soluciones
+  ```
+
+  Admite opción múltiple, casillas, huecos para completar, apartados y
+  líneas para responder. «Pregunta», «puntos», «Solución», «Página 1 de 2» y
+  la tabla de notas salen en el idioma del documento.
+- **Tarea:** `\cabecera` (título, asignatura, alumno y fecha en un bloque) y
+  ejercicios con `ejercicio` + `solucion`, numerados 1, 2, 3 (`continua`).
+- **Apuntes:** opción `margen` de `meowtex` para un margen ancho con
+  `\notamargen{...}`.
+- **Carta formal:** membrete discreto, lugar y fecha en el idioma de la carta,
+  «Asunto», despedida, firma, anexos y copias.
+- **Póster:** tema sobrio para `tikzposter`; `escalado` permite usar
+  diagramas y tablas pensados para un artículo sin que se descuadren.
+
 ## Idiomas
 
 Todas las plantillas aceptan `idioma=`: `es`, `en`, `en-gb`, `pt`, `pt-br`,
@@ -289,8 +327,10 @@ meowtex/
 │   └── probar.sh            batería de pruebas (la usa la CI)
 ├── tex/                     paquetes: meowtex, meowtex-idioma, meowtex-citas,
 │                            meowtex-cv, meowtex-diagramas, meowtex-mate, meowtex-codigo,
+│                            meowtex-examen, meowtex-carta, meowtex-poster,
 │                            meowtex-base y el tema Beamer
-├── templates/               informe, tesis, apa, articulo-ieee, cv, cv-ats*, presentacion
+├── templates/               informe, tesis, apa, articulo-ieee, cv, cv-ats*, presentacion,
+│                            examen, tarea, apuntes, carta, poster
 ├── ejemplos/idiomas/        el mismo documento en ocho idiomas
 ├── ejemplos/diagramas/      galería de diagramas
 ├── ejemplos/matematicas/    teoremas y matrices paso a paso

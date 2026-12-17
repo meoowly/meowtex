@@ -373,6 +373,15 @@ class Compilador:
         self.dir = tex.parent
         self.nombre = tex.stem
         self.aux = self.dir / AUX
+        # Each set of --definir flags gets its own aux folder, so the student
+        # and answer-key versions of an exam do not overwrite each other.
+        self.definir = [d.lstrip("\\") for d in (args.definir or [])]
+        for d in self.definir:
+            if not re.fullmatch(r"[A-Za-z]+", d):
+                print(f"--definir: '{d}' no es un nombre de macro válido (solo letras)", file=sys.stderr)
+                raise SystemExit(2)
+        if self.definir:
+            self.aux = self.aux / "-".join(sorted(self.definir))
         self.args = args
         self.lang = lang
         self.env = os.environ.copy()
@@ -396,7 +405,13 @@ class Compilador:
 
     def pasada(self, motor: str) -> bool:
         cmd = [motor, "-interaction=nonstopmode", "-halt-on-error", "-file-line-error",
-               f"-output-directory={self.aux}", self.tex.name]
+               f"-output-directory={self.aux}"]
+        if self.definir:
+            # Define empty macros before the document is read: \def\soluciones{}
+            defs = "".join(f"\\def\\{d}{{}}" for d in self.definir)
+            cmd += [f"-jobname={self.nombre}", f"{defs}\\input{{{self.tex.name}}}"]
+        else:
+            cmd.append(self.tex.name)
         return self.correr(cmd, self.dir).returncode == 0
 
     def huella(self) -> str:
@@ -463,7 +478,7 @@ class Compilador:
     def compilar(self, motor: str, motivo: str, r: Resultado) -> bool:
         r.motor, r.motivo = motor, motivo
         self.decir(t(self.lang, "motor", motor=motor, motivo=motivo))
-        self.aux.mkdir(exist_ok=True)
+        self.aux.mkdir(parents=True, exist_ok=True)
         anterior = None
         aux_hecho = False
         for n in range(1, self.args.max_pasadas + 1):
@@ -564,7 +579,9 @@ def analizar_avisos(log: str, lang: str, umbral_pt: float) -> list[dict]:
     if over:
         peor = max(over)
         avisos.append({"tipo": "overfull", "texto": fmt("overfull", n=len(over), pt=f"{peor[0]:.1f}", linea=peor[1])})
-    glifos = sorted(set(re.findall(r"Missing character: There is no (\S+)", log)))
+    # Characters "typeset" in \nullfont (e.g. stray text inside a TikZ
+    # picture) are invisible, so they are not reported.
+    glifos = sorted(set(re.findall(r"Missing character: There is no (\S+) in font (?!nullfont)", log)))
     if glifos:
         avisos.append({"tipo": "glifo", "texto": fmt("glifo", n=len(glifos), ej=" ".join(glifos[:6]))})
     sin_guiones = sorted(set(re.findall(r"No hyphenation patterns were (?:preloaded|loaded) for\s+\(babel\)\s+the language `(\w+)'", log)))
@@ -614,6 +631,8 @@ def main(argv=None) -> int:
     ap.add_argument("--vista", action="store_true", help="genera imágenes PNG de las páginas")
     ap.add_argument("--vista-dpi", type=int, default=110)
     ap.add_argument("--vista-paginas", help="rango de páginas para las vistas, p. ej. 1-3")
+    ap.add_argument("--definir", action="append", metavar="MACRO",
+                    help="define una macro vacía antes de compilar (p. ej. soluciones); repetible")
     ap.add_argument("--max-pasadas", type=int, default=5)
     ap.add_argument("--umbral-overfull", type=float, default=2.0,
                     help="ignora desbordes menores que estos puntos (por defecto 2)")

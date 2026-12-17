@@ -11,6 +11,9 @@
 | `meowtex-diagramas` | Diagramas de flujo, grafos, árboles y autómatas. |
 | `meowtex-mate` | Teoremas traducidos y matrices paso a paso. |
 | `meowtex-codigo` | Código y pseudocódigo. Lo carga `meowtex`. |
+| `meowtex-examen` | Exámenes con la clase `exam` y solucionario. |
+| `meowtex-carta` | Cartas formales. |
+| `meowtex-poster` | Tema para pósteres con `tikzposter`. |
 | `meowtex-base` | Paletas de color. |
 | `beamerthememeowtex` | Tema Beamer: `\usetheme[color=azul]{meowtex}`. |
 
@@ -54,6 +57,8 @@ tablas y figuras en formato APA y los cinco niveles de encabezado:
 | `\institucion{…}` | Institución o empresa. |
 | `\datosportada{…}` | Líneas extra de portada (asignatura, director, versión…). Admite `\\`. |
 | `\titulocorto{…}` | Título para el encabezado de página (en `article`). |
+| `\cabecera` | Bloque de título compacto (título y `\subtitulo` a la izquierda; `\author` y `\date` a la derecha). Para tareas y apuntes. |
+| `\notamargen{…}` | Nota al margen; con la opción `margen` hay sitio para ellas. |
 | `\mtxportada` | Portada (en APA, portada de estudiante). |
 | `\mtxtitulo` | Título centrado en negrita al inicio del texto (APA). |
 | `\palabrasclave{…}` | «Palabras clave:» traducido al idioma activo. |
@@ -181,6 +186,7 @@ cualquier `\draw[mtx/flecha] …` de TikZ.
 |---|---|
 | `recuadros` | Teoremas y definiciones en recuadros suaves (por defecto, línea de color a la izquierda). |
 | `porcapitulo` | Numeración por capítulo en lugar de por sección. |
+| `continua` | Numeración simple 1, 2, 3 (tareas, exámenes). |
 
 Entornos (nombre según el idioma; título opcional entre corchetes):
 `teorema`, `lema`, `proposicion`, `corolario` (cursiva); `definicion`,
@@ -251,6 +257,63 @@ Las palabras clave siguen al idioma activo (es, en, pt, fr, de, it, ca, gl).
 Para otro: `\mtxdefinirpseudocodigo{idioma}{if, then, else, end, for, for all,
 do, while, repeat, until, loop, procedure, function, return, Input, Output}`.
 
+## `meowtex-examen`
+
+```latex
+\documentclass[11pt,a4paper]{exam}
+\usepackage[idioma=es, color=azul, soluciones]{meowtex-examen}
+```
+
+`soluciones` (o `compilar.py --definir soluciones`) imprime el solucionario:
+soluciones, opciones correctas y huecos rellenos, con «SOLUCIONES» en la
+cabecera.
+
+| Comando | Uso |
+|---|---|
+| `\institucion`, `\asignatura`, `\title`, `\date`, `\duracion` | Datos de la cabecera. |
+| `\cabeceraexamen` | Bloque de título con duración y puntos totales. |
+| `\camposalumno[nombre,documento,grupo]` | Línea para nombre, DNI y grupo. |
+| `instrucciones` | Recuadro con lista de instrucciones (`\item`). |
+| `\tablanotas` | Tabla de puntos por pregunta. |
+
+Todo lo de la clase `exam` sigue igual: `\question[2]`, `parts`/`\part`,
+`choices`/`checkboxes` con `\CorrectChoice`, `\fillin[respuesta]`,
+`solution`, `solutionorlines`, `solutionorbox`, `\bonusquestion`.
+Textos traducidos para es, en, en-gb, pt, pt-br, fr, de, it, ca, gl;
+otros con `\mtxdefinirexamen{idioma}{...}` (ver el paquete).
+
+## `meowtex-carta`
+
+```latex
+\documentclass[11pt]{article}
+\usepackage[idioma=es, papel=a4, color=azul]{meowtex-carta}
+```
+
+| Comando | Uso |
+|---|---|
+| `\remitente{Nombre}{Dirección \\ con saltos}` | Membrete (opción `sinmembrete` para papel ya impreso). |
+| `\contacto{tel \| correo}` | Línea de contacto; `\|` separa los datos. |
+| `\destinatario{…}` | Bloque del destinatario. |
+| `\lugar{Madrid}`, `\fecha{…}` | Lugar y fecha (por defecto, hoy en el idioma de la carta). |
+| `\referencia{…}`, `\asunto{…}` | Referencia y asunto. |
+| `\despedida{…}`, `\firma{Nombre}{Cargo}` | Cierre y firma. |
+| `\anexos{…}`, `\copia{…}` | Anexos y copias. |
+| `\begin{carta}{Saludo}` … `\end{carta}` | Cuerpo de la carta. |
+
+## `meowtex-poster`
+
+```latex
+\documentclass[25pt, a0paper, portrait, margin=0mm, innermargin=20mm]{tikzposter}
+\usepackage[idioma=es, color=azul]{meowtex-poster}
+```
+
+Opción `serif` para Latin Modern Roman (por defecto, Latin Modern Sans).
+`\title`, `\author`, `\institute`, `\datosposter{congreso · lugar · fecha}`,
+`\maketitle`; bloques con `\block{Título}{Texto}` dentro de
+`\begin{columns}\column{0.5}…\end{columns}`. `\destacado{…}` resalta un
+resultado. `\begin{escalado}[2.5]…\end{escalado}` dibuja su contenido a 10 pt
+y lo amplía: úsalo para diagramas y figuras pensados para un artículo.
+
 ## Tema Beamer
 
 ```latex
@@ -263,7 +326,7 @@ do, while, repeat, until, loop, procedure, function, return, Input, Output}`.
 
 ```
 compilar.py DOCUMENTO [--motor auto|pdflatex|xelatex|lualatex] [--salida DIR]
-            [--nombre NOMBRE] [--vista] [--vista-dpi N] [--vista-paginas A-B]
+            [--nombre NOMBRE] [--definir MACRO]... [--vista] [--vista-dpi N] [--vista-paginas A-B]
             [--max-pasadas N] [--umbral-overfull PT] [--limpiar]
             [--mensajes es|en|pt] [--json] [--silencioso]
 ```

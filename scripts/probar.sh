@@ -15,6 +15,16 @@ for d in "$ROOT"/templates/*/; do
   if "$PY" "$C" "$d/main.tex" --salida "$OUT" --nombre "$n" --silencioso; then ok "$n"; else mal "$n"; fi
 done
 
+echo "== Solucionario del examen (--definir soluciones)"
+if "$PY" "$C" "$ROOT/templates/examen/main.tex" --salida "$OUT" --nombre examen-soluciones \
+     --definir soluciones --silencioso \
+   && pdftotext "$OUT/examen-soluciones.pdf" - | grep -q "SOLUCIONES" \
+   && ! pdftotext "$OUT/examen.pdf" - | grep -q "SOLUCIONES"; then
+  ok "examen-soluciones"
+else
+  mal "examen-soluciones"
+fi
+
 echo "== Ejemplos por idioma"
 for f in "$ROOT"/ejemplos/idiomas/*.tex; do
   n="$(basename "$f" .tex)"
