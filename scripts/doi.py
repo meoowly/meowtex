@@ -23,10 +23,13 @@ Options:
   --json               machine-readable result
 
 Needs network access to doi.org (and api.crossref.org for the fallback).
+Each answer is cached in $MEOWTEX_CACHE/doi (default ~/.cache/meowtex/doi),
+so a DOI is downloaded once; --refresh downloads it again.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -81,6 +84,29 @@ def _get(url: str, accept: str) -> dict:
     req = urllib.request.Request(url, headers={"Accept": accept, "User-Agent": AGENT})
     with urllib.request.urlopen(req, timeout=20) as r:
         return json.loads(r.read().decode("utf-8"))
+
+
+def cache_file(doi: str) -> Path:
+    env = os.environ.get("MEOWTEX_CACHE")
+    base = Path(env) if env else Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "meowtex"
+    return base / "doi" / (hashlib.sha1(doi.lower().encode()).hexdigest() + ".json")
+
+
+def cached_query(doi: str, email: str | None, refresh: bool = False) -> dict:
+    """query() with a cache: metadata of a published DOI does not change."""
+    f = cache_file(doi)
+    if not refresh and f.is_file():
+        try:
+            return json.loads(f.read_text(encoding="utf-8"))
+        except ValueError:
+            pass
+    data = query(doi, email)
+    try:
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    except OSError:
+        pass  # a read-only home only loses the cache
+    return data
 
 
 def query(doi: str, email: str | None) -> dict:
@@ -282,6 +308,7 @@ def main(argv=None) -> int:
     ap.add_argument("--format", choices=["biblatex", "bibtex"], default="biblatex")
     ap.add_argument("--csl", action="append", help="CSL-JSON or Crossref JSON already downloaded (repeatable)")
     ap.add_argument("--email", default=os.environ.get("MEOW_MAILTO"))
+    ap.add_argument("--refresh", action="store_true", help="download again instead of using the cache")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
     ui = UI
@@ -306,7 +333,7 @@ def main(argv=None) -> int:
             failures += 1
             continue
         try:
-            records.append(csl(query(doi, args.email)))
+            records.append(csl(cached_query(doi, args.email, args.refresh)))
         except urllib.error.HTTPError as e:
             msg = ui["not_found"].format(doi=doi) if e.code == 404 else ui["red"].format(doi=doi, e=e)
             print(msg, file=sys.stderr)
@@ -335,11 +362,11 @@ def main(argv=None) -> int:
         doi = (d.get("DOI") or "").lower()
         if args.bib and doi and doi in previous_dois:
             print(ui["already"].format(doi=d.get("DOI"), bib=args.bib, key=previous_dois[doi]), file=sys.stderr)
-            result.append({"doi": d.get("DOI"), "key": previous_dois[doi], "nueva": False})
+            result.append({"doi": d.get("DOI"), "key": previous_dois[doi], "new": False})
             continue
         k, text = entry(d, args.format, used)
         new.append(text)
-        result.append({"doi": d.get("DOI"), "key": k, "nueva": True, "entry": text})
+        result.append({"doi": d.get("DOI"), "key": k, "new": True, "entry": text})
 
     if args.bib:
         if new:

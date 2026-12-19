@@ -342,6 +342,17 @@ if [[ "$(grep -c '^@' "$BD/refs.bib")" -eq 2 ]] && "$PY" "$C" "$BD/main.tex" --q
    && pdftotext "$BD/main.pdf" - | grep -q "Deep residual learning\|Deep Residual Learning"; then
   ok "--bib without duplicates, compiles with biblatex"; else fail "--bib"; fi
 
+# Looked-up DOIs are cached: a cached DOI needs no network (none in the tests).
+DC="$(mktemp -d)"
+MEOWTEX_CACHE="$DC" "$PY" - "$ROOT/scripts" "$ROOT/tests/doi/article.csl.json" <<'PYEOF'
+import sys; sys.path.insert(0, sys.argv[1]); import doi
+f = doi.cache_file("10.9999/meowtex.cache"); f.parent.mkdir(parents=True)
+f.write_text(open(sys.argv[2]).read())
+PYEOF
+if MEOWTEX_CACHE="$DC" "$PY" "$DO" 10.9999/MEOWTEX.cache --json 2>/dev/null | grep -q '"key": "lecun2015deep", "new": true'; then
+  ok "DOI answered from the cache"; else fail "DOI cache"; fi
+rm -rf "$DC"
+
 echo "== Dynamic documents: fields and conditionals (meowtex-dynamic)"
 DY="$OUT/dynamic"; mkdir -p "$DY"
 if "$PY" "$C" "$ROOT/tests/dynamic/fields.tex" --output "$DY" --quiet; then
