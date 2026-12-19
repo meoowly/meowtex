@@ -1,59 +1,59 @@
 % meowTeX · code gallery: listings with callouts, terminal sessions,
-% program output and translated pseudocode.
+% program output and translated pseudocode
 \documentclass[11pt]{article}
-\usepackage[language=es, secondary=en, compact]{meowtex}
+\usepackage[language=en, secondary=es, compact]{meowtex}
 
-\title{Código y pseudocódigo con meowTeX}
+\title{Code and pseudocode with meowTeX}
 \begin{document}
 
-\section{Código comentado con llamadas}
+\section{Annotated code with callouts}
 
-Las marcas \callout{1}, \callout{2}, \ldots{} se colocan dentro del código y
-se explican después, sin saturar el listado de comentarios.
+The marks \callout{1}, \callout{2}, \ldots{} go inside the code and are
+explained afterwards, so the listing is not crowded with comments.
 
-\begin{code}[file=busqueda.py, caption={Búsqueda binaria iterativa.}]{python}
-def busqueda_binaria(lista, objetivo):
-    """Devuelve el índice de objetivo o -1 si no está."""
-    izq, der = 0, len(lista) - 1          (*@\callout{1}@*)
-    while izq <= der:
-        medio = (izq + der) // 2          (*@\callout{2}@*)
-        if lista[medio] == objetivo:
-            return medio(*@\label{lin:found}@*)
-        elif lista[medio] < objetivo:
-            izq = medio + 1               (*@\callout{3}@*)
+\begin{code}[file=search.py, caption={Iterative binary search.}]{python}
+def binary_search(items, target):
+    """Return the index of target, or -1 if it is missing."""
+    low, high = 0, len(items) - 1         (*@\callout{1}@*)
+    while low <= high:
+        mid = (low + high) // 2           (*@\callout{2}@*)
+        if items[mid] == target:
+            return mid(*@\label{lin:found}@*)
+        elif items[mid] < target:
+            low = mid + 1                 (*@\callout{3}@*)
         else:
-            der = medio - 1
+            high = mid - 1
     return -1
 \end{code}
 
 \begin{enumerate}[label=\protect\callout{\arabic*}, leftmargin=2.2em]
-  \item El intervalo de búsqueda empieza cubriendo toda la lista.
-  \item Se compara con el elemento central; la división entera evita índices
-        fraccionarios.
-  \item Si el objetivo es mayor, se descarta la mitad izquierda.
+  \item The search interval starts by covering the whole list.
+  \item It compares with the middle element; integer division avoids
+        fractional indices.
+  \item If the target is larger, the left half is discarded.
 \end{enumerate}
-La función termina en la línea~\ref{lin:found} cuando encuentra el valor.
+The function ends on line~\ref{lin:found} when it finds the value.
 
-\section{Varios lenguajes}
+\section{Several languages}
 
-\begin{code}[file=suma.c]{C}
+\begin{code}[file=sum.c]{C}
 #include <stdio.h>
 
 int main(void) {
     int total = 0;
     for (int i = 1; i <= 10; i++)
-        total += i;          // suma de 1 a 10
+        total += i;          // sum from 1 to 10
     printf("Total: %d\n", total);
     return 0;
 }
 \end{code}
 
-\begin{code}[file=consulta.sql, nonumbers]{SQL}
-SELECT pais, COUNT(*) AS clientes
-FROM clientes
-WHERE fecha_alta >= '2026-01-01'
-GROUP BY pais
-ORDER BY clientes DESC;
+\begin{code}[file=query.sql, nonumbers]{SQL}
+SELECT country, COUNT(*) AS customers
+FROM customers
+WHERE signup_date >= '2026-01-01'
+GROUP BY country
+ORDER BY customers DESC;
 \end{code}
 
 \begin{code}[file=src/main.rs]{Rust}
@@ -62,37 +62,37 @@ fn factorial(n: u64) -> u64 {
 }
 
 fn main() {
-    let valores: Vec<u64> = (1..=5).map(factorial).collect();
-    println!("{:?}", valores); // [1, 2, 6, 24, 120]
+    let values: Vec<u64> = (1..=5).map(factorial).collect();
+    println!("{:?}", values); // [1, 2, 6, 24, 120]
 }
 \end{code}
 
-En el texto, el código corto se escribe con \inlinecode{\inlinecode{...}}, por ejemplo
-\inlinecode{len(lista) - 1} o \inlinecode|x = {"a": 1}|.
+In the text, short code is written with \inlinecode{\inlinecode{...}}, for
+example \inlinecode{len(items) - 1} or \inlinecode|x = {"a": 1}|.
 
-\section{Terminal y salida}
+\section{Terminal and output}
 
 \begin{terminal}
-$ python3 busqueda.py
-$ gcc -O2 suma.c -o suma && ./suma
-# los comentarios aparecen atenuados
+$ python3 search.py
+$ gcc -O2 sum.c -o sum && ./sum
+# comments are shown dimmed
 \end{terminal}
 
 \begin{codeoutput}
 Total: 55
 \end{codeoutput}
 
-\section{Pseudocódigo}
+\section{Pseudocode}
 
-El algoritmo~\ref{alg:euclides} calcula el máximo común divisor; las palabras
-clave se escriben en el idioma del documento.
+Algorithm~\ref{alg:euclid} computes the greatest common divisor; the
+keywords are written in the language of the document.
 
-\begin{algo}[Algoritmo de Euclides][alg:euclides]
-  \Require enteros $a \ge b \ge 0$
-  \Ensure $\operatorname{mcd}(a, b)$
-  \Function{Euclides}{$a, b$}
+\begin{algo}[Euclid's algorithm][alg:euclid]
+  \Require integers $a \ge b \ge 0$
+  \Ensure $\gcd(a, b)$
+  \Function{Euclid}{$a, b$}
     \While{$b \neq 0$}
-      \State $r \gets a \bmod b$ \Comment{resto de la división}
+      \State $r \gets a \bmod b$ \Comment{remainder of the division}
       \State $a \gets b$
       \State $b \gets r$
     \EndWhile
@@ -100,32 +100,32 @@ clave se escriben en el idioma del documento.
   \EndFunction
 \end{algo}
 
-\begin{algo}[Ordenación por inserción][alg:insercion]
-  \Require vector $A[1..n]$
-  \Ensure $A$ ordenado de menor a mayor
-  \Procedure{Insercion}{$A$}
-    \For{$j \gets 2$ \kw{a} $n$}
-      \State $clave \gets A[j]$
+\begin{algo}[Insertion sort][alg:insertion]
+  \Require array $A[1..n]$
+  \Ensure $A$ sorted in ascending order
+  \Procedure{InsertionSort}{$A$}
+    \For{$j \gets 2$ \kw{to} $n$}
+      \State $key \gets A[j]$
       \State $i \gets j - 1$
-      \While{$i > 0$ \kw{y} $A[i] > clave$}\label{lin:shift}
+      \While{$i > 0$ \kw{and} $A[i] > key$}\label{lin:shift}
         \State $A[i+1] \gets A[i]$
         \State $i \gets i - 1$
       \EndWhile
-      \State $A[i+1] \gets clave$
+      \State $A[i+1] \gets key$
     \EndFor
   \EndProcedure
 \end{algo}
 
-El bucle de la línea~\ref{lin:shift} desplaza los elementos mayores que la
-clave una posición a la derecha.
+The loop on line~\ref{lin:shift} moves the elements larger than the key one
+position to the right.
 
-\begin{otherlanguage}{english}
-\subsection*{The same pseudocode in an English document}
+\begin{otherlanguage}{spanish}
+\subsection*{El mismo pseudocódigo en un documento en español}
 
-\begin{algo}[Euclid's algorithm]
-  \Require integers $a \ge b \ge 0$
-  \Ensure $\gcd(a, b)$
-  \Function{Euclid}{$a, b$}
+\begin{algo}[Algoritmo de Euclides]
+  \Require enteros $a \ge b \ge 0$
+  \Ensure $\operatorname{mcd}(a, b)$
+  \Function{Euclides}{$a, b$}
     \While{$b \neq 0$}
       \State $(a, b) \gets (b, a \bmod b)$
     \EndWhile

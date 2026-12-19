@@ -4,10 +4,9 @@
 %
 %  Uses the official IEEEtran class and the IEEEtran BibTeX style, which
 %  is what most IEEE conferences require.
-%  English version: main.en.tex.
 % =============================================================
 \documentclass[conference]{IEEEtran}
-\usepackage[language=es, font=termes]{meowtex-language}
+\usepackage[language=en, font=termes]{meowtex-language}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
@@ -16,66 +15,66 @@
 
 \begin{document}
 
-\title{Detección temprana de fallos en redes de sensores mediante modelos ligeros}
+\title{Early Fault Detection in Sensor Networks with Lightweight Models}
 
-\author{\IEEEauthorblockN{Nombre Apellido}
-\IEEEauthorblockA{Departamento de Ingeniería\\
-Universidad de Ejemplo\\
-Ciudad, País\\
-nombre.apellido@ejemplo.edu}
+\author{\IEEEauthorblockN{First Last}
+\IEEEauthorblockA{Department of Engineering\\
+University of Example\\
+City, Country\\
+first.last@example.edu}
 \and
-\IEEEauthorblockN{Segundo Autor}
-\IEEEauthorblockA{Centro de Investigación\\
-Instituto de Ejemplo\\
-Ciudad, País\\
-segundo.autor@ejemplo.org}}
+\IEEEauthorblockN{Second Author}
+\IEEEauthorblockA{Research Centre\\
+Example Institute\\
+City, Country\\
+second.author@example.org}}
 
 \maketitle
 
 \begin{abstract}
-Este artículo presenta un método ligero para detectar fallos en redes de
-sensores inalámbricos. El método reduce el consumo de energía un 22\,\% frente
-a las técnicas de referencia manteniendo una precisión comparable.
+This paper presents a lightweight method to detect faults in wireless sensor
+networks. The method cuts energy consumption by 22\,\% compared with the
+reference techniques while keeping a comparable accuracy.
 \end{abstract}
 
 \begin{IEEEkeywords}
-redes de sensores, detección de fallos, aprendizaje automático
+sensor networks, fault detection, machine learning
 \end{IEEEkeywords}
 
-\section{Introducción}
-Las redes de sensores inalámbricos se usan en monitorización ambiental e
-industrial~\cite{akyildiz2002}. La detección temprana de fallos es esencial
-para garantizar la calidad de los datos~\cite{ni2009}.
+\section{Introduction}
+Wireless sensor networks are used in environmental and industrial
+monitoring~\cite{akyildiz2002}. Early fault detection is essential to
+guarantee data quality~\cite{ni2009}.
 
-\section{Método propuesto}
-Sea $x_t$ la lectura de un sensor en el instante $t$. Se define el residuo
+\section{Proposed Method}
+Let $x_t$ be the reading of a sensor at time $t$. We define the residual
 \begin{equation}
   r_t = x_t - \hat{x}_t,
   \label{eq:residual}
 \end{equation}
-donde $\hat{x}_t$ es la predicción del modelo. Se declara un fallo cuando
+where $\hat{x}_t$ is the prediction of the model. A fault is declared when
 $|r_t| > k\sigma$.
 
-\section{Resultados}
-La Tabla~\ref{tab:res} compara el método con dos alternativas.
+\section{Results}
+Table~\ref{tab:res} compares the method with two alternatives.
 
 \begin{table}[htbp]
-\caption{Comparación de métodos}
+\caption{Comparison of Methods}
 \label{tab:res}
 \centering
 \begin{tabular}{lcc}
 \toprule
-Método & Precisión (\%) & Energía (mJ) \\
+Method & Accuracy (\%) & Energy (mJ) \\
 \midrule
-Referencia A & 94,1 & 12,8 \\
-Referencia B & 95,3 & 15,2 \\
-Propuesto    & 95,0 & 10,0 \\
+Reference A & 94.1 & 12.8 \\
+Reference B & 95.3 & 15.2 \\
+Proposed    & 95.0 & 10.0 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\section{Conclusiones}
-El método propuesto ofrece un buen equilibrio entre precisión y consumo.
+\section{Conclusions}
+The proposed method offers a good balance between accuracy and energy use.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

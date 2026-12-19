@@ -1,49 +1,49 @@
 % Deliberately wrong document for scripts/review.py (see scripts/test.sh).
 % Each problem the test expects is named in a comment above it.
 \documentclass[11pt]{article}
-\usepackage[language=es]{meowtex}
+\usepackage[language=en]{meowtex}
 \usepackage{subfigure}
-\usepackage{paquete-que-no-existe}
+\usepackage{package-that-does-not-exist}
 \addbibresource{problems.bib}
 
 \begin{document}
 
-\section{Introducción}\label{sec:intro}
-% porcentaje
-El rendimiento mejoró un 25% respecto al año anterior.
+\section{Introduction}\label{sec:intro}
+% percent
+Performance improved by 25% compared with last year.
 % ampersand
-Investigación & desarrollo.
-% subrayado
-El archivo datos_2024.csv tiene las medidas.
-% tilde, ref_indefinida
-Como muestra la figura \ref{fig:noexiste}, el método converge.
-% cita_sin_entrada
-Según trabajos previos~\cite{fantasma2020}, funciona.
-% comillas
-El llamado "efecto rebote" aparece pronto.\\
+Research & development.
+% underscore
+The file data_2024.csv holds the measurements.
+% tilde, undefined_ref
+As shown in figure \ref{fig:missing}, the method converges.
+% citation_without_entry
+According to earlier work~\cite{ghost2020}, it works.
+% quotes
+The so-called "rebound effect" appears early.\\
 
-% barras_parrafo (above), fuente_antigua
-Esto es {\bf importante}.
-% dolares_dobles
+% backslash_paragraph (above), old_font
+This is {\bf important}.
+% double_dollars
 $$ E = mc^2 $$
-% espacio_nota
-Una afirmación \footnote{Con su nota.} discutible.
-% palabra_repetida
-Esto es es un error.
-% pendiente
-TODO: revisar esta sección.
+% space_before_footnote
+A claim \footnote{With its note.} open to debate.
+% repeated_word
+This is the the mistake.
+% pending
+TODO: review this section.
 
 \begin{figure}[htbp]
   \centering
   \rule{2cm}{1cm}
-  % label_antes_caption
-  \label{fig:cuadro}
-  \caption{Un cuadro.}
+  % label_before_caption
+  \label{fig:box}
+  \caption{A box.}
 \end{figure}
 
 \begin{table}[htbp]
   \centering
-  % flotante_sin_caption
+  % float_without_caption
   \begin{tabular}{ll} a & b \\ \end{tabular}
 \end{table}
 
@@ -52,9 +52,9 @@ TODO: revisar esta sección.
   a & = & b
 \end{eqnarray}
 
-% etiqueta_duplicada
-\section{Otra}\label{sec:intro}
-Correcto~\cite{bueno2021} y ya, con 50\,\% bien escrito y \(x_1\) en matemáticas.
-Ver la sección~\ref{sec:intro}. La figura~\ref{fig:cuadro}.
+% duplicate_label
+\section{Another}\label{sec:intro}
+Correct~\cite{good2021} and that is all, with 50\,\% written properly and \(x_1\) in maths.
+See section~\ref{sec:intro}. Figure~\ref{fig:box}.
 
 \end{document}

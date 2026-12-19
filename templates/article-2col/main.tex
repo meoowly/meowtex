@@ -8,79 +8,80 @@
 %  style with citations=apa|ieee|vancouver|chicago|iso690|harvard|numeric.
 % =============================================================
 \documentclass[10pt, twocolumn]{article}
-\usepackage[language=es, compact, citations=numeric]{meowtex}
+\usepackage[language=en, compact, citations=numeric]{meowtex}
 \usepackage{meowtex-charts}
 \addbibresource{references.bib}
 \setlength{\columnsep}{7mm}
 
-\title{Previsión de la demanda hospitalaria con modelos híbridos}
-\shorttitle{Previsión de la demanda hospitalaria}
-\author{Ana García López y Pablo Sanz Díaz}
+\title{Forecasting hospital demand with hybrid models}
+\shorttitle{Forecasting hospital demand}
+\author{Ana García López and Pablo Sanz Díaz}
 
 \begin{document}
 
 % Title block and abstract across both columns
 \twocolumn[{%
   \begin{center}
-    {\LARGE\bfseries\color{mtxText}Previsión de la demanda hospitalaria\\[2pt]
-      con modelos híbridos\par}
+    {\LARGE\bfseries\color{mtxText}Forecasting hospital demand\\[2pt]
+      with hybrid models\par}
     \vspace{0.8em}
     {\large Ana García López\textsuperscript{1} \quad Pablo Sanz Díaz\textsuperscript{2}\par}
     \vspace{0.3em}
-    {\small\color{mtxGray}\textsuperscript{1}Universidad de Ejemplo, Madrid \quad
-      \textsuperscript{2}Instituto de Ejemplo, Lisboa\\
-      \texttt{ana.garcia@ejemplo.edu}\par}
+    {\small\color{mtxGray}\textsuperscript{1}University of Example, Madrid \quad
+      \textsuperscript{2}Example Institute, Lisbon\\
+      \texttt{ana.garcia@example.edu}\par}
   \end{center}
   \vspace{0.6em}
   \begin{minipage}{\textwidth}
-    \small\noindent\textbf{\color{mtxPrimary}Resumen.}
-    Comparamos modelos estadísticos clásicos y redes neuronales para prever
-    los ingresos diarios en urgencias de tres hospitales durante cinco años.
-    Un modelo híbrido, que corrige con una red los residuos de un modelo
-    estacional, reduce el error absoluto medio un 12\,\% respecto al mejor
-    modelo individual y mantiene intervalos de predicción bien calibrados.
-    \keywords{previsión, series temporales, redes neuronales, salud}
+    \small\noindent\textbf{\color{mtxPrimary}Abstract.}
+    We compare classical statistical models and neural networks to forecast
+    daily emergency admissions in three hospitals over five years. A hybrid
+    model, in which a network corrects the residuals of a seasonal model,
+    reduces the mean absolute error by 12\,\% compared with the best single
+    model and keeps well-calibrated prediction intervals.
+    \keywords{forecasting, time series, neural networks, health}
   \end{minipage}
   \vspace{1.4em}
 }]
 \thispagestyle{plain}
 
-\section{Introducción}
-Prever cuántos pacientes llegarán a urgencias permite ajustar turnos y
-camas con antelación. Los métodos estadísticos clásicos capturan bien la
-estacionalidad semanal y anual~\cite{hyndman2021}, mientras que las redes
-neuronales profundas aprenden relaciones no lineales con variables
-externas~\cite{lecun2015deep}.
+\section{Introduction}
+Knowing how many patients will arrive at the emergency department lets
+hospitals plan shifts and beds in advance. Classical statistical methods
+capture weekly and yearly seasonality well~\cite{hyndman2021}, while deep
+neural networks learn non-linear relationships with external
+variables~\cite{lecun2015deep}.
 
-En este trabajo combinamos ambos enfoques y evaluamos si la combinación
-mejora a cada método por separado.
+In this work we combine both approaches and assess whether the combination
+improves on each method on its own.
 
-\section{Datos y métodos}
-\subsection{Datos}
-Usamos los ingresos diarios de tres hospitales entre 2019 y 2023
-(\num{5478} observaciones) junto con la temperatura media y los festivos.
+\section{Data and methods}
+\subsection{Data}
+We use the daily admissions of three hospitals between 2019 and 2023
+(\num{5478} observations) together with the mean temperature and public
+holidays.
 
-\subsection{Modelos}
-El modelo híbrido descompone la serie \(y_t\) en una parte estacional
-\(\hat s_t\) y corrige su residuo con una red residual~\cite{he2016deep}:
+\subsection{Models}
+The hybrid model splits the series \(y_t\) into a seasonal part
+\(\hat s_t\) and corrects its residual with a residual network~\cite{he2016deep}:
 \begin{equation}
   \hat y_t = \hat s_t + f_\theta\!\left(y_{t-1}-\hat s_{t-1},\,\dots,\,x_t\right).
 \end{equation}
 
-\section{Resultados}
-La tabla~\ref{tab:error} resume el error de cada modelo en el último año y
-la figura~\ref{fig:series} muestra la previsión del modelo híbrido.
+\section{Results}
+Table~\ref{tab:error} summarises the error of each model in the last year
+and figure~\ref{fig:series} shows the forecast of the hybrid model.
 
 \begin{table}[htbp]
   \centering
-  \caption{Error absoluto medio (pacientes/día).}\label{tab:error}
+  \caption{Mean absolute error (patients/day).}\label{tab:error}
   \begin{tabular}{l S[table-format=2.1] S[table-format=2.1]}
     \toprule
-    Modelo & {Hospital A} & {Hospital B} \\
+    Model & {Hospital A} & {Hospital B} \\
     \midrule
-    Estacional & 14.2 & 11.8 \\
-    Red neuronal & 13.5 & 12.1 \\
-    \textbf{Híbrido} & \bfseries 12.4 & \bfseries 10.3 \\
+    Seasonal & 14.2 & 11.8 \\
+    Neural network & 13.5 & 12.1 \\
+    \textbf{Hybrid} & \bfseries 12.4 & \bfseries 10.3 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -89,27 +90,27 @@ la figura~\ref{fig:series} muestra la previsión del modelo híbrido.
   \centering
   \begin{tikzpicture}
     \begin{axis}[mtx/lines, width=0.9\textwidth, height=0.26\textwidth,
-        xlabel={Semana de 2023}, ylabel={Ingresos/día},
+        xlabel={Week of 2023}, ylabel={Admissions/day},
         legend style={at={(0.5,1.03)}, anchor=south}, legend columns=2]
       \addplot+[no marks] coordinates {(1,182) (5,176) (9,165) (13,158) (17,150)
         (21,147) (25,152) (29,160) (33,157) (37,149) (41,155) (45,170) (49,186) (52,190)};
       \addplot+[no marks] coordinates {(1,179) (5,174) (9,168) (13,160) (17,153)
         (21,149) (25,150) (29,157) (33,155) (37,152) (41,158) (45,167) (49,181) (52,188)};
-      \legend{Observado, Híbrido}
+      \legend{Observed, Hybrid}
     \end{axis}
   \end{tikzpicture}
-  \caption{Ingresos semanales medios observados y previstos en el hospital A.}\label{fig:series}
+  \caption{Observed and forecast mean weekly admissions at hospital A.}\label{fig:series}
 \end{figure*}
 
-\section{Discusión}
-La mejora se concentra en las semanas con olas de calor y frío, cuando la
-temperatura explica cambios que el modelo estacional no recoge. El coste
-de cálculo del modelo híbrido es bajo: menos de un minuto de
-entrenamiento al día.
+\section{Discussion}
+The improvement is concentrated in weeks with heat and cold waves, when
+temperature explains changes that the seasonal model misses. The
+computational cost of the hybrid model is low: less than a minute of
+training per day.
 
-\section{Conclusiones}
-Combinar un modelo estacional con una red que corrige sus residuos es una
-opción sencilla y eficaz para prever la demanda hospitalaria.
+\section{Conclusions}
+Combining a seasonal model with a network that corrects its residuals is a
+simple and effective way to forecast hospital demand.
 
 \printbibliography
 

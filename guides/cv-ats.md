@@ -15,8 +15,8 @@ this guide is about the content.
 | US or Canada, in English | `cv-ats-en` | Summary → Core Competencies → Experience → Education → Technical Skills |
 | To hand over in person | `cv` | Free, two-column layout (not ATS-friendly) |
 
-Every template except `cv-ats-en` also has an English version
-(`main.en.tex`). In the US and Canada: no photo, no date of birth, no
+The templates are in English; for a CV in another language, set
+`language=` and write the content in that language. In the US and Canada: no photo, no date of birth, no
 marital status, and letter paper (`paper=letter`). In Europe a photo is
 optional; in an ATS CV, leave it out.
 

@@ -13,7 +13,7 @@
   scripts/pdf.py pdfa thesis.pdf [--level 2b]
 
 Every command accepts -o (output; by default <name>-<command>.pdf next to
-the input, never overwriting it), --json and --messages es|en|pt.
+the input, never overwriting it), --json and.
 
 Pages use qpdf's syntax: 1-3,7,10-z (z is the last page, r1 also the last,
 r2 the one before...). Passwords can also be given in MEOW_PDF_PASSWORD; they
@@ -40,73 +40,28 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from data import escape  # noqa: E402
-from preferences import saved_messages  # noqa: E402
 
-UI = {
-    "es": {"not_found": "No existe {x}.",
-           "missing": "Falta {h}. Instálalo: {how}.",
-           "same_file": "La salida no puede ser el mismo archivo que la entrada.",
-           "pages": "Páginas no válidas: {x}. Ejemplos: 1-3,7  ·  5-z  ·  r1 (la última).",
-           "encrypted": "{x} está protegido con contraseña: usa desproteger --password primero.",
-           "wrong_password": "La contraseña no es correcta.",
-           "no_password": "Falta la contraseña: --password o la variable MEOW_PDF_PASSWORD.",
-           "failure": "{h} falló:\n{e}",
-           "merge": "PDF unido: {pdf} ({n} páginas de {k} archivos).",
-           "extract": "Páginas extraídas: {pdf} ({n} páginas).",
-           "split": "{k} archivos en {dir}.",
-           "rotate": "PDF girado: {pdf}.",
-           "compress": "PDF comprimido: {pdf} ({before} → {after}, {pct} menos).",
-           "no_reduce": "No se pudo reducir más: {pdf} es una copia optimizada sin pérdida ({before} → {after}).",
-           "protect": "PDF protegido (AES-256): {pdf}.",
-           "owner": "Contraseña de propietario (para quitar las restricciones): {password}",
-           "unprotect": "PDF sin contraseña: {pdf}.",
-           "stamp": "PDF sellado con «{text}»: {pdf}.",
-           "pdfa": "PDF/A-{level}: {pdf}. Compruébalo con veraPDF si es para un depósito oficial.",
-           "icc": "No encuentro el perfil de color srgb.icc de Ghostscript.",
-           "info_header": "{pdf}: {pages} páginas, {tam}, PDF {version}"},
-    "en": {"not_found": "{x} does not exist.",
-           "missing": "{h} is missing. Install it: {how}.",
-           "same_file": "The output cannot be the same file as the input.",
-           "pages": "Invalid pages: {x}. Examples: 1-3,7  ·  5-z  ·  r1 (the last one).",
-           "encrypted": "{x} is password protected: run desproteger --password first.",
-           "wrong_password": "Wrong password.",
-           "no_password": "Password missing: --password or the MEOW_PDF_PASSWORD variable.",
-           "failure": "{h} failed:\n{e}",
-           "merge": "Merged PDF: {pdf} ({n} pages from {k} files).",
-           "extract": "Extracted pages: {pdf} ({n} pages).",
-           "split": "{k} files in {dir}.",
-           "rotate": "Rotated PDF: {pdf}.",
-           "compress": "Compressed PDF: {pdf} ({before} → {after}, {pct} smaller).",
-           "no_reduce": "Could not reduce it further: {pdf} is a lossless optimised copy ({before} → {after}).",
-           "protect": "Protected PDF (AES-256): {pdf}.",
-           "owner": "Owner password (to lift the restrictions): {password}",
-           "unprotect": "PDF without password: {pdf}.",
-           "stamp": "PDF stamped with “{text}”: {pdf}.",
-           "pdfa": "PDF/A-{level}: {pdf}. Check it with veraPDF if it goes to an official repository.",
-           "icc": "Ghostscript's srgb.icc colour profile was not found.",
-           "info_header": "{pdf}: {pages} pages, {tam}, PDF {version}"},
-    "pt": {"not_found": "{x} não existe.",
-           "missing": "Falta o {h}. Instale-o: {how}.",
-           "same_file": "A saída não pode ser o mesmo ficheiro que a entrada.",
-           "pages": "Páginas inválidas: {x}. Exemplos: 1-3,7  ·  5-z  ·  r1 (a última).",
-           "encrypted": "{x} está protegido por senha: use desproteger --password primeiro.",
-           "wrong_password": "A senha não está correta.",
-           "no_password": "Falta a senha: --password ou a variável MEOW_PDF_PASSWORD.",
-           "failure": "O {h} falhou:\n{e}",
-           "merge": "PDF unido: {pdf} ({n} páginas de {k} ficheiros).",
-           "extract": "Páginas extraídas: {pdf} ({n} páginas).",
-           "split": "{k} ficheiros em {dir}.",
-           "rotate": "PDF rodado: {pdf}.",
-           "compress": "PDF comprimido: {pdf} ({before} → {after}, {pct} menos).",
-           "no_reduce": "Não foi possível reduzir mais: {pdf} é uma cópia otimizada sem perdas ({before} → {after}).",
-           "protect": "PDF protegido (AES-256): {pdf}.",
-           "owner": "Senha de proprietário (para retirar as restrições): {password}",
-           "unprotect": "PDF sem senha: {pdf}.",
-           "stamp": "PDF carimbado com «{text}»: {pdf}.",
-           "pdfa": "PDF/A-{level}: {pdf}. Verifique-o com o veraPDF se for para um repositório oficial.",
-           "icc": "Não encontro o perfil de cor srgb.icc do Ghostscript.",
-           "info_header": "{pdf}: {pages} páginas, {tam}, PDF {version}"},
-}
+UI = {"not_found": "{x} does not exist.",
+     "missing": "{h} is missing. Install it: {how}.",
+     "same_file": "The output cannot be the same file as the input.",
+     "pages": "Invalid pages: {x}. Examples: 1-3,7  ·  5-z  ·  r1 (the last one).",
+     "encrypted": "{x} is password protected: run unprotect --password first.",
+     "wrong_password": "Wrong password.",
+     "no_password": "Password missing: --password or the MEOW_PDF_PASSWORD variable.",
+     "failure": "{h} failed:\n{e}",
+     "merge": "Merged PDF: {pdf} ({n} pages from {k} files).",
+     "extract": "Extracted pages: {pdf} ({n} pages).",
+     "split": "{k} files in {dir}.",
+     "rotate": "Rotated PDF: {pdf}.",
+     "compress": "Compressed PDF: {pdf} ({before} → {after}, {pct} smaller).",
+     "no_reduce": "Could not reduce it further: {pdf} is a lossless optimised copy ({before} → {after}).",
+     "protect": "Protected PDF (AES-256): {pdf}.",
+     "owner": "Owner password (to lift the restrictions): {password}",
+     "unprotect": "PDF without password: {pdf}.",
+     "stamp": "PDF stamped with “{text}”: {pdf}.",
+     "pdfa": "PDF/A-{level}: {pdf}. Check it with veraPDF if it goes to an official repository.",
+     "icc": "Ghostscript's srgb.icc colour profile was not found.",
+     "info_header": "{pdf}: {pages} pages, {tam}, PDF {version}"}
 
 INSTALL = {"qpdf": "apt install qpdf · brew install qpdf · choco install qpdf",
             "gs": "apt install ghostscript · brew install ghostscript",
@@ -122,13 +77,6 @@ class Failure(Exception):
     def __init__(self, msg: str, code: int = 1):
         super().__init__(msg)
         self.code = code
-
-
-def language(forced: str | None) -> str:
-    if forced:
-        return forced
-    lang = (os.environ.get("MEOW_LANG") or saved_messages() or os.environ.get("LANG") or "es")[:2].lower()
-    return lang if lang in UI else "es"
 
 
 class Tools:
@@ -500,7 +448,6 @@ def main(argv=None) -> int:
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("-o", "--output")
     common.add_argument("--json", action="store_true")
-    common.add_argument("--messages", choices=sorted(UI))
     sub = ap.add_subparsers(dest="command", required=True)
 
     s = sub.add_parser("info", parents=[common]); s.add_argument("input", nargs=1)
@@ -535,7 +482,7 @@ def main(argv=None) -> int:
     s.add_argument("--level", choices=["1b", "2b", "3b"], default="2b")
 
     a = ap.parse_args(argv)
-    ui = UI[language(a.messages)]
+    ui = UI
     h = Tools(ui)
     res: dict = {"ok": False, "command": a.command}
     try:

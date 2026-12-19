@@ -20,7 +20,7 @@ In a document, \\externaldiagram{flow.mmd} (meowtex-diagrams) includes the
 PDF, and scripts/compile.py regenerates it when the source has changed.
 
 Options: -o OUT (only with one source), --format pdf|png|svg, --color
-PALETTE (blue, wine, blues...) or #RRGGBB, --no-style, --json, --messages es|en|pt.
+PALETTE (blue, wine, blues...) or #RRGGBB, --no-style, --json.
 Mermaid needs a Chrome/Chromium: it is found automatically or taken from
 PUPPETEER_EXECUTABLE_PATH.
 """
@@ -36,9 +36,6 @@ import sys
 import tempfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from preferences import saved_messages  # noqa: E402
-
 # Primary colour of each palette in tex/meowtex-base.sty
 PALETTES = {"blue": "#1F3A5F", "ocean": "#14628F", "gray": "#2B2B2B",
             "green": "#1E4D3B", "burgundy": "#5C1A1B", "slate": "#2F3E4E",
@@ -53,46 +50,19 @@ FONT_PANGO = FONT + ","
 TYPES = {".mmd": "mermaid", ".mermaid": "mermaid", ".dot": "graphviz", ".gv": "graphviz",
          ".puml": "plantuml", ".plantuml": "plantuml", ".pu": "plantuml"}
 
-UI = {
-    "es": {"not_found": "No existe {x}.",
-           "type": "{x}: extensión desconocida (usa .mmd, .dot/.gv o .puml).",
-           "one": "-o solo vale con un único diagrama.",
-           "missing_mermaid": "Para Mermaid hace falta mermaid-cli: npm install -g @mermaid-js/mermaid-cli (y Chrome o Chromium).",
-           "missing_dot": "Para Graphviz hace falta 'dot': apt install graphviz · brew install graphviz.",
-           "missing_plantuml": "Para PlantUML hace falta 'plantuml' (y Java): apt install plantuml · brew install plantuml.",
-           "missing_rsvg": "Para pasar PlantUML a PDF hace falta rsvg-convert: apt install librsvg2-bin · brew install librsvg.",
-           "failure": "{x} no se pudo generar:\n{e}",
-           "ok": "{x} → {y}"},
-    "en": {"not_found": "{x} does not exist.",
-           "type": "{x}: unknown extension (use .mmd, .dot/.gv or .puml).",
-           "one": "-o only works with a single diagram.",
-           "missing_mermaid": "Mermaid needs mermaid-cli: npm install -g @mermaid-js/mermaid-cli (and Chrome or Chromium).",
-           "missing_dot": "Graphviz needs 'dot': apt install graphviz · brew install graphviz.",
-           "missing_plantuml": "PlantUML needs 'plantuml' (and Java): apt install plantuml · brew install plantuml.",
-           "missing_rsvg": "Converting PlantUML to PDF needs rsvg-convert: apt install librsvg2-bin · brew install librsvg.",
-           "failure": "{x} could not be generated:\n{e}",
-           "ok": "{x} → {y}"},
-    "pt": {"not_found": "{x} não existe.",
-           "type": "{x}: extensão desconhecida (use .mmd, .dot/.gv ou .puml).",
-           "one": "-o só funciona com um único diagrama.",
-           "missing_mermaid": "Para Mermaid é preciso o mermaid-cli: npm install -g @mermaid-js/mermaid-cli (e Chrome ou Chromium).",
-           "missing_dot": "Para Graphviz é preciso o 'dot': apt install graphviz · brew install graphviz.",
-           "missing_plantuml": "Para PlantUML é preciso o 'plantuml' (e Java): apt install plantuml · brew install plantuml.",
-           "missing_rsvg": "Para converter PlantUML em PDF é preciso o rsvg-convert: apt install librsvg2-bin · brew install librsvg.",
-           "failure": "Não foi possível gerar {x}:\n{e}",
-           "ok": "{x} → {y}"},
-}
+UI = {"not_found": "{x} does not exist.",
+     "type": "{x}: unknown extension (use .mmd, .dot/.gv or .puml).",
+     "one": "-o only works with a single diagram.",
+     "missing_mermaid": "Mermaid needs mermaid-cli: npm install -g @mermaid-js/mermaid-cli (and Chrome or Chromium).",
+     "missing_dot": "Graphviz needs 'dot': apt install graphviz · brew install graphviz.",
+     "missing_plantuml": "PlantUML needs 'plantuml' (and Java): apt install plantuml · brew install plantuml.",
+     "missing_rsvg": "Converting PlantUML to PDF needs rsvg-convert: apt install librsvg2-bin · brew install librsvg.",
+     "failure": "{x} could not be generated:\n{e}",
+     "ok": "{x} → {y}"}
 
 
 class Failure(Exception):
     pass
-
-
-def language(forced: str | None) -> str:
-    if forced:
-        return forced
-    lang = (os.environ.get("MEOW_LANG") or saved_messages() or os.environ.get("LANG") or "es")[:2].lower()
-    return lang if lang in UI else "es"
 
 
 def run(cmd: list[str], name: str, ui: dict, **kw) -> None:
@@ -205,9 +175,9 @@ GENERATORS = {"mermaid": mermaid, "graphviz": graphviz, "plantuml": plantuml}
 
 
 def generate(source: Path, output: Path | None = None, format: str = "pdf",
-            color: str | None = "blue", lang: str = "es") -> Path:
-    """Build one diagram; raises Fallo with a translated message. Used by compile.py."""
-    ui = UI.get(lang, UI["es"])
+            color: str | None = "blue") -> Path:
+    """Build one diagram; raises Failure with a clear message. Used by compile.py."""
+    ui = UI
     type = TYPES.get(source.suffix.lower())
     if not type:
         raise Failure(ui["type"].format(x=source.name))
@@ -228,10 +198,8 @@ def main(argv=None) -> int:
     ap.add_argument("--color", default="blue")
     ap.add_argument("--no-style", action="store_true")
     ap.add_argument("--json", action="store_true")
-    ap.add_argument("--messages", choices=sorted(UI))
     a = ap.parse_args(argv)
-    lang = language(a.messages)
-    ui = UI[lang]
+    ui = UI
     results, code = [], 0
     if a.output and len(a.sources) > 1:
         print(ui["one"], file=sys.stderr)
@@ -240,7 +208,7 @@ def main(argv=None) -> int:
         source = Path(f).resolve()
         try:
             output = generate(source, Path(a.output).resolve() if a.output else None, a.format,
-                             None if a.no_style else a.color, lang)
+                             None if a.no_style else a.color)
             results.append({"source": str(source), "output": str(output), "ok": True})
             if not a.json:
                 print(ui["ok"].format(x=source.name, y=output))

@@ -7,11 +7,9 @@
 #
 # Images are grouped by topic (academic, teaching, career, business,
 # presentations) and rendered at a fixed width so the gallery stays even.
-# Chart previews (docs/img/charts, English in docs/img/charts/en) are cut
-# from examples/charts/generated, one image per chart, and the palette
-# sheets and the feature images come from the other examples, in Spanish
-# (name.png) and English (name-en.png). Only features/languages.png is
-# made by hand.
+# Chart previews (docs/img/charts) are cut from examples/charts/generated,
+# one image per chart, and the palette sheets and the feature images come
+# from the other examples. Only features/languages.png is made by hand.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -74,34 +72,30 @@ for entry in "${previews[@]}"; do
 done
 
 # One page per chart: the preview package crops every tikzpicture.
-# Spanish charts go to docs/img/charts, English ones to docs/img/charts/en.
 charts=(bars stacked hbars combo lines area steps errors histogram boxplot
         scatter bubble heatmap pie donut radar)
-for lang in es en; do
-  src="$ROOT/examples/charts/generated"; dst="$IMG/charts"
-  [[ "$lang" == en ]] && src="$src/en" && dst="$dst/en"
-  CT="$(mktemp -d)"
-  {
-    echo '\documentclass[11pt]{article}'
-    echo "\\usepackage[language=$lang]{meowtex}"
-    echo '\usepackage{meowtex-charts}'
-    echo '\usepackage[active,tightpage]{preview}'
-    echo '\PreviewEnvironment{tikzpicture}'
-    echo '\setlength\PreviewBorder{8pt}'
-    echo '\begin{document}'
-    for c in "${charts[@]}"; do echo "\\input{$src/$c}"; done
-    echo '\end{document}'
-  } >"$CT/charts.tex"
-  if python3 "$ROOT/scripts/compile.py" "$CT/charts.tex" --output "$CT" --quiet; then
-    mkdir -p "$dst"
-    for k in "${!charts[@]}"; do
-      pdftoppm -f $((k + 1)) -l $((k + 1)) -png -singlefile -scale-to-x 560 -scale-to-y -1 \
-        "$CT/charts.pdf" "$dst/${charts[$k]}" || failures+=("$lang/${charts[$k]}")
-    done
-  else
-    failures+=("charts-$lang")
-  fi
-done
+src="$ROOT/examples/charts/generated"; dst="$IMG/charts"
+CT="$(mktemp -d)"
+{
+  echo '\documentclass[11pt]{article}'
+  echo '\usepackage[language=en]{meowtex}'
+  echo '\usepackage{meowtex-charts}'
+  echo '\usepackage[active,tightpage]{preview}'
+  echo '\PreviewEnvironment{tikzpicture}'
+  echo '\setlength\PreviewBorder{8pt}'
+  echo '\begin{document}'
+  for c in "${charts[@]}"; do echo "\\input{$src/$c}"; done
+  echo '\end{document}'
+} >"$CT/charts.tex"
+if python3 "$ROOT/scripts/compile.py" "$CT/charts.tex" --output "$CT" --quiet; then
+  mkdir -p "$dst"
+  for k in "${!charts[@]}"; do
+    pdftoppm -f $((k + 1)) -l $((k + 1)) -png -singlefile -scale-to-x 560 -scale-to-y -1 \
+      "$CT/charts.pdf" "$dst/${charts[$k]}" || failures+=("${charts[$k]}")
+  done
+else
+  failures+=("charts")
+fi
 
 # Feature images: one environment of an example, cropped with the preview
 # package (a temporary copy of the example gets it before \begin{document}).
@@ -113,40 +107,34 @@ features=(
   "pseudocode code algorithmic 1"
   "external-diagrams external-diagrams figure 2"
 )
-for lang in es en; do
-  for entry in "${features[@]}"; do
-    read -r name example env nth <<<"$entry"
-    f="main.tex"; out="$name"; [[ "$lang" == en ]] && f="main.en.tex" && out="$name-en"
-    dir="$ROOT/examples/$example"; tmp="$dir/preview-$lang.tex"
-    sed "s/^\\\\begin{document}/\\\\usepackage[active,tightpage]{preview}\\\\PreviewEnvironment{$env}\\\\setlength\\\\PreviewBorder{6pt}\\n\\\\begin{document}/" \
-      "$dir/$f" >"$tmp"
-    FT="$(mktemp -d)"
-    if python3 "$ROOT/scripts/compile.py" "$tmp" --output "$FT" --name feature --quiet; then
-      pdftoppm -f "$nth" -l "$nth" -png -singlefile -scale-to-x 840 -scale-to-y -1 \
-        "$FT/feature.pdf" "$IMG/features/$out" || failures+=("$out")
-    else
-      failures+=("$out")
-    fi
-    rm -f "$tmp"; rm -rf "$dir/.meowtex-aux"
-  done
+for entry in "${features[@]}"; do
+  read -r name example env nth <<<"$entry"
+  dir="$ROOT/examples/$example"; tmp="$dir/preview.tex"
+  sed "s/^\\\\begin{document}/\\\\usepackage[active,tightpage]{preview}\\\\PreviewEnvironment{$env}\\\\setlength\\\\PreviewBorder{6pt}\\n\\\\begin{document}/" \
+    "$dir/main.tex" >"$tmp"
+  FT="$(mktemp -d)"
+  if python3 "$ROOT/scripts/compile.py" "$tmp" --output "$FT" --name feature --quiet; then
+    pdftoppm -f "$nth" -l "$nth" -png -singlefile -scale-to-x 840 -scale-to-y -1 \
+      "$FT/feature.pdf" "$IMG/features/$name" || failures+=("$name")
+  else
+    failures+=("$name")
+  fi
+  rm -f "$tmp"; rm -rf "$dir/.meowtex-aux"
 done
 
-# Palette sheets (two pages per language), trimmed with ImageMagick if present
+# Palette sheets (two pages), trimmed with ImageMagick if present
 if command -v convert >/dev/null; then
-  for lang in es en; do
-    f="main.tex"; suffix=""; [[ "$lang" == en ]] && f="main.en.tex" && suffix="-en"
-    PT="$(mktemp -d)"
-    if python3 "$ROOT/scripts/compile.py" "$ROOT/examples/palettes/$f" --output "$PT" --name palettes --quiet; then
-      for page in 1 2; do
-        name="palettes$suffix"; [[ $page == 2 ]] && name="palettes-shades$suffix"
-        pdftoppm -f $page -l $page -r 110 -png -singlefile "$PT/palettes.pdf" "$PT/p$page"
-        convert "$PT/p$page.png" -trim -bordercolor white -border 20 -resize 900x "$IMG/features/$name.png" \
-          || failures+=("$name")
-      done
-    else
-      failures+=("palettes-$lang")
-    fi
-  done
+  PT="$(mktemp -d)"
+  if python3 "$ROOT/scripts/compile.py" "$ROOT/examples/palettes/main.tex" --output "$PT" --name palettes --quiet; then
+    for page in 1 2; do
+      name="palettes"; [[ $page == 2 ]] && name="palettes-shades"
+      pdftoppm -f $page -l $page -r 110 -png -singlefile "$PT/palettes.pdf" "$PT/p$page"
+      convert "$PT/p$page.png" -trim -bordercolor white -border 20 -resize 900x "$IMG/features/$name.png" \
+        || failures+=("$name")
+    done
+  else
+    failures+=("palettes")
+  fi
 fi
 
 if [[ ${#failures[@]} -gt 0 ]]; then

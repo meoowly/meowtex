@@ -1,8 +1,8 @@
 flowchart TD
-  A([Solicitud recibida]) --> B{¿Completa?}
-  B -- Sí --> C[Revisión técnica]
-  B -- No --> D[Pedir documentos] --> B
-  C --> E{¿Aprobada?}
-  E -- Sí --> F[Firma del contrato]
-  E -- No --> G[Comunicar motivos]
-  F --> H([Alta en el sistema])
+  A([Application received]) --> B{Complete?}
+  B -- Yes --> C[Technical review]
+  B -- No --> D[Request documents] --> B
+  C --> E{Approved?}
+  E -- Yes --> F[Contract signed]
+  E -- No --> G[Explain the reasons]
+  F --> H([Registered in the system])

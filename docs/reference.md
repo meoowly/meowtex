@@ -26,14 +26,14 @@
 ## `meowtex` options
 
 ```latex
-\usepackage[language=es, secondary=en, citations=apa, format=standard,
+\usepackage[language=en, secondary=es, citations=apa, format=standard,
             color=blue, font=pagella, compact]{meowtex}
 ```
 
 | Option | Values | Default |
 |---|---|---|
-| `language` | `es` `en` `en-gb` `en-us` `pt` `pt-br` `fr` `de` `it` `ca` `gl` `eu` `nl` `pl` `ru` `uk` `el` `ar` `he` or a babel name | `es` |
-| `secondary` | secondary languages separated by `/` (`en/fr`) | — |
+| `language` | `en` `en-gb` `en-us` `es` `pt` `pt-br` `fr` `de` `it` `ca` `gl` `eu` `nl` `pl` `ru` `uk` `el` `ar` `he` or a babel name | `en` |
+| `secondary` | secondary languages separated by `/` (`es/fr`) | — |
 | `font` | `lmodern` (Latin Modern) `termes` (Times-like) `pagella` `heros` or a system family (XeLaTeX/LuaLaTeX only) | `lmodern` (`termes` with `format=apa`) |
 | `sans` | sans-serif body text | no |
 | `citations` | `apa` `ieee` `vancouver` `chicago` `iso690` `harvard` `numeric` | no bibliography |
@@ -103,7 +103,7 @@ of each fill, `mtxOnPrimary`, `mtxOnAccent`, `mtxOnSeries3`…`mtxOnSeries6`
 The single-hue palettes (`blues`, `greens`, `wine`, `plum`) draw every chart
 series in the same family: very unified, but with more than four series
 they are hard to tell apart; use a two-tone palette then. Samples of all of
-them in [`examples/palettes`](../examples/palettes/main.en.tex).
+them in [`examples/palettes`](../examples/palettes/main.tex).
 
 | Command or environment | Use |
 |---|---|
@@ -161,7 +161,7 @@ The name and role in `\cvheader` go into the PDF metadata (author and title).
 ## `scripts/check_ats.py`
 
 ```
-check_ats.py CV.pdf [--job POSTING.txt] [--messages es|en|pt] [--json] [--minimum N]
+check_ats.py CV.pdf [--job POSTING.txt] [--json] [--minimum N]
 ```
 
 Checks: extractable text, embedded fonts with a Unicode map, ligatures or
@@ -236,7 +236,7 @@ document's `color=` option.
 
 ```
 diagram.py SOURCE... [-o OUTPUT] [--format pdf|png|svg] [--color PALETTE|#RRGGBB]
-           [--no-style] [--json] [--messages es|en|pt]
+           [--no-style] [--json]
 ```
 
 Mermaid with `mmdc` (or `npx @mermaid-js/mermaid-cli`) and Chrome/Chromium
@@ -273,12 +273,12 @@ Environments (named in the active language; optional title in brackets):
 ### `scripts/matrices.py`
 
 ```
-matrices.py gauss|gauss-jordan|inverse|determinant MATRIX [--augmented K] [--language es|en|pt] [--by-line N]
+matrices.py gauss|gauss-jordan|inverse|determinant MATRIX [--augmented K] [--language en|es|pt] [--by-line N]
 ```
 
 `MATRIX`: rows separated by `;` (fractions such as `1/2` are accepted) or
 JSON (`[[1,2],[3,4]]`). It returns an `align*` ready to paste. Rows are
-called F (es), R (en) or L (pt).
+called R (en), F (es) or L (pt).
 
 ## `meowtex-code`
 
@@ -497,7 +497,7 @@ drawn in TikZ, without `pgfplots`.
 
 ```
 review.py DOCUMENT [--json] [--statistics] [--level error|warning|note]
-          [--strict] [--no-packages] [--messages es|en|pt]
+          [--strict] [--no-packages]
 ```
 
 Follows `\input` and `\include`. Exits with 1 when there are errors (or
@@ -521,7 +521,7 @@ entries.
 
 ```
 doi.py [DOI ...] [--file LIST] [--bib FILE.bib] [--format biblatex|bibtex]
-       [--csl JSON] [--email ADDRESS] [--json] [--messages es|en|pt]
+       [--csl JSON] [--email ADDRESS] [--json]
 ```
 
 Accepts `10.xxxx/…`, `doi:10.xxxx/…` or `https://doi.org/…`. It queries
@@ -557,7 +557,7 @@ was already downloaded (no network).
 
 ```
 merge.py TEMPLATE DATA [-o FOLDER] [--name PATTERN] [--merge] [--rows 1-3,7]
-         [--sheet S] [--latex] [--keep] [--json] [--messages es|en|pt]
+         [--sheet S] [--latex] [--keep] [--json]
 ```
 
 `DATA` as in `table.py` (CSV, Excel, JSON). Each column is a field named
@@ -606,9 +606,9 @@ revision (commit, tag or branch). The JSON includes `added` and `deleted`
 ## `scripts/convert.py`
 
 ```
-convert.py INPUT [-o OUTPUT] [--language auto|es|en|...] [--doc-class article|report]
+convert.py INPUT [-o OUTPUT] [--language auto|en|es|...] [--doc-class article|report]
              [--title-page] [--citations STYLE] [--engine auto|pandoc|builtin]
-             [--compile] [--messages es|en|pt] [--json]
+             [--compile] [--json]
 ```
 
 | Source | Result |
@@ -648,22 +648,19 @@ preferences.py path
 
 | Key | Values | Default | Used by |
 |---|---|---|---|
-| `language` | `es`, `en`, `pt`, `fr`, `de`… | `es` | `new.sh`, `chart.py`, `table.py`, `matrices.py`, `transcribe.py` |
+| `language` | `en`, `es`, `pt`, `fr`, `de`… | `en` | `new.sh`, `chart.py`, `table.py`, `matrices.py`, `transcribe.py` |
 | `font` | `lmodern`, `termes`, `pagella`, `heros` or a system font | `lmodern` | `new.sh` (except `format=apa`) |
 | `color` | any [palette](#palettes) | `blue` | `new.sh`: documents, exams, letters, posters, slides |
 | `cv_color` | any palette | `ocean` | `new.sh`: CVs and `letterhead=cv` |
 | `paper` | `a4`, `letter`, `a5`, `legal` | `a4` | `new.sh` (packages with `paper=`) |
 | `citations` | `apa`, `ieee`, `vancouver`, `chicago`, `iso690`, `harvard`, `numeric` | `apa` | `new.sh` in templates with a bibliography |
-| `messages` | `es`, `en`, `pt` | `es` | language of the messages of every script |
 | `engine` | `auto`, `pdflatex`, `xelatex`, `lualatex` | `auto` | `compile.py` without `--engine` |
 
 Lookup order: `meowtex.json` in the document folder or a parent folder
 (project), `$MEOWTEX_PREFERENCES` and
 `$XDG_CONFIG_HOME/meowtex/preferences.json` (`~/.config/…`). `new.sh`
 writes the preferences into the template copy (with `--defaults` it leaves
-it as is) and, if `main.<language>.tex` exists, uses that version. A
-template keeps options with a comment `% meowtex: keep language, paper`.
-`MEOW_LANG` and `--messages` override `messages`.
+it as is). A template keeps options with a comment `% meowtex: keep language, paper`.
 
 ## `scripts/compile.py`
 
@@ -672,13 +669,12 @@ compile.py DOCUMENT [--engine auto|pdflatex|xelatex|lualatex] [--output DIR]
             [--name NAME] [--define MACRO]... [--pdfa [1b|2b|2u|3b|3u]] [--tagged]
             [--preview] [--preview-dpi N] [--preview-pages A-B]
             [--max-passes N] [--threshold-overfull PT] [--clean]
-            [--messages es|en|pt] [--json] [--quiet]
+            [--json] [--quiet]
 ```
 
 - `DOCUMENT` can be a `.tex` file or a folder with `main.tex`.
 - Auxiliary files stay in `.meowtex-aux/` next to the document; the PDF,
   next to the `.tex` (or in `--output`).
-- Message language: `--messages`, the `MEOW_LANG` variable or the system `LANG`.
 - `--pdfa` (2b by default) and `--tagged` add `\DocumentMetadata` before the
   document (unless it already has it), with the language from `language=`.
   After compiling it checks that the PDF declares PDF/A and that every font
@@ -739,7 +735,7 @@ pdf.py stamp PDF --text T [--color gray|red|blue|<xcolor>] [--opacity 0.15] [--a
 pdf.py pdfa PDF [--level 1b|2b|3b]
 ```
 
-All of them accept `-o`, `--json` and `--messages es|en|pt`. The default
+All of them accept `-o` and `--json`. The default
 output is `<name>-<operation>.pdf` and never the input itself. PDFs that
 need a password to open are rejected except in `info` and `unprotect`. The
 password can go in `MEOW_PDF_PASSWORD` and is passed to qpdf through a

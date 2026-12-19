@@ -18,7 +18,6 @@ Options:
                      are compared too
   --keep        keep the generated <new>-diff.tex
   --json             machine-readable result
-  --messages es|en|pt
 
 Needs latexdiff (TeX Live: texlive-extra-utils or the latexdiff package).
 """
@@ -26,7 +25,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -35,34 +33,15 @@ import tarfile
 import tempfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from preferences import saved_messages  # noqa: E402
-
 ROOT = Path(__file__).resolve().parent.parent
 
-UI = {
-    "es": {"missing": "No encuentro latexdiff. Instálalo (apt install latexdiff, o tlmgr install latexdiff).",
-           "not_found": "No existe {x}.",
-           "git": "No pude obtener {x} de la revisión {rev}: {e}",
-           "diff_failure": "latexdiff falló:\n{e}",
-           "pdf_failure": "El documento de diferencias no compiló; revisa {tex}.",
-           "ok": "PDF con cambios: {pdf} ({a} añadidos, {b} borrados).",
-           "no_changes": "No hay diferencias entre las dos versiones."},
-    "en": {"missing": "latexdiff not found. Install it (apt install latexdiff, or tlmgr install latexdiff).",
-           "not_found": "{x} does not exist.",
-           "git": "Could not get {x} at revision {rev}: {e}",
-           "diff_failure": "latexdiff failed:\n{e}",
-           "pdf_failure": "The diff document did not compile; check {tex}.",
-           "ok": "PDF with changes: {pdf} ({a} added, {b} deleted).",
-           "no_changes": "The two versions are identical."},
-    "pt": {"missing": "Não encontro o latexdiff. Instale-o (apt install latexdiff, ou tlmgr install latexdiff).",
-           "not_found": "{x} não existe.",
-           "git": "Não consegui obter {x} da revisão {rev}: {e}",
-           "diff_failure": "O latexdiff falhou:\n{e}",
-           "pdf_failure": "O documento de diferenças não compilou; reveja {tex}.",
-           "ok": "PDF com alterações: {pdf} ({a} adicionados, {b} removidos).",
-           "no_changes": "As duas versões são idênticas."},
-}
+UI = {"missing": "latexdiff not found. Install it (apt install latexdiff, or tlmgr install latexdiff).",
+     "not_found": "{x} does not exist.",
+     "git": "Could not get {x} at revision {rev}: {e}",
+     "diff_failure": "latexdiff failed:\n{e}",
+     "pdf_failure": "The diff document did not compile; check {tex}.",
+     "ok": "PDF with changes: {pdf} ({a} added, {b} deleted).",
+     "no_changes": "The two versions are identical."}
 
 # Markup: one box per word so long changes still break across lines, and
 # no dependency on ulem/soul. Colours fall back to plain blue/red when the
@@ -93,11 +72,6 @@ PREAMBLE = r"""%DIF meowTeX PREAMBLE %DIF PREAMBLE
 \providecommand{\DIFdelendFL}{} %DIF PREAMBLE
 %DIF END meowTeX PREAMBLE %DIF PREAMBLE
 """
-
-
-def language(arg: str | None) -> str:
-    cand = arg or os.environ.get("MEOW_LANG") or saved_messages() or os.environ.get("LANG", "es")[:2]
-    return cand if cand in UI else ("en" if cand not in ("es", "pt", "gl", "ca") else "es")
 
 
 def git_root(p: Path) -> Path | None:
@@ -134,9 +108,8 @@ def main(argv=None) -> int:
     ap.add_argument("--git", metavar="REV")
     ap.add_argument("--keep", action="store_true")
     ap.add_argument("--json", action="store_true")
-    ap.add_argument("--messages", choices=sorted(UI))
     args = ap.parse_args(argv)
-    ui = UI[language(args.messages)]
+    ui = UI
 
     def finish(ok: bool, message: str, **extra) -> int:
         if args.json:
@@ -181,8 +154,6 @@ def main(argv=None) -> int:
     output = Path(args.output).resolve() if args.output else new.with_name(new.stem + "-diff.pdf")
     comp = [sys.executable, str(ROOT / "scripts" / "compile.py"), str(diff_tex),
             "--output", str(output.parent), "--name", output.stem, "--quiet"]
-    if args.messages:
-        comp += ["--messages", args.messages]
     rc = subprocess.run(comp).returncode
     if not args.keep and rc == 0:
         diff_tex.unlink(missing_ok=True)

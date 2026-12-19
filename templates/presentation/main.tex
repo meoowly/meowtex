@@ -2,18 +2,18 @@
 %  meowTeX · PRESENTATION template (Beamer)
 %  Build:    scripts/compile.py templates/presentation/main.tex
 %
-%  Language: language=es | en | pt | fr | de | it | ca ...
+%  Language: language=en | es | pt | fr | de | it | ca ...
 %  Palette:  \usetheme[color=blue]{meowtex}  (blue, slate, teal, wine, blues...)
 % =============================================================
 \documentclass[aspectratio=169,11pt]{beamer}
-\usepackage[language=es, font=lmodern]{meowtex-language}  % Latin Modern Sans on slides
+\usepackage[language=en, font=lmodern]{meowtex-language}  % Latin Modern Sans on slides
 \usepackage{booktabs}
 \usetheme[color=blue]{meowtex}
 
-\title{Resultados del proyecto de investigación}
-\subtitle{Presentación de avance}
-\author[N. Apellido]{Nombre Apellido}
-\institute{Universidad de Ejemplo · Grupo de Investigación}
+\title{Results of the research project}
+\subtitle{Progress presentation}
+\author[F. Last]{First Last}
+\institute{University of Example · Research Group}
 \date{\today}
 
 \begin{document}
@@ -22,51 +22,51 @@
   \titlepage
 \end{frame}
 
-\begin{frame}{Contenido}
+\begin{frame}{Contents}
   \tableofcontents
 \end{frame}
 
-\section{Contexto}
+\section{Background}
 
-\begin{frame}{Planteamiento del problema}{Motivación y alcance}
+\begin{frame}{The problem}{Motivation and scope}
   \begin{itemize}
-    \item El volumen de solicitudes creció un \SI{35}{\percent} en dos años.
-    \item Los procesos actuales dependen de revisiones manuales.
-    \item Objetivo: reducir el tiempo de respuesta sin perder calidad.
+    \item The volume of requests grew by \SI{35}{\percent} in two years.
+    \item Current processes depend on manual reviews.
+    \item Goal: cut the response time without losing quality.
       \begin{itemize}
-        \item Meta: menos de 24 horas en el \SI{90}{\percent} de los casos.
+        \item Target: under 24 hours in \SI{90}{\percent} of cases.
       \end{itemize}
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Conceptos clave}
+\begin{frame}{Key concepts}
   \begin{columns}[T]
     \column{0.48\textwidth}
-    \begin{block}{Definición}
-      El \alert{tiempo de respuesta} es el intervalo entre la recepción de
-      una solicitud y su resolución.
+    \begin{block}{Definition}
+      The \alert{response time} is the interval between receiving a
+      request and resolving it.
     \end{block}
     \column{0.48\textwidth}
-    \begin{exampleblock}{Ejemplo}
-      Una solicitud recibida a las 9:00 y resuelta a las 15:00 tiene un
-      tiempo de respuesta de 6 horas.
+    \begin{exampleblock}{Example}
+      A request received at 9:00 and resolved at 15:00 has a response time
+      of 6 hours.
     \end{exampleblock}
   \end{columns}
 \end{frame}
 
-\section{Resultados}
+\section{Results}
 
-\begin{frame}{Indicadores principales}
+\begin{frame}{Main indicators}
   \begin{columns}[c]
     \column{0.5\textwidth}
     \centering
     \begin{tabular}{lS[table-format=2.1]}
       \toprule
-      Trimestre & {Horas} \\
+      Quarter & {Hours} \\
       \midrule
-      T1 & 31.4 \\
-      T2 & 26.8 \\
-      T3 & 19.2 \\
+      Q1 & 31.4 \\
+      Q2 & 26.8 \\
+      Q3 & 19.2 \\
       \bottomrule
     \end{tabular}
     \column{0.5\textwidth}
@@ -76,19 +76,19 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{Próximos pasos}
+\begin{frame}{Next steps}
   \begin{enumerate}
-    \item<1-> Ampliar la muestra a todas las sedes.
-    \item<2-> Validar el modelo con datos de 2027.
-    \item<3-> Publicar los resultados.
+    \item<1-> Extend the sample to every site.
+    \item<2-> Validate the model with 2027 data.
+    \item<3-> Publish the results.
   \end{enumerate}
 \end{frame}
 
 \begin{frame}[plain]
   \centering\vspace*{\fill}
-  {\usebeamercolor[fg]{title}\Large\bfseries Gracias\par}
+  {\usebeamercolor[fg]{title}\Large\bfseries Thank you\par}
   \vspace{0.5em}
-  {\color{mtxGray}nombre.apellido@ejemplo.edu\par}
+  {\color{mtxGray}first.last@example.edu\par}
   \vspace*{\fill}
 \end{frame}
 

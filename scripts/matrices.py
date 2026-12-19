@@ -187,7 +187,7 @@ def main(argv=None) -> int:
     ap.add_argument("--by-line", type=int, default=2, help="steps per line (default 2)")
     args = ap.parse_args(argv)
     if args.language is None:  # saved preference (scripts/preferences.py)
-        args.language = preference("language") if preference("language") in TEXTS else "es"
+        args.language = preference("language") if preference("language") in TEXTS else "en"
     t = TEXTS[args.language]
     try:
         m = read(args.matrix)

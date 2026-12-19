@@ -9,9 +9,8 @@
   scripts/preferences.py path
 
 Preferences are the base for every new document: scripts/new.sh writes them
-into the template it copies, chart.py and table.py use the language, and
-every script answers in the "messages" language. A request can always ask
-for something else; the preferences only fill in what was not said.
+into the template it copies and chart.py and table.py use the language.
+A request can always ask for something else; the preferences only fill in what was not said.
 
 Where they are read from (the first file found wins, key by key):
   1. meowtex.json in the document folder or any folder above it (project)
@@ -21,13 +20,12 @@ Where they are read from (the first file found wins, key by key):
 --project DIR it writes DIR/meowtex.json instead.
 
 Keys:
-  language    document language: es, en, pt, fr, de, it, ca...   (es)
+  language    document language: en, es, pt, fr, de, it, ca...   (en)
   font        lmodern, termes, pagella, heros or a system font    (lmodern)
   color       palette of documents, slides and posters            (blue)
   cv_color    palette of CVs and cover letters                    (ocean)
   paper       a4, letter, a5 or legal                              (a4)
   citations   style when a document has a bibliography            (apa)
-  messages    language of the scripts' messages: es, en, pt       (es)
   engine      auto, pdflatex, xelatex or lualatex                  (auto)
 """
 from __future__ import annotations
@@ -42,70 +40,30 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT_FILE = "meowtex.json"
 
-DEFAULTS = {"language": "es", "font": "lmodern", "color": "blue", "cv_color": "ocean",
-            "paper": "a4", "citations": "apa", "messages": "es", "engine": "auto"}
+DEFAULTS = {"language": "en", "font": "lmodern", "color": "blue", "cv_color": "ocean",
+            "paper": "a4", "citations": "apa", "engine": "auto"}
 CITATIONS = ("apa", "ieee", "vancouver", "chicago", "iso690", "harvard", "numeric")
 PAPERS = ("a4", "letter", "a5", "legal")
 ENGINES = ("auto", "pdflatex", "xelatex", "lualatex")
-MESSAGES = ("es", "en", "pt")
 FONTS = ("lmodern", "termes", "pagella", "heros")
 
-UI = {
-    "es": {"bad_key": "No conozco la preferencia «{key}». Hay: {keys}.",
-           "bad_value": "Valor no válido para {key}: «{value}». Opciones: {options}.",
-           "bad_pair": "Escribe las preferencias como clave=valor (p. ej., color=wine).",
-           "saved": "Preferencias guardadas en {path}",
-           "removed": "Preferencias borradas ({path})",
-           "nothing": "No hay preferencias guardadas; uso los valores por defecto.",
-           "applied": "Preferencias aplicadas a {file}: {changes}",
-           "unchanged": "{file} ya sigue tus preferencias.",
-           "default": "por defecto",
-           "intro": "Preferencias de meowTeX. Pulsa Intro para dejar el valor entre corchetes.",
-           "q_language": "Idioma de los documentos (es, en, pt, fr, de, it, ca...)",
-           "q_font": "Fuente (lmodern = Latin Modern, termes = tipo Times, pagella = tipo Palatino, heros = sin serifa)",
-           "q_color": "Paleta de documentos y presentaciones ({options})",
-           "q_cv_color": "Paleta de los CV y cartas de presentación",
-           "q_paper": "Tamaño de papel (a4, letter, a5, legal)",
-           "q_citations": "Estilo de citas cuando haya bibliografía ({options})",
-           "q_messages": "Idioma de los mensajes de los scripts (es, en, pt)",
-           "q_engine": "Motor de LaTeX (auto, pdflatex, xelatex, lualatex)"},
-    "en": {"bad_key": "Unknown preference '{key}'. Available: {keys}.",
-           "bad_value": "Invalid value for {key}: '{value}'. Options: {options}.",
-           "bad_pair": "Write preferences as key=value (e.g. color=wine).",
-           "saved": "Preferences saved in {path}",
-           "removed": "Preferences removed ({path})",
-           "nothing": "No saved preferences; using the defaults.",
-           "applied": "Preferences applied to {file}: {changes}",
-           "unchanged": "{file} already follows your preferences.",
-           "default": "default",
-           "intro": "meowTeX preferences. Press Enter to keep the value in brackets.",
-           "q_language": "Document language (es, en, pt, fr, de, it, ca...)",
-           "q_font": "Font (lmodern = Latin Modern, termes = Times-like, pagella = Palatino-like, heros = sans serif)",
-           "q_color": "Palette for documents and slides ({options})",
-           "q_cv_color": "Palette for CVs and cover letters",
-           "q_paper": "Paper size (a4, letter, a5, legal)",
-           "q_citations": "Citation style when there is a bibliography ({options})",
-           "q_messages": "Language of the scripts' messages (es, en, pt)",
-           "q_engine": "LaTeX engine (auto, pdflatex, xelatex, lualatex)"},
-    "pt": {"bad_key": "Não conheço a preferência «{key}». Há: {keys}.",
-           "bad_value": "Valor inválido para {key}: «{value}». Opções: {options}.",
-           "bad_pair": "Escreve as preferências como chave=valor (p. ex., color=wine).",
-           "saved": "Preferências guardadas em {path}",
-           "removed": "Preferências apagadas ({path})",
-           "nothing": "Não há preferências guardadas; uso os valores por omissão.",
-           "applied": "Preferências aplicadas a {file}: {changes}",
-           "unchanged": "{file} já segue as tuas preferências.",
-           "default": "por omissão",
-           "intro": "Preferências do meowTeX. Carrega em Enter para manter o valor entre parênteses retos.",
-           "q_language": "Idioma dos documentos (es, en, pt, fr, de, it, ca...)",
-           "q_font": "Tipo de letra (lmodern = Latin Modern, termes = tipo Times, pagella = tipo Palatino, heros = sem serifa)",
-           "q_color": "Paleta de documentos e apresentações ({options})",
-           "q_cv_color": "Paleta dos CV e cartas de apresentação",
-           "q_paper": "Tamanho do papel (a4, letter, a5, legal)",
-           "q_citations": "Estilo de citações quando houver bibliografia ({options})",
-           "q_messages": "Idioma das mensagens dos scripts (es, en, pt)",
-           "q_engine": "Motor de LaTeX (auto, pdflatex, xelatex, lualatex)"},
-}
+UI = {"bad_key": "Unknown preference '{key}'. Available: {keys}.",
+     "bad_value": "Invalid value for {key}: '{value}'. Options: {options}.",
+     "bad_pair": "Write preferences as key=value (e.g. color=wine).",
+     "saved": "Preferences saved in {path}",
+     "removed": "Preferences removed ({path})",
+     "nothing": "No saved preferences; using the defaults.",
+     "applied": "Preferences applied to {file}: {changes}",
+     "unchanged": "{file} already follows your preferences.",
+     "default": "default",
+     "intro": "meowTeX preferences. Press Enter to keep the value in brackets.",
+     "q_language": "Document language (en, es, pt, fr, de, it, ca...)",
+     "q_font": "Font (lmodern = Latin Modern, termes = Times-like, pagella = Palatino-like, heros = sans serif)",
+     "q_color": "Palette for documents and slides ({options})",
+     "q_cv_color": "Palette for CVs and cover letters",
+     "q_paper": "Paper size (a4, letter, a5, legal)",
+     "q_citations": "Citation style when there is a bibliography ({options})",
+     "q_engine": "LaTeX engine (auto, pdflatex, xelatex, lualatex)"}
 
 
 def palettes() -> list[str]:
@@ -176,15 +134,10 @@ def get(key: str, start: Path | None = None, only_saved: bool = False) -> str | 
     return info["preferences"].get(key)
 
 
-def saved_messages() -> str | None:
-    """Saved message language, for the scripts' --messages default."""
-    return get("messages", only_saved=True)
-
-
 def validate(key: str, value: str) -> str | None:
     """Return an error text, or None when the value is valid."""
     options = {"color": palettes(), "cv_color": palettes(), "paper": PAPERS,
-               "citations": CITATIONS, "messages": MESSAGES, "engine": ENGINES}.get(key)
+               "citations": CITATIONS, "engine": ENGINES}.get(key)
     if options and value not in options:
         return ", ".join(options)
     if key == "language" and not re.fullmatch(r"[a-z]{2,3}(-[A-Za-z]{2})?|[a-z]+", value):
@@ -284,14 +237,8 @@ def apply(text: str, prefs: dict) -> tuple[str, list[str]]:
 # ---------------------------------------------------------------------------
 # Command line
 # ---------------------------------------------------------------------------
-def message_language(arg: str | None) -> str:
-    cand = arg or os.environ.get("MEOW_LANG") or saved_messages() or os.environ.get("LANG", "es")[:2]
-    return cand if cand in UI else ("en" if cand not in ("es", "pt", "gl", "ca") else "es")
-
-
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="meowTeX default preferences for new documents.")
-    ap.add_argument("--messages", choices=sorted(UI))
     sub = ap.add_subparsers(dest="command", required=True)
     p = sub.add_parser("show")
     p.add_argument("--json", action="store_true")
@@ -310,7 +257,7 @@ def main(argv=None) -> int:
     p.add_argument("--dry-run", action="store_true")
     sub.add_parser("path")
     a = ap.parse_args(argv)
-    ui = UI[message_language(a.messages)]
+    ui = UI
 
     def target(project: str | None) -> Path:
         return Path(project) / PROJECT_FILE if project else user_file()

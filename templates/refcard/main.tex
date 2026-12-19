@@ -7,88 +7,88 @@
 %  Print it as a desk reference or pin it next to the screen.
 % =============================================================
 \documentclass{article}
-\usepackage[language=es, columns=2, balanced, color=gray]{meowtex-cheatsheet}
+\usepackage[language=en, columns=2, balanced, color=gray]{meowtex-cheatsheet}
 
 \begin{document}
-\sheetheader{Git · tarjeta de referencia}{Órdenes de uso diario}
+\sheetheader{Git · reference card}{Everyday commands}
 
-\begin{block}{Configurar}
+\begin{block}{Set up}
 \begin{keylist}[0.5\linewidth]
-\keyitem{git config --global user.name}{Nombre del autor}
-\keyitem{git config --global user.email}{Correo del autor}
-\keyitem{git config --global init.defaultBranch main}{Rama inicial}
-\keyitem{git config --list}{Ver la configuración}
+\keyitem{git config --global user.name}{Author name}
+\keyitem{git config --global user.email}{Author email}
+\keyitem{git config --global init.defaultBranch main}{Initial branch}
+\keyitem{git config --list}{Show the configuration}
 \end{keylist}
 \end{block}
 
-\begin{block}{Empezar}
+\begin{block}{Start}
 \begin{keylist}[0.46\linewidth]
-\keyitem{git init}{Crea un repositorio en la carpeta actual}
-\keyitem{git clone URL}{Copia un repositorio remoto}
-\keyitem{git status}{Estado: cambios, rama y preparados}
+\keyitem{git init}{Create a repository in this folder}
+\keyitem{git clone URL}{Copy a remote repository}
+\keyitem{git status}{Status: changes, branch, staged files}
 \end{keylist}
 \end{block}
 
-\begin{block}{Guardar cambios}
+\begin{block}{Save changes}
 \begin{keylist}[0.46\linewidth]
-\keyitem{git add archivo}{Prepara un archivo}
-\keyitem{git add -p}{Prepara por fragmentos}
-\keyitem{git commit -m "msg"}{Confirma lo preparado}
-\keyitem{git commit --amend}{Corrige el último commit}
-\keyitem{git restore archivo}{Descarta cambios sin preparar}
-\keyitem{git restore --staged f}{Saca un archivo de lo preparado}
-\keyitem{git stash}{Aparta los cambios}
-\keyitem{git stash pop}{Recupera lo apartado}
+\keyitem{git add file}{Stage a file}
+\keyitem{git add -p}{Stage by hunks}
+\keyitem{git commit -m "msg"}{Commit what is staged}
+\keyitem{git commit --amend}{Fix the last commit}
+\keyitem{git restore file}{Discard unstaged changes}
+\keyitem{git restore --staged f}{Unstage a file}
+\keyitem{git stash}{Put changes aside}
+\keyitem{git stash pop}{Bring them back}
 \end{keylist}
 \end{block}
 
-\begin{block}{Ramas}
+\begin{block}{Branches}
 \begin{keylist}[0.46\linewidth]
-\keyitem{git branch}{Lista las ramas locales}
-\keyitem{git switch -c nombre}{Crea una rama y cambia a ella}
-\keyitem{git switch nombre}{Cambia de rama}
-\keyitem{git merge rama}{Une otra rama a la actual}
-\keyitem{git rebase main}{Reaplica tus commits sobre main}
-\keyitem{git branch -d rama}{Borra una rama ya unida}
+\keyitem{git branch}{List local branches}
+\keyitem{git switch -c name}{Create a branch and switch to it}
+\keyitem{git switch name}{Switch branch}
+\keyitem{git merge branch}{Merge another branch into this one}
+\keyitem{git rebase main}{Replay your commits on top of main}
+\keyitem{git branch -d branch}{Delete a merged branch}
 \end{keylist}
 \end{block}
 
-\begin{block}{Remotos}
+\begin{block}{Remotes}
 \begin{keylist}[0.46\linewidth]
-\keyitem{git remote -v}{Lista los remotos}
-\keyitem{git fetch}{Descarga sin integrar}
-\keyitem{git pull}{Descarga e integra}
-\keyitem{git push -u origin r}{Sube una rama nueva}
-\keyitem{git push}{Sube los commits}
+\keyitem{git remote -v}{List remotes}
+\keyitem{git fetch}{Download without merging}
+\keyitem{git pull}{Download and merge}
+\keyitem{git push -u origin b}{Push a new branch}
+\keyitem{git push}{Push commits}
 \end{keylist}
 \end{block}
 
-\begin{block}{Historial}
+\begin{block}{History}
 \begin{keylist}[0.46\linewidth]
-\keyitem{git log --oneline}{Historial compacto}
-\keyitem{git log --graph}{Historial con ramas}
-\keyitem{git diff}{Cambios sin preparar}
-\keyitem{git diff --staged}{Cambios preparados}
-\keyitem{git show commit}{Detalle de un commit}
-\keyitem{git blame archivo}{Autor de cada línea}
+\keyitem{git log --oneline}{Compact history}
+\keyitem{git log --graph}{History with branches}
+\keyitem{git diff}{Unstaged changes}
+\keyitem{git diff --staged}{Staged changes}
+\keyitem{git show commit}{Details of a commit}
+\keyitem{git blame file}{Author of each line}
 \end{keylist}
 \end{block}
 
-\begin{block}{Deshacer}
+\begin{block}{Undo}
 \begin{keylist}[0.46\linewidth]
-\keyitem{git revert commit}{Commit que deshace otro (seguro)}
-\keyitem{git reset --soft HEAD\textasciitilde1}{Deshace el commit, conserva los cambios}
-\keyitem{git reset --hard HEAD\textasciitilde1}{Deshace y \textbf{borra} los cambios}
-\keyitem{git reflog}{Recupera commits «perdidos»}
+\keyitem{git revert commit}{Commit that undoes another (safe)}
+\keyitem{git reset --soft HEAD\textasciitilde1}{Undo the commit, keep the changes}
+\keyitem{git reset --hard HEAD\textasciitilde1}{Undo and \textbf{delete} the changes}
+\keyitem{git reflog}{Recover ``lost'' commits}
 \end{keylist}
 \end{block}
 
-\begin{block}{Conceptos}
+\begin{block}{Concepts}
 \begin{keylist}[0.3\linewidth]
-\keyitem{HEAD}{Commit en el que estás}
-\keyitem{origin}{Nombre habitual del remoto}
-\keyitem{staging}{Zona de cambios preparados para el commit}
-\keyitem{.gitignore}{Archivos que Git no sigue}
+\keyitem{HEAD}{The commit you are on}
+\keyitem{origin}{Usual name of the remote}
+\keyitem{staging}{Area of changes ready to commit}
+\keyitem{.gitignore}{Files Git does not track}
 \end{keylist}
 \end{block}
 \end{document}

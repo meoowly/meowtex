@@ -21,7 +21,6 @@ Options:
   --email ADDRESS     sent to Crossref as mailto (its "polite pool"); also
                        read from the MEOW_MAILTO environment variable
   --json               machine-readable result
-  --messages es|en|pt  language of the messages
 
 Needs network access to doi.org (and api.crossref.org for the fallback).
 """
@@ -38,31 +37,14 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from preferences import saved_messages  # noqa: E402
-
 AGENT = "meowTeX-doi/1.0 (LaTeX bibliography helper)"
 
-UI = {
-    "es": {"no_doi": "«{x}» no parece un DOI (debe empezar por 10.).",
-           "red": "No pude consultar {doi}: {e}",
-           "not_found": "El DOI {doi} no existe o no tiene metadatos.",
-           "already": "{doi} ya está en {bib} (clave {key}); no lo añado.",
-           "added": "Añadidas {n} entradas a {bib}.",
-           "none": "No hay ningún DOI que buscar."},
-    "en": {"no_doi": "“{x}” does not look like a DOI (it must start with 10.).",
-           "red": "Could not look up {doi}: {e}",
-           "not_found": "DOI {doi} does not exist or has no metadata.",
-           "already": "{doi} is already in {bib} (key {key}); skipped.",
-           "added": "Added {n} entries to {bib}.",
-           "none": "No DOI to look up."},
-    "pt": {"no_doi": "«{x}» não parece um DOI (deve começar por 10.).",
-           "red": "Não consegui consultar {doi}: {e}",
-           "not_found": "O DOI {doi} não existe ou não tem metadados.",
-           "already": "{doi} já está em {bib} (chave {key}); não foi adicionado.",
-           "added": "{n} entradas adicionadas a {bib}.",
-           "none": "Não há nenhum DOI para buscar."},
-}
+UI = {"no_doi": "“{x}” does not look like a DOI (it must start with 10.).",
+     "red": "Could not look up {doi}: {e}",
+     "not_found": "DOI {doi} does not exist or has no metadata.",
+     "already": "{doi} is already in {bib} (key {key}); skipped.",
+     "added": "Added {n} entries to {bib}.",
+     "none": "No DOI to look up."}
 
 # CSL and Crossref types -> (biblatex, bibtex)
 TYPES = {
@@ -292,11 +274,6 @@ def entry(d: dict, format: str, used: set) -> tuple[str, str]:
     return k, "\n".join(lines)
 
 
-def language(arg: str | None) -> str:
-    cand = arg or os.environ.get("MEOW_LANG") or saved_messages() or os.environ.get("LANG", "es")[:2]
-    return cand if cand in UI else ("en" if cand not in ("es", "pt", "gl", "ca") else "es")
-
-
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="doi.py", description="Creates BibTeX/biblatex entries from DOIs.")
     ap.add_argument("dois", nargs="*", help="DOIs or https://doi.org/... links")
@@ -306,9 +283,8 @@ def main(argv=None) -> int:
     ap.add_argument("--csl", action="append", help="CSL-JSON or Crossref JSON already downloaded (repeatable)")
     ap.add_argument("--email", default=os.environ.get("MEOW_MAILTO"))
     ap.add_argument("--json", action="store_true")
-    ap.add_argument("--messages", choices=sorted(UI))
     args = ap.parse_args(argv)
-    ui = UI[language(args.messages)]
+    ui = UI
 
     requested = list(args.dois)
     if args.file:

@@ -1,32 +1,32 @@
 ---
-title: Guía rápida de despliegue
-author: Equipo de Plataforma
-date: 12 de marzo de 2026
+title: Deployment quick guide
+author: Platform Team
+date: 12 March 2026
 ---
 
-# Introducción
+# Introduction
 
-Este documento explica cómo **desplegar** el servicio en *producción* usando `docker compose`.
-Consulta la [documentación oficial](https://docs.docker.com/compose/) y el ticket #42 con 50 % de avance.
+This document explains how to **deploy** the service to *production* with `docker compose`.
+See the [official documentation](https://docs.docker.com/compose/) and ticket #42, 50 % done.
 
 > [!NOTE]
-> El despliegue tarda unos **5 minutos**.
+> The deployment takes about **5 minutes**.
 
 > [!WARNING]
-> No ejecutes las migraciones dos veces.
+> Do not run the migrations twice.
 
-## Requisitos
+## Requirements
 
-1. Docker 24 o superior
-2. Acceso al registro privado
-   - Usuario con rol `deployer`
-   - Token válido
-3. Variables de entorno configuradas
+1. Docker 24 or later
+2. Access to the private registry
+   - User with the `deployer` role
+   - Valid token
+3. Environment variables set
 
-- [x] Revisar la configuración
-- [ ] Avisar al equipo
+- [x] Review the configuration
+- [ ] Tell the team
 
-## Pasos
+## Steps
 
 ```bash
 docker compose pull
@@ -39,27 +39,27 @@ CONTAINER ID   IMAGE
 ```
 
 ```python
-def salud(url):
+def health(url):
     return requests.get(url).status_code == 200
 ```
 
-La latencia media es $\mu = \frac{1}{n}\sum_i t_i$ y el objetivo es:
+The mean latency is $\mu = \frac{1}{n}\sum_i t_i$ and the target is:
 
 $$
 \mu < 200\ \text{ms}
 $$
 
-| Entorno | Réplicas | Memoria |
+| Environment | Replicas | Memory |
 |---|:---:|---:|
-| Pruebas | 1 | 512 MB |
-| Producción | 3 | 2 GB |
+| Testing | 1 | 512 MB |
+| Production | 3 | 2 GB |
 
-Texto con nota al pie[^1] y ~~tachado~~.
+Text with a footnote[^1] and ~~strikethrough~~.
 
-[^1]: Medido en marzo de 2026.
+[^1]: Measured in March 2026.
 
 ::: idea
-Automatiza este proceso con un *pipeline* de CI.
+Automate this process with a CI *pipeline*.
 :::
 
-![Esquema del despliegue](logo.png)
+![Deployment diagram](logo.png)

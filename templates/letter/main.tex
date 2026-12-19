@@ -2,42 +2,42 @@
 %  meowTeX · FORMAL LETTER template
 %  Build:    scripts/compile.py templates/letter/main.tex
 %
-%  Language: language=es | en | en-gb | pt | fr | de | it | ca | gl
-%            (date, "Asunto", "Anexos"... follow the language)
+%  Language: language=en | en-gb | es | pt | fr | de | it | ca | gl
+%            (date, "Subject", "Enclosures"... follow the language)
 %  Paper:    paper=a4 | letter      Palette: color=blue, wine, navy-gold...
 %  noletterhead: no letterhead, for paper that already has one printed
 % =============================================================
 \documentclass[11pt]{article}
-\usepackage[language=es]{meowtex-letter}
+\usepackage[language=en]{meowtex-letter}
 
-\sender{Laboratorio de Ciencia de Datos}{Universidad de Ejemplo \\ Av. de la Ciencia 12 \\ 28040 Madrid}
-\contact{+34 910 000 000 | datos@ejemplo.edu}
+\sender{Data Science Laboratory}{University of Example \\ 12 Science Road \\ Cambridge CB2 1TN}
+\contact{+44 1223 000 000 | data@example.edu}
 
-\recipient{Dra. Ana Martínez Ruiz \\ Directora de Investigación \\
-  Fundación para la Innovación \\ Calle Mayor 5 \\ 08001 Barcelona}
-\place{Madrid}
+\recipient{Dr Anna Martin \\ Director of Research \\
+  Foundation for Innovation \\ 5 Market Street \\ Edinburgh EH1 1AA}
+\place{Cambridge}
 \reference{FI-2026/045}
-\subject{Solicitud de colaboración en el proyecto de análisis de datos sanitarios}
+\subject{Request for collaboration on the health data analysis project}
 
-\closing{Atentamente,}
-\signature{Dr. Luis Fernández Gómez}{Director del Laboratorio de Ciencia de Datos}
-\enclosures{memoria técnica del proyecto; presupuesto detallado}
-\copyto{Vicerrectorado de Investigación}
+\closing{Yours sincerely,}
+\signature{Dr Louis Fernandez}{Director, Data Science Laboratory}
+\enclosures{technical report of the project; detailed budget}
+\copyto{Office of the Vice-Chancellor for Research}
 
 \begin{document}
-\begin{letter}{Estimada Dra. Martínez:}
+\begin{letter}{Dear Dr Martin,}
 
-Me dirijo a usted para proponer una colaboración entre nuestro laboratorio y la
-Fundación para la Innovación en el marco del proyecto de análisis de datos
-sanitarios que presentamos en la última convocatoria.
+I am writing to propose a collaboration between our laboratory and the
+Foundation for Innovation within the health data analysis project that we
+submitted to the last call for proposals.
 
-El proyecto tiene una duración prevista de dieciocho meses y persigue
-desarrollar modelos que anticipen la demanda hospitalaria con datos
-anonimizados. La participación de la Fundación aportaría su experiencia en
-transferencia tecnológica y facilitaría la validación con centros asociados.
+The project is planned to last eighteen months and aims to build models that
+anticipate hospital demand from anonymised data. The Foundation's experience
+in technology transfer would be a valuable addition and would make validation
+with partner centres easier.
 
-Adjunto la memoria técnica y el presupuesto. Quedo a su disposición para
-concertar una reunión en la fecha que le resulte más conveniente.
+Please find enclosed the technical report and the budget. I would be glad to
+arrange a meeting at whatever date suits you best.
 
 \end{letter}
 \end{document}

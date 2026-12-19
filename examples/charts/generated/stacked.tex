@@ -7,7 +7,7 @@
     width=0.85\linewidth,
     height=0.5\linewidth,
     xtick={1,...,4},
-    xticklabels={{Norte},{Centro},{Sur},{Islas \& Ceuta}},
+    xticklabels={{North},{Central},{South},{Islands \& Coast}},
     bar width=0.55,
     nodes near coords,
     every node near coord/.append style={font=\tiny, anchor=center}
@@ -16,8 +16,8 @@
       \addplot+[every node near coord/.append style={text=mtxOnAccent}] coordinates {(1,1310) (2,1050.4) (3,802.1) (4,355.5)};
       \addplot+[every node near coord/.append style={text=mtxOnSeries3}] coordinates {(1,1420.8) (2,1120.9) (3,910.6) (4,390.2)};
       \addplot+[every node near coord/.append style={text=mtxOnSeries4}] coordinates {(1,1605.2) (2,1180) (3,1002.4) (4,410.7)};
-      \legend{{T1},{T2},{T3},{T4}}
+      \legend{{Q1},{Q2},{Q3},{Q4}}
     \end{axis}
   \end{tikzpicture}
-  \caption{Barras apiladas con valores}
+  \caption{Stacked bars with values}
 \end{figure}

@@ -23,13 +23,11 @@ Options:
   --latex            values are LaTeX already (do not escape \\ { } % & ...)
   --keep        keep the generated .tex files
   --json             machine-readable result
-  --messages es|en|pt
 """
 from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
 import subprocess
 import sys
@@ -38,50 +36,20 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from data import escape, read  # noqa: E402
-from preferences import saved_messages  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 COMPILE = ROOT / "scripts" / "compile.py"
 
-UI = {
-    "es": {"not_found": "No existe {x}.",
-           "no_document": "La plantilla no tiene \\begin{{document}}.",
-           "no_package": "Aviso: la plantilla no carga meowtex-dynamic; \\field no estará definido.",
-           "no_rows": "No hay filas que combinar.",
-           "rows": "--rows no válido: {x}",
-           "column": "El patrón --name usa la columna '{x}', que no existe. Columnas: {cols}.",
-           "row": "  · {n}/{total}: {pdf}",
-           "failure": "La fila {n} no compiló; revisa {tex}.",
-           "ok": "{n} PDF generados en {dir}.",
-           "ok_merged": "PDF con {n} registros: {pdf}."},
-    "en": {"not_found": "{x} does not exist.",
-           "no_document": "The template has no \\begin{{document}}.",
-           "no_package": "Warning: the template does not load meowtex-dynamic; \\field will be undefined.",
-           "no_rows": "There are no rows to merge.",
-           "rows": "Invalid --rows: {x}",
-           "column": "The --name pattern uses column '{x}', which does not exist. Columns: {cols}.",
-           "row": "  · {n}/{total}: {pdf}",
-           "failure": "Row {n} did not compile; check {tex}.",
-           "ok": "{n} PDFs written to {dir}.",
-           "ok_merged": "PDF with {n} records: {pdf}."},
-    "pt": {"not_found": "{x} não existe.",
-           "no_document": "O modelo não tem \\begin{{document}}.",
-           "no_package": "Aviso: o modelo não carrega o meowtex-dynamic; \\field não estará definido.",
-           "no_rows": "Não há linhas para combinar.",
-           "rows": "--rows inválido: {x}",
-           "column": "O padrão --name usa a coluna '{x}', que não existe. Colunas: {cols}.",
-           "row": "  · {n}/{total}: {pdf}",
-           "failure": "A linha {n} não compilou; reveja {tex}.",
-           "ok": "{n} PDF gerados em {dir}.",
-           "ok_merged": "PDF com {n} registos: {pdf}."},
-}
-
-
-def language(forced: str | None) -> str:
-    if forced:
-        return forced
-    lang = (os.environ.get("MEOW_LANG") or saved_messages() or os.environ.get("LANG") or "es")[:2].lower()
-    return lang if lang in UI else "es"
+UI = {"not_found": "{x} does not exist.",
+     "no_document": "The template has no \\begin{{document}}.",
+     "no_package": "Warning: the template does not load meowtex-dynamic; \\field will be undefined.",
+     "no_rows": "There are no rows to merge.",
+     "rows": "Invalid --rows: {x}",
+     "column": "The --name pattern uses column '{x}', which does not exist. Columns: {cols}.",
+     "row": "  · {n}/{total}: {pdf}",
+     "failure": "Row {n} did not compile; check {tex}.",
+     "ok": "{n} PDFs written to {dir}.",
+     "ok_merged": "PDF with {n} records: {pdf}."}
 
 
 def span(text: str, total: int) -> list[int]:
@@ -135,9 +103,8 @@ def main() -> int:
     ap.add_argument("--latex", action="store_true")
     ap.add_argument("--keep", action="store_true")
     ap.add_argument("--json", action="store_true")
-    ap.add_argument("--messages", choices=sorted(UI))
     args = ap.parse_args()
-    ui = UI[language(args.messages)]
+    ui = UI
     result: dict = {"ok": False, "pdfs": []}
 
     def finish(msg: str, code: int) -> int:
@@ -203,7 +170,7 @@ def main() -> int:
     # \input paths resolve exactly as in the original.
     generated = template.with_name(f"{template.stem}-merge.tex")
     compile = [sys.executable, str(COMPILE), str(generated), "--output", str(target),
-                "--quiet", "--messages", language(args.messages)]
+                "--quiet"]
 
     try:
         if args.merge:

@@ -5,9 +5,8 @@
 # Example:  scripts/new.sh report ~/documents/q4-report
 #
 # The copy follows your preferences (scripts/preferences.py): language,
-# font, palette, paper and citation style. When the template has a version
-# in your language (main.en.tex...), that one is used. --defaults keeps the
-# template exactly as it is.
+# font, palette, paper and citation style. --defaults keeps the template
+# exactly as it is.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -32,15 +31,7 @@ cp -R "$ROOT/templates/$template/." "$target/"
 rm -rf "$target/.meowtex-aux"
 
 if [[ "$mode" != "--defaults" ]]; then
-  # Version of the template in the preferred language, if there is one
-  language="$("$PY" -c 'import sys; sys.path.insert(0, sys.argv[1]); import preferences as p; print(p.get("language", start=__import__("pathlib").Path(sys.argv[2])))' "$ROOT/scripts" "$target")"
-  if [[ -f "$target/main.$language.tex" ]]; then
-    mv "$target/main.$language.tex" "$target/main.tex"
-  fi
-  rm -f "$target"/main.??.tex "$target"/main.??-??.tex
   "$PY" "$ROOT/scripts/preferences.py" apply "$target/main.tex"
-else
-  rm -f "$target"/main.??.tex "$target"/main.??-??.tex
 fi
 
 echo "meowTeX: document created in $target"

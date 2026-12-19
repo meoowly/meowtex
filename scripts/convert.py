@@ -18,13 +18,12 @@ Two back ends:
 
 Options:
   -o, --output PATH       output .tex file or folder
-  --language auto|es|en...  document language (auto: detected from the text)
+  --language auto|en|es...  document language (auto: detected from the text)
   --doc-class article|report  report uses chapters for the top-level headings
   --title-page               title page + table of contents instead of a header
   --citations NORMA           pass citations=NORMA to meowtex (apa, ieee, ...)
-  --engine auto|pandoc|interno
+  --engine auto|pandoc|builtin
   --compile              run scripts/compile.py on the result
-  --messages es|en|pt     language of this script's messages
   --json                  machine-readable summary (for agents)
 
 Exit codes: 0 converted, 1 conversion or compilation failed, 2 usage error.
@@ -49,57 +48,21 @@ FILTER = ROOT / "scripts" / "meowtex-pandoc.lua"
 # User-facing messages
 # ---------------------------------------------------------------------------
 UI = {
-    "es": {
-        "not_found": "No existe el archivo {f}",
-        "format": "Formato no admitido: {ext}. Usa .md o .docx (o instala pandoc para .odt, .html, .rtf, .epub).",
-        "no_pandoc": "pandoc no está instalado: para {ext} hace falta pandoc.",
-        "engine": "Conversión con {m}",
-        "ok": "✓ LaTeX generado: {f}",
-        "language": "Idioma: {i}{auto}",
-        "detected": " (detectado)",
-        "images": "Imágenes extraídas en {d}",
-        "warning": "! {t}",
-        "missing_image": "La imagen {f} no existe; revisa la ruta.",
-        "mermaid": "Hay diagramas mermaid: se dejaron como texto. Rehazlos con meowtex-diagrams.",
-        "html": "Se ignoró HTML incrustado ({n} fragmentos).",
-        "pandoc_failure": "pandoc falló: {e}",
-        "compiling": "Compilando el resultado…",
-        "review": "Revisa el documento antes de entregarlo: el título, los tamaños de imagen y las tablas anchas son lo que más suele necesitar ajustes.",
-    },
-    "en": {
-        "not_found": "File {f} does not exist",
-        "format": "Unsupported format: {ext}. Use .md or .docx (or install pandoc for .odt, .html, .rtf, .epub).",
-        "no_pandoc": "pandoc is not installed: {ext} needs pandoc.",
-        "engine": "Converted with {m}",
-        "ok": "✓ LaTeX written: {f}",
-        "language": "Language: {i}{auto}",
-        "detected": " (detected)",
-        "images": "Images extracted to {d}",
-        "warning": "! {t}",
-        "missing_image": "Image {f} does not exist; check the path.",
-        "mermaid": "Mermaid diagrams were kept as text. Redraw them with meowtex-diagrams.",
-        "html": "Embedded HTML was ignored ({n} fragments).",
-        "pandoc_failure": "pandoc failed: {e}",
-        "compiling": "Compiling the result…",
-        "review": "Review the document before delivering it: the title, image sizes and wide tables are what most often need adjusting.",
-    },
-    "pt": {
-        "not_found": "O arquivo {f} não existe",
-        "format": "Formato não suportado: {ext}. Use .md ou .docx (ou instale o pandoc para .odt, .html, .rtf, .epub).",
-        "no_pandoc": "O pandoc não está instalado: {ext} precisa do pandoc.",
-        "engine": "Conversão com {m}",
-        "ok": "✓ LaTeX gerado: {f}",
-        "language": "Idioma: {i}{auto}",
-        "detected": " (detectado)",
-        "images": "Imagens extraídas em {d}",
-        "warning": "! {t}",
-        "missing_image": "A imagem {f} não existe; verifique o caminho.",
-        "mermaid": "Diagramas mermaid ficaram como texto. Refaça-os com meowtex-diagrams.",
-        "html": "HTML incorporado foi ignorado ({n} trechos).",
-        "pandoc_failure": "O pandoc falhou: {e}",
-        "compiling": "Compilando o resultado…",
-        "review": "Revise o documento antes de entregá-lo: título, tamanhos de imagem e tabelas largas costumam precisar de ajustes.",
-    },
+    "not_found": "File {f} does not exist",
+    "format": "Unsupported format: {ext}. Use .md or .docx (or install pandoc for .odt, .html, .rtf, .epub).",
+    "no_pandoc": "pandoc is not installed: {ext} needs pandoc.",
+    "engine": "Converted with {m}",
+    "ok": "✓ LaTeX written: {f}",
+    "language": "Language: {i}{auto}",
+    "detected": " (detected)",
+    "images": "Images extracted to {d}",
+    "warning": "! {t}",
+    "missing_image": "Image {f} does not exist; check the path.",
+    "mermaid": "Mermaid diagrams were kept as text. Redraw them with meowtex-diagrams.",
+    "html": "Embedded HTML was ignored ({n} fragments).",
+    "pandoc_failure": "pandoc failed: {e}",
+    "compiling": "Compiling the result…",
+    "review": "Review the document before delivering it: the title, image sizes and wide tables are what most often need adjusting.",
 }
 
 # ---------------------------------------------------------------------------
@@ -129,7 +92,7 @@ def normalize_language(code: str) -> str:
 def detect_language(text: str) -> str:
     words = re.findall(r"[a-záéíóúàèìòùâêôãõçñüöäß]+", text.lower())
     if not words:
-        return "es"
+        return "en"
     points = {}
     for lang, lst in WORDS.items():
         s = set(lst.split())
@@ -387,13 +350,13 @@ class Markdown:
                 k, _, v = line.partition(":")
                 v = v.strip().strip("\"'")
                 k = k.strip().lower()
-                if k in ("title", "title", "título"):
+                if k == "title":
                     meta["title"] = self.inline(v)
-                elif k in ("subtitle", "subtitle", "subtítulo"):
+                elif k == "subtitle":
                     meta["subtitle"] = self.inline(v)
-                elif k in ("author", "author"):
+                elif k == "author":
                     meta["author"] = self.inline(v)
-                elif k in ("date", "date"):
+                elif k == "date":
                     meta["date"] = self.inline(v)
                 elif k in ("lang", "language"):
                     meta["lang"] = v
@@ -518,7 +481,7 @@ class Markdown:
             return "\\begin{code}{" + MD_LANGS[lang] + "}\n" + text + "\n\\end{code}"
         if lang in ("console", "terminal", "shell-session"):
             return "\\begin{terminal}\n" + text + "\n\\end{terminal}"
-        if lang in ("output", "salida", "out"):
+        if lang in ("output", "out"):
             return "\\begin{codeoutput}\n" + text + "\n\\end{codeoutput}"
         if lang == "mermaid":
             self.warnings.append(self.ui["mermaid"])
@@ -954,16 +917,15 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Converts Markdown or Word to LaTeX with meowTeX.")
     ap.add_argument("input", help=".md or .docx file (with pandoc: also .odt, .html, .rtf, .epub)")
     ap.add_argument("-o", "--output", help="output .tex file or folder")
-    ap.add_argument("--language", default="auto", help="es, en, pt, fr, de, it, ca... or auto")
+    ap.add_argument("--language", default="auto", help="en, es, pt, fr, de, it, ca... or auto")
     ap.add_argument("--doc-class", choices=["article", "report"], default="article")
     ap.add_argument("--title-page", action="store_true", help="title page and contents instead of a header")
     ap.add_argument("--citations", help="citation style for meowtex (apa, ieee...)")
     ap.add_argument("--engine", choices=["auto", "pandoc", "builtin"], default="auto")
     ap.add_argument("--compile", action="store_true", help="compile the result with scripts/compile.py")
-    ap.add_argument("--messages", choices=sorted(UI), default="es")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
-    ui = UI[args.messages]
+    ui = UI
 
     input = Path(args.input).resolve()
     res = {"ok": False, "input": str(input), "warnings": []}
@@ -1045,8 +1007,7 @@ def main(argv=None) -> int:
     if args.compile:
         if not args.json:
             print(ui["compiling"])
-        cmd = [sys.executable, str(ROOT / "scripts" / "compile.py"), str(target),
-               "--messages", args.messages]
+        cmd = [sys.executable, str(ROOT / "scripts" / "compile.py"), str(target)]
         if args.json:
             cmd.append("--json")
         r = subprocess.run(cmd, capture_output=args.json, text=True)

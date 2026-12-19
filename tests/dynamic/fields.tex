@@ -1,23 +1,23 @@
 % Test document for meowtex-dynamic: fields, comparisons and switches.
 % scripts/test.sh compiles it with and without --define extra.
 \documentclass{article}
-\usepackage[language=es]{meowtex}
+\usepackage[language=en]{meowtex}
 \usepackage{meowtex-dynamic}
-\fields{nombre=Ana García, trato=Sra., curso = Cálculo}
-\setfield{vacio}{ }
+\fields{name=Anna Garcia, title=Ms., course = Calculus}
+\setfield{empty}{ }
 \begin{document}
-Hola \field{trato} \field{nombre}, curso \field{curso}. Falta: \field{ciudad}.
-\iffieldis{trato}{Sra.}{[IGUAL]}{[DISTINTO]} \iffield{ciudad}{[HAY]}{[NOHAY]}
-\iffield{vacio}{[VACIO-LLENO]}{[VACIO-VACIO]}
-\switchon{profesor}
-\when{profesor}{[PROF]} \whennot{profesor}{[NOPROF]} \when{!profesor}{[NEG]}
-\ifswitch{alumno}{[AL]}{[NOAL]} \when{extra}{[EXTRA]}
+Hello \field{title} \field{name}, course \field{course}. Missing: \field{city}.
+\iffieldis{title}{Ms.}{[EQUAL]}{[DIFFERENT]} \iffield{city}{[HAS]}{[NONE]}
+\iffield{empty}{[EMPTY-FULL]}{[EMPTY-EMPTY]}
+\switchon{teacher}
+\when{teacher}{[TEACHER]} \whennot{teacher}{[NOTEACHER]} \when{!teacher}{[NEG]}
+\ifswitch{student}{[ST]}{[NOST]} \when{extra}{[EXTRA]}
 \begin{variant}{extra}
-[VAR-EXTRA] \textbf{negrita}
+[VAR-EXTRA] \textbf{bold}
 
-Párrafo dos.
+Paragraph two.
 \end{variant}
 \begin{variant}{!extra}[VAR-NOEXTRA]\end{variant}
-\switchoff{profesor}\when{profesor}{[PROF2]}
-Texto: \fieldtext{nombre}.
+\switchoff{teacher}\when{teacher}{[TEACHER2]}
+Text: \fieldtext{name}.
 \end{document}

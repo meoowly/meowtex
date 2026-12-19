@@ -1,10 +1,10 @@
 % meowtex-language.sty — language, typefaces and number formatting for meowTeX.
 %
 % Usage:
-%   \usepackage[language=es, font=pagella]{meowtex-language}
+%   \usepackage[language=en, font=pagella]{meowtex-language}
 %
 % Options:
-%   language=<code|babel name>       main language (default: es)
+%   language=<code|babel name>       main language (default: en)
 %   secondary=<a/b/...>                secondary languages, separated by "/"
 %                                  (e.g. secondary=en/fr) for \foreignlanguage
 %   font=lmodern|termes|pagella|heros|<system font family>  (default: lmodern)
@@ -18,7 +18,7 @@
 
 \RequirePackage{kvoptions}
 \SetupKeyvalOptions{family=mtxi, prefix=mtxi@}
-\DeclareStringOption[es]{language}
+\DeclareStringOption[en]{language}
 \DeclareStringOption[]{secondary}
 \DeclareStringOption[lmodern]{font}
 \DeclareBoolOption{sans}

@@ -15,7 +15,7 @@ extraction) and reports problems that make parsers fail:
   * optionally, keywords from a job posting that the CV does not mention.
 
 Usage:
-  scripts/check_ats.py cv.pdf [--job job.txt] [--messages es|en|pt] [--json]
+  scripts/check_ats.py cv.pdf [--job job.txt] [--json]
 
 Needs poppler-utils (pdftotext, pdffonts, pdfinfo, pdfimages).
 Only the Python 3.8+ standard library is required.
@@ -24,7 +24,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -32,100 +31,37 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from preferences import saved_messages  # noqa: E402
-
 # ---------------------------------------------------------------------------
-# User-facing messages (es, en, pt)
+# User-facing messages
 # ---------------------------------------------------------------------------
 UI = {
-    "es": {
-        "title": "Revisión ATS de {pdf}",
-        "score": "Puntuación: {p}/100",
-        "ok": "✓", "warning": "!", "error": "✗",
-        "no_poppler": "Necesito pdftotext y pdffonts (paquete poppler-utils).",
-        "not_found": "No existe el archivo {pdf}",
-        "empty_text": "No se puede extraer texto: el ATS verá un documento vacío (¿PDF escaneado o de imágenes?).",
-        "text_ok": "El texto se extrae correctamente ({n} palabras).",
-        "bad_fonts": "Fuentes sin incrustar o sin mapa Unicode: {f}. El texto puede leerse con caracteres extraños.",
-        "fonts_ok": "Todas las fuentes están incrustadas y tienen mapa Unicode.",
-        "unusual": "Caracteres problemáticos en el texto extraído: {c}. Usa la opción ats de meowtex-cv.",
-        "unusual_ok": "Sin ligaduras ni caracteres ilegibles.",
-        "email": "Correo electrónico detectado: {v}",
-        "no_email": "No encuentro un correo electrónico.",
-        "phone": "Teléfono detectado: {v}",
-        "no_phone": "No encuentro un teléfono.",
-        "section": "Sección «{s}» encontrada.",
-        "no_section": "No encuentro una sección de {s} con un nombre estándar (p. ej. {eg}).",
-        "title_line": "El título «{s}» comparte línea con otro texto: puede que el diseño tenga varias columnas y el ATS lo lea desordenado.",
-        "images": "El PDF contiene {n} imágenes. Muchos ATS las ignoran; evita fotos y logotipos con texto.",
-        "images_ok": "Sin imágenes.",
-        "pages": "{n} páginas. Lo habitual es 1 o 2.",
-        "pages_ok": "{n} página(s).",
-        "dates": "{n} fechas o periodos detectados.",
-        "no_dates": "No encuentro fechas: indica el periodo de cada puesto y estudio.",
-        "kw_title": "Palabras clave de la oferta: {ok} de {total} aparecen en el CV.",
-        "kw_missing": "Faltan: {lst}",
-        "s_exp": "experiencia", "s_edu": "formación", "s_skills": "competencias",
-    },
-    "en": {
-        "title": "ATS check of {pdf}",
-        "score": "Score: {p}/100",
-        "ok": "✓", "warning": "!", "error": "✗",
-        "no_poppler": "pdftotext and pdffonts are required (poppler-utils package).",
-        "not_found": "File {pdf} does not exist",
-        "empty_text": "No text can be extracted: the ATS will see an empty document (scanned or image-only PDF?).",
-        "text_ok": "Text extracts correctly ({n} words).",
-        "bad_fonts": "Fonts not embedded or without a Unicode map: {f}. Text may be read as garbage.",
-        "fonts_ok": "All fonts are embedded and have a Unicode map.",
-        "unusual": "Problematic characters in the extracted text: {c}. Use the ats option of meowtex-cv.",
-        "unusual_ok": "No ligatures or unreadable characters.",
-        "email": "E-mail found: {v}",
-        "no_email": "No e-mail address found.",
-        "phone": "Phone found: {v}",
-        "no_phone": "No phone number found.",
-        "section": "Section '{s}' found.",
-        "no_section": "No {s} section with a standard name (e.g. {eg}).",
-        "title_line": "Heading '{s}' shares a line with other text: the layout may have several columns and be read out of order.",
-        "images": "The PDF contains {n} images. Many ATS ignore them; avoid photos and logos with text.",
-        "images_ok": "No images.",
-        "pages": "{n} pages. One or two is usual.",
-        "pages_ok": "{n} page(s).",
-        "dates": "{n} dates or periods found.",
-        "no_dates": "No dates found: give the period of every job and degree.",
-        "kw_title": "Job posting keywords: {ok} of {total} appear in the CV.",
-        "kw_missing": "Missing: {lst}",
-        "s_exp": "experience", "s_edu": "education", "s_skills": "skills",
-    },
-    "pt": {
-        "title": "Verificação ATS de {pdf}",
-        "score": "Pontuação: {p}/100",
-        "ok": "✓", "warning": "!", "error": "✗",
-        "no_poppler": "São necessários pdftotext e pdffonts (pacote poppler-utils).",
-        "not_found": "O arquivo {pdf} não existe",
-        "empty_text": "Não é possível extrair texto: o ATS verá um documento vazio (PDF digitalizado ou de imagens?).",
-        "text_ok": "O texto é extraído corretamente ({n} palavras).",
-        "bad_fonts": "Fontes não incorporadas ou sem mapa Unicode: {f}. O texto pode sair com caracteres estranhos.",
-        "fonts_ok": "Todas as fontes estão incorporadas e têm mapa Unicode.",
-        "unusual": "Caracteres problemáticos no texto extraído: {c}. Use a opção ats do meowtex-cv.",
-        "unusual_ok": "Sem ligaduras nem caracteres ilegíveis.",
-        "email": "E-mail encontrado: {v}",
-        "no_email": "Nenhum e-mail encontrado.",
-        "phone": "Telefone encontrado: {v}",
-        "no_phone": "Nenhum telefone encontrado.",
-        "section": "Seção «{s}» encontrada.",
-        "no_section": "Nenhuma seção de {s} com nome padrão (ex.: {eg}).",
-        "title_line": "O título «{s}» divide a linha com outro texto: o layout pode ter várias colunas e ser lido fora de ordem.",
-        "images": "O PDF contém {n} imagens. Muitos ATS as ignoram; evite fotos e logotipos com texto.",
-        "images_ok": "Sem imagens.",
-        "pages": "{n} páginas. O habitual é 1 ou 2.",
-        "pages_ok": "{n} página(s).",
-        "dates": "{n} datas ou períodos encontrados.",
-        "no_dates": "Nenhuma data encontrada: indique o período de cada cargo e formação.",
-        "kw_title": "Palavras-chave da vaga: {ok} de {total} aparecem no CV.",
-        "kw_missing": "Faltam: {lst}",
-        "s_exp": "experiência", "s_edu": "formação", "s_skills": "competências",
-    },
+    "title": "ATS check of {pdf}",
+    "score": "Score: {p}/100",
+    "ok": "✓", "warning": "!", "error": "✗",
+    "no_poppler": "pdftotext and pdffonts are required (poppler-utils package).",
+    "not_found": "File {pdf} does not exist",
+    "empty_text": "No text can be extracted: the ATS will see an empty document (scanned or image-only PDF?).",
+    "text_ok": "Text extracts correctly ({n} words).",
+    "bad_fonts": "Fonts not embedded or without a Unicode map: {f}. Text may be read as garbage.",
+    "fonts_ok": "All fonts are embedded and have a Unicode map.",
+    "unusual": "Problematic characters in the extracted text: {c}. Use the ats option of meowtex-cv.",
+    "unusual_ok": "No ligatures or unreadable characters.",
+    "email": "E-mail found: {v}",
+    "no_email": "No e-mail address found.",
+    "phone": "Phone found: {v}",
+    "no_phone": "No phone number found.",
+    "section": "Section '{s}' found.",
+    "no_section": "No {s} section with a standard name (e.g. {eg}).",
+    "title_line": "Heading '{s}' shares a line with other text: the layout may have several columns and be read out of order.",
+    "images": "The PDF contains {n} images. Many ATS ignore them; avoid photos and logos with text.",
+    "images_ok": "No images.",
+    "pages": "{n} pages. One or two is usual.",
+    "pages_ok": "{n} page(s).",
+    "dates": "{n} dates or periods found.",
+    "no_dates": "No dates found: give the period of every job and degree.",
+    "kw_title": "Job posting keywords: {ok} of {total} appear in the CV.",
+    "kw_missing": "Missing: {lst}",
+    "s_exp": "experience", "s_edu": "education", "s_skills": "skills",
 }
 
 # Standard section names that parsers recognise, across languages.
@@ -142,8 +78,7 @@ SECTIONS = {
                  "competências", "habilidades técnicas", "compétences", "kenntnisse",
                  "fähigkeiten", "competenze"],
 }
-EXAMPLES = {"s_exp": "Experiencia / Experience", "s_edu": "Formación / Education",
-            "s_skills": "Competencias / Skills"}
+EXAMPLES = {"s_exp": "Experience", "s_edu": "Education", "s_skills": "Skills"}
 
 # Words ignored when extracting keywords from a job posting.
 STOPWORDS = set("""
@@ -160,8 +95,8 @@ candidato candidata persona perfil profile role rol junior senior sénior
 UNUSUAL = re.compile(r"[\ufb00-\ufb06\ue000-\uf8ff\ufffd]|\(cid:\d+\)")
 
 
-def t(lang: str, key: str, **kw) -> str:
-    return UI[lang][key].format(**kw)
+def t(key: str, **kw) -> str:
+    return UI[key].format(**kw)
 
 
 def run(cmd: list[str]) -> str:
@@ -191,7 +126,7 @@ def appears(term: str, text: str) -> bool:
     return len(term) > 5 and re.search(r"\b" + re.escape(root), text) is not None
 
 
-def review(pdf: Path, lang: str, job: str | None) -> dict:
+def review(pdf: Path, job: str | None) -> dict:
     res = {"pdf": str(pdf), "score": 100, "results": []}
 
     def annotate(level: str, text: str, penalty: int = 0):
@@ -201,10 +136,10 @@ def review(pdf: Path, lang: str, job: str | None) -> dict:
     text = run(["pdftotext", "-enc", "UTF-8", str(pdf), "-"])
     words = len(text.split())
     if words < 50:
-        annotate("error", t(lang, "empty_text"), 60)
+        annotate("error", t("empty_text"), 60)
         res["score"] = max(res["score"], 0)
         return res
-    annotate("ok", t(lang, "text_ok", n=words))
+    annotate("ok", t("text_ok", n=words))
 
     # Fonts: embedded ("emb") and with a ToUnicode map ("uni")
     bad = []
@@ -213,21 +148,21 @@ def review(pdf: Path, lang: str, job: str | None) -> dict:
         if len(cols) >= 5 and (cols[-5] != "yes" or cols[-3] != "yes"):
             bad.append(cols[0])
     if bad:
-        annotate("error", t(lang, "bad_fonts", f=", ".join(sorted(set(bad)))), 20)
+        annotate("error", t("bad_fonts", f=", ".join(sorted(set(bad)))), 20)
     else:
-        annotate("ok", t(lang, "fonts_ok"))
+        annotate("ok", t("fonts_ok"))
 
     unusual = sorted(set(UNUSUAL.findall(text)))
     if unusual:
-        annotate("error", t(lang, "unusual", c=" ".join(unusual[:8])), 15)
+        annotate("error", t("unusual", c=" ".join(unusual[:8])), 15)
     else:
-        annotate("ok", t(lang, "unusual_ok"))
+        annotate("ok", t("unusual_ok"))
 
     email = re.search(r"[\w.+-]+@[\w-]+\.[\w.-]+", text)
-    annotate("ok", t(lang, "email", v=email.group(0))) if email else annotate("error", t(lang, "no_email"), 10)
+    annotate("ok", t("email", v=email.group(0))) if email else annotate("error", t("no_email"), 10)
     tel = next((c.strip() for c in re.findall(r"\+?\(?\d[\d ().-]{6,}\d", text)
                 if 7 <= len(re.sub(r"\D", "", c)) <= 15), None)
-    annotate("ok", t(lang, "phone", v=tel)) if tel else annotate("warning", t(lang, "no_phone"), 5)
+    annotate("ok", t("phone", v=tel)) if tel else annotate("warning", t("no_phone"), 5)
 
     # Standard sections, and whether each heading sits on its own line
     lines = [normalize(l) for l in text.splitlines() if l.strip()]
@@ -236,22 +171,22 @@ def review(pdf: Path, lang: str, job: str | None) -> dict:
         inside = next((n for n in names for l in lines
                        if l.startswith(n + " ") and len(l) > len(n) + 25), None)
         if own:
-            annotate("ok", t(lang, "section", s=own.title()))
+            annotate("ok", t("section", s=own.title()))
         elif inside:
-            annotate("warning", t(lang, "title_line", s=inside.title()), 10)
+            annotate("warning", t("title_line", s=inside.title()), 10)
         else:
-            annotate("warning", t(lang, "no_section", s=t(lang, key), eg=EXAMPLES[key]), 8)
+            annotate("warning", t("no_section", s=t(key), eg=EXAMPLES[key]), 8)
 
     images = max(len(run(["pdfimages", "-list", str(pdf)]).splitlines()) - 2, 0) \
         if shutil.which("pdfimages") else 0
-    annotate("warning", t(lang, "images", n=images), 5) if images else annotate("ok", t(lang, "images_ok"))
+    annotate("warning", t("images", n=images), 5) if images else annotate("ok", t("images_ok"))
 
     m = re.search(r"Pages:\s+(\d+)", run(["pdfinfo", str(pdf)]))
     pages = int(m.group(1)) if m else 0
-    annotate("warning", t(lang, "pages", n=pages), 5) if pages > 2 else annotate("ok", t(lang, "pages_ok", n=pages))
+    annotate("warning", t("pages", n=pages), 5) if pages > 2 else annotate("ok", t("pages_ok", n=pages))
 
     dates = re.findall(r"\b(?:\d{1,2}/)?(?:19|20)\d{2}\b", text)
-    annotate("ok", t(lang, "dates", n=len(dates))) if dates else annotate("warning", t(lang, "no_dates"), 8)
+    annotate("ok", t("dates", n=len(dates))) if dates else annotate("warning", t("no_dates"), 8)
 
     if job:
         keys = keywords(job)
@@ -259,10 +194,10 @@ def review(pdf: Path, lang: str, job: str | None) -> dict:
         missing = [k for k in keys if not appears(k, cv)]
         res["keywords"] = {"total": len(keys), "missing": missing}
         level = "ok" if len(missing) <= len(keys) // 3 else "warning"
-        annotate(level, t(lang, "kw_title", ok=len(keys) - len(missing), total=len(keys)),
+        annotate(level, t("kw_title", ok=len(keys) - len(missing), total=len(keys)),
               0 if level == "ok" else 5)
         if missing:
-            annotate("warning", t(lang, "kw_missing", lst=", ".join(missing[:15])))
+            annotate("warning", t("kw_missing", lst=", ".join(missing[:15])))
 
     res["score"] = max(res["score"], 0)
     return res
@@ -273,31 +208,28 @@ def main(argv=None) -> int:
                                  description="Checks whether a PDF CV is readable by an ATS.")
     ap.add_argument("pdf", help="CV as a PDF")
     ap.add_argument("--job", help="text file with the job posting, to compare keywords")
-    ap.add_argument("--messages", choices=sorted(UI), help="message language (es, en, pt)")
     ap.add_argument("--json", action="store_true", help="result as JSON")
     ap.add_argument("--minimum", type=int, default=0,
                     help="exit with code 1 if the score is lower (useful in CI)")
     args = ap.parse_args(argv)
-    cand = args.messages or os.environ.get("MEOW_LANG") or saved_messages() or os.environ.get("LANG", "es")[:2]
-    lang = cand if cand in UI else "es"
 
     if not (shutil.which("pdftotext") and shutil.which("pdffonts")):
-        print(t(lang, "no_poppler"), file=sys.stderr)
+        print(t("no_poppler"), file=sys.stderr)
         return 2
     pdf = Path(args.pdf)
     if not pdf.exists():
-        print(t(lang, "not_found", pdf=args.pdf), file=sys.stderr)
+        print(t("not_found", pdf=args.pdf), file=sys.stderr)
         return 2
     job = Path(args.job).read_text(encoding="utf-8", errors="replace") if args.job else None
 
-    res = review(pdf, lang, job)
+    res = review(pdf, job)
     if args.json:
         print(json.dumps(res, ensure_ascii=False, indent=2))
     else:
-        print(t(lang, "title", pdf=pdf.name))
+        print(t("title", pdf=pdf.name))
         for r in res["results"]:
-            print(f"  {t(lang, r['level'])} {r['text']}")
-        print(t(lang, "score", p=res["score"]))
+            print(f"  {t(r['level'])} {r['text']}")
+        print(t("score", p=res["score"]))
     return 1 if res["score"] < args.minimum else 0
 
 

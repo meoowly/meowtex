@@ -2,7 +2,7 @@
 
 Use `\usepackage{meowtex-diagrams}` and its short commands instead of
 hand-written TikZ: they keep the style and avoid coordinate mistakes. Full
-model in `examples/diagrams/main.en.tex` (Spanish: `main.tex`); reference in
+model in `examples/diagrams/main.tex`; reference in
 `docs/reference.md`.
 
 ## Which diagram to use

@@ -20,7 +20,7 @@ prepare
     batch, and manifest.json.
   Profiles: general, notes (handwritten notes), math, business,
   legal. Options: -o FOLDER, --language, --batch N, --dpi N, --halves,
-  --gray, --title, --json, --messages.
+  --gray, --title, --json.
 
 status
   Lists done and pending batches (a batch is done when its
@@ -31,7 +31,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -39,46 +38,22 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from preferences import get as preference, saved_messages  # noqa: E402
+from preferences import get as preference  # noqa: E402
 
 PENDING = "% meowtex: pending"
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".webp", ".gif", ".bmp"}
 
-UI = {
-    "es": {"not_found": "No existe {x}.",
-           "type": "{x} no es un PDF ni una imagen.",
-           "missing": "Falta pdftoppm (poppler-utils) para leer PDF.",
-           "exists": "{x} ya existe y no está vacía; usa otra carpeta con -o.",
-           "ready": "Páginas: {p}. Lotes: {l}. Carpeta: {dir}.",
-           "text": "{n} de {p} páginas tienen texto digital (pages/pNNN.txt): úsalo como borrador y compruébalo con la imagen.",
-           "next": "Siguiente: {batch} (páginas {pages}). Imágenes: {imgs}",
-           "all_done": "Todos los lotes están transcritos. Compila main.tex y revisa las marcas.",
-           "marks": "Marcas por revisar: {d} \\doubtful, {i} \\unreadable.",
-           "summary": "Lotes transcritos: {done} de {total}.",
-           "no_manifest": "{x} no tiene manifest.json: prepárala con 'transcribe.py prepare'."},
-    "en": {"not_found": "{x} does not exist.",
-           "type": "{x} is neither a PDF nor an image.",
-           "missing": "pdftoppm (poppler-utils) is needed to read PDFs.",
-           "exists": "{x} already exists and is not empty; choose another folder with -o.",
-           "ready": "Pages: {p}. Batches: {l}. Folder: {dir}.",
-           "text": "{n} of {p} pages have a digital text layer (pages/pNNN.txt): use it as a draft and check it against the image.",
-           "next": "Next: {batch} (pages {pages}). Images: {imgs}",
-           "all_done": "Every batch is transcribed. Compile main.tex and check the marks.",
-           "marks": "Marks to check: {d} \\doubtful, {i} \\unreadable.",
-           "summary": "Batches transcribed: {done} of {total}.",
-           "no_manifest": "{x} has no manifest.json: prepare it with 'transcribe.py prepare'."},
-    "pt": {"not_found": "{x} não existe.",
-           "type": "{x} não é um PDF nem uma imagem.",
-           "missing": "Falta o pdftoppm (poppler-utils) para ler PDF.",
-           "exists": "{x} já existe e não está vazia; escolha outra pasta com -o.",
-           "ready": "Páginas: {p}. Lotes: {l}. Pasta: {dir}.",
-           "text": "{n} de {p} páginas têm texto digital (pages/pNNN.txt): use-o como rascunho e confirme com a imagem.",
-           "next": "Seguinte: {batch} (páginas {pages}). Imagens: {imgs}",
-           "all_done": "Todos os lotes estão transcritos. Compile o main.tex e reveja as marcas.",
-           "marks": "Marcas por rever: {d} \\doubtful, {i} \\unreadable.",
-           "summary": "Lotes transcritos: {done} de {total}.",
-           "no_manifest": "{x} não tem manifest.json: prepare-a com 'transcribe.py prepare'."},
-}
+UI = {"not_found": "{x} does not exist.",
+     "type": "{x} is neither a PDF nor an image.",
+     "missing": "pdftoppm (poppler-utils) is needed to read PDFs.",
+     "exists": "{x} already exists and is not empty; choose another folder with -o.",
+     "ready": "Pages: {p}. Batches: {l}. Folder: {dir}.",
+     "text": "{n} of {p} pages have a digital text layer (pages/pNNN.txt): use it as a draft and check it against the image.",
+     "next": "Next: {batch} (pages {pages}). Images: {imgs}",
+     "all_done": "Every batch is transcribed. Compile main.tex and check the marks.",
+     "marks": "Marks to check: {d} \\doubtful, {i} \\unreadable.",
+     "summary": "Batches transcribed: {done} of {total}.",
+     "no_manifest": "{x} has no manifest.json: prepare it with 'transcribe.py prepare'."}
 
 # Per profile: default batch size, extra packages, document class and the
 # rules repeated at the top of every batch file (read by Claude, in English).
@@ -127,13 +102,6 @@ PROFILES = {
             "Mark any uncertain reading with \\doubtful: here one letter changes the meaning.",
         ]},
 }
-
-
-def language(forced: str | None) -> str:
-    if forced:
-        return forced
-    lang = (os.environ.get("MEOW_LANG") or saved_messages() or os.environ.get("LANG") or "es")[:2].lower()
-    return lang if lang in UI else "es"
 
 
 class Failure(Exception):
@@ -305,7 +273,6 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="meowTeX · from scans or handwriting to LaTeX")
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--json", action="store_true")
-    common.add_argument("--messages", choices=sorted(UI))
     sub = ap.add_subparsers(dest="command", required=True)
     p = sub.add_parser("prepare", parents=[common])
     p.add_argument("inputs", nargs="+")
@@ -321,8 +288,8 @@ def main(argv=None) -> int:
     e.add_argument("folder")
     a = ap.parse_args(argv)
     if getattr(a, "language", "") is None:  # saved preference (scripts/preferences.py)
-        a.language = preference("language") or "es"
-    ui = UI[language(a.messages)]
+        a.language = preference("language") or "en"
+    ui = UI
     try:
         res = prepare(a, ui) if a.command == "prepare" else status(Path(a.folder).resolve(), ui)
         code = 0

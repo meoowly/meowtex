@@ -2,38 +2,37 @@
 %  meowTeX · CERTIFICATE template (attendance or completion)
 %  Build:    scripts/compile.py templates/certificate/main.tex
 %  Merge:    scripts/merge.py templates/certificate/main.tex \
-%              templates/certificate/participants.csv --name "certificado-{codigo}"
+%              templates/certificate/participants.csv --name "certificate-{code}"
 %
 %  Each \field{column} is filled from the data file, one certificate per
 %  row (or one PDF with all of them: --merge). The \fields line below only
 %  gives sample values so the template compiles on its own.
-%  Optional text: \iffield{nota}{...}{...} prints the grade only when the
-%  row has one; \iffieldis{modalidad}{en línea}{...}{...} adapts the wording.
+%  Optional text: \iffield{grade}{...}{...} prints the grade only when the
+%  row has one; \iffieldis{mode}{online}{...}{...} adapts the wording.
 % =============================================================
 \documentclass[11pt,a4paper,landscape]{article}
-\usepackage[language=es, color=blue]{meowtex}
+\usepackage[language=en, color=blue]{meowtex}
 \usepackage{meowtex-dynamic}
 \newgeometry{margin=1.6cm}
 \pagestyle{empty}
 
 \fields{
-  nombre    = Nombre Apellido Apellido,
-  trato     = el alumno,
-  curso     = Nombre del curso,
-  horas     = 30,
-  modalidad = presencial,
-  nota      = 9{,}0,
-  fecha     = 1 de enero de 2027,
-  codigo    = XX-0000-000,
+  name   = First Last,
+  course = Course name,
+  hours  = 30,
+  mode   = on site,
+  grade  = 9.0,
+  date   = 1 January 2027,
+  code   = XX-0000-000,
 }
 
 % Institution and signatures (the same on every certificate)
-\newcommand{\school}{Escuela de Formación Continua}
-\newcommand{\university}{Universidad de Ejemplo}
-\newcommand{\signerone}{Dra. Carmen Soler Vidal}
-\newcommand{\roleone}{Directora de la Escuela}
-\newcommand{\signertwo}{Dr. Pablo Navarro Gil}
-\newcommand{\roletwo}{Coordinador académico del curso}
+\newcommand{\school}{School of Continuing Education}
+\newcommand{\university}{University of Example}
+\newcommand{\signerone}{Dr Carmen Soler}
+\newcommand{\roleone}{Head of School}
+\newcommand{\signertwo}{Dr Paul Navarro}
+\newcommand{\roletwo}{Academic coordinator of the course}
 
 % Signature block: line, name and role
 \newcommand{\signatureblock}[2]{%
@@ -61,30 +60,30 @@
 {\Large\bfseries\color{mtxPrimary}\school}\par
 \vspace{1.1cm}
 
-{\fontsize{34}{40}\selectfont\scshape\color{mtxPrimary}Certificado}\par
+{\fontsize{34}{40}\selectfont\scshape\color{mtxPrimary}Certificate}\par
 \vspace{0.3cm}
-{\large\color{mtxGray}de aprovechamiento}\par
+{\large\color{mtxGray}of completion}\par
 \vspace{0.9cm}
 
-{\large La \school{} certifica que \field{trato}}\par
+{\large The \school{} certifies that}\par
 \vspace{0.45cm}
-{\fontsize{26}{32}\selectfont\itshape \field{nombre}}\par
+{\fontsize{26}{32}\selectfont\itshape \field{name}}\par
 \vspace{0.2cm}
 {\color{mtxPrimary}\rule{0.45\linewidth}{0.6pt}}\par
 \vspace{0.45cm}
 
 \begin{minipage}{0.74\linewidth}\centering\large\linespread{1.25}\selectfont
-  ha superado el curso \textbf{\field{curso}}, de \field{horas}~horas de duración,
-  impartido en modalidad \field{modalidad}%
-  \iffieldis{modalidad}{en línea}{ a través del campus virtual}{}%
-  \iffield{nota}{, con una calificación final de \textbf{\field{nota}}}{}.
+  has successfully completed the course \textbf{\field{course}}, lasting
+  \field{hours}~hours and taught \field{mode}%
+  \iffieldis{mode}{online}{ through the virtual campus}{}%
+  \iffield{grade}{, with a final grade of \textbf{\field{grade}}}{}.
 \end{minipage}\par
 
 \vfill
-{\color{mtxGray}\field{fecha}}\par
+{\color{mtxGray}\field{date}}\par
 \vspace{1.3cm}
 \signatureblock{\signerone}{\roleone}\hspace{0.08\linewidth}\signatureblock{\signertwo}{\roletwo}\par
 \vspace{0.7cm}
-{\footnotesize\color{mtxGray}Código de verificación: \texttt{\field{codigo}}}\par
+{\footnotesize\color{mtxGray}Verification code: \texttt{\field{code}}}\par
 \vspace*{0.2cm}
 \end{document}

@@ -5,56 +5,56 @@
 %  Wide right margin for \margintext{...} (option `marginnotes`), translated
 %  theorem environments (meowtex-math), code and pseudocode
 %  (meowtex-code, already loaded by meowtex) and diagrams.
-%  Language: language=es | en | pt | fr | de | it | ca | gl
+%  Language: language=en | es | pt | fr | de | it | ca | gl
 % =============================================================
 \documentclass[11pt]{article}
-\usepackage[language=es, marginnotes]{meowtex}
+\usepackage[language=en, marginnotes]{meowtex}
 \usepackage{meowtex-math}
 \usepackage{meowtex-diagrams}
 
-\title{Tema 4: Recorridos en grafos}
-\subtitle{Algoritmos y estructuras de datos}
-\author{Prof.\ Nombre Apellido}
-\date{Semana 7 · Curso 2025--2026}
-\institution{Universidad de Ejemplo}
+\title{Unit 4: Graph traversal}
+\subtitle{Algorithms and data structures}
+\author{Prof.\ First Last}
+\date{Week 7 · 2025--2026}
+\institution{University of Example}
 
 \begin{document}
 \compactheader
 
-\section{Grafos y representación}
+\section{Graphs and their representation}
 
-\begin{definition}[Grafo]
-  Un \emph{grafo} es un par $G = (V, E)$ formado por un conjunto de vértices
-  $V$ y un conjunto de aristas $E \subseteq \{\{u, v\} : u, v \in V\}$.
+\begin{definition}[Graph]
+  A \emph{graph} is a pair $G = (V, E)$ made of a set of vertices $V$ and a
+  set of edges $E \subseteq \{\{u, v\} : u, v \in V\}$.
 \end{definition}
-\margintext{En un grafo dirigido las aristas son pares ordenados $(u, v)$.}
+\margintext{In a directed graph the edges are ordered pairs $(u, v)$.}
 
-Representamos un grafo con \emph{listas de adyacencia}: para cada vértice,
-la lista de sus vecinos. Ocupan $O(|V| + |E|)$ memoria, frente a $O(|V|^2)$ de
-la matriz de adyacencia.\margintext{Para grafos densos la matriz puede
-ser más rápida en la práctica.}
+We store a graph with \emph{adjacency lists}: for each vertex, the list of
+its neighbours. They take $O(|V| + |E|)$ memory, against $O(|V|^2)$ for the
+adjacency matrix.\margintext{For dense graphs the matrix can be faster in
+practice.}
 
 \begin{center}
   \circulargraph[radius=1.3cm]{A,B,C,D,E}{A-B, A-E, B-C, B-D, C-D, D-E}
 \end{center}
 
-\section{Búsqueda en anchura}
+\section{Breadth-first search}
 
-La búsqueda en anchura (BFS) visita los vértices por niveles: primero los
-vecinos del origen, después los vecinos de estos, y así sucesivamente.
+Breadth-first search (BFS) visits the vertices level by level: first the
+neighbours of the source, then their neighbours, and so on.
 
-\begin{algo}[Búsqueda en anchura][alg:bfs]
-  \Require grafo $G = (V, E)$, vértice origen $s$
-  \Ensure distancia $d[v]$ de $s$ a cada vértice
+\begin{algo}[Breadth-first search][alg:bfs]
+  \Require graph $G = (V, E)$, source vertex $s$
+  \Ensure distance $d[v]$ from $s$ to every vertex
   \Procedure{BFS}{$G, s$}
     \ForAll{$v \in V$} \State $d[v] \gets \infty$ \EndFor
     \State $d[s] \gets 0$; $Q \gets \langle s \rangle$
-    \While{$Q$ no está vacía}
-      \State $u \gets$ \Call{Desencolar}{$Q$}
-      \ForAll{$v$ vecino de $u$}
+    \While{$Q$ is not empty}
+      \State $u \gets$ \Call{Dequeue}{$Q$}
+      \ForAll{$v$ neighbour of $u$}
         \If{$d[v] = \infty$}
-          \State $d[v] \gets d[u] + 1$ \Comment{primera visita}
-          \State \Call{Encolar}{$Q, v$}
+          \State $d[v] \gets d[u] + 1$ \Comment{first visit}
+          \State \Call{Enqueue}{$Q, v$}
         \EndIf
       \EndFor
     \EndWhile
@@ -62,35 +62,35 @@ vecinos del origen, después los vecinos de estos, y así sucesivamente.
 \end{algo}
 
 \begin{theorem}
-  Al terminar, $d[v]$ es la longitud del camino más corto de $s$ a $v$, y el
-  algoritmo emplea tiempo $O(|V| + |E|)$.
+  When it ends, $d[v]$ is the length of the shortest path from $s$ to $v$,
+  and the algorithm takes $O(|V| + |E|)$ time.
 \end{theorem}
-\margintext{Cada vértice entra en la cola como mucho una vez.}
+\margintext{Each vertex enters the queue at most once.}
 
 \begin{example}
-  En el grafo anterior, desde $A$: $d(B) = d(E) = 1$ y $d(C) = d(D) = 2$.
+  In the graph above, from $A$: $d(B) = d(E) = 1$ and $d(C) = d(D) = 2$.
 \end{example}
 
-En Python, con \inlinecode{collections.deque} como cola:
+In Python, with \inlinecode{collections.deque} as the queue:
 
 \begin{code}[file=bfs.py]{python}
 from collections import deque
 
-def bfs(grafo, origen):
-    dist = {origen: 0}
-    cola = deque([origen])
-    while cola:
-        u = cola.popleft()
-        for v in grafo[u]:
-            if v not in dist:          # primera visita
+def bfs(graph, source):
+    dist = {source: 0}
+    queue = deque([source])
+    while queue:
+        u = queue.popleft()
+        for v in graph[u]:
+            if v not in dist:          # first visit
                 dist[v] = dist[u] + 1
-                cola.append(v)
+                queue.append(v)
     return dist
 \end{code}
 
-\begin{note}[Resumen]
-  BFS encuentra caminos mínimos en grafos \emph{no ponderados} en tiempo
-  lineal. Con pesos positivos se usa el algoritmo de Dijkstra (tema~5).
+\begin{note}[Summary]
+  BFS finds shortest paths in \emph{unweighted} graphs in linear time. With
+  positive weights, use Dijkstra's algorithm (unit~5).
 \end{note}
 
 \end{document}

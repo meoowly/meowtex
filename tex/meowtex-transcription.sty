@@ -61,21 +61,21 @@
     \fi}
 \fi
 
-% Strings: Spanish by default, English and Portuguese by babel language.
-\def\mtxtr@page{Pág.}
-\def\mtxtr@struckout{tachado}
-\def\mtxtr@summary#1#2{Revisión pendiente: #1 lecturas dudosas (resaltadas) y
-  #2 pasajes ilegibles (en rojo). Compílalo con la opción \texttt{clean} cuando
-  estén resueltos.}
+% Strings: English by default, Spanish and Portuguese by babel language.
+\def\mtxtr@page{p.}
+\def\mtxtr@struckout{struck out}
+\def\mtxtr@summary#1#2{Still to check: #1 doubtful readings (highlighted)
+  and #2 unreadable passages (in red). Build with the \texttt{clean} option
+  once they are resolved.}
 \AtBeginDocument{%
   \@ifundefined{languagename}{}{%
     \edef\mtxtr@tmp{\noexpand\in@{,\detokenize\expandafter{\languagename},}%
-      {,english,american,british,UKenglish,USenglish,}}\mtxtr@tmp
+      {,spanish,}}\mtxtr@tmp
     \ifin@
-      \def\mtxtr@page{p.}\def\mtxtr@struckout{struck out}%
-      \def\mtxtr@summary##1##2{Still to check: ##1 doubtful readings (highlighted)
-        and ##2 unreadable passages (in red). Build with the \texttt{clean} option
-        once they are resolved.}%
+      \def\mtxtr@page{P\'ag.}\def\mtxtr@struckout{tachado}%
+      \def\mtxtr@summary##1##2{Revisi\'on pendiente: ##1 lecturas dudosas (resaltadas) y
+        ##2 pasajes ilegibles (en rojo). Comp\'ilalo con la opci\'on \texttt{clean} cuando
+        est\'en resueltos.}%
     \fi
     \edef\mtxtr@tmp{\noexpand\in@{,\detokenize\expandafter{\languagename},}%
       {,portuguese,brazilian,portuges,brazil,}}\mtxtr@tmp

@@ -2,23 +2,23 @@
 %  meowTeX · EXAM template (exam class) with answer key
 %  Student version:  scripts/compile.py templates/exam/main.tex
 %  Answer key:       scripts/compile.py templates/exam/main.tex \
-%                      --define solutions --name main-solutions
+%                      --define solutions --name main-en-solutions
 %  (or add the `solutions` option below)
 %
-%  Language: language=es | en | en-gb | pt | fr | de | it | ca | gl
+%  Language: language=en | en-gb | es | pt | fr | de | it | ca | gl
 %  Question types: \question[points], parts, choices/checkboxes with
 %  (\bonusquestion also works; its points are not added to the total)
 %  \CorrectChoice, \fillin[answer], solution / solutionorlines.
 % =============================================================
 \documentclass[11pt,a4paper]{exam}
-\usepackage[language=es]{meowtex-exam}
+\usepackage[language=en]{meowtex-exam}
 \usepackage{meowtex-code}
 
-\institution{Universidad de Ejemplo · Facultad de Ciencias}
-\course{Álgebra lineal y programación}
-\title{Examen parcial}
-\date{15 de marzo de 2026}
-\duration{90 minutos}
+\institution{University of Example · Faculty of Science}
+\course{Linear algebra and programming}
+\title{Midterm exam}
+\date{15 March 2026}
+\duration{90 minutes}
 
 \begin{document}
 
@@ -26,16 +26,16 @@
 \studentfields
 
 \begin{instructions}
-  \item Responde en el espacio reservado; no se corregirá lo escrito fuera de él.
-  \item No se permite calculadora. Justifica todas las respuestas.
-  \item En las preguntas de opción múltiple solo hay una respuesta correcta.
+  \item Answer in the space provided; anything written outside it will not be marked.
+  \item Calculators are not allowed. Justify every answer.
+  \item Multiple-choice questions have only one correct answer.
 \end{instructions}
 
 \scoretable
 
 \begin{questions}
 
-\question[2] ¿Cuál es el determinante de
+\question[2] What is the determinant of
 $A = \begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}$?
 \begin{choices}
   \choice $-2$
@@ -44,29 +44,29 @@ $A = \begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}$?
   \choice $0$
 \end{choices}
 
-\question[2] Marca las afirmaciones verdaderas.
+\question[2] Tick the true statements.
 \begin{checkboxes}
-  \CorrectChoice Si $\det A \neq 0$, $A$ es invertible.
-  \choice Toda matriz cuadrada es diagonalizable.
+  \CorrectChoice If $\det A \neq 0$, $A$ is invertible.
+  \choice Every square matrix is diagonalisable.
   \CorrectChoice $\det(AB) = \det A \cdot \det B$.
 \end{checkboxes}
 
-\question[1] La traza de la matriz identidad de orden $n$ vale \fillin[$n$][3cm].
+\question[1] The trace of the identity matrix of order $n$ is \fillin[$n$][3cm].
 
-\question Sea $f(x) = x^3 - 3x$.
+\question Let $f(x) = x^3 - 3x$.
 \begin{parts}
-  \part[1] Calcula $f'(x)$.
+  \part[1] Find $f'(x)$.
   \begin{solutionorlines}[1.5cm]
     $f'(x) = 3x^2 - 3$.
   \end{solutionorlines}
-  \part[2] Determina los extremos relativos de $f$.
+  \part[2] Find the local extrema of $f$.
   \begin{solutionorlines}[3cm]
-    $f'(x) = 0 \iff x = \pm 1$. Como $f''(x) = 6x$, en $x = -1$ hay un
-    máximo ($f(-1) = 2$) y en $x = 1$ un mínimo ($f(1) = -2$).
+    $f'(x) = 0 \iff x = \pm 1$. Since $f''(x) = 6x$, there is a maximum
+    at $x = -1$ ($f(-1) = 2$) and a minimum at $x = 1$ ($f(1) = -2$).
   \end{solutionorlines}
 \end{parts}
 
-\question[1] ¿Qué imprime el siguiente programa? Justifica la respuesta.
+\question[1] What does the following program print? Justify your answer.
 \begin{code}[nonumbers]{python}
 x = [1, 2, 3]
 y = x
@@ -74,14 +74,14 @@ y.append(4)
 print(len(x))
 \end{code}
 \begin{solutionorlines}[2cm]
-  Imprime \texttt{4}: \texttt{y} y \texttt{x} apuntan a la misma lista, así
-  que \texttt{append} modifica ambas.
+  It prints \texttt{4}: \texttt{y} and \texttt{x} refer to the same list, so
+  \texttt{append} changes both.
 \end{solutionorlines}
 
-\question[1] Demuestra que si $A^2 = A$ y $A$ es invertible, entonces
+\question[1] Prove that if $A^2 = A$ and $A$ is invertible, then
 $A = I$.
 \begin{solution}[3cm]
-  Multiplicando $A^2 = A$ por $A^{-1}$ a la izquierda: $A = I$.
+  Multiplying $A^2 = A$ on the left by $A^{-1}$ gives $A = I$.
 \end{solution}
 
 \end{questions}

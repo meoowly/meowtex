@@ -8,7 +8,7 @@ style.
 
 ## What meowTeX already does better
 
-- Compilation engine with errors **explained in es/en/pt** and engine
+- Compilation engine with **explained errors** and engine
   detection by language and script (the original only detects CJK).
 - Citation and formatting styles (`format=apa`, seven citation styles) chosen
   when the document is created.
@@ -29,7 +29,7 @@ style.
 | G ✓ | **External diagrams** | Mermaid, Graphviz and PlantUML to PDF for inclusion. | mmdc, graphviz, plantuml |
 | H ✓ | **PDF or handwriting to LaTeX** | Workflow to turn scanned or handwritten notes into LaTeX with Claude's vision, in batches of pages, with profiles (maths, business, legal, general). | poppler |
 | I ✓ | **Palettes and preferences** | 13 palettes (two-tone and single-hue), saved preferences (language, font, colour, paper, citations) applied to every new document. | — |
-| J ✓ | **English versions** | Every template and example in Spanish (`main.tex`) and English (`main.en.tex`). | — |
+| J ✓ | **English only** | Templates, examples, tests and script messages in English; documents can still be written in any language. | — |
 
 Order followed: A → B → C → F → D → E → H → G (from most useful and
 dependency-free to more specialised). Each block ships with tests in

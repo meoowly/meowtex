@@ -1,7 +1,7 @@
-[{"Temperatura (°C)": 10, "Viscosidad (mPa·s)": 1.31},
- {"Temperatura (°C)": 20, "Viscosidad (mPa·s)": 1.00},
- {"Temperatura (°C)": 30, "Viscosidad (mPa·s)": 0.80},
- {"Temperatura (°C)": 40, "Viscosidad (mPa·s)": 0.65},
- {"Temperatura (°C)": 50, "Viscosidad (mPa·s)": 0.55},
- {"Temperatura (°C)": 60, "Viscosidad (mPa·s)": 0.47},
- {"Temperatura (°C)": 70, "Viscosidad (mPa·s)": 0.40}]
+[{"Temperature (°C)": 10, "Viscosity (mPa·s)": 1.31},
+ {"Temperature (°C)": 20, "Viscosity (mPa·s)": 1.00},
+ {"Temperature (°C)": 30, "Viscosity (mPa·s)": 0.80},
+ {"Temperature (°C)": 40, "Viscosity (mPa·s)": 0.65},
+ {"Temperature (°C)": 50, "Viscosity (mPa·s)": 0.55},
+ {"Temperature (°C)": 60, "Viscosity (mPa·s)": 0.47},
+ {"Temperature (°C)": 70, "Viscosity (mPa·s)": 0.40}]

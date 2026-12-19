@@ -2,18 +2,18 @@
 %  meowTeX · REPORT template
 %  Build:     scripts/compile.py templates/report/main.tex
 %
-%  Language:  change language=es to en, pt, fr, de, it, ca...
+%  Language:  change language=en to es, pt, fr, de, it, ca...
 %  Palette:   color=blue | slate | teal | wine | blues | ... (13 in all)
 %  Font:      font=lmodern (Latin Modern) | termes (Times) | pagella | heros
 % =============================================================
 \documentclass[11pt]{article}
-\usepackage[language=es, color=blue, font=lmodern]{meowtex}
+\usepackage[language=en, color=blue, font=lmodern]{meowtex}
 
-\title{Evaluación del servicio de atención al cliente}
-\subtitle{Informe técnico del tercer trimestre}
-\author{Nombre Apellido}
-\institution{Departamento de Calidad}
-\titlepageinfo{Versión 1.0 · Uso interno}
+\title{Customer service evaluation}
+\subtitle{Technical report for the third quarter}
+\author{First Last}
+\institution{Quality Department}
+\titlepageinfo{Version 1.0 · Internal use}
 \date{\today}
 
 \begin{document}
@@ -23,55 +23,54 @@
 \tableofcontents
 \newpage
 
-\section{Resumen ejecutivo}
+\section{Executive summary}
 
-Este informe evalúa el desempeño del servicio de atención al cliente durante
-el tercer trimestre. El tiempo medio de respuesta se redujo un
-\SI{18.5}{\percent} respecto al trimestre anterior y la satisfacción media
-alcanzó \num{4.3} sobre 5.
+This report evaluates the performance of the customer service during the
+third quarter. The average response time fell by \SI{18.5}{\percent}
+compared with the previous quarter and average satisfaction reached
+\num{4.3} out of 5.
 
 \begin{note}
-  Los datos corresponden a las consultas cerradas entre el 1 de julio y el
-  30 de septiembre.
+  The data cover the enquiries closed between 1 July and 30 September.
 \end{note}
 
-\section{Metodología}
+\section{Method}
 
-Se analizaron \num{12480} consultas registradas en el sistema de gestión.
-La tendencia semanal se estimó mediante regresión lineal:
+We analysed \num{12480} enquiries logged in the case management system.
+The weekly trend was estimated by linear regression:
 \begin{equation}
   \hat{y} = \beta_0 + \beta_1 x, \qquad
   \beta_1 = \frac{\sum_i (x_i-\bar{x})(y_i-\bar{y})}{\sum_i (x_i-\bar{x})^2}.
 \end{equation}
 
-\subsection{Fuentes de información}
+\subsection{Sources of information}
 
 \begin{itemize}
-  \item Registros del sistema de gestión de consultas.
-  \item Encuesta de satisfacción posterior al cierre (\num{3215} respuestas).
-  \item Entrevistas con responsables de equipo.
+  \item Records of the case management system.
+  \item Satisfaction survey after closure (\num{3215} responses).
+  \item Interviews with team leaders.
 \end{itemize}
 
-\section{Resultados}
+\section{Results}
 
-La Tabla~\ref{tab:indicators} resume los indicadores principales.
+Table~\ref{tab:indicators} summarises the main indicators.
 
 \begin{table}[htbp]
   \centering
-  \caption{Indicadores mensuales del servicio.}
+  \caption{Monthly service indicators.}
   \label{tab:indicators}
   \begin{tabular}{l S[table-format=4.0] S[table-format=2.1] S[table-format=1.1]}
     \toprule
-    {Mes} & {Consultas} & {Respuesta (h)} & {Satisfacción} \\
+    {Month} & {Enquiries} & {Response (h)} & {Satisfaction} \\
     \midrule
-    Julio      & 4320 & 14.2 & 4.1 \\
-    Agosto     & 3890 & 12.6 & 4.3 \\
-    Septiembre & 4270 & 11.1 & 4.4 \\
+    July      & 4320 & 14.2 & 4.1 \\
+    August    & 3890 & 12.6 & 4.3 \\
+    September & 4270 & 11.1 & 4.4 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-La Figura~\ref{fig:trend} muestra la evolución semanal del tiempo de respuesta.
+Figure~\ref{fig:trend} shows the weekly change in response time.
 
 \begin{figure}[htbp]
   \centering
@@ -89,24 +88,24 @@ La Figura~\ref{fig:trend} muestra la evolución semanal del tiempo de respuesta.
     \foreach \x/\y in {1/15.1,2/14.6,3/14.4,4/15.3,5/13.2,6/12.9,7/12.4,
                        8/12.1,9/11.8,10/11.3,11/10.9,12/10.6}
       \fill[mtxPrimary] (\x,\y) circle (1.6pt);
-    \node[font=\scriptsize, text=mtxGray] at (6.5,7.8) {Semana};
-    \node[font=\scriptsize, text=mtxGray, rotate=90] at (-1.1,13) {Horas};
+    \node[font=\scriptsize, text=mtxGray] at (6.5,7.8) {Week};
+    \node[font=\scriptsize, text=mtxGray, rotate=90] at (-1.1,13) {Hours};
   \end{tikzpicture}
-  \caption{Tiempo medio de respuesta por semana.}
+  \caption{Average response time per week.}
   \label{fig:trend}
 \end{figure}
 
 \begin{warning}
-  El repunte de la semana 4 coincide con una incidencia técnica en la
-  plataforma y no refleja un cambio de tendencia.
+  The rise in week 4 matches a technical incident on the platform and does
+  not reflect a change in the trend.
 \end{warning}
 
-\section{Conclusiones y recomendaciones}
+\section{Conclusions and recommendations}
 
 \begin{enumerate}
-  \item Mantener el refuerzo de personal en horario de tarde.
-  \item Ampliar la base de conocimiento con las diez consultas más frecuentes.
-  \item Repetir esta evaluación al cierre del cuarto trimestre.
+  \item Keep the extra staff in the afternoon shift.
+  \item Add the ten most frequent enquiries to the knowledge base.
+  \item Repeat this evaluation at the end of the fourth quarter.
 \end{enumerate}
 
 \end{document}

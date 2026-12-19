@@ -76,7 +76,7 @@ def main(argv=None) -> int:
     ap.add_argument("-o", "--output")
     args = ap.parse_args(argv)
     if args.language is None:  # saved preference (scripts/preferences.py)
-        args.language = preference("language") or "es"
+        args.language = preference("language") or "en"
 
     try:
         names, rows = read(args.data, args.sheet)

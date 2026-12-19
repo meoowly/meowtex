@@ -3,22 +3,22 @@
 %  Build:    scripts/compile.py templates/poster/main.tex
 %
 %  Size:     a0paper | a1paper | a2paper; portrait | landscape
-%  Language: language=es | en | pt | fr | de | it | ca | gl
+%  Language: language=en | es | pt | fr | de | it | ca | gl
 %  Palette:  color=blue (any palette: blues, wine, teal, navy-gold...)
 %  Font:     Latin Modern Sans; add `serif` for Latin Modern Roman
 %  Layout:   \begin{columns} \column{0.5} \block{Title}{Body} ... \end{columns}
 % =============================================================
 \documentclass[25pt, a0paper, portrait, margin=0mm, innermargin=20mm,
   blockverticalspace=18mm, colspace=18mm, subcolspace=10mm]{tikzposter}
-\usepackage[language=es, color=blue]{meowtex-poster}
+\usepackage[language=en, color=blue]{meowtex-poster}
 \usepackage{meowtex-diagrams}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 
-\title{Predicción de la demanda hospitalaria con modelos de series temporales}
-\author{Ana García López, Luis Fernández Gómez y Marta Ruiz Sanz}
-\institute{Laboratorio de Ciencia de Datos · Universidad de Ejemplo}
-\posterinfo{Congreso Nacional de Estadística Aplicada · Madrid · junio de 2026}
+\title{Forecasting hospital demand with time series models}
+\author{Anna Garcia, Louis Fernandez and Martha Ruiz}
+\institute{Data Science Laboratory · University of Example}
+\posterinfo{National Conference on Applied Statistics · Boston · June 2026}
 
 \begin{document}
 \maketitle
@@ -26,53 +26,53 @@
 \begin{columns}
 \column{0.5}
 
-\block{Introducción}{
-  La planificación de camas y personal depende de anticipar cuántos pacientes
-  llegarán a urgencias. Comparamos tres modelos de series temporales con datos
-  diarios de cinco hospitales públicos entre 2019 y 2025.
+\block{Introduction}{
+  Planning beds and staff depends on anticipating how many patients will
+  come to the emergency department. We compare three time series models with
+  daily data from five public hospitals between 2019 and 2025.
 
-  \keyresult{El modelo híbrido reduce el error de predicción un 18\,\%.}
+  \keyresult{The hybrid model cuts the forecast error by 18\,\%.}
 }
 
-\block{Datos}{
-  Registros diarios anonimizados de urgencias, unidos a la temperatura media
-  y al calendario laboral de cada provincia.
+\block{Data}{
+  Anonymised daily emergency records, joined to the mean temperature and the
+  working calendar of each region.
   \begin{center}
   \begin{tabular}{lrr}
     \toprule
-    Hospital & Días & Admisiones/día \\
+    Hospital & Days & Admissions/day \\
     \midrule
-    H1 · Madrid & 2\,557 & 231 \\
-    H2 · Valencia & 2\,557 & 184 \\
-    H3 · Sevilla & 2\,190 & 167 \\
-    H4 · Zaragoza & 2\,557 & 142 \\
-    H5 · Bilbao & 2\,374 & 128 \\
+    H1 · Boston & 2,557 & 231 \\
+    H2 · Chicago & 2,557 & 184 \\
+    H3 · Denver & 2,190 & 167 \\
+    H4 · Seattle & 2,557 & 142 \\
+    H5 · Atlanta & 2,374 & 128 \\
     \bottomrule
   \end{tabular}
   \end{center}
 }
 
-\block{Objetivos}{
+\block{Objectives}{
   \begin{itemize}
-    \item Predecir las admisiones diarias con siete días de antelación.
-    \item Cuantificar el efecto de la temperatura y los festivos.
-    \item Ofrecer intervalos de confianza útiles para la gestión.
+    \item Forecast daily admissions seven days ahead.
+    \item Quantify the effect of temperature and public holidays.
+    \item Provide confidence intervals that are useful for management.
   \end{itemize}
 }
 
-\block{Metodología}{
+\block{Method}{
   \begin{center}
     \begin{scaled}[2.6]
     \begin{flowchart}
-        \startnode{datos}{Datos diarios}
-        \processnode{limpieza}{Limpieza y variables\\ de calendario}
-        \processnode{ajuste}{Ajuste y validación\\ cruzada temporal}
-        \decisionnode{error}{¿Error\\ aceptable?}
-        \endnode{final}{Modelo final}
-        \processnode[right=of error]{hiper}{Ajustar\\ hiperparámetros}
+        \startnode{data}{Daily data}
+        \processnode{cleaning}{Cleaning and\\ calendar variables}
+        \processnode{fitting}{Fitting and time\\ cross-validation}
+        \decisionnode{error}{Error\\ acceptable?}
+        \endnode{final}{Final model}
+        \processnode[right=of error]{tuning}{Tune\\ hyperparameters}
         \connectyes{error}{final}
-        \connectno{error}{hiper}
-        \draw[mtx/arrow] (hiper.north) |- (ajuste.east);
+        \connectno{error}{tuning}
+        \draw[mtx/arrow] (tuning.north) |- (fitting.east);
       \end{flowchart}
     \end{scaled}
   \end{center}
@@ -80,20 +80,20 @@
 
 \column{0.5}
 
-\block{Resultados}{
+\block{Results}{
   \begin{center}
   \begin{tikzpicture}
     \begin{axis}[width=0.92\linewidth, height=16cm,
-        xlabel={Día}, ylabel={Admisiones},
+        xlabel={Day}, ylabel={Admissions},
         xtick=data, ytick={180,200,...,260}, legend pos=north west, legend style={draw=none, fill=none},
         axis lines=left, tick style={color=mtxGray}, grid=major,
         grid style={color=mtxRule!60}]
       \addplot[color=mtxGray, mark=*, mark size=3pt, line width=2pt]
         coordinates {(1,212) (2,198) (3,240) (4,231) (5,260) (6,205) (7,190)};
-      \addlegendentry{Observado}
+      \addlegendentry{Observed}
       \addplot[color=mtxPrimary, line width=3pt]
         coordinates {(1,208) (2,204) (3,236) (4,238) (5,252) (6,210) (7,196)};
-      \addlegendentry{Modelo híbrido}
+      \addlegendentry{Hybrid model}
     \end{axis}
   \end{tikzpicture}
   \end{center}
@@ -101,33 +101,33 @@
   \begin{center}
   \begin{tabular}{lrr}
     \toprule
-    Modelo & MAE & Cobertura IC 95\,\% \\
+    Model & MAE & 95\,\% CI coverage \\
     \midrule
-    ARIMA & 14,2 & 91\,\% \\
-    Prophet & 13,1 & 93\,\% \\
-    Híbrido & \textbf{11,6} & \textbf{95\,\%} \\
+    ARIMA & 14.2 & 91\,\% \\
+    Prophet & 13.1 & 93\,\% \\
+    Hybrid & \textbf{11.6} & \textbf{95\,\%} \\
     \bottomrule
   \end{tabular}
   \end{center}
 }
 
-\block{Conclusiones}{
+\block{Conclusions}{
   \begin{itemize}
-    \item Las variables de calendario explican la mayor parte de la variación semanal.
-    \item El modelo híbrido es el más preciso y el mejor calibrado.
-    \item La herramienta está en prueba en dos hospitales.
+    \item Calendar variables explain most of the weekly variation.
+    \item The hybrid model is the most accurate and the best calibrated.
+    \item The tool is being trialled in two hospitals.
   \end{itemize}
 }
 
-\block{Agradecimientos}{
-  Trabajo financiado por el proyecto PID2025-000000 del Plan Estatal de
-  Investigación. Agradecemos a los servicios de urgencias su colaboración.
+\block{Acknowledgements}{
+  Funded by grant PID2025-000000 of the National Research Programme. We thank
+  the emergency departments for their collaboration.
 }
 
-\block{Referencias}{
+\block{References}{
   \small
-  [1] Hyndman, R. J. y Athanasopoulos, G. (2021). \emph{Forecasting: Principles and Practice}. OTexts.\par
-  [2] Taylor, S. J. y Letham, B. (2018). Forecasting at scale. \emph{The American Statistician}, 72(1), 37--45.
+  [1] Hyndman, R. J. and Athanasopoulos, G. (2021). \emph{Forecasting: Principles and Practice}. OTexts.\par
+  [2] Taylor, S. J. and Letham, B. (2018). Forecasting at scale. \emph{The American Statistician}, 72(1), 37--45.
 }
 
 \end{columns}

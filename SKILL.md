@@ -44,13 +44,12 @@ the person's language:
 
 | Key | Question | Options (recommended first) |
 |---|---|---|
-| `language` | Language of the documents | the language they write to you in; `es`, `en`, `pt`, `fr`, `de`… |
+| `language` | Language of the documents | the language they write to you in; `en`, `es`, `pt`, `fr`, `de`… |
 | `color` | Colour palette | `blue`; two-tone: `ocean`, `slate`, `teal`, `green`, `burgundy`, `earth`, `navy-gold`, `gray`; single hue: `blues`, `greens`, `wine` (crimson and wine), `plum` |
 | `font` | Font | `lmodern` (Latin Modern), `termes` (Times-like), `pagella` (Palatino-like), `heros` (sans serif) |
 | `paper` | Paper | `a4`; `letter` in the US, Canada, Mexico and the Philippines |
 | `citations` | Default citation style | `apa`, `ieee`, `vancouver`, `chicago`, `iso690`, `harvard`, `numeric` |
 | `cv_color` | CV palette | `ocean` or another one from the list |
-| `messages` | Language of the script messages | `es`, `en`, `pt` |
 
 They can answer "the usual" or skip questions: leave those keys unsaved.
 Save what they answer and confirm it in one line:
@@ -62,14 +61,15 @@ python3 <skill>/scripts/preferences.py set language=es color=wine paper=a4 citat
 Then:
 
 - `new.sh` writes the preferences into the template it copies (language,
-  font, palette, paper and citation style) and uses the template's version
-  in that language when there is one. Templates with a fixed format keep
-  it: `apa` keeps Times and letter paper, `cv-ats-en` keeps US English and
+  font, palette, paper and citation style). The templates are written in
+  English: when the document is in another language, replace their sample
+  text with the person's content in that language. Templates with a fixed
+  format keep it: `apa` keeps Times and letter paper, `cv-ats-en` keeps US English and
   letter paper.
 - If you write a document without a template, take from the preferences
   the `\usepackage[...]{meowtex}` options the request does not set.
-- `chart.py` and `table.py` use their language; the scripts answer in
-  `messages`; `compile.py` uses `engine` if it is saved.
+- `chart.py` and `table.py` use their language; `compile.py` uses `engine`
+  if it is saved.
 - What the person asks for in a message ("in English this time", "in
   green") applies only to that document. If they say they **always** want
   it that way, update it with `preferences.py set key=value`.
@@ -281,7 +281,7 @@ python3 <skill>/scripts/compile.py <folder>/main.tex --preview --json
 ## Files
 
 ```
-templates/<name>/main.tex     templates (main.en.tex: English version)
+templates/<name>/main.tex     templates (in English)
 tex/                          packages (the compiler finds them on its own)
 guides/                       guides by topic (read them when the table says so)
 docs/reference.md             full reference of options and commands

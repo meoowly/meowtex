@@ -2,52 +2,51 @@
 %  meowTeX · CV / RÉSUMÉ template
 %  Build:    scripts/compile.py templates/cv/main.tex
 %
-%  Language: language=es | en | pt | fr | de | it | ca ...
+%  Language: language=en | en-gb | es | pt | fr | de | it | ca ...
 %  Palette:  color=ocean (default) | blue | slate | wine | blues | ... (13 in all)
 %  Font:     font=lmodern (Latin Modern, default) | termes (Times) | pagella | heros
 % =============================================================
 \documentclass[10pt]{article}
-\usepackage[language=es]{meowtex-cv}
+\usepackage[language=en]{meowtex-cv}
 
 \begin{document}
 
-\cvheader{Lucía Martínez Ruiz}{Ingeniera de software}{%
-  \href{mailto:lucia.martinez@ejemplo.com}{lucia.martinez@ejemplo.com}\cvsep
-  +34 600 000 000\cvsep
-  Madrid, España\cvsep
-  \href{https://www.linkedin.com/}{linkedin.com/in/usuario}}
+\cvheader{Lucy Martin}{Software engineer}{%
+  \href{mailto:lucy.martin@example.com}{lucy.martin@example.com}\cvsep
+  +44 7700 900000\cvsep
+  London, UK\cvsep
+  \href{https://www.linkedin.com/}{linkedin.com/in/username}}
 
-\cvsection{Perfil profesional}
-Ingeniera de software con seis años de experiencia en el desarrollo de
-aplicaciones web y en la automatización de procesos documentales. Experiencia
-en la coordinación de equipos pequeños y en la mejora de procesos de
-integración continua.
+\cvsection{Profile}
+Software engineer with six years of experience building web applications and
+automating document workflows. Experienced in leading small teams and in
+improving continuous integration processes.
 
-\cvsection{Experiencia}
-\cventry{2022 -- actualidad}{Ingeniera de software sénior}{Empresa Ejemplo, S.\,A.}{Madrid}{%
+\cvsection{Experience}
+\cventry{2022 -- present}{Senior software engineer}{Example Ltd}{London}{%
   \begin{itemize}
-    \item Diseño de un servicio de generación de facturas que emite \num{40000} documentos al mes.
-    \item Reducción del \SI{60}{\percent} en el tiempo de generación de informes.
-    \item Mentoría de tres personas de nueva incorporación.
+    \item Designed an invoicing service that issues \num{40000} documents a month.
+    \item Cut report generation time by \SI{60}{\percent}.
+    \item Mentored three new hires.
   \end{itemize}}
-\cventry{2019 -- 2022}{Desarrolladora}{Consultora Digital, S.\,L.}{Valencia}{%
+\cventry{2019 -- 2022}{Developer}{Digital Consulting Ltd}{Manchester}{%
   \begin{itemize}
-    \item Mantenimiento de una plataforma de reservas con \num{200000} usuarios.
-    \item Migración de la infraestructura a contenedores.
+    \item Maintained a booking platform with \num{200000} users.
+    \item Migrated the infrastructure to containers.
   \end{itemize}}
 
-\cvsection{Formación}
-\cventry{2015 -- 2019}{Grado en Ingeniería Informática}{Universidad de Ejemplo}{Madrid}{%
-  Trabajo de fin de grado: \emph{Generación automática de documentos técnicos}.}
+\cvsection{Education}
+\cventry{2015 -- 2019}{BSc in Computer Science}{University of Example}{London}{%
+  Final-year project: \emph{Automatic generation of technical documents}.}
 
-\cvsection{Competencias}
-\cvskill{Lenguajes}{Python, TypeScript, Go, SQL, \LaTeX}
-\cvskill{Herramientas}{Docker, GitHub Actions, PostgreSQL, Linux}
-\cvskill{Metodologías}{Scrum, integración continua, revisión de código}
+\cvsection{Skills}
+\cvskill{Languages}{Python, TypeScript, Go, SQL, \LaTeX}
+\cvskill{Tools}{Docker, GitHub Actions, PostgreSQL, Linux}
+\cvskill{Practices}{Scrum, continuous integration, code review}
 
-\cvsection{Idiomas}
-\cvlevel{Español}{5}{Nativo}
-\cvlevel{Inglés}{4}{C1}
-\cvlevel{Francés}{2}{A2}
+\cvsection{Languages}
+\cvlevel{English}{5}{Native}
+\cvlevel{Spanish}{4}{C1}
+\cvlevel{French}{2}{A2}
 
 \end{document}

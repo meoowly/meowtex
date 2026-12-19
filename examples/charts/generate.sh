@@ -2,33 +2,20 @@
 # meowTeX · regenerates every table and chart of this gallery from data/.
 # Run it after editing a data file; main.tex only \input's the results.
 #
-#   ./generate.sh        Spanish version  (data/    -> generated/)
-#   ./generate.sh en     English version  (data/en/ -> generated/en/)
+#   ./generate.sh        (data/ -> generated/)
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 S=../../scripts
 
-if [[ "${1:-es}" == "en" ]]; then
-  L=en; D=data/en; G=generated/en
-  T=("Sales by region (thousands of \$)" "Grouped bars" "Stacked bars with values"
-     "Horizontal bars (Q4)" "Bars and line: sales against target" "Lines" "Stacked areas"
-     "Steps: interest rate" "Lines with error bars" "Histogram" "Box plot by group"
-     "Scatter from JSON" "Bubbles: the area is proportional to units sold"
-     "Heat map: activity by day and hour" "Pie: browser share (%)"
-     "Donut with the total in the middle" "Radar: skills profile")
-  W=("Thousands of \$" "Millions of \$" "Month" "Dose (mg)" "Response" "Grade"
-     "Temperature (°C)" "Viscosity (mPa·s)" "% of total" "Group A" "Q4" "Error,Placebo error")
-else
-  L=es; D=data; G=generated
-  T=("Ventas por región (miles de €)" "Barras agrupadas" "Barras apiladas con valores"
-     "Barras horizontales (T4)" "Barras y línea: ventas frente al objetivo" "Líneas" "Áreas apiladas"
-     "Escalones: tipo de interés" "Líneas con barras de error" "Histograma" "Diagrama de caja por grupo"
-     "Dispersión desde JSON" "Burbujas: el área es proporcional a las unidades vendidas"
-     "Mapa de calor: actividad por día y hora" "Tarta: cuota de navegadores (%)"
-     "Rosquilla con el total en el centro" "Radar: perfil de competencias")
-  W=("Miles de €" "Millones de €" "Mes" "Dosis (mg)" "Respuesta" "Nota"
-     "Temperatura (°C)" "Viscosidad (mPa·s)" "% del total" "Grupo A" "T4" "Error,Error placebo")
-fi
+L=en; D=data; G=generated
+T=("Sales by region (thousands of \$)" "Grouped bars" "Stacked bars with values"
+   "Horizontal bars (Q4)" "Bars and line: sales against target" "Lines" "Stacked areas"
+   "Steps: interest rate" "Lines with error bars" "Histogram" "Box plot by group"
+   "Scatter from JSON" "Bubbles: the area is proportional to units sold"
+   "Heat map: activity by day and hour" "Pie: browser share (%)"
+   "Donut with the total in the middle" "Radar: skills profile")
+W=("Thousands of \$" "Millions of \$" "Month" "Dose (mg)" "Response" "Grade"
+   "Temperature (°C)" "Viscosity (mPa·s)" "% of total" "Group A" "Q4" "Error,Placebo error")
 mkdir -p "$G"
 
 python3 $S/table.py $D/sales.csv --total --position H --language $L \

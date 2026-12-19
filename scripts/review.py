@@ -22,7 +22,7 @@ Statistics: words (body text, without commands or maths), words per section,
 sentences, paragraphs, reading time, readability (Spanish: Fernández Huerta;
 English: Flesch), floats, equations, footnotes and citations.
 
-A line ending in "% review: ignore" (or "% revisar: ignorar") is not checked.
+A line ending in "% review: ignore" is not checked.
 
 Exit status: 0 = no errors, 1 = errors (or warnings with --strict),
 2 = the file could not be read.
@@ -41,176 +41,57 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from preferences import saved_messages  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
 # ---------------------------------------------------------------------------
-# Messages (es, en, pt)
+# Messages
 # ---------------------------------------------------------------------------
 M = {
-    "percent": {
-        "es": "«{x}%» empieza un comentario: el resto de la línea desaparece. Escribe {x}\\%.",
-        "en": "“{x}%” starts a comment: the rest of the line is lost. Write {x}\\%.",
-        "pt": "«{x}%» inicia um comentário: o resto da linha desaparece. Escreva {x}\\%."},
-    "ampersand": {
-        "es": "«&» fuera de una tabla o alineación. Escribe \\& para el símbolo.",
-        "en": "“&” outside a table or alignment. Write \\& for the symbol.",
-        "pt": "«&» fora de uma tabela ou alinhamento. Escreva \\& para o símbolo."},
-    "underscore": {
-        "es": "«_» en texto normal (solo vale en matemáticas). Escribe \\_ o pon la expresión entre \\( \\).",
-        "en": "“_” in running text (only valid in maths). Write \\_ or wrap the expression in \\( \\).",
-        "pt": "«_» em texto normal (só vale em matemática). Escreva \\_ ou use \\( \\)."},
-    "caret": {
-        "es": "«^» en texto normal (solo vale en matemáticas). Usa \\textsuperscript{} o \\( \\).",
-        "en": "“^” in running text (only valid in maths). Use \\textsuperscript{} or \\( \\).",
-        "pt": "«^» em texto normal (só vale em matemática). Use \\textsuperscript{} ou \\( \\)."},
-    "hash": {
-        "es": "«#» en texto normal. Escribe \\#.",
-        "en": "“#” in running text. Write \\#.",
-        "pt": "«#» em texto normal. Escreva \\#."},
-    "undefined_ref": {
-        "es": "\\ref{{{x}}} apunta a una etiqueta que no existe.",
-        "en": "\\ref{{{x}}} points to a label that does not exist.",
-        "pt": "\\ref{{{x}}} aponta para um rótulo que não existe."},
-    "duplicate_label": {
-        "es": "La etiqueta «{x}» está definida más de una vez (también en {other}).",
-        "en": "Label “{x}” is defined more than once (also in {other}).",
-        "pt": "O rótulo «{x}» está definido mais de uma vez (também em {other})."},
-    "citation_without_entry": {
-        "es": "\\cite{{{x}}}: no hay ninguna entrada «{x}» en {bib}.",
-        "en": "\\cite{{{x}}}: there is no entry “{x}” in {bib}.",
-        "pt": "\\cite{{{x}}}: não há nenhuma entrada «{x}» em {bib}."},
-    "citation_without_bib": {
-        "es": "Hay citas pero ningún archivo .bib (\\addbibresource o \\bibliography).",
-        "en": "There are citations but no .bib file (\\addbibresource or \\bibliography).",
-        "pt": "Há citações mas nenhum arquivo .bib (\\addbibresource ou \\bibliography)."},
-    "bib_not_found": {
-        "es": "No encuentro el archivo de bibliografía «{x}».",
-        "en": "Bibliography file “{x}” not found.",
-        "pt": "Não encontro o arquivo de bibliografia «{x}»."},
-    "duplicate_key": {
-        "es": "La clave «{x}» aparece dos veces en {bib}.",
-        "en": "Key “{x}” appears twice in {bib}.",
-        "pt": "A chave «{x}» aparece duas vezes em {bib}."},
-    "missing_package": {
-        "es": "El paquete «{x}» no está instalado. {tip}",
-        "en": "Package “{x}” is not installed. {tip}",
-        "pt": "O pacote «{x}» não está instalado. {tip}"},
-    "missing_class": {
-        "es": "La clase «{x}» no está instalada. {tip}",
-        "en": "Class “{x}” is not installed. {tip}",
-        "pt": "A classe «{x}» não está instalada. {tip}"},
-    "tilde": {
-        "es": "Falta «~» antes de \\{cmd}: «{x}~\\{cmd}» evita que el número quede solo a principio de línea.",
-        "en": "Missing “~” before \\{cmd}: “{x}~\\{cmd}” keeps the number from starting a line alone.",
-        "pt": "Falta «~» antes de \\{cmd}: «{x}~\\{cmd}» evita que o número fique sozinho no início da linha."},
-    "quotes": {
-        "es": "Comillas rectas \"…\". Usa «…» (español), ``…'' o \\enquote{{…}} (paquete csquotes).",
-        "en": "Straight quotes \"…\". Use ``…'' or \\enquote{{…}} (csquotes package).",
-        "pt": "Aspas retas \"…\". Use «…», ``…'' ou \\enquote{{…}} (pacote csquotes)."},
-    "backslash_paragraph": {
-        "es": "«\\\\» para separar párrafos. Deja una línea en blanco (y ajusta \\parskip si quieres espacio).",
-        "en": "“\\\\” used to separate paragraphs. Leave a blank line instead (set \\parskip for spacing).",
-        "pt": "«\\\\» para separar parágrafos. Deixe uma linha em branco."},
-    "double_dollars": {
-        "es": "$$…$$ es sintaxis de TeX antiguo (espaciado incorrecto). Usa \\[…\\] o equation.",
-        "en": "$$…$$ is plain-TeX syntax (wrong spacing). Use \\[…\\] or equation.",
-        "pt": "$$…$$ é sintaxe antiga do TeX (espaçamento incorreto). Use \\[…\\] ou equation."},
-    "eqnarray": {
-        "es": "eqnarray deja espacios incorrectos alrededor de «=». Usa align (amsmath).",
-        "en": "eqnarray spaces “=” badly. Use align (amsmath).",
-        "pt": "eqnarray espaça mal o «=». Use align (amsmath)."},
-    "old_font": {
-        "es": "\\{x} es un comando obsoleto. Usa \\{new}{{…}}.",
-        "en": "\\{x} is obsolete. Use \\{new}{{…}}.",
-        "pt": "\\{x} é obsoleto. Use \\{new}{{…}}."},
-    "label_before_caption": {
-        "es": "En este flotante \\label va antes de \\caption: \\ref mostrará el número de sección. Pon \\label después.",
-        "en": "In this float \\label comes before \\caption: \\ref will print the section number. Move \\label after it.",
-        "pt": "Neste flutuante \\label vem antes de \\caption: \\ref mostrará o número da seção. Coloque \\label depois."},
-    "float_without_caption": {
-        "es": "{x} sin \\caption: no tendrá número ni se podrá citar.",
-        "en": "{x} without \\caption: it will have no number and cannot be referenced.",
-        "pt": "{x} sem \\caption: não terá número nem poderá ser citado."},
-    "float_without_label": {
-        "es": "{x} sin \\label: no se puede citar con \\ref.",
-        "en": "{x} without \\label: it cannot be cited with \\ref.",
-        "pt": "{x} sem \\label: não pode ser citado com \\ref."},
-    "bib_field": {
-        "es": "La entrada «{x}» (@{type}) no tiene {fields}.",
-        "en": "Entry “{x}” (@{type}) has no {fields}.",
-        "pt": "A entrada «{x}» (@{type}) não tem {fields}."},
-    "obsolete_package": {
-        "es": "El paquete «{x}» está obsoleto: usa {new}.",
-        "en": "Package “{x}” is obsolete: use {new}.",
-        "pt": "O pacote «{x}» está obsoleto: use {new}."},
-    "space_before_footnote": {
-        "es": "Espacio antes de \\footnote: la llamada quedará separada de la palabra. Pégala o usa «%» al final de la línea.",
-        "en": "Space before \\footnote: the marker will be detached from the word. Remove the space.",
-        "pt": "Espaço antes de \\footnote: a chamada ficará separada da palavra. Remova o espaço."},
-    "unused_label": {
-        "es": "La etiqueta «{x}» no se cita en ningún sitio.",
-        "en": "Label “{x}” is never referenced.",
-        "pt": "O rótulo «{x}» não é citado em nenhum lugar."},
-    "uncited_entry": {
-        "es": "La entrada «{x}» de {bib} no se cita (no saldrá en la bibliografía).",
-        "en": "Entry “{x}” in {bib} is never cited (it will not be listed).",
-        "pt": "A entrada «{x}» de {bib} não é citada (não aparecerá na bibliografia)."},
-    "repeated_word": {
-        "es": "Palabra repetida: «{x} {x}».",
-        "en": "Repeated word: “{x} {x}”.",
-        "pt": "Palavra repetida: «{x} {x}»."},
-    "pending": {
-        "es": "Queda un «{x}» pendiente.",
-        "en": "A “{x}” is left in the document.",
-        "pt": "Resta um «{x}» pendente."},
-    "transcription_mark": {
-        "es": "\\{x} sin resolver: compruébalo con el original antes de la versión final.",
-        "en": "Unresolved \\{x}: check it against the original before the final version.",
-        "pt": "\\{x} por resolver: confirme com o original antes da versão final."},
-    "long_sentence": {
-        "es": "Frase de {n} palabras: considera dividirla.",
-        "en": "Sentence of {n} words: consider splitting it.",
-        "pt": "Frase de {n} palavras: considere dividi-la."},
-    "missing_file": {
-        "es": "\\input{{{x}}}: el archivo no existe.",
-        "en": "\\input{{{x}}}: file not found.",
-        "pt": "\\input{{{x}}}: o arquivo não existe."},
+    "percent": "“{x}%” starts a comment: the rest of the line is lost. Write {x}\\%.",
+    "ampersand": "“&” outside a table or alignment. Write \\& for the symbol.",
+    "underscore": "“_” in running text (only valid in maths). Write \\_ or wrap the expression in \\( \\).",
+    "caret": "“^” in running text (only valid in maths). Use \\textsuperscript{} or \\( \\).",
+    "hash": "“#” in running text. Write \\#.",
+    "undefined_ref": "\\ref{{{x}}} points to a label that does not exist.",
+    "duplicate_label": "Label “{x}” is defined more than once (also in {other}).",
+    "citation_without_entry": "\\cite{{{x}}}: there is no entry “{x}” in {bib}.",
+    "citation_without_bib": "There are citations but no .bib file (\\addbibresource or \\bibliography).",
+    "bib_not_found": "Bibliography file “{x}” not found.",
+    "duplicate_key": "Key “{x}” appears twice in {bib}.",
+    "missing_package": "Package “{x}” is not installed. {tip}",
+    "missing_class": "Class “{x}” is not installed. {tip}",
+    "tilde": "Missing “~” before \\{cmd}: “{x}~\\{cmd}” keeps the number from starting a line alone.",
+    "quotes": "Straight quotes \"…\". Use ``…'' or \\enquote{{…}} (csquotes package).",
+    "backslash_paragraph": "“\\\\” used to separate paragraphs. Leave a blank line instead (set \\parskip for spacing).",
+    "double_dollars": "$$…$$ is plain-TeX syntax (wrong spacing). Use \\[…\\] or equation.",
+    "eqnarray": "eqnarray spaces “=” badly. Use align (amsmath).",
+    "old_font": "\\{x} is obsolete. Use \\{new}{{…}}.",
+    "label_before_caption": "In this float \\label comes before \\caption: \\ref will print the section number. Move \\label after it.",
+    "float_without_caption": "{x} without \\caption: it will have no number and cannot be referenced.",
+    "float_without_label": "{x} without \\label: it cannot be cited with \\ref.",
+    "bib_field": "Entry “{x}” (@{type}) has no {fields}.",
+    "obsolete_package": "Package “{x}” is obsolete: use {new}.",
+    "space_before_footnote": "Space before \\footnote: the marker will be detached from the word. Remove the space.",
+    "unused_label": "Label “{x}” is never referenced.",
+    "uncited_entry": "Entry “{x}” in {bib} is never cited (it will not be listed).",
+    "repeated_word": "Repeated word: “{x} {x}”.",
+    "pending": "A “{x}” is left in the document.",
+    "transcription_mark": "Unresolved \\{x}: check it against the original before the final version.",
+    "long_sentence": "Sentence of {n} words: consider splitting it.",
+    "missing_file": "\\input{{{x}}}: file not found.",
 }
 
-UI = {
-    "es": {"title": "Revisión de {doc}", "errors": "errors", "warnings": "warnings", "notes": "notes",
-           "no_problems": "Sin problemas.", "error": "error", "warning": "warning", "note": "note",
-           "statistics": "Estadísticas", "words": "Palabras", "sentences": "Frases",
-           "media": "Media de palabras por frase", "paragraphs": "Párrafos", "reading": "Tiempo de lectura",
-           "min": "min", "readability": "Legibilidad", "figures": "Figuras", "tables": "Tablas",
-           "equations": "Ecuaciones numeradas", "footnotes": "Notas al pie", "citations": "Obras citadas",
-           "entries": "Entradas en el .bib", "sections": "Palabras por sección",
-           "easy": ["muy difícil", "difícil", "algo difícil", "normal", "bastante fácil", "fácil", "muy fácil"],
-           "more": "y {n} más del mismo tipo", "install": "Instálalo con: tlmgr install {p} (o el paquete texlive-* de tu sistema).",
-           "summary": "{e} errores, {a} avisos, {n} notas"},
-    "en": {"title": "Review of {doc}", "errors": "errors", "warnings": "warnings", "notes": "notes",
-           "no_problems": "No problems found.", "error": "error", "warning": "warning", "note": "note",
-           "statistics": "Statistics", "words": "Words", "sentences": "Sentences",
-           "media": "Average words per sentence", "paragraphs": "Paragraphs", "reading": "Reading time",
-           "min": "min", "readability": "Readability", "figures": "Figures", "tables": "Tables",
-           "equations": "Numbered equations", "footnotes": "Footnotes", "citations": "Works cited",
-           "entries": "Entries in the .bib", "sections": "Words per section",
-           "easy": ["very difficult", "difficult", "fairly difficult", "standard", "fairly easy", "easy", "very easy"],
-           "more": "and {n} more of the same kind", "install": "Install it with: tlmgr install {p} (or your system's texlive-* package).",
-           "summary": "{e} errors, {a} warnings, {n} notes"},
-    "pt": {"title": "Revisão de {doc}", "errors": "erros", "warnings": "warnings", "notes": "notes",
-           "no_problems": "Sem problemas.", "error": "erro", "warning": "warning", "note": "note",
-           "statistics": "Estatísticas", "words": "Palavras", "sentences": "Frases",
-           "media": "Média de palavras por frase", "paragraphs": "Parágrafos", "reading": "Tempo de leitura",
-           "min": "min", "readability": "Legibilidade", "figures": "Figuras", "tables": "Tabelas",
-           "equations": "Equações numeradas", "footnotes": "Notas de rodapé", "citations": "Obras citadas",
-           "entries": "Entradas no .bib", "sections": "Palavras por seção",
-           "easy": ["muito difícil", "difícil", "um pouco difícil", "normal", "bastante fácil", "fácil", "muito fácil"],
-           "more": "e mais {n} do mesmo tipo", "install": "Instale com: tlmgr install {p} (ou o pacote texlive-* do sistema).",
-           "summary": "{e} erros, {a} avisos, {n} notas"},
-}
+UI = {"title": "Review of {doc}", "errors": "errors", "warnings": "warnings", "notes": "notes",
+     "no_problems": "No problems found.", "error": "error", "warning": "warning", "note": "note",
+     "statistics": "Statistics", "words": "Words", "sentences": "Sentences",
+     "media": "Average words per sentence", "paragraphs": "Paragraphs", "reading": "Reading time",
+     "min": "min", "readability": "Readability", "figures": "Figures", "tables": "Tables",
+     "equations": "Numbered equations", "footnotes": "Footnotes", "citations": "Works cited",
+     "entries": "Entries in the .bib", "sections": "Words per section",
+     "easy": ["very difficult", "difficult", "fairly difficult", "standard", "fairly easy", "easy", "very easy"],
+     "more": "and {n} more of the same kind", "install": "Install it with: tlmgr install {p} (or your system's texlive-* package).",
+     "summary": "{e} errors, {a} warnings, {n} notes"}
 
 # ---------------------------------------------------------------------------
 # Tokenizer: marks which characters are running text
@@ -280,7 +161,7 @@ def _brace(text: str, i: int) -> int:
     return len(text)
 
 
-def parse(f: SourceFile, problems: list[Problem], lang: str) -> None:
+def parse(f: SourceFile, problems: list[Problem]) -> None:
     t = f.text
     n = len(t)
     m = ["t"] * n
@@ -295,7 +176,7 @@ def parse(f: SourceFile, problems: list[Problem], lang: str) -> None:
                 m[x] = k
 
     def prob(type, cod, pos, **kw):
-        problems.append(Problem(type, cod, rel, f.line(pos), M[cod][lang].format(**kw)))
+        problems.append(Problem(type, cod, rel, f.line(pos), M[cod].format(**kw)))
 
     while i < n:
         c = t[i]
@@ -430,7 +311,7 @@ CUT = re.compile(r"\\(?:part|chapter|section|subsection|subsubsection|paragraph|
 # ---------------------------------------------------------------------------
 # Reading the document tree
 # ---------------------------------------------------------------------------
-def load(fpath: Path, problems: list[Problem], lang: str, seen: set) -> list[SourceFile]:
+def load(fpath: Path, problems: list[Problem], seen: set) -> list[SourceFile]:
     fpath = fpath.resolve()
     if fpath in seen:
         return []
@@ -448,11 +329,11 @@ def load(fpath: Path, problems: list[Problem], lang: str, seen: set) -> list[Sou
         if cand.suffix != ".tex":
             cand = cand.with_name(cand.name + ".tex") if not cand.exists() else cand
         if cand.exists() and cand.is_file():
-            sources += load(cand, problems, lang, seen)
+            sources += load(cand, problems, seen)
         else:
             line = uncommented.count("\n", 0, mt.start()) + 1
             problems.append(Problem("error", "missing_file", str(fpath), line,
-                                      M["missing_file"][lang].format(x=name)))
+                                      M["missing_file"].format(x=name)))
     return sources
 
 
@@ -550,7 +431,7 @@ def document_language(text: str) -> str:
     mt = re.search(r"language\s*=\s*([a-z-]+)", text) or \
         re.search(r"\\usepackage\[([^\]]*)\]\{babel\}", text)
     if not mt:
-        return "es"
+        return "en"
     v = mt.group(1).split(",")[-1].strip()
     return {"spanish": "es", "english": "en", "american": "en", "british": "en",
             "portuguese": "pt", "brazilian": "pt"}.get(v, v[:2])
@@ -559,16 +440,16 @@ def document_language(text: str) -> str:
 # ---------------------------------------------------------------------------
 # Review
 # ---------------------------------------------------------------------------
-def review(primary: Path, lang: str, packages: bool = True) -> dict:
+def review(primary: Path, packages: bool = True) -> dict:
     problems: list[Problem] = []
-    sources = load(primary, problems, lang, set())
+    sources = load(primary, problems, set())
     for f in sources:
-        parse(f, problems, lang)
+        parse(f, problems)
 
     def prob(type, cod, f: SourceFile | None, pos, **kw):
         problems.append(Problem(type, cod, str(f.fpath) if f else str(primary),
                                   f.line(pos) if f and pos is not None else None,
-                                  M[cod][lang].format(**kw)))
+                                  M[cod].format(**kw)))
 
     labels: dict[str, tuple] = {}
     refs: list[tuple] = []
@@ -625,11 +506,11 @@ def review(primary: Path, lang: str, packages: bool = True) -> dict:
                         prob("warning", "obsolete_package", f, mt.start(), x=p, new=OBSOLETE[p])
                     if installed(p, "sty", [f.fpath.parent]) is False:
                         prob("error", "missing_package", f, mt.start(), x=p,
-                             tip=UI[lang]["install"].format(p=p))
+                             tip=UI["install"].format(p=p))
             mt = re.search(r"\\documentclass(?:\[[^\]]*\])?\{([^}]+)\}", uncommented)
             if mt and installed(mt.group(1).strip(), "cls", [f.fpath.parent]) is False:
                 p = mt.group(1).strip()
-                prob("error", "missing_class", f, mt.start(), x=p, tip=UI[lang]["install"].format(p=p))
+                prob("error", "missing_class", f, mt.start(), x=p, tip=UI["install"].format(p=p))
 
         visible = visible_text(f)
         body = visible[f.body_start:]
@@ -684,9 +565,7 @@ def review(primary: Path, lang: str, packages: bool = True) -> dict:
             stats["figures" if type == "figure" else "tables"] += 1
             cap = inner.find("\\caption")
             lab = inner.find("\\label")
-            name = {"es": {"figure": "Figura", "table": "Tabla"},
-                      "en": {"figure": "Figure", "table": "Table"},
-                      "pt": {"figure": "Figura", "table": "Tabela"}}[lang][type]
+            name = {"figure": "Figure", "table": "Table"}[type]
             if cap < 0:
                 prob("warning", "float_without_caption", f, mt.start(), x=name)
             elif lab < 0:
@@ -702,7 +581,7 @@ def review(primary: Path, lang: str, packages: bool = True) -> dict:
                 continue
             prob("note", "repeated_word", f, from_pos + mt.start(), x=mt.group(1))
         # TODO / FIXME
-        for mt in re.finditer(r"\b(TODO|FIXME|XXX|PENDIENTE)\b", t[from_pos:]):
+        for mt in re.finditer(r"\b(TODO|FIXME|XXX)\b", t[from_pos:]):
             prob("note", "pending", f, from_pos + mt.start(), x=mt.group(1))
 
         # Transcription marks (meowtex-transcription) still in the text
@@ -733,13 +612,13 @@ def review(primary: Path, lang: str, packages: bool = True) -> dict:
         e, dup = read_bib(b)
         for k in dup:
             problems.append(Problem("error", "duplicate_key", str(b), e[k][2],
-                                      M["duplicate_key"][lang].format(x=k, bib=b.name)))
+                                      M["duplicate_key"].format(x=k, bib=b.name)))
         for k, (type, fields, line) in e.items():
             missing = [r.split("|")[0] for r in REQUIRED.get(type, [])
                       if not any(a in fields for a in r.split("|"))]
             if missing:
                 problems.append(Problem("warning", "bib_field", str(b), line,
-                                          M["bib_field"][lang].format(x=k, type=type, fields=", ".join(missing))))
+                                          M["bib_field"].format(x=k, type=type, fields=", ".join(missing))))
             entries[k] = (b, line)
     keys_cited = {k for k, _, _ in citations}
     if citations and not bibs and "thebibliography" not in "".join(f.text for f in sources):
@@ -757,7 +636,7 @@ def review(primary: Path, lang: str, packages: bool = True) -> dict:
             for k, (b, line) in entries.items():
                 if k not in keys_cited:
                     problems.append(Problem("note", "uncited_entry", str(b), line,
-                                              M["uncited_entry"][lang].format(x=k, bib=b.name)))
+                                              M["uncited_entry"].format(x=k, bib=b.name)))
 
     # Statistics over the body text
     language = document_language(sources[0].text)
@@ -799,11 +678,11 @@ def review(primary: Path, lang: str, packages: bool = True) -> dict:
         "citations": len(keys_cited - {"*"}), "entries_bib": len(entries),
         "sections": by_section,
     }
-    # Lines marked "% review: ignore" (or "% revisar: ignorar") are skipped
+    # Lines marked "% review: ignore" are skipped
     ignore = set()
     for f in sources:
         for k, line in enumerate(f.text.split("\n"), 1):
-            if re.search(r"%.*\b(review:\s*ignore|revisar:\s*ignorar)", line):
+            if re.search(r"%.*\breview:\s*ignore", line):
                 ignore.add((str(f.fpath), k))
     problems = [p for p in problems if (p.file, p.line) not in ignore]
     order = {"error": 0, "warning": 1, "note": 2}
@@ -813,8 +692,8 @@ def review(primary: Path, lang: str, packages: bool = True) -> dict:
             "summary": {t: sum(1 for p in problems if p.type == t) for t in order}}
 
 
-def report(r: dict, lang: str, only_statistics: bool, level_min: str, base: Path) -> None:
-    ui = UI[lang]
+def report(r: dict, only_statistics: bool, level_min: str, base: Path) -> None:
+    ui = UI
     if not only_statistics:
         print("== " + ui["title"].format(doc=Path(r["document"]).name))
         include = {"error": ["error"], "warning": ["error", "warning"],
@@ -859,11 +738,6 @@ def report(r: dict, lang: str, only_statistics: bool, level_min: str, base: Path
             print(f"    {s['words']:>6}  {s['section']}")
 
 
-def message_language(arg: str | None) -> str:
-    cand = arg or os.environ.get("MEOW_LANG") or saved_messages() or os.environ.get("LANG", "es")[:2]
-    return cand if cand in UI else ("en" if cand not in ("es", "pt", "gl", "ca") else "es")
-
-
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="review.py",
                                  description="Reviews a LaTeX document: common mistakes, "
@@ -875,22 +749,19 @@ def main(argv=None) -> int:
                     help="show from this level up (default: everything)")
     ap.add_argument("--strict", action="store_true", help="warnings also make it fail")
     ap.add_argument("--no-packages", action="store_true", help="do not check whether packages are installed")
-    ap.add_argument("--messages", choices=sorted(UI), help="message language (es, en, pt)")
     args = ap.parse_args(argv)
-    lang = message_language(args.messages)
 
     fpath = Path(args.document)
     if fpath.is_dir():
         fpath = fpath / "main.tex"
     if not fpath.exists():
-        print({"es": f"No existe {fpath}", "en": f"{fpath} does not exist",
-               "pt": f"{fpath} não existe"}[lang], file=sys.stderr)
+        print(f"{fpath} does not exist", file=sys.stderr)
         return 2
-    r = review(fpath, lang, packages=not args.no_packages)
+    r = review(fpath, packages=not args.no_packages)
     if args.json:
         print(json.dumps(r, ensure_ascii=False, indent=2))
     else:
-        report(r, lang, args.statistics, args.level, Path.cwd())
+        report(r, args.statistics, args.level, Path.cwd())
     s = r["summary"]
     return 1 if s["error"] or (args.strict and s["warning"]) else 0
 

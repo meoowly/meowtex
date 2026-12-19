@@ -2,8 +2,7 @@
 
 `meowtex` already loads `meowtex-code` (in Beamer, IEEE or `exam`:
 `\usepackage{meowtex-code}`). It is all plain LaTeX: no Pygments or
-`--shell-escape` needed. Model in `examples/code/main.en.tex` (Spanish:
-`main.tex`).
+`--shell-escape` needed. Model in `examples/code/main.tex`.
 
 ## Code
 

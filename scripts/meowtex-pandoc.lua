@@ -27,18 +27,13 @@ local LANGUAGES = {
 }
 local TERMINAL = { console = true, terminal = true, ["shell-session"] = true, shellsession = true }
 local OUTPUT = { output = true, salida = true, out = true }
--- Box names, also in Spanish and Portuguese, -> meowtex environments
-local BOXES = { note = "note", nota = "note", warning = "warning", aviso = "warning",
-  important = "warning", caution = "warning", tip = "tip", idea = "tip" }
--- Theorem-like divs (English, Spanish and Portuguese names) -> meowtex-math environments
-local MATH = { theorem = "theorem", teorema = "theorem", lemma = "lemma", lema = "lemma",
-  proposition = "proposition", proposicion = "proposition", proposicao = "proposition",
-  corollary = "corollary", corolario = "corollary", definition = "definition",
-  definicion = "definition", definicao = "definition", example = "example", ejemplo = "example",
-  exemplo = "example", exercise = "exercise", ejercicio = "exercise", exercicio = "exercise",
-  remark = "remark", observacion = "remark", observacao = "remark", proof = "proof",
-  demostracion = "proof", demonstracao = "proof", solution = "solution", solucion = "solution",
-  solucao = "solution" }
+-- Box names -> meowtex environments
+local BOXES = { note = "note", warning = "warning", important = "warning", caution = "warning",
+  tip = "tip", idea = "tip" }
+-- Theorem-like divs -> meowtex-math environments
+local MATH = { theorem = "theorem", lemma = "lemma", proposition = "proposition",
+  corollary = "corollary", definition = "definition", example = "example",
+  exercise = "exercise", remark = "remark", proof = "proof", solution = "solution" }
 
 local function raw(s) return pandoc.RawBlock("latex", s) end
 

@@ -6,15 +6,15 @@
       mtx/combo,
     width=0.85\linewidth,
     height=0.5\linewidth,
-    ylabel={Miles de €},
+    ylabel={Thousands of \$},
     xtick={1,...,12},
-    xticklabels={{Ene},{Feb},{Mar},{Abr},{May},{Jun},{Jul},{Ago},{Sep},{Oct},{Nov},{Dic}},
+    xticklabels={{Jan},{Feb},{Mar},{Apr},{May},{Jun},{Jul},{Aug},{Sep},{Oct},{Nov},{Dec}},
     x tick label style={rotate=40, anchor=north east, inner sep=1pt}
     ]
       \addplot[mtx/bar, bar width=0.5] coordinates {(1,42) (2,48) (3,51) (4,47) (5,55) (6,61) (7,58) (8,44) (9,63) (10,66) (11,70) (12,78)};
       \addplot+[solid] coordinates {(1,45) (2,46) (3,48) (4,50) (5,52) (6,55) (7,57) (8,50) (9,60) (10,62) (11,65) (12,70)};
-      \legend{{Ventas},{Objetivo}}
+      \legend{{Sales},{Target}}
     \end{axis}
   \end{tikzpicture}
-  \caption{Barras y línea: ventas frente al objetivo}
+  \caption{Bars and line: sales against target}
 \end{figure}

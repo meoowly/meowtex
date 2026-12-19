@@ -8,29 +8,29 @@
 %  color=..., paper=a4|letter, language=...
 % =============================================================
 \documentclass{article}
-\usepackage[language=es, columns=3, landscape]{meowtex-cheatsheet}
+\usepackage[language=en, columns=3, landscape]{meowtex-cheatsheet}
 
 \begin{document}
-\sheetheader{Cálculo diferencial e integral}{Resumen de fórmulas · Curso 2026/27}
+\sheetheader{Differential and integral calculus}{Formula summary · 2026/27}
 
-\begin{block}{Límites notables}
-\formula{Seno}{\(\displaystyle\lim_{x\to0}\frac{\sin x}{x}=1\)}
-\formula{Número \(e\)}{\(\displaystyle\lim_{n\to\infty}\Bigl(1+\frac1n\Bigr)^{n}=e\)}
-\formula{Exponencial}{\(\displaystyle\lim_{x\to0}\frac{e^{x}-1}{x}=1\)}
-\formula{Logaritmo}{\(\displaystyle\lim_{x\to0}\frac{\ln(1+x)}{x}=1\)}
-L'Hôpital: si el límite es \(\tfrac00\) o \(\tfrac\infty\infty\),
-\(\lim \frac{f}{g}=\lim\frac{f'}{g'}\) cuando este existe.
+\begin{block}{Standard limits}
+\formula{Sine}{\(\displaystyle\lim_{x\to0}\frac{\sin x}{x}=1\)}
+\formula{Number \(e\)}{\(\displaystyle\lim_{n\to\infty}\Bigl(1+\frac1n\Bigr)^{n}=e\)}
+\formula{Exponential}{\(\displaystyle\lim_{x\to0}\frac{e^{x}-1}{x}=1\)}
+\formula{Logarithm}{\(\displaystyle\lim_{x\to0}\frac{\ln(1+x)}{x}=1\)}
+L'Hôpital: if the limit is \(\tfrac00\) or \(\tfrac\infty\infty\),
+\(\lim \frac{f}{g}=\lim\frac{f'}{g'}\) when the latter exists.
 \end{block}
 
-\begin{block}{Reglas de derivación}
-\formula{Suma}{\((f+g)'=f'+g'\)}
-\formula{Producto}{\((fg)'=f'g+fg'\)}
-\formula{Cociente}{\(\bigl(\frac fg\bigr)'=\frac{f'g-fg'}{g^{2}}\)}
-\formula{Cadena}{\((f\circ g)'(x)=f'(g(x))\,g'(x)\)}
-\formula{Inversa}{\((f^{-1})'(y)=\frac{1}{f'(x)}\)}
+\begin{block}{Differentiation rules}
+\formula{Sum}{\((f+g)'=f'+g'\)}
+\formula{Product}{\((fg)'=f'g+fg'\)}
+\formula{Quotient}{\(\bigl(\frac fg\bigr)'=\frac{f'g-fg'}{g^{2}}\)}
+\formula{Chain}{\((f\circ g)'(x)=f'(g(x))\,g'(x)\)}
+\formula{Inverse}{\((f^{-1})'(y)=\frac{1}{f'(x)}\)}
 \end{block}
 
-\begin{block}{Derivadas inmediatas}
+\begin{block}{Basic derivatives}
 \begin{keylist}[0.42\linewidth]
 \keyitem{\(x^{n}\)}{\(n\,x^{n-1}\)}
 \keyitem{\(e^{x}\), \(a^{x}\)}{\(e^{x}\), \(a^{x}\ln a\)}
@@ -42,17 +42,17 @@ L'Hôpital: si el límite es \(\tfrac00\) o \(\tfrac\infty\infty\),
 \end{keylist}
 \end{block}
 
-\begin{block}{Estudio de una función}
+\begin{block}{Sketching a function}
 \begin{enumerate}
-  \item Dominio, simetrías y cortes con los ejes.
-  \item Asíntotas: verticales, horizontales y oblicuas
+  \item Domain, symmetries and intercepts.
+  \item Asymptotes: vertical, horizontal and oblique
         \(y=mx+n\), \(m=\lim\frac{f(x)}{x}\), \(n=\lim(f(x)-mx)\).
-  \item Monotonía: signo de \(f'\). Extremos donde \(f'=0\) y cambia de signo.
-  \item Curvatura: signo de \(f''\). Inflexión donde \(f''\) cambia de signo.
+  \item Monotonicity: sign of \(f'\). Extrema where \(f'=0\) and changes sign.
+  \item Concavity: sign of \(f''\). Inflection where \(f''\) changes sign.
 \end{enumerate}
 \end{block}
 
-\begin{block}{Integrales inmediatas}
+\begin{block}{Basic integrals}
 \begin{keylist}[0.42\linewidth]
 \keyitem{\(\int x^{n}\,dx\)}{\(\frac{x^{n+1}}{n+1}+C\), \(n\neq-1\)}
 \keyitem{\(\int \frac1x\,dx\)}{\(\ln|x|+C\)}
@@ -64,25 +64,25 @@ L'Hôpital: si el límite es \(\tfrac00\) o \(\tfrac\infty\infty\),
 \end{keylist}
 \end{block}
 
-\begin{block}{Métodos de integración}
-\textbf{Por partes:} \(\int u\,dv=uv-\int v\,du\). Elige \(u\) según ALPES:
-arcos, logaritmos, polinomios, exponenciales, senos.
+\begin{block}{Integration methods}
+\textbf{By parts:} \(\int u\,dv=uv-\int v\,du\). Choose \(u\) by LIATE:
+logarithms, inverse trig, algebraic, trig, exponentials.
 
-\textbf{Cambio de variable:} \(\int f(g(x))\,g'(x)\,dx=\int f(t)\,dt\), \(t=g(x)\).
+\textbf{Substitution:} \(\int f(g(x))\,g'(x)\,dx=\int f(t)\,dt\), \(t=g(x)\).
 
-\textbf{Racionales:} divide si el grado del numerador es mayor o igual y
-descompón en fracciones simples:
+\textbf{Rational functions:} divide if the degree of the numerator is greater
+or equal, then split into partial fractions:
 \[\frac{P(x)}{(x-a)(x-b)}=\frac{A}{x-a}+\frac{B}{x-b}\]
 \end{block}
 
-\begin{block}{Integral definida}
-\formula{Barrow}{\(\int_a^b f(x)\,dx=F(b)-F(a)\)}
-\formula{Área entre curvas}{\(\int_a^b|f(x)-g(x)|\,dx\)}
-\formula{Volumen de revolución}{\(\pi\int_a^b f(x)^{2}\,dx\)}
-\formula{Valor medio}{\(\frac{1}{b-a}\int_a^b f(x)\,dx\)}
+\begin{block}{Definite integral}
+\formula{Fundamental theorem}{\(\int_a^b f(x)\,dx=F(b)-F(a)\)}
+\formula{Area between curves}{\(\int_a^b|f(x)-g(x)|\,dx\)}
+\formula{Volume of revolution}{\(\pi\int_a^b f(x)^{2}\,dx\)}
+\formula{Mean value}{\(\frac{1}{b-a}\int_a^b f(x)\,dx\)}
 \end{block}
 
-\begin{block}{Series de Taylor en \(x=0\)}
+\begin{block}{Taylor series at \(x=0\)}
 \formula{\(e^{x}\)}{\(1+x+\frac{x^{2}}{2!}+\frac{x^{3}}{3!}+\cdots\)}
 \formula{\(\sin x\)}{\(x-\frac{x^{3}}{3!}+\frac{x^{5}}{5!}-\cdots\)}
 \formula{\(\cos x\)}{\(1-\frac{x^{2}}{2!}+\frac{x^{4}}{4!}-\cdots\)}
@@ -90,36 +90,36 @@ descompón en fracciones simples:
 \formula{\(\frac{1}{1-x}\)}{\(1+x+x^{2}+\cdots\), \(|x|<1\)}
 \end{block}
 
-\begin{block}{Trigonometría}
-\formula{Fundamental}{\(\sin^{2}x+\cos^{2}x=1\)}
-\formula{Ángulo doble}{\(\sin 2x=2\sin x\cos x\)}
+\begin{block}{Trigonometry}
+\formula{Pythagorean}{\(\sin^{2}x+\cos^{2}x=1\)}
+\formula{Double angle}{\(\sin 2x=2\sin x\cos x\)}
 \formula{}{\(\cos 2x=\cos^{2}x-\sin^{2}x\)}
-\formula{Suma}{\(\sin(a\pm b)=\sin a\cos b\pm\cos a\sin b\)}
+\formula{Sum}{\(\sin(a\pm b)=\sin a\cos b\pm\cos a\sin b\)}
 \formula{}{\(\cos(a\pm b)=\cos a\cos b\mp\sin a\sin b\)}
-\formula{Potencias}{\(\sin^{2}x=\frac{1-\cos 2x}{2}\), \(\cos^{2}x=\frac{1+\cos 2x}{2}\)}
+\formula{Powers}{\(\sin^{2}x=\frac{1-\cos 2x}{2}\), \(\cos^{2}x=\frac{1+\cos 2x}{2}\)}
 \end{block}
 
-\begin{block}{Teoremas de funciones continuas}
-\textbf{Bolzano:} \(f\) continua en \([a,b]\) y \(f(a)f(b)<0\)
-\(\Rightarrow\) existe \(c\in(a,b)\) con \(f(c)=0\).
+\begin{block}{Theorems on continuous functions}
+\textbf{Bolzano:} \(f\) continuous on \([a,b]\) and \(f(a)f(b)<0\)
+\(\Rightarrow\) there is \(c\in(a,b)\) with \(f(c)=0\).
 
-\textbf{Weierstrass:} \(f\) continua en \([a,b]\) alcanza un máximo y un
-mínimo absolutos.
+\textbf{Weierstrass:} \(f\) continuous on \([a,b]\) attains an absolute
+maximum and minimum.
 
-\textbf{Rolle:} \(f(a)=f(b)\) \(\Rightarrow\) existe \(c\) con \(f'(c)=0\).
+\textbf{Rolle:} \(f(a)=f(b)\) \(\Rightarrow\) there is \(c\) with \(f'(c)=0\).
 
-\textbf{Valor medio:} existe \(c\in(a,b)\) con
+\textbf{Mean value:} there is \(c\in(a,b)\) with
 \(f'(c)=\frac{f(b)-f(a)}{b-a}\).
 \end{block}
 
-\begin{block}{Optimización}
+\begin{block}{Optimisation}
 \begin{enumerate}
-  \item Escribe la magnitud que se optimiza en función de una variable.
-  \item Deriva, iguala a cero y resuelve.
-  \item Comprueba con \(f''\) o con el signo de \(f'\), y compara con los
-        extremos del intervalo.
+  \item Write the quantity to optimise as a function of one variable.
+  \item Differentiate, set to zero and solve.
+  \item Check with \(f''\) or the sign of \(f'\), and compare with the
+        endpoints of the interval.
 \end{enumerate}
 \end{block}
 
-\sheetfooter{Hecho con meowTeX · revisa siempre las condiciones de cada fórmula.}
+\sheetfooter{Made with meowTeX · always check the conditions of each formula.}
 \end{document}

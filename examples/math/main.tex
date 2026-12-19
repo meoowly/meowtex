@@ -1,40 +1,41 @@
-% meowTeX · mathematics gallery: theorem environments and matrix workings.
+% meowTeX · mathematics gallery: theorem environments and matrix workings
+%
 % The matrix steps were generated with scripts/matrices.py.
 \documentclass[11pt]{article}
-\usepackage[language=es, compact]{meowtex}
+\usepackage[language=en, compact]{meowtex}
 \usepackage{meowtex-math}
 
-\title{Matemáticas con meowTeX}
+\title{Mathematics with meowTeX}
 \begin{document}
 
-\section{Entornos de teoremas}
+\section{Theorem environments}
 
-\begin{definition}[Matriz invertible]
-  Una matriz cuadrada $A$ es \emph{invertible} si existe $B$ tal que
+\begin{definition}[Invertible matrix]
+  A square matrix $A$ is \emph{invertible} if there is a $B$ such that
   $AB = BA = I$.
 \end{definition}
 
 \begin{theorem}
-  Una matriz cuadrada $A$ es invertible si y solo si $\det A \neq 0$.
+  A square matrix $A$ is invertible if and only if $\det A \neq 0$.
 \end{theorem}
 
 \begin{proof}
-  Si $AB = I$, entonces $\det A \cdot \det B = \det I = 1$, luego
-  $\det A \neq 0$. El recíproco se sigue de la fórmula de la adjunta.
+  If $AB = I$, then $\det A \cdot \det B = \det I = 1$, so
+  $\det A \neq 0$. The converse follows from the adjugate formula.
 \end{proof}
 
 \begin{corollary}
-  Si $\det A \neq 0$, el sistema $A\mathbf{x} = \mathbf{b}$ tiene solución única.
+  If $\det A \neq 0$, the system $A\mathbf{x} = \mathbf{b}$ has a unique solution.
 \end{corollary}
 
 \begin{remark}
-  En la práctica, la inversa se calcula por eliminación y no con la adjunta.
+  In practice the inverse is computed by elimination, not with the adjugate.
 \end{remark}
 
-\section{Resolución de un sistema por Gauss-Jordan}
+\section{Solving a system by Gauss-Jordan elimination}
 
 \begin{example}
-  Resolvemos el sistema
+  We solve the system
   \[
     \begin{cases}
       2x + y - z = 8\\
@@ -42,25 +43,25 @@
       -2x + y + 2z = -3
     \end{cases}
   \]
-  reduciendo su matriz aumentada:
+  by reducing its augmented matrix:
 \begin{align*}
-  \augmented{1}{2 & 1 & -1 & 8 \\ -3 & -1 & 2 & -11 \\ -2 & 1 & 2 & -3} &\rowops{F_{1} \to \frac{1}{2}F_{1}} \augmented{1}{1 & \frac{1}{2} & -\frac{1}{2} & 4 \\ -3 & -1 & 2 & -11 \\ -2 & 1 & 2 & -3} \rowops{F_{2} \to F_{2} + 3F_{1}, F_{3} \to F_{3} + 2F_{1}} \augmented{1}{1 & \frac{1}{2} & -\frac{1}{2} & 4 \\ 0 & \frac{1}{2} & \frac{1}{2} & 1 \\ 0 & 2 & 1 & 5} \\
-  &\rowops{F_{2} \to 2F_{2}} \augmented{1}{1 & \frac{1}{2} & -\frac{1}{2} & 4 \\ 0 & 1 & 1 & 2 \\ 0 & 2 & 1 & 5} \rowops{F_{1} \to F_{1} - \frac{1}{2}F_{2}, F_{3} \to F_{3} - 2F_{2}} \augmented{1}{1 & 0 & -1 & 3 \\ 0 & 1 & 1 & 2 \\ 0 & 0 & -1 & 1} \\
-  &\rowops{F_{3} \to -F_{3}} \augmented{1}{1 & 0 & -1 & 3 \\ 0 & 1 & 1 & 2 \\ 0 & 0 & 1 & -1} \rowops{F_{1} \to F_{1} + F_{3}, F_{2} \to F_{2} - F_{3}} \augmented{1}{1 & 0 & 0 & 2 \\ 0 & 1 & 0 & 3 \\ 0 & 0 & 1 & -1}
+  \augmented{1}{2 & 1 & -1 & 8 \\ -3 & -1 & 2 & -11 \\ -2 & 1 & 2 & -3} &\rowops{R_{1} \to \frac{1}{2}R_{1}} \augmented{1}{1 & \frac{1}{2} & -\frac{1}{2} & 4 \\ -3 & -1 & 2 & -11 \\ -2 & 1 & 2 & -3} \rowops{R_{2} \to R_{2} + 3R_{1}, R_{3} \to R_{3} + 2R_{1}} \augmented{1}{1 & \frac{1}{2} & -\frac{1}{2} & 4 \\ 0 & \frac{1}{2} & \frac{1}{2} & 1 \\ 0 & 2 & 1 & 5} \\
+  &\rowops{R_{2} \to 2R_{2}} \augmented{1}{1 & \frac{1}{2} & -\frac{1}{2} & 4 \\ 0 & 1 & 1 & 2 \\ 0 & 2 & 1 & 5} \rowops{R_{1} \to R_{1} - \frac{1}{2}R_{2}, R_{3} \to R_{3} - 2R_{2}} \augmented{1}{1 & 0 & -1 & 3 \\ 0 & 1 & 1 & 2 \\ 0 & 0 & -1 & 1} \\
+  &\rowops{R_{3} \to -R_{3}} \augmented{1}{1 & 0 & -1 & 3 \\ 0 & 1 & 1 & 2 \\ 0 & 0 & 1 & -1} \rowops{R_{1} \to R_{1} + R_{3}, R_{2} \to R_{2} - R_{3}} \augmented{1}{1 & 0 & 0 & 2 \\ 0 & 1 & 0 & 3 \\ 0 & 0 & 1 & -1}
 \end{align*}
-  La solución es $x = 2$, $y = 3$, $z = -1$.
+  The solution is $x = 2$, $y = 3$, $z = -1$.
 \end{example}
 
-\section{Inversa y determinante}
+\section{Inverse and determinant}
 
 \begin{exercise}
-  Calcula la inversa de $A = \mat{1 & 2 \\ 3 & 4}$.
+  Find the inverse of $A = \mat{1 & 2 \\ 3 & 4}$.
 \end{exercise}
 
 \begin{solution}
 \begin{align*}
-  \augmented{2}{1 & 2 & 1 & 0 \\ 3 & 4 & 0 & 1} &\rowops{F_{2} \to F_{2} - 3F_{1}} \augmented{2}{1 & 2 & 1 & 0 \\ 0 & -2 & -3 & 1} \rowops{F_{2} \to -\frac{1}{2}F_{2}} \augmented{2}{1 & 2 & 1 & 0 \\ 0 & 1 & \frac{3}{2} & -\frac{1}{2}} \\
-  &\rowops{F_{1} \to F_{1} - 2F_{2}} \augmented{2}{1 & 0 & -2 & 1 \\ 0 & 1 & \frac{3}{2} & -\frac{1}{2}}
+  \augmented{2}{1 & 2 & 1 & 0 \\ 3 & 4 & 0 & 1} &\rowops{R_{2} \to R_{2} - 3R_{1}} \augmented{2}{1 & 2 & 1 & 0 \\ 0 & -2 & -3 & 1} \rowops{R_{2} \to -\frac{1}{2}R_{2}} \augmented{2}{1 & 2 & 1 & 0 \\ 0 & 1 & \frac{3}{2} & -\frac{1}{2}} \\
+  &\rowops{R_{1} \to R_{1} - 2R_{2}} \augmented{2}{1 & 0 & -2 & 1 \\ 0 & 1 & \frac{3}{2} & -\frac{1}{2}}
 \end{align*}
 \[
   A^{-1} = \mat{-2 & 1 \\ \frac{3}{2} & -\frac{1}{2}}
@@ -68,16 +69,16 @@
 \end{solution}
 
 \begin{exercise}
-  Calcula el determinante de $A = \mat{0 & 2 & 3 \\ 4 & 5 & 6 \\ 7 & 8 & 10}$.
+  Find the determinant of $A = \mat{0 & 2 & 3 \\ 4 & 5 & 6 \\ 7 & 8 & 10}$.
 \end{exercise}
 
 \begin{solution}
-  Cada intercambio de filas cambia el signo; las demás operaciones no lo alteran:
+  Each row swap changes the sign; the other operations leave it unchanged:
 \begin{align*}
   \det A &= \determinant{0 & 2 & 3 \\ 4 & 5 & 6 \\ 7 & 8 & 10} \\
-  &= -\determinant{4 & 5 & 6 \\ 0 & 2 & 3 \\ 7 & 8 & 10} && \textcolor{mtxGray}{F_{1} \leftrightarrow F_{2}} \\
-  &= -\determinant{4 & 5 & 6 \\ 0 & 2 & 3 \\ 0 & -\frac{3}{4} & -\frac{1}{2}} && \textcolor{mtxGray}{F_{3} \to F_{3} - \frac{7}{4}F_{1}} \\
-  &= -\determinant{4 & 5 & 6 \\ 0 & 2 & 3 \\ 0 & 0 & \frac{5}{8}} && \textcolor{mtxGray}{F_{3} \to F_{3} + \frac{3}{8}F_{2}} \\
+  &= -\determinant{4 & 5 & 6 \\ 0 & 2 & 3 \\ 7 & 8 & 10} && \textcolor{mtxGray}{R_{1} \leftrightarrow R_{2}} \\
+  &= -\determinant{4 & 5 & 6 \\ 0 & 2 & 3 \\ 0 & -\frac{3}{4} & -\frac{1}{2}} && \textcolor{mtxGray}{R_{3} \to R_{3} - \frac{7}{4}R_{1}} \\
+  &= -\determinant{4 & 5 & 6 \\ 0 & 2 & 3 \\ 0 & 0 & \frac{5}{8}} && \textcolor{mtxGray}{R_{3} \to R_{3} + \frac{3}{8}R_{2}} \\
   &= -4 \cdot 2 \cdot \frac{5}{8} = -5
 \end{align*}
 \end{solution}

@@ -10,46 +10,46 @@
 %  short and unique.
 % =============================================================
 \documentclass[11pt]{article}
-\usepackage[language=es]{meowtex}
+\usepackage[language=en]{meowtex}
 \usepackage{meowtex-forms}
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
-\hypersetup{pdftitle={Solicitud de inscripción}}
+\hypersetup{pdftitle={Registration form}}
 
 \newcommand{\half}{0.485\linewidth}
 \newcommand{\third}{0.31\linewidth}
 
 \begin{document}
-{\Large\bfseries\color{mtxPrimary} Solicitud de inscripción}\par
+{\Large\bfseries\color{mtxPrimary} Registration form}\par
 \vspace{2pt}
-{\color{mtxGray} Escuela de Formación Continua · Curso 2026--2027}\par
+{\color{mtxGray} School of Continuing Education · 2026--2027}\par
 \vspace{6pt}
-{\small Rellena el formulario en el ordenador o imprímelo. Los campos con
-\textcolor{red!65!black}{*} son obligatorios.}
+{\small Fill in the form on screen or print it. Fields marked with
+\textcolor{red!65!black}{*} are required.}
 
 \begin{form}
-\formsection{Datos personales}
-\textfield[width=\half, required]{nombre}{Nombre}\hfill
-\textfield[width=\half, required]{apellidos}{Apellidos}\par
-\textfield[width=\third, required, max=12]{documento}{DNI, NIE o pasaporte}\hfill
-\textfield[width=\third, help=dd/mm/aaaa]{nacimiento}{Fecha de nacimiento}\hfill
-\textfield[width=\third]{telefono}{Teléfono}\par
-\textfield[width=\linewidth, required]{correo}{Correo electrónico}\par
+\formsection{Personal details}
+\textfield[width=\half, required]{firstname}{First name}\hfill
+\textfield[width=\half, required]{lastname}{Last name}\par
+\textfield[width=\third, required, max=12]{idnumber}{ID or passport number}\hfill
+\textfield[width=\third, help=dd/mm/yyyy]{birthdate}{Date of birth}\hfill
+\textfield[width=\third]{phone}{Phone}\par
+\textfield[width=\linewidth, required]{email}{Email}\par
 
-\formsection{Curso}
-\menufield[width=\half, required]{curso}{Curso}
-  {Análisis de datos con Python, Estadística aplicada, Visualización de datos, Aprendizaje automático}\hfill
-\radiofield[width=\half, value=Presencial]{modalidad}{Modalidad}{Presencial, En línea, Mixta}\par
-\areafield[lines=3, help={Formación previa, experiencia o necesidades de accesibilidad.}]
-  {comentarios}{Comentarios}\par
+\formsection{Course}
+\menufield[width=\half, required]{course}{Course}
+  {Data analysis with Python, Applied statistics, Data visualisation, Machine learning}\hfill
+\radiofield[width=\half, value=On site]{mode}{Mode}{On site, Online, Blended}\par
+\areafield[lines=3, help={Previous training, experience or accessibility needs.}]
+  {comments}{Comments}\par
 
-\formsection{Consentimiento}
-\checkfield[required]{privacidad}{He leído y acepto la política de privacidad. Mis datos se
-  usarán solo para gestionar la inscripción.}\par
-\checkfield{boletin}{Quiero recibir información sobre otros cursos.}\par
+\formsection{Consent}
+\checkfield[required]{privacy}{I have read and accept the privacy policy. My data will
+  only be used to manage the registration.}\par
+\checkfield{newsletter}{I would like to hear about other courses.}\par
 \vspace{4pt}
-\textfield[width=\half]{lugarfecha}{Lugar y fecha}\hfill
-\textfield[width=\half]{firma}{Firma}\par
+\textfield[width=\half]{placedate}{Place and date}\hfill
+\textfield[width=\half]{signature}{Signature}\par
 
 \formbuttons
 \end{form}

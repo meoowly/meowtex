@@ -4,31 +4,30 @@
 %
 %  Line amounts, subtotal, tax, withholding and total are computed by
 %  LaTeX. Write numbers with a decimal point (12.5); they are printed
-%  in the document language's format (12,50 € in Spanish, €12.50 in
-%  English). Currency: currency=EUR|USD|GBP|MXN|... or symbol=...
+%  in the document language's format (€12.50 in English, 12,50 € in
+%  Spanish). Currency: currency=EUR|USD|GBP|MXN|... or symbol=...
 %  Check your country's legal requirements for invoices.
 % =============================================================
 \documentclass[11pt]{article}
-\usepackage[language=es, currency=EUR]{meowtex-invoice}
+\usepackage[language=en-gb, currency=GBP]{meowtex-invoice}
 
-\issuer{Laura Pérez Estudio}{Calle Mayor 12, 3.º B\\28013 Madrid\\NIF: 00000000T}
-\issuercontact{hola@ejemplo.com · +34 600 000 000}
-\client{Ejemplo Consultores, S.L.}{Avenida de la Ciencia 4\\41092 Sevilla\\CIF: B00000000}
+\issuer{Laura Perez Studio}{12 High Street, Flat 3\\London EC1A 1AA\\VAT no.: GB000000000}
+\issuercontact{hello@example.com · +44 20 0000 0000}
+\client{Example Consulting Ltd}{4 Science Avenue\\Manchester M1 1AA\\Company no.: 00000000}
 \invoicenumber{2026-031}
 \invoicedate{17/12/2026}
 \duedate{16/01/2027}
-\tax{IVA}{21}
-\withholding{IRPF}{15}
-\payment{Transferencia bancaria a ES00 0000 0000 0000 0000 0000 indicando el número de factura.}
-\notes{Gracias por su confianza. Pago a 30 días desde la fecha de emisión.}
+\tax{VAT}{20}
+\payment{Bank transfer to GB00 XXXX 0000 0000 0000 00, quoting the invoice number.}
+\notes{Thank you for your business. Payment due within 30 days of the invoice date.}
 
 \begin{document}
 
 \begin{lineitems}
-  \lineitem{Diseño de identidad visual (logotipo y manual básico)}{1}{850}
-  \lineitem[h]{Maquetación del informe anual, 48 páginas}{14}{45}
-  \lineitem{Adaptación de plantillas para presentaciones}{3}{120}
-  \lineitem{Licencia de tipografía para uso corporativo}{1}{89.90}
+  \lineitem{Visual identity design (logo and basic guidelines)}{1}{850}
+  \lineitem[h]{Layout of the annual report, 48 pages}{14}{45}
+  \lineitem{Presentation templates}{3}{120}
+  \lineitem{Typeface licence for corporate use}{1}{89.90}
 \end{lineitems}
 
 \end{document}

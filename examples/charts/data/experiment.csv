@@ -1,4 +1,4 @@
-Dosis (mg),Tratamiento,Error,Placebo,Error placebo
+Dose (mg),Treatment,Error,Placebo,Placebo error
 0,12.1,1.4,11.8,1.5
 5,18.4,2.0,12.6,1.6
 10,26.9,2.3,13.1,1.4

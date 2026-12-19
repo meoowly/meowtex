@@ -16,7 +16,7 @@
 %   watermark=TEXT                diagonal watermark on every page
 %                                   (e.g. BORRADOR, CONFIDENCIAL); see \watermark
 % Language and font options (passed on to meowtex-language):
-%   language=es|en|pt|fr|de|it|ca|...  secondary=en/fr  font=lmodern|termes|pagella|...  sans
+%   language=en|es|pt|fr|de|it|ca|...  secondary=en/fr  font=lmodern|termes|pagella|...  sans
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{meowtex}[2026/12/17 v0.2 meowTeX: document style]
 
@@ -162,7 +162,7 @@
     \fancyfoot[C]{\small\color{mtxGray}\thepage}}
 \fi
 
-% Chapter marks: "Capítulo 2. Title" in the main matter, just the title in
+% Chapter marks: "Chapter 2. Title" in the main matter, just the title in
 % the front and back matter (fancyhdr's default always adds the number)
 \@ifundefined{chapter}{}{%
   \AtBeginDocument{%

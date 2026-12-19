@@ -1,7 +1,7 @@
 # Guide: maths
 
 `\usepackage{meowtex-math}` adds translated theorem environments and matrix
-notation. Model in `examples/math/main.en.tex` (Spanish: `main.tex`).
+notation. Model in `examples/math/main.tex`.
 
 ## Environments
 

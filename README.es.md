@@ -19,10 +19,10 @@ de citación (APA, IEEE, Vancouver, Chicago, ISO 690…) listas para usar y una
 
 ---
 
-> Las opciones de los paquetes, los comandos, los entornos y los flags de los
-> scripts están en inglés (`language=es`, `\cventry`, `\begin{code}`,
-> `--output`). Los documentos se escriben en cualquier idioma y los scripts
-> responden en español, inglés o portugués (`--messages`).
+> Todo meowTeX está en inglés: opciones de los paquetes, comandos, entornos,
+> flags y mensajes de los scripts, plantillas y ejemplos (`language=en`,
+> `\cventry`, `\begin{code}`, `--output`). Tus documentos pueden estar en
+> cualquier idioma con `language=` (por ejemplo, `language=es`).
 
 ## Plantillas
 
@@ -149,9 +149,6 @@ Plantillas agrupadas por uso. Todas compilan tal cual y aceptan las mismas opcio
   </tr>
 </table>
 
-Cada galería de [`examples/`](examples) está en español (`main.tex`) y en
-inglés (`main.en.tex`).
-
 Los PDF de todas las plantillas y ejemplos se generan en cada *push*: abre la
 última ejecución de **Build and test** y descarga el artefacto `meowtex-pdf`. Para regenerar
 estas capturas, ejecuta `scripts/previews.sh`.
@@ -167,8 +164,7 @@ python3 scripts/compile.py ~/documentos/mi-informe     # compila (acepta carpeta
 ```
 
 Tus preferencias son la base de cada documento nuevo: idioma, fuente,
-paleta, tamaño de papel, norma de citas, motor de LaTeX e idioma de los
-mensajes de los scripts. Cámbialas cuando quieras
+paleta, tamaño de papel, norma de citas y motor de LaTeX. Cámbialas cuando quieras
 (`scripts/preferences.py set color=wine`) o pide otra cosa para un documento
 concreto. Como skill de Claude, meowTeX te las pregunta la primera vez que la
 usas. Un `meowtex.json` en la carpeta de un proyecto (`set … --project DIR`)
@@ -184,7 +180,7 @@ sustituye a `latexmk` y añade lo que normalmente se hace a mano:
 | **Elige el motor** | Lee el documento: `% !TEX program`, paquetes (`fontspec`, `polyglossia`, `luacode`…), el `language` y la `font` de meowTeX y la escritura del texto (CJK, árabe, hebreo…). Árabe y hebreo van a LuaLaTeX; otras escrituras no latinas, a XeLaTeX; el resto, a pdfLaTeX. |
 | **Bibliografía e índices** | Tras la primera pasada mira qué generó LaTeX: `.bcf` → Biber, `\bibdata` → BibTeX, `.idx` → makeindex, `.glo` → makeglossaries. |
 | **Pasadas justas** | Repite hasta que el `.aux`, el índice y la bibliografía dejan de cambiar (máximo configurable). Si no hay nada que resolver, se detiene en una pasada. |
-| **Errores explicados en tu idioma** | Traduce los errores habituales (comando desconocido, `$` que falta, llaves, entornos, `&`, paquetes que faltan, caracteres Unicode, fuentes…) a una explicación y una solución, con archivo, línea y el fragmento de código. |
+| **Errores explicados** | Convierte los errores habituales (comando desconocido, `$` que falta, llaves, entornos, `&`, paquetes que faltan, caracteres Unicode, fuentes…) a una explicación y una solución, con archivo, línea y el fragmento de código. |
 | **Avisos útiles** | Resume referencias y citas sin definir, líneas que se salen del margen, **caracteres que la fuente no tiene** y **idiomas sin patrones de separación silábica**. |
 | **Recuperación automática** | Si los auxiliares están dañados, los borra y repite; si pdfLaTeX no admite un carácter, reintenta con XeLaTeX; si la caché de Biber está rota, la limpia. Nunca modifica tus archivos. |
 | **Vistas previas** | `--preview` genera PNG de las páginas (`--preview-dpi`, `--preview-pages 1-3`) para revisarlas sin abrir el PDF. |
@@ -193,7 +189,6 @@ sustituye a `latexmk` y añade lo que normalmente se hace a mano:
 
 ```bash
 python3 scripts/compile.py thesis/main.tex --preview          # PDF + vistas previas
-python3 scripts/compile.py articulo.tex --messages en      # mensajes en inglés (es, en, pt)
 python3 scripts/compile.py doc.tex --engine lualatex --json # forzar motor y salida JSON
 python3 scripts/compile.py tesis/main.tex --pdfa          # PDF/A para el repositorio
 ```
@@ -337,7 +332,7 @@ el idioma del documento: «mientras … hacer / fin mientras», «pour tout … 
 \end{algo}
 ```
 
-<img src="docs/img/features/pseudocode.png" width="420" alt="Algoritmo de Euclides con palabras clave en español">
+<img src="docs/img/features/pseudocode.png" width="420" alt="Algoritmo de Euclides en pseudocódigo">
 
 Galería completa en [`examples/code/`](examples/code/main.tex).
 
@@ -648,12 +643,12 @@ meowtex/
 
 1. Trabaja sobre la rama `Dev`.
 2. Una plantilla nueva es una carpeta `templates/<nombre>/main.tex`; la CI la compila sola.
-3. Para traducir los textos de meowTeX a otro idioma, añade una línea
-   `\mtx@str{...}` en `tex/meowtex-language.sty`; para los mensajes del
-   compilador, una entrada en `UI` y en `ERRORES` de `scripts/compile.py`.
-4. Antes de abrir un PR, `scripts/test.sh` debe terminar en «Todo correcto».
-5. Commits, descripciones de PR y comentarios del código, en inglés; los
-   mensajes para el usuario pueden estar en varios idiomas.
+3. Para admitir otro idioma en los documentos, añade una línea
+   `\mtx@str{...}` en `tex/meowtex-language.sty` (y las líneas equivalentes
+   en los demás paquetes).
+4. Antes de abrir un PR, `scripts/test.sh` debe terminar en «All tests passed.».
+5. Todo el repositorio está en inglés: código, comentarios, mensajes,
+   plantillas, ejemplos, commits y descripciones de PR.
 
 Lo que viene está en la [hoja de ruta](docs/roadmap.md) (en inglés).
 

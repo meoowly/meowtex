@@ -6,15 +6,15 @@
       mtx/lines,
     width=0.85\linewidth,
     height=0.5\linewidth,
-    xlabel={Dosis (mg)},
-    ylabel={Respuesta},
+    xlabel={Dose (mg)},
+    ylabel={Response},
     x tick label style={/pgf/number format/1000 sep={}},
     xtick=data
     ]
       \addplot+[mtx/errors] coordinates {(0,12.1) +- (0,1.4) (5,18.4) +- (0,2) (10,26.9) +- (0,2.3) (20,35.2) +- (0,2.8) (40,41.7) +- (0,3.1) (80,44) +- (0,3.3)};
       \addplot+[mtx/errors] coordinates {(0,11.8) +- (0,1.5) (5,12.6) +- (0,1.6) (10,13.1) +- (0,1.4) (20,12.9) +- (0,1.7) (40,13.8) +- (0,1.5) (80,13.4) +- (0,1.8)};
-      \legend{{Tratamiento},{Placebo}}
+      \legend{{Treatment},{Placebo}}
     \end{axis}
   \end{tikzpicture}
-  \caption{Líneas con barras de error}
+  \caption{Lines with error bars}
 \end{figure}
