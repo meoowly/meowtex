@@ -350,7 +350,7 @@ def main(argv=None) -> int:
         if not args.json:
             print(ui["added"].format(n=len(new), bib=args.bib))
     if args.json:
-        print(json.dumps({"entries": result, "failures": failures}, ensure_ascii=False, indent=2))
+        print(json.dumps({"entries": result, "failures": failures}, ensure_ascii=False))
     elif not args.bib:
         print("\n\n".join(new))
     return 1 if failures else 0

@@ -268,7 +268,7 @@ def main(argv=None) -> int:
     if a.command == "show":
         info = load(Path(a.dir) if a.dir else None)
         if a.json:
-            print(json.dumps(info, ensure_ascii=False, indent=2))
+            print(json.dumps(info, ensure_ascii=False))
             return 0
         if not info["configured"]:
             print(ui["nothing"])

@@ -638,7 +638,7 @@ def main(argv=None) -> int:
         msg, code = str(f), getattr(f, "code", 1)
         res["message"] = msg
     if a.json:
-        print(json.dumps(res, ensure_ascii=False, indent=2))
+        print(json.dumps(res, ensure_ascii=False))
     else:
         print(msg, file=sys.stderr if code else sys.stdout)
     return code

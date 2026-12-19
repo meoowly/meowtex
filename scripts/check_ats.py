@@ -209,6 +209,8 @@ def main(argv=None) -> int:
     ap.add_argument("pdf", help="CV as a PDF")
     ap.add_argument("--job", help="text file with the job posting, to compare keywords")
     ap.add_argument("--json", action="store_true", help="result as JSON")
+    ap.add_argument("--all", action="store_true",
+                    help="JSON: list the passed checks too (by default only problems and a count)")
     ap.add_argument("--minimum", type=int, default=0,
                     help="exit with code 1 if the score is lower (useful in CI)")
     args = ap.parse_args(argv)
@@ -224,7 +226,10 @@ def main(argv=None) -> int:
 
     res = review(pdf, job)
     if args.json:
-        print(json.dumps(res, ensure_ascii=False, indent=2))
+        if not args.all:  # agents act on problems; passed checks are only counted
+            res = dict(res, results=[r for r in res["results"] if r["level"] != "ok"],
+                       passed=sum(r["level"] == "ok" for r in res["results"]))
+        print(json.dumps(res, ensure_ascii=False))
     else:
         print(t("title", pdf=pdf.name))
         for r in res["results"]:

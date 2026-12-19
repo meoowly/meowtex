@@ -934,7 +934,7 @@ def main(argv=None) -> int:
         if error:
             res["error"] = error
         if args.json:
-            print(json.dumps(res, ensure_ascii=False, indent=2))
+            print(json.dumps(res, ensure_ascii=False))
         elif error:
             print(error, file=sys.stderr)
         return code

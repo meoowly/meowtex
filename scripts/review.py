@@ -738,6 +738,39 @@ def report(r: dict, only_statistics: bool, level_min: str, base: Path) -> None:
             print(f"    {s['words']:>6}  {s['section']}")
 
 
+def brief(r: dict, base: Path, statistics: bool, level_min: str) -> dict:
+    """The JSON report, trimmed for agents: paths relative to the document,
+    only the problems from --level up, at most 8 per code (the rest counted),
+    and words per section only with --statistics (which leaves out problems)."""
+    out = dict(r)
+    stats = dict(r["statistics"])
+    if statistics:
+        out.pop("problems")
+    else:
+        stats.pop("sections", None)
+        include = {"error": ["error"], "warning": ["error", "warning"],
+                   "note": ["error", "warning", "note"]}[level_min]
+        problems, per_code = [], {}
+        for p in r["problems"]:
+            if p["type"] not in include:
+                continue
+            per_code[p["code"]] = per_code.get(p["code"], 0) + 1
+            if per_code[p["code"]] > 8:
+                continue
+            p = dict(p)
+            try:
+                p["file"] = os.path.relpath(p["file"], base)
+            except ValueError:
+                pass
+            problems.append(p)
+        out["problems"] = problems
+        more = {c: n - 8 for c, n in per_code.items() if n > 8}
+        if more:
+            out["more"] = more
+    out["statistics"] = stats
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="review.py",
                                  description="Reviews a LaTeX document: common mistakes, "
@@ -759,7 +792,7 @@ def main(argv=None) -> int:
         return 2
     r = review(fpath, packages=not args.no_packages)
     if args.json:
-        print(json.dumps(r, ensure_ascii=False, indent=2))
+        print(json.dumps(brief(r, fpath.parent, args.statistics, args.level), ensure_ascii=False))
     else:
         report(r, args.statistics, args.level, Path.cwd())
     s = r["summary"]

@@ -218,7 +218,7 @@ def main(argv=None) -> int:
             if not a.json:
                 print(str(e), file=sys.stderr)
     if a.json:
-        print(json.dumps({"ok": code == 0, "diagrams": results}, ensure_ascii=False, indent=2))
+        print(json.dumps({"ok": code == 0, "diagrams": results}, ensure_ascii=False))
     return code
 
 

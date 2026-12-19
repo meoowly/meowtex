@@ -113,7 +113,7 @@ def main(argv=None) -> int:
 
     def finish(ok: bool, message: str, **extra) -> int:
         if args.json:
-            print(json.dumps({"ok": ok, "message": message, **extra}, ensure_ascii=False, indent=2))
+            print(json.dumps({"ok": ok, "message": message, **extra}, ensure_ascii=False))
         else:
             print(message, file=sys.stdout if ok else sys.stderr)
         return 0 if ok else 1

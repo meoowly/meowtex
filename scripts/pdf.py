@@ -506,13 +506,14 @@ def main(argv=None) -> int:
             a.output.parent.mkdir(parents=True, exist_ok=True)
         msg = COMMANDS[a.command](a, ui, h, res)
         res["ok"] = True
-        res["message"] = msg
+        if a.command != "info":  # info's message only repeats the fields above
+            res["message"] = msg
         code = 0
     except Failure as f:
         res["message"] = str(f)
         msg, code = str(f), f.code
     if a.json:
-        print(json.dumps(res, ensure_ascii=False, indent=2))
+        print(json.dumps(res, ensure_ascii=False))
     else:
         print(msg, file=sys.stderr if code else sys.stdout)
     return code

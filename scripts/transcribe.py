@@ -297,7 +297,7 @@ def main(argv=None) -> int:
         res = {"ok": False, "message": str(f)}
         code = 2
     if a.json:
-        print(json.dumps(res, ensure_ascii=False, indent=2))
+        print(json.dumps(res, ensure_ascii=False))
     else:
         print(res["message"], file=sys.stderr if code else sys.stdout)
     return code
