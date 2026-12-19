@@ -52,6 +52,7 @@ With a CSV, Excel (`.xlsx`) or JSON file, generate the table instead of
 copying it:
 
 ```bash
+python3 scripts/table.py sales.csv --info     # rows, columns, kinds, ranges: read this, not the file
 python3 scripts/table.py sales.csv --caption "Sales by region" --label tab:sales --total -o table.tex
 ```
 

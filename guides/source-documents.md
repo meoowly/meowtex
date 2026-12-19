@@ -174,7 +174,7 @@ with it.
 | Compile and review | `compile.py --json` (read `errors[]`, not the log); an unchanged document is not rebuilt (`cached`), an edit usually takes one pass; long documents preview as one overview `sheet` plus page 1, then only the pages that need it (`--preview-pages`, `--preview-dpi 70` for layout); `review.py --json --level warning` |
 | Editing a long `.tex` | find the section with `grep -n`, read and edit only it; `review.py --json` for statistics instead of reading the whole file |
 | Long document from scratch | write and compile chapter by chapter (`\include` / `\includeonly`) |
-| Data, tables, charts | `table.py data.csv` shows how it reads the columns; never paste the whole file into context; `table.py`/`chart.py` generate the code |
+| Data, tables, charts | `table.py data.csv --info` describes rows and columns in one line; never paste the whole file into context; `table.py`/`chart.py` generate the code |
 | Mail merge | `merge.py --rows 1-2` (longest and emptiest rows) before the full run; fields only in the body, so all rows compile in one run |
 | CV | `check_ats.py --json` instead of reading the PDF text (it lists only the problems) |
 | Converting `.md`/`.docx` | `convert.py` does the conversion; review its warnings, not the whole output |

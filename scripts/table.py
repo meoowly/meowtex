@@ -24,6 +24,9 @@ Options:
                        of the document (default es)
   --document          write a complete document that compiles on its own
   -o FILE              write to FILE instead of stdout
+  --info               describe the data instead (rows, column kinds and
+                       ranges, first rows) as one line of JSON; cheap to
+                       read even for files with thousands of rows
 
 The output needs \\usepackage{meowtex} (booktabs, siunitx and tabularx are
 loaded there) and, for --long, \\usepackage{longtable}.
@@ -31,12 +34,13 @@ loaded there) and, for --long, \\usepackage{longtable}.
 from __future__ import annotations
 
 import argparse
+import json
 import math
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from data import column_comma, is_numeric, escape, format, read, number  # noqa: E402
+from data import summary, column_comma, is_numeric, escape, format, read, number  # noqa: E402
 from preferences import get as preference  # noqa: E402
 
 TOTAL = {"es": "Total", "en": "Total", "pt": "Total", "fr": "Total", "de": "Summe",
@@ -74,6 +78,7 @@ def main(argv=None) -> int:
     ap.add_argument("--language", default=None)
     ap.add_argument("--document", action="store_true")
     ap.add_argument("-o", "--output")
+    ap.add_argument("--info", action="store_true", help="describe the data (JSON) instead of writing a table")
     args = ap.parse_args(argv)
     if args.language is None:  # saved preference (scripts/preferences.py)
         args.language = preference("language") or "en"
@@ -86,6 +91,9 @@ def main(argv=None) -> int:
     if not names:
         print("the file has no data.", file=sys.stderr)
         return 2
+    if args.info:
+        print(json.dumps(summary(names, rows), ensure_ascii=False))
+        return 0
     if args.columns:
         requested = [c.strip() for c in args.columns.split(",")]
         missing = [c for c in requested if c not in names]

@@ -84,8 +84,8 @@ it for what is not in the template instead of reading it whole.
 CSV, Excel or JSON (or a pasted table): never copy numbers by hand. Read
 `guides/tables-images.md` (it says which chart type fits each question).
 
-1. `scripts/table.py data.csv` shows how it reads the columns (separator,
-   decimals) without printing the whole file.
+1. `scripts/table.py data.csv --info`: rows, kind and range of each column
+   and the first rows, in a few hundred bytes. Never print the whole file.
 2. Table: `table.py data.csv --caption "…" --label tab:x -o table.tex`
    (`--total`, `--decimals N`, `--columns A,B`, `--long`, `--sheet`).
 3. Chart: `chart.py data.csv --type TYPE --caption "…" -o chart.tex`

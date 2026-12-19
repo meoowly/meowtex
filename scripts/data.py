@@ -193,3 +193,25 @@ def format(value: float, decimals: int | None = None) -> str:
     if value == int(value) and abs(value) < 1e15:
         return str(int(value))
     return repr(round(value, 10)).rstrip("0").rstrip(".") if "e" not in repr(value) else repr(value)
+
+
+def summary(names: list[str], rows: list[list[str]], first: int = 3) -> dict:
+    """What an agent needs to choose columns and a chart without reading the
+    file: row count, each column's kind and range, and the first rows."""
+    cols = []
+    for i, name in enumerate(names):
+        values = [r[i].strip() for r in rows if i < len(r) and r[i].strip()]
+        col = {"name": name, "empty": len(rows) - len(values)}
+        if values and is_numeric(values):
+            comma = column_comma(values)
+            nums = [number(v, comma) for v in values]
+            col.update(kind="number", min=format(min(nums)), max=format(max(nums)))
+            if comma:
+                col["decimal_comma"] = True
+        else:
+            distinct = sorted(set(values))
+            col.update(kind="text", distinct=len(distinct), examples=distinct[:4],
+                       longest=max((len(v) for v in values), default=0))
+        cols.append(col)
+    return {"rows": len(rows), "columns": cols, "first_rows": rows[:first]}
+
