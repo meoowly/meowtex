@@ -7,6 +7,8 @@
 #   scripts/build.sh --preview         # also PNG previews in build/previews/
 #
 # Any argument starting with -- is passed through to scripts/compile.py.
+# Templates are built in parallel, one per CPU (MEOW_JOBS to change it);
+# unchanged templates are not rebuilt (compile.py reuses their PDF).
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -21,20 +23,32 @@ if [[ ${#templates[@]} -eq 0 ]]; then
   for d in "$ROOT"/templates/*/; do templates+=("$(basename "$d")"); done
 fi
 
+JOBS="${MEOW_JOBS:-$(nproc 2>/dev/null || echo 2)}"
+LOGS="$(mktemp -d)"; trap 'rm -rf "$LOGS"' EXIT
+names=()
+build() {  # build NAME COMPILE-ARGS...: in the background, output to $LOGS/NAME
+  local name="$1"; shift
+  names+=("$name")
+  ( "$PY" "$ROOT/scripts/compile.py" "$@" >"$LOGS/$name.log" 2>&1; echo $? >"$LOGS/$name.rc" ) &
+  while (( $(jobs -rp | wc -l) >= JOBS )); do wait -n; done
+}
+
 failures=()
 for p in "${templates[@]}"; do
   tex="$ROOT/templates/$p/main.tex"
   if [[ ! -f "$tex" ]]; then
     echo "meowTeX: template '$p' does not exist" >&2; failures+=("$p"); continue
   fi
-  "$PY" "$ROOT/scripts/compile.py" "$tex" --output "$OUT" --name "$p" "${options[@]}" \
-    || failures+=("$p")
+  build "$p" "$tex" --output "$OUT" --name "$p" "${options[@]}"
   # Exams: also build the answer key
   if grep -q "meowtex-exam" "$tex"; then
-    "$PY" "$ROOT/scripts/compile.py" "$tex" --output "$OUT" --name "$p-solutions" \
-      --define solutions "${options[@]}" || failures+=("$p-solutions")
+    build "$p-solutions" "$tex" --output "$OUT" --name "$p-solutions" --define solutions "${options[@]}"
   fi
-  echo
+done
+wait
+for n in "${names[@]}"; do
+  cat "$LOGS/$n.log"; echo
+  [[ "$(cat "$LOGS/$n.rc")" == 0 ]] || failures+=("$n")
 done
 
 if [[ ${#failures[@]} -gt 0 ]]; then

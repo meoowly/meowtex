@@ -36,6 +36,11 @@ for d in "$ROOT"/templates/*/; do
 done
 batch_end
 
+echo "== build.sh: parallel, answer keys, unchanged templates reused"
+if MEOW_OUT="$OUT/build-sh" "$ROOT/scripts/build.sh" letter exam --quiet >/dev/null \
+   && [[ "$(ls "$OUT"/build-sh/{letter,exam,exam-solutions}.pdf 2>/dev/null | wc -l)" -eq 3 ]] \
+   && ! "$ROOT/scripts/build.sh" nosuch >/dev/null 2>&1; then ok "build.sh"; else fail "build.sh"; fi
+
 echo "== Exam answer key (--define solutions)"
 if "$PY" "$C" "$ROOT/templates/exam/main.tex" --output "$OUT" --name exam-solutions \
      --define solutions --quiet \
@@ -184,6 +189,11 @@ done
 echo "== Tables and charts from data (scripts/table.py, scripts/chart.py)"
 DT="$ROOT/examples/charts/data"
 GR="$OUT/charts"; mkdir -p "$GR"
+# --info describes any size of file in a few hundred bytes.
+BIG="$GR/big.csv"; { echo "region;sales"; for i in $(seq 1 3000); do echo "R$((i % 5));$i,5"; done; } > "$BIG"
+info="$("$PY" "$ROOT/scripts/table.py" "$BIG" --info)"
+if [[ ${#info} -lt 800 ]] && [[ "$info" == *'"rows": 3000'* ]] && [[ "$info" == *'"distinct": 5'* ]] \
+   && [[ "$info" == *'"max": "3000.5", "decimal_comma": true'* ]]; then ok "table.py --info (${#info} bytes for 3000 rows)"; else fail "table.py --info"; fi
 # Number parsing: both decimal conventions, currency, percentages, accounting negatives
 if "$PY" - "$ROOT/scripts" <<'PYEOF'
 import sys; sys.path.insert(0, sys.argv[1])
