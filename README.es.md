@@ -462,6 +462,24 @@ python3 scripts/transcribe.py status apuntes-latex     # siguiente lote y sus im
 python3 scripts/compile.py apuntes-latex/main.tex --define clean --name final
 ```
 
+## Resúmenes y chuletas de PDF largos
+
+`scripts/source.py` permite a Claude trabajar con un libro de 500 páginas sin
+leerlo entero: primero muestra el índice y el número de páginas, da la
+extensión por defecto de cada tipo de documento (chuleta, resumen ejecutivo,
+resumen de estudio, apuntes completos, diapositivas), extrae texto plano solo
+de las páginas necesarias, señala las páginas que conviene ver como imagen y
+divide los libros grandes en bloques por capítulo para subagentes. El texto
+extraído queda en caché, así que los cambios posteriores no vuelven a leer
+el PDF.
+
+```bash
+python3 scripts/source.py outline fisica.pdf                  # capítulos, páginas, coste
+python3 scripts/source.py length --kind cheatsheet --pdf fisica.pdf
+python3 scripts/source.py text fisica.pdf --pages 45-60
+python3 scripts/source.py chunks fisica.pdf --kind study      # un bloque por subagente
+```
+
 ## De Markdown o Word a LaTeX
 
 `scripts/convert.py` convierte un `.md` o un `.docx` en un documento meowTeX
@@ -614,6 +632,7 @@ meowtex/
 │   ├── diff.py              PDF con los cambios entre dos versiones
 │   ├── pdf.py               merge, extract, compress, protect, stamp, PDF/A
 │   ├── transcribe.py        escaneos y manuscritos: páginas, lotes y estado
+│   ├── source.py            PDF fuente largos: índice, extensión, texto por páginas, bloques
 │   ├── diagram.py           Mermaid, Graphviz y PlantUML → PDF
 │   ├── build.sh             compila todas las plantillas en build/
 │   └── test.sh              batería de pruebas (la usa la CI)

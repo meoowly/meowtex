@@ -30,6 +30,7 @@ style.
 | H ✓ | **PDF or handwriting to LaTeX** | Workflow to turn scanned or handwritten notes into LaTeX with Claude's vision, in batches of pages, with profiles (maths, business, legal, general). | poppler |
 | I ✓ | **Palettes and preferences** | 13 palettes (two-tone and single-hue), saved preferences (language, font, colour, paper, citations) applied to every new document. | — |
 | J ✓ | **English only** | Templates, examples, tests and script messages in English; documents can still be written in any language. | — |
+| K ✓ | **Long sources, low cost** | Summaries, notes and cheat sheets from long PDFs: default lengths per kind, outline first, text by page ranges, images only where needed, chapter chunks for subagents, cached extraction. "Resource economy" rules for every workflow. | poppler |
 
 Order followed: A → B → C → F → D → E → H → G (from most useful and
 dependency-free to more specialised). Each block ships with tests in
@@ -43,7 +44,7 @@ guides/             one guide per topic, loaded on demand
   cv-ats.md  citation-styles.md  long-documents.md  errors.md
   tables-images.md  diagrams.md  math.md  code.md
   exams.md  poster.md  presentations.md  languages-fonts.md  conversion.md
-  dynamic-documents.md  pdf.md  scanned-documents.md
+  dynamic-documents.md  pdf.md  scanned-documents.md  source-documents.md
 scripts/            tools (compile, review, convert, table, chart, doi…)
 templates/          templates
 examples/           feature galleries

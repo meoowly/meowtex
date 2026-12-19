@@ -433,6 +433,79 @@ if command -v dot >/dev/null; then
     ok "\\externaldiagram: builds, reuses and warns"; else fail "\\externaldiagram"; fi
 fi
 
+echo "== Reading long source PDFs (scripts/source.py)"
+SO="$ROOT/scripts/source.py"; SD="$OUT/source"; rm -rf "$SD"; mkdir -p "$SD"
+export MEOWTEX_CACHE="$SD/cache"
+# Bookmarks: parts and chapters of the book template, with page ranges and cost.
+if "$PY" "$SO" outline "$OUT/book.pdf" --json > "$SD/o.json" \
+   && grep -q '"outline_source": "bookmarks"' "$SD/o.json" \
+   && grep -q '"title": "Data and variables"' "$SD/o.json" && grep -q '"text_tokens"' "$SD/o.json" \
+   && [[ "$(ls "$SD"/cache/sources/*/text.json | wc -l)" -eq 1 ]]; then ok "outline from bookmarks, text cached"; else fail "outline bookmarks"; fi
+# The cache is used: a second call does not extract again.
+stamp="$(stat -c %Y "$SD"/cache/sources/*/text.json)"; sleep 1
+"$PY" "$SO" text "$OUT/book.pdf" --pages 11-12 -o "$SD/part.txt" >/dev/null
+if [[ "$(stat -c %Y "$SD"/cache/sources/*/text.json)" == "$stamp" ]] && grep -q "=== page 11 ===" "$SD/part.txt" \
+   && grep -q "=== page 12 ===" "$SD/part.txt" && ! grep -q "=== page 13 ===" "$SD/part.txt"; then
+  ok "text by page range from the cache"; else fail "text by range"; fi
+if "$PY" "$SO" find "$OUT/book.pdf" "STANDARD deviation" --json | grep -q '"page": 13'; then
+  ok "find (case-insensitive)"; else fail "find"; fi
+# Chunks follow chapters, split big parts into their chapters and never overlap.
+"$PY" "$SO" chunks "$OUT/book.pdf" --max-tokens 120 --kind study --json > "$SD/c.json"
+if "$PY" - "$SD/c.json" <<'PYEOF'
+import json, sys
+d = json.load(open(sys.argv[1]))
+seen = []
+for c in d["chunks"]:
+    a, b = map(int, c["pages"].split("-"))
+    seen += range(a, b + 1)
+    assert c["notes_words"] > 0
+assert seen == sorted(set(seen)) == list(range(1, seen[-1] + 1)), seen
+assert len(d["chunks"]) > 1 and any("Data and variables" in c["title"] or "Types of variables" in c["title"] for c in d["chunks"])
+PYEOF
+then ok "chunks by chapter, contiguous"; else fail "chunks"; fi
+if "$PY" "$SO" chunks "$OUT/book.pdf" | grep -q "no subagents needed"; then ok "small PDF: one chunk"; else fail "one chunk"; fi
+# Without bookmarks: "Chapter N" headings, ignoring running heads; maths page found.
+cat > "$SD/plain.tex" <<'TEXEOF'
+\documentclass{book}
+\usepackage{graphicx}
+\newcommand\para{Heat flows from the hot body to the cold one; the entropy of an isolated system never decreases. }
+\newcommand\page{\para\para\para\para\para\para\para\para\para\para\par}
+\begin{document}
+\chapter{Temperature}
+\page\page\newpage\page
+\chapter{Entropy}
+\page\newpage\page
+\[ \sum_{i=1}^{n} \alpha_i \le \int_0^\infty \beta(x)\,dx \pm \sqrt{\gamma} \neq \Delta \approx \Omega \]
+\[ \alpha\beta\gamma\delta\leq\geq\infty\pm\times\in\forall\exists \]
+\chapter{Engines}
+Carnot engine efficiency.
+\newpage
+\includegraphics[width=\textwidth]{scan.png}
+\end{document}
+TEXEOF
+pdftoppm -r 40 -f 1 -l 1 -png -singlefile "$OUT/report.pdf" "$SD/scan"
+if (cd "$SD" && pdflatex -interaction=batchmode plain.tex >/dev/null 2>&1) \
+   && "$PY" "$SO" outline "$SD/plain.pdf" --json > "$SD/p.json" \
+   && grep -q '"outline_source": "headings"' "$SD/p.json" \
+   && [[ "$(grep -c '"title": "Chapter' "$SD/p.json")" -eq 3 ]]; then ok "outline from headings"; else fail "outline headings"; fi
+"$PY" "$SO" visual "$SD/plain.pdf" --json > "$SD/v.json"
+last="$(pdfinfo "$SD/plain.pdf" | awk '/^Pages/{print $2}')"
+if grep -q 'maths' "$SD/v.json" && grep -q "\"page\": $last" "$SD/v.json" && grep -q 'scanned' "$SD/v.json" \
+   && ! grep -q '"page": 1,' "$SD/v.json"; then ok "visual: maths and image pages only"; else fail "visual"; fi
+if "$PY" "$SO" render "$SD/plain.pdf" --pages "$last" --dpi 50 --json | grep -q "p$(printf %04d "$last").png"; then
+  ok "render selected pages"; else fail "render"; fi
+# Default lengths.
+lj() { "$PY" "$SO" length --json "$@"; }
+if lj --kind cheatsheet --pages 500 | grep -q '"max": 2' \
+   && lj --kind executive --pages 30 | grep -q '"max": 1' \
+   && lj --kind notes --pages 500 | grep -q '"min": 25' \
+   && lj --kind study --pages 500 --chapters 20 | grep -q '"ask_if_unspecified": true' \
+   && lj --kind cheatsheet --pages 500 | grep -q '"ask_if_unspecified": false' \
+   && ! "$PY" "$SO" length --kind poem --pages 3 >/dev/null 2>&1; then ok "default lengths"; else fail "length"; fi
+if "$PY" "$SO" cache --clear | grep -q "Cache cleared" && [[ -z "$(ls "$SD/cache/sources")" ]]; then
+  ok "cache --clear"; else fail "cache --clear"; fi
+unset MEOWTEX_CACHE
+
 echo "== Skill: the guides cited in SKILL.md exist"
 missing=""
 for g in $(grep -o "guides/[a-z0-9-]*\.md" "$ROOT/SKILL.md" | sort -u); do

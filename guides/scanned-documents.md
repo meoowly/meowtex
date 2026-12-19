@@ -25,9 +25,11 @@ python3 <skill>/scripts/transcribe.py prepare photo1.jpg photo2.jpg --profile ge
   instead of the whole page.
 - `--dpi 200` if the writing is very small; `--gray` reduces the size of
   the images of black-and-white documents.
-- If the PDF has digital text, it is saved in `pages/pNNN.txt`. Use it as a
-  draft, but always compare with the image: formulas, tables and accents
-  often come out wrong in that layer.
+- If the PDF has digital text, it is saved in `pages/pNNN.txt`. Read it
+  first (text costs far less than an image) and use it as a draft; look at
+  the image to check formulas, tables and accents, which often come out
+  wrong in that layer. If **every** page has text, the PDF is digital: use
+  `scripts/source.py` instead (see `guides/source-documents.md`).
 
 It creates `<name>-latex/` with `pages/`, `parts/batch-NN.tex` (one per
 batch, with the profile rules and the list of images), `main.tex` and

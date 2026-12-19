@@ -720,6 +720,34 @@ profile rules, `main.tex` and `manifest.json`. A batch is done when its file
 no longer has the line `% meowtex: pending`. `status` gives the batches
 done and pending, the next one with its images and the number of marks.
 
+## `scripts/source.py`
+
+```
+source.py outline PDF [--depth 2]
+source.py length --kind KIND (--pages N [--chapters C] | --pdf PDF)
+source.py text PDF --pages P [--layout] [-o FILE]
+source.py find PDF TERM... [--all] [--top] [--max 20]
+source.py visual PDF [--pages P] [--max 40]
+source.py render PDF --pages P [--dpi 100] [--gray] [-o FOLDER]
+source.py chunks PDF [--max-tokens 25000] [--kind KIND]
+source.py cache [--clear]
+```
+
+Reads long source PDFs cheaply. `outline` gives pages, title, the outline
+(PDF bookmarks or, without them, "Chapter N" headings) with page ranges and
+estimated tokens. `length` gives the default output length for `KIND`:
+`cheatsheet`, `exam-sheet`, `refcard`, `abstract`, `executive`,
+`one-pager`, `study`, `notes`, `slides`, and `ask_if_unspecified` when the
+range is wide enough to ask the person. `text` prints the plain text of the
+pages, separated by `=== page N ===`. `find` searches without case or
+accents. `visual` lists pages with maths, figures, images or no text layer;
+`render` makes PNGs only of the pages asked for. `chunks` splits the PDF
+along chapters (and subsections, when a chapter is too big) into chunks of
+at most `--max-tokens`, with a notes budget per chunk when `--kind` is
+given. Everything accepts `--json`. Text, outline and renders are cached
+by the file's content in `$MEOWTEX_CACHE` (default
+`~/.cache/meowtex/sources`); `cache --clear` empties it.
+
 ## `scripts/pdf.py`
 
 ```

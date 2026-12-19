@@ -427,6 +427,23 @@ python3 scripts/transcribe.py status notes-latex       # next batch and its imag
 python3 scripts/compile.py notes-latex/main.tex --define clean --name final
 ```
 
+## Summaries and cheat sheets from long PDFs
+
+`scripts/source.py` lets Claude work from a 500-page book without reading
+all of it: it shows the outline and page count first, gives the default
+length for each kind of output (cheat sheet, executive summary, study
+summary, full notes, slides), extracts plain text only for the pages
+needed, lists the pages worth seeing as images, and splits big books into
+chapter chunks for subagents. Extracted text is cached, so later edits
+never read the PDF again.
+
+```bash
+python3 scripts/source.py outline physics.pdf                 # chapters, pages, cost
+python3 scripts/source.py length --kind cheatsheet --pdf physics.pdf
+python3 scripts/source.py text physics.pdf --pages 45-60
+python3 scripts/source.py chunks physics.pdf --kind study     # one chunk per subagent
+```
+
 ## From Markdown or Word to LaTeX
 
 `scripts/convert.py` turns a `.md` or `.docx` file into a complete meowTeX
@@ -576,6 +593,7 @@ meowtex/
 │   ├── diff.py              PDF with the changes between two versions
 │   ├── pdf.py               merge, extract, compress, protect, stamp, PDF/A
 │   ├── transcribe.py        scans and handwriting: pages, batches, progress
+│   ├── source.py            long source PDFs: outline, length, text by pages, chunks
 │   ├── diagram.py           Mermaid, Graphviz and PlantUML → PDF
 │   ├── build.sh             builds every template into build/
 │   └── test.sh              test suite (used by CI)

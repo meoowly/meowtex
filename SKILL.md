@@ -1,6 +1,6 @@
 ---
 name: meowtex
-description: Creates, converts, compiles and reviews professional LaTeX documents in any language - ATS-friendly CVs and résumés, reports, theses (TFG/TFM), APA papers, IEEE articles, slides, posters, exams with answer keys, homework, lecture notes and formal letters - with citation styles (APA, IEEE, Vancouver, Chicago, ISO 690, Harvard), diagrams, step-by-step maths, code and pseudocode. Converts Markdown and Word to LaTeX and explains compilation errors. Use it when someone asks for a PDF, CV, currículum, resume, report, informe, thesis, tesis, paper, slides, poster, exam, examen, letter, carta, "a LaTeX document" / "un documento en LaTeX", to compile a .tex file or to turn a .md/.docx into LaTeX.
+description: Creates, converts, compiles and reviews professional LaTeX documents in any language - ATS-friendly CVs and résumés, reports, theses (TFG/TFM), APA papers, IEEE articles, slides, posters, exams with answer keys, homework, lecture notes and formal letters - with citation styles (APA, IEEE, Vancouver, Chicago, ISO 690, Harvard), diagrams, step-by-step maths, code and pseudocode. Turns long PDFs and books into summaries, study notes, cheat sheets or slides reading only what is needed. Converts Markdown and Word to LaTeX and explains compilation errors. Use it when someone asks for a PDF, CV, currículum, resume, report, informe, thesis, tesis, paper, slides, poster, exam, examen, letter, carta, "a LaTeX document" / "un documento en LaTeX", to compile a .tex file, to turn a .md/.docx into LaTeX, or to summarise a PDF or book ("resumen", "chuleta", "cheat sheet").
 ---
 
 # meowTeX
@@ -27,6 +27,11 @@ engine. `<skill>` is the folder of this skill.
 6. **Preferences:** before the first document, check whether the person has
    saved preferences (see [Preferences](#preferences)). They are the base of
    everything you create; what they ask for in the message overrides them.
+7. **Spend little:** structure before content, text before images, only the
+   pages, sections and rows that answer, scripts that count and check
+   instead of reading, cached extractions, big jobs in chunks. Each
+   workflow below says its cheap path; the full list, and the rules for new
+   workflows, are in `guides/source-documents.md` ("Resource economy").
 
 ## Preferences
 
@@ -93,6 +98,8 @@ Then:
 | Conference poster | [Document](#workflow-document) | `guides/poster.md` |
 | Exam, quiz, test | [Exam](#workflow-exam) | `guides/exams.md` |
 | Homework, worked exercises, lecture notes | [Document](#workflow-document) | `guides/math.md`, `guides/code.md` |
+| Summary, notes, cheat sheet or slides **from** a PDF or book | [Source](#workflow-source) | `guides/source-documents.md` |
+| Turn a digital (not scanned) PDF into LaTeX | [Source](#workflow-source): `source.py text` by ranges, then rewrite | `guides/source-documents.md` |
 | Formal letter or cover letter | [Document](#workflow-document) | — |
 | Book, invoice, cheat sheet, one-pager, lab report | [Document](#workflow-document) | — |
 | Tables, figures, images | inside any workflow | `guides/tables-images.md` |
@@ -176,7 +183,8 @@ diplomas).
    | lab report | `lab-report` |
    | invoice, quote | `invoice` (`quote` option) |
    | fact sheet, one-page project summary | `one-pager` |
-   | cheat sheet, formula sheet, summary | `cheatsheet`; `cheatsheet-exam` if everything must fit; `refcard` for commands or shortcuts |
+   | cheat sheet, formula sheet | `cheatsheet`; `cheatsheet-exam` if everything must fit; `refcard` for commands or shortcuts |
+   | study summary, notes from a source | `notes` (and [Source](#workflow-source) to read it) |
    | certificate, diploma | `certificate` (with data: [Mail merge](#workflow-mail-merge)) |
    | form to fill in on screen or by hand | `form` |
 
@@ -194,6 +202,46 @@ diplomas).
 4. **Compile** and **review** (see [Compile and review](#compile-and-review)).
 5. **Deliver** the PDF and, if the person will keep editing, the `.tex` and
    the `.bib`. Say which language and which style guide you applied.
+
+## Workflow: source
+
+Summaries, notes, cheat sheets or slides from a long PDF. Read
+`guides/source-documents.md` first. Never read the whole PDF, and never as
+images.
+
+1. **Kind.** Cheat sheet = dense (formulas, definitions, tables, no
+   prose); summary = prose that explains. Pick the kind:
+
+   | Kind | Default length | Template |
+   |---|---|---|
+   | `cheatsheet` | 1 page per chapter or topic, 2 for a whole book | `cheatsheet` |
+   | `exam-sheet` | the sheets allowed (1 if not said) | `cheatsheet-exam` |
+   | `refcard` | 1-2 pages | `refcard` |
+   | `abstract` | 150-300 words | — |
+   | `executive` | 1 page up to 50 source pages, 2 above | `one-pager` |
+   | `study` | ~1 page per chapter, ≤ 15 % of the source, ≤ 30 pages | `notes` |
+   | `notes` | 5-10 % of the source pages | `notes` |
+   | `slides` | 2-3 slides per chapter (8-30) | `presentation` |
+2. **Structure and length** (a few hundred tokens, whatever the size):
+
+   ```bash
+   python3 <skill>/scripts/source.py outline book.pdf
+   python3 <skill>/scripts/source.py length --kind study --pdf book.pdf
+   ```
+
+   A length the person gave wins. If not, and `ask_if_unspecified` is
+   `true`, ask **once** with 2-3 options; otherwise use the default and say
+   it at the end ("2 pages; want it longer?").
+3. **Read only what is needed**, as text: `source.py text book.pdf --pages 45-60`;
+   `find` to locate a topic; `visual` lists pages where an image matters
+   and `render --pages N` shows only those (100 dpi).
+4. **More than ~25 000 tokens** to read: `source.py chunks book.pdf --kind study`
+   and one subagent per chunk (or one chunk at a time without them), each
+   writing `notes/chunk-NN.md` within its `notes_words` budget, with page
+   numbers. Then merge from the notes only.
+5. Write with the template, compile, check, and say the length and what was
+   left out. Later edits use the cached text: ask `text` for the pages
+   again instead of rereading the PDF.
 
 ## Workflow: CV
 
@@ -235,7 +283,9 @@ go over the result, and compile.
 ## Workflow: transcribe
 
 Scans, photos or handwriting. Read `guides/scanned-documents.md` before
-starting.
+starting. For a PDF, run `scripts/source.py outline` first: if it has a text
+layer it is digital, and the [Source](#workflow-source) workflow reads it
+for a fraction of the cost.
 
 1. `scripts/transcribe.py prepare ORIGINAL --profile general|notes|math|business|legal`
    (`--halves` for handwriting or small print).
@@ -266,7 +316,9 @@ python3 <skill>/scripts/compile.py <folder>/main.tex --preview --json
 - `warnings`: fix undefined citations or references, lines running into the
   margin and characters the font does not have.
 - Open the images in `previews` and check the title page, margins, tables,
-  page breaks, page count and that no sample text is left.
+  page breaks, page count and that no sample text is left. On long
+  documents and after small edits, preview only the affected pages
+  (`--preview-pages 3-4`); `--preview-dpi 70` is enough to check layout.
 - Before delivering, run the source review:
 
   ```bash
@@ -295,6 +347,7 @@ scripts/merge.py              one PDF per data row (mail merge)
 scripts/diff.py               PDF with the changes between two versions (latexdiff)
 scripts/pdf.py                merge, extract, compress, protect, stamp, PDF/A
 scripts/transcribe.py         scans and handwriting: pages, batches and status
+scripts/source.py             long source PDFs: outline, length, text by pages, chunks, cache
 scripts/diagram.py            Mermaid, Graphviz and PlantUML → PDF
 scripts/chart.py              CSV/Excel/JSON → pgfplots chart
 scripts/check_ats.py          ATS check of a CV in PDF
