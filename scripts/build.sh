@@ -38,7 +38,7 @@ for p in "${templates[@]}"; do
 done
 
 if [[ ${#failures[@]} -gt 0 ]]; then
-  echo "Fallaron: ${failures[*]}" >&2
+  echo "Failed: ${failures[*]}" >&2
   exit 1
 fi
-echo "Todas las plantillas compiladas en $OUT"
+echo "All templates built in $OUT"

@@ -3,13 +3,13 @@
 
   scripts/merge.py certificate.tex people.csv              # one PDF per row
   scripts/merge.py letter.tex clients.xlsx --sheet 2025 --merge
-  scripts/merge.py letter.tex clients.csv --name "letter-{apellido}" -o out/
+  scripts/merge.py letter.tex clients.csv --name "letter-{surname}" -o out/
   scripts/merge.py letter.tex clients.json --rows 1-3,7 --json
 
 The template uses meowtex-dynamic: \\field{column} prints the value of that
 column for the current row, and \\iffield, \\iffieldis, \\recordnumber... work as
 usual. Column names are taken from the header row as they are written
-("Nombre completo" -> \\field{Nombre completo}).
+("Full name" -> \\field{Full name}).
 
 Options:
   -o, --output DIR   output folder (default: <template folder>/merge)

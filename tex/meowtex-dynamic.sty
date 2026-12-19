@@ -80,9 +80,9 @@
   }
 
 \msg_new:nnnn { meowtex-dynamic } { missing }
-  { El~campo~'#1'~no~tiene~valor~(field~'#1'~has~no~value). }
-  { Dale~un~valor~con~\token_to_str:N \setfield \c_space_tl o~revisa~
-    la~columna~en~los~datos~de~scripts/merge.py. }
+  { Field~'#1'~has~no~value. }
+  { Give~it~a~value~with~\token_to_str:N \setfield \c_space_tl or~check~
+    the~column~in~the~scripts/merge.py~data. }
 
 \NewDocumentCommand \setfield { m +m } { \mtxdyn_set:nn {#1} {#2} }
 \NewDocumentCommand \mtxsetfield { m +m } { \mtxdyn_set:nn {#1} {#2} }
