@@ -118,6 +118,8 @@ the header shows only the chapter title.
 Packages already loaded: `amsmath` (+ `amssymb` or `unicode-math`), `graphicx`,
 `booktabs`, `tabularx`, `enumitem`, `caption`, `siunitx`, `listings`, `tikz`,
 `tcolorbox`, `titlesec`, `fancyhdr`, `setspace`, `microtype`, `csquotes`, `hyperref`.
+`tcolorbox` comes with its `skins`, `breakable`, `hooks` and `listings` libraries only,
+which load faster than `most`; add others with `\tcbuselibrary{theorems,raster}`.
 
 ## Citation styles (`citations=`)
 
