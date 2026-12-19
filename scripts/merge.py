@@ -23,12 +23,19 @@ Options:
   --latex            values are LaTeX already (do not escape \\ { } % & ...)
   --keep        keep the generated .tex files
   --json             machine-readable result
+
+Speed: one PDF per row normally costs one compilation per row. When the
+template allows it (no field in the preamble, no \\label, citations or
+tables of contents in the body) and qpdf is installed, every row is
+compiled in a single run and the PDF is split by row afterwards, which is
+many times faster for long lists. Otherwise each row is compiled on its own.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import re
+import shutil
 import subprocess
 import sys
 import unicodedata
@@ -91,6 +98,52 @@ def fields(header: list[str], row: list[str], latex: bool) -> str:
     return "\n".join(lines)
 
 
+# Things a shared single run would get wrong: per-row fields in the preamble
+# (title, PDF metadata) and labels, citations or lists repeated in each row.
+PER_ROW_PREAMBLE = r"\\(?:field|fieldtext|iffield|iffieldis|recordnumber|recordcount)(?![A-Za-z])"
+PER_ROW_BODY = (r"\\(?:label|cite\w*|nocite|tableofcontents|listof\w+|printbibliography|bibliography"
+                r"|printindex|printglossar\w*)(?![A-Za-z])")
+
+
+def uncomment(text: str) -> str:
+    return "\n".join(re.sub(r"(?<!\\)%.*", "", line) for line in text.splitlines())
+
+
+def single_run_possible(preamble: str, body: str) -> bool:
+    return bool(shutil.which("qpdf")) and not re.search(PER_ROW_PREAMBLE, uncomment(preamble)) \
+        and not re.search(PER_ROW_BODY, uncomment(body))
+
+
+def merged_document(preamble: str, body: str, blocks: list[str], marks: bool) -> str:
+    """Every row in one document. With marks, the page count before each row
+    is written to <job>.rows so the PDF can be split by row."""
+    # hypertexnames=false keeps link targets unique when counters restart.
+    head = ("\\makeatletter\\newcommand\\mtxmergereset{\\setcounter{page}{1}%\n"
+            "  \\@for\\mtx@c:=chapter,section,subsection,subsubsection,paragraph,figure,table,"
+            "equation,footnote,enumi,enumii,enumiii,enumiv\\do{\\@ifundefined{c@\\mtx@c}{}"
+            "{\\setcounter{\\mtx@c}{0}}}}\\makeatother\n"
+            "\\makeatletter\\@ifundefined{hypersetup}{}{\\hypersetup{hypertexnames=false}}\\makeatother\n")
+    if marks:
+        head += "\\newwrite\\mtxmergerows\\immediate\\openout\\mtxmergerows=\\jobname.rows\n"
+    parts = []
+    for block in blocks:
+        mark = "\\immediate\\write\\mtxmergerows{\\the\\ReadonlyShipoutCounter}\n" if marks else ""
+        parts.append(mark + block)
+    end = "\\immediate\\closeout\\mtxmergerows\n" if marks else ""
+    return preamble + "\\begin{document}\n" + head + "".join(parts) + end + "\\end{document}\n"
+
+
+def row_block(k: int, total: int, field_lines: str, body: str) -> str:
+    # The usual counters start again for each row, as if each row were its
+    # own document (page, footnotes, sections, figures, tables, equations).
+    return ("\\begingroup\n"
+            f"\\mtxstartrecord{{{k}}}{{{total}}}\n"
+            f"{field_lines}\n"
+            "\\mtxmergereset\n"
+            f"{body.strip()}\n"
+            "\\clearpage\n\\endgroup\n")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="meowTeX · mail merge")
     ap.add_argument("template")
@@ -110,7 +163,7 @@ def main() -> int:
     def finish(msg: str, code: int) -> int:
         result["message"] = msg
         if args.json:
-            print(json.dumps(result, ensure_ascii=False, indent=2))
+            print(json.dumps(result, ensure_ascii=False))
         else:
             print(msg, file=sys.stderr if code else sys.stdout)
         return code
@@ -174,17 +227,9 @@ def main() -> int:
 
     try:
         if args.merge:
-            blocks = []
-            for k, i in enumerate(indices, 1):
-                blocks.append(
-                    "\\begingroup\n"
-                    f"\\mtxstartrecord{{{k}}}{{{total}}}\n"
-                    f"{fields(header, rows[i], args.latex)}\n"
-                    "\\setcounter{page}{1}\\setcounter{footnote}{0}\n"
-                    f"{body.strip()}\n"
-                    "\\clearpage\n\\endgroup\n")
-            generated.write_text(preamble + "\\begin{document}\n" + "".join(blocks)
-                                + "\\end{document}\n", encoding="utf-8")
+            blocks = [row_block(k, total, fields(header, rows[i], args.latex), body)
+                      for k, i in enumerate(indices, 1)]
+            generated.write_text(merged_document(preamble, body, blocks, False), encoding="utf-8")
             name = args.name if args.name and "{" not in args.name else f"{template.stem}-merge"
             p = subprocess.run(compile + ["--name", name], stdout=subprocess.PIPE,
                                stderr=subprocess.STDOUT, text=True)
@@ -209,6 +254,14 @@ def main() -> int:
             else:
                 seen[n] = 1
 
+        if total > 1 and single_run_possible(preamble, body):
+            done = split_run(generated, compile, preamble, body, header, rows, indices, names,
+                             target, args, result)
+            if done:
+                result.update(ok=True, records=total, mode="single-run")
+                return finish(ui["ok"].format(n=total, dir=target), 0)
+            result["pdfs"] = []  # fall back: one compilation per row finds the failing row
+        result["mode"] = "per-row"
         for k, (i, name) in enumerate(zip(indices, names), 1):
             # Fields go at the end of the preamble, so \title{\field{...}} or
             # \hypersetup{pdftitle=\fieldtext{...}} work too.
@@ -234,6 +287,39 @@ def main() -> int:
         # On failure the generated file is kept so the error can be found.
         if generated.exists() and not args.keep and result.get("ok"):
             generated.unlink()
+
+
+def split_run(generated: Path, compile: list, preamble: str, body: str, header, rows,
+              indices: list[int], names: list[str], target: Path, args, result: dict) -> bool:
+    """Compile every row at once and split the PDF by row. False if it fails."""
+    total = len(indices)
+    blocks = [row_block(k, total, fields(header, rows[i], args.latex), body)
+              for k, i in enumerate(indices, 1)]
+    generated.write_text(merged_document(preamble, body, blocks, True), encoding="utf-8")
+    aux = generated.parent / ".meowtex-aux"
+    out = aux / "merged"
+    cmd = compile[:compile.index("--output") + 1] + [str(out)] + compile[compile.index("--output") + 2:]
+    p = subprocess.run(cmd + ["--name", generated.stem], stdout=subprocess.PIPE,
+                       stderr=subprocess.STDOUT, text=True)
+    marks = aux / f"{generated.stem}.rows"
+    merged = out / f"{generated.stem}.pdf"
+    if p.returncode != 0 or not marks.exists():
+        return False
+    starts = [int(x) for x in marks.read_text().split()]
+    q = subprocess.run(["qpdf", "--show-npages", str(merged)], stdout=subprocess.PIPE, text=True)
+    if len(starts) != total or q.returncode != 0:
+        return False
+    ends = starts[1:] + [int(q.stdout.strip())]
+    for k, (name, a, b) in enumerate(zip(names, starts, ends), 1):
+        pdf = target / f"{name}.pdf"
+        r = subprocess.run(["qpdf", str(merged), "--pages", str(merged), f"{a + 1}-{b}", "--", str(pdf)],
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        if r.returncode not in (0, 3) or b <= a:  # 3 = written with warnings
+            return False
+        result["pdfs"].append(str(pdf))
+        if not args.json:
+            print(UI["row"].format(n=k, total=total, pdf=pdf.name))
+    return True
 
 
 if __name__ == "__main__":
