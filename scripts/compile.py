@@ -7,7 +7,10 @@ Compiles a .tex document to PDF and makes the usual decisions for you:
   * runs BibTeX or Biber, makeindex and makeglossaries when they are needed;
   * repeats passes until cross-references are stable;
   * when something fails, explains the error and suggests a fix;
-  * optionally renders PNG previews of the pages;
+  * skips the build when nothing it reads has changed, and skips Biber,
+    BibTeX, makeindex and passes whose inputs are unchanged;
+  * optionally renders PNG previews of the pages (one overview sheet for
+    long documents);
   * on request, PDF/A for archiving (--pdfa) and tagged PDF for screen
     readers (--tagged), through LaTeX's \\DocumentMetadata.
 
@@ -53,6 +56,8 @@ UI = {
     "warnings": "Warnings",
     "retry": "Retrying: {reason}",
     "previews": "Previews: {n} images in {dir}",
+    "sheet": "Overview sheet: {f}",
+    "cached": "Up to date: nothing changed since the last build (--force to rebuild)",
     "no_pdftoppm": "pdftoppm (poppler-utils) not found; skipping previews.",
     "missing_engine": "'{engine}' not found. Install TeX Live (e.g. sudo apt install texlive-latex-extra texlive-xetex).",
     "not_found": "File {doc} does not exist",
@@ -242,6 +247,8 @@ class Result:
     pdfa: str = ""
     diagrams: list = field(default_factory=list)
     tagged: bool = False
+    cached: bool = False
+    sheet: str = ""
     log: str = ""
 
 
@@ -404,8 +411,10 @@ class Compiler:
                               stderr=subprocess.STDOUT, text=True, errors="replace")
 
     def run_pass(self, engine: str) -> bool:
+        # -recorder writes <name>.fls, the list of every file the run read,
+        # which the up-to-date check uses.
         cmd = [engine, "-interaction=nonstopmode", "-halt-on-error", "-file-line-error",
-               f"-output-directory={self.aux}"]
+               "-recorder", f"-output-directory={self.aux}"]
         if self.define or self.metadata:
             # Code run before the document is read: \DocumentMetadata (PDF/A,
             # tagging) must come before \documentclass, and --define macros
@@ -422,7 +431,7 @@ class Compiler:
 
     def fingerprint(self) -> str:
         h = hashlib.sha1()
-        for ext in (".aux", ".toc", ".lof", ".lot", ".bbl", ".nav"):
+        for ext in (".aux", ".toc", ".lof", ".lot", ".bbl", ".nav", ".out", ".ind", ".gls"):
             f = self.aux / f"{self.name}{ext}"
             if f.exists():
                 h.update(f.read_bytes())
@@ -437,72 +446,203 @@ class Compiler:
         f = self.aux / f"{self.name}.log"
         return f.read_text(encoding="utf-8", errors="replace") if f.exists() else ""
 
+    def tool_inputs(self, tool: str) -> list[Path]:
+        """Files whose content decides the output of an auxiliary tool."""
+        base, aux = self.name, self.aux
+        if tool == "biber":
+            bcf = aux / f"{base}.bcf"
+            text = bcf.read_text(encoding="utf-8", errors="replace") if bcf.exists() else ""
+            names = re.findall(r"<bcf:datasource[^>]*>([^<]+)</bcf:datasource>", text)
+            return [bcf] + [self.find_bib(n) for n in names]
+        if tool == "bibtex":
+            files, names = [], []
+            pending = [aux / f"{base}.aux"]
+            while pending:  # \include'd chapters keep their citations in their own .aux
+                f = pending.pop()
+                if f in files or not f.exists():
+                    continue
+                files.append(f)
+                text = f.read_text(errors="replace")
+                pending += [aux / m for m in re.findall(r"\\@input\{([^}]+)\}", text)]
+                for group in re.findall(r"\\bibdata\{([^}]+)\}", text):
+                    names += [n.strip() for n in group.split(",")]
+            return files + [self.find_bib(n) for n in names]
+        if tool == "makeindex":
+            return [aux / f"{base}.idx"]
+        return [aux / f"{base}{ext}" for ext in (".glo", ".acn", ".ist")]
+
+    def find_bib(self, name: str) -> Path:
+        name = name if name.endswith(".bib") else name + ".bib"
+        for folder in (self.dir, self.aux):
+            if (folder / name).exists():
+                return folder / name
+        return Path(name)
+
+    def needs(self, tool: str, output: str) -> tuple[bool, str]:
+        """(run?, digest): a tool reruns only when its inputs changed or its
+        output is missing. The digest is saved with remember() after a run."""
+        h = hashlib.sha1()
+        for f in self.tool_inputs(tool):
+            h.update(str(f.name).encode())
+            if tool == "bibtex" and f.suffix == ".aux":
+                # Only the lines BibTeX reads; labels and page numbers do not matter.
+                text = f.read_text(errors="replace")
+                h.update("".join(re.findall(r"^\\(?:citation|bibdata|bibstyle)\{.*$", text, re.M)).encode())
+            elif f.is_file():
+                h.update(f.read_bytes())
+        digest = h.hexdigest()
+        stamp = self.aux / f"{self.name}.{tool}-stamp"
+        fresh = (self.aux / f"{self.name}{output}").exists() and stamp.exists() \
+            and stamp.read_text() == digest
+        return not fresh, digest
+
+    def remember(self, tool: str, digest: str):
+        (self.aux / f"{self.name}.{tool}-stamp").write_text(digest)
+
     def auxiliary_tools(self, r: Result) -> bool:
-        """Run Biber/BibTeX, makeindex and makeglossaries when the document needs them."""
+        """Run Biber/BibTeX, makeindex and makeglossaries when the document needs
+        them and their inputs changed since the last run."""
         base = self.name
         done = False
         if (self.aux / f"{base}.bcf").exists():
-            self.say("  · " + t("tool", h="biber"))
-            p = self.run(["biber", base], self.aux)
-            if p.returncode != 0 and "cache" in p.stdout.lower():
-                r.retries.append(t("r_biber"))
-                cache = self.run(["biber", "--cache"], self.dir).stdout.strip()
-                if cache and Path(cache).exists():
-                    shutil.rmtree(cache, ignore_errors=True)
+            run, digest = self.needs("biber", ".bbl")
+            if run:
+                self.say("  · " + t("tool", h="biber"))
                 p = self.run(["biber", base], self.aux)
-            r.tools.append("biber")
-            if p.returncode != 0:
-                r.errors.append({"file": f"{base}.bcf", "line": None,
-                                  "message": "Biber: " + last_lines(p.stdout, "ERROR"),
-                                  "explanation": "", "solution": ""})
-                return False
-            done = True
+                if p.returncode != 0 and "cache" in p.stdout.lower():
+                    r.retries.append(t("r_biber"))
+                    cache = self.run(["biber", "--cache"], self.dir).stdout.strip()
+                    if cache and Path(cache).exists():
+                        shutil.rmtree(cache, ignore_errors=True)
+                    p = self.run(["biber", base], self.aux)
+                r.tools.append("biber")
+                if p.returncode != 0:
+                    r.errors.append({"file": f"{base}.bcf", "line": None,
+                                      "message": "Biber: " + last_lines(p.stdout, "ERROR"),
+                                      "explanation": "", "solution": ""})
+                    return False
+                self.remember("biber", digest)
+                done = True
         else:
             aux_txt = (self.aux / f"{base}.aux")
             if aux_txt.exists() and "\\bibdata" in aux_txt.read_text(errors="replace"):
-                self.say("  · " + t("tool", h="bibtex"))
-                p = self.run(["bibtex", base], self.aux)
-                r.tools.append("bibtex")
-                if p.returncode >= 2:
-                    r.errors.append({"file": f"{base}.aux", "line": None,
-                                      "message": "BibTeX: " + last_lines(p.stdout, "error"),
-                                      "explanation": "", "solution": ""})
-                    return False
-                done = True
+                run, digest = self.needs("bibtex", ".bbl")
+                if run:
+                    self.say("  · " + t("tool", h="bibtex"))
+                    p = self.run(["bibtex", base], self.aux)
+                    r.tools.append("bibtex")
+                    if p.returncode >= 2:
+                        r.errors.append({"file": f"{base}.aux", "line": None,
+                                          "message": "BibTeX: " + last_lines(p.stdout, "error"),
+                                          "explanation": "", "solution": ""})
+                        return False
+                    self.remember("bibtex", digest)
+                    done = True
         if (self.aux / f"{base}.idx").exists() and shutil.which("makeindex"):
-            self.say("  · " + t("tool", h="makeindex"))
-            self.run(["makeindex", f"{base}.idx"], self.aux)
-            r.tools.append("makeindex")
-            done = True
+            run, digest = self.needs("makeindex", ".ind")
+            if run:
+                self.say("  · " + t("tool", h="makeindex"))
+                self.run(["makeindex", f"{base}.idx"], self.aux)
+                r.tools.append("makeindex")
+                self.remember("makeindex", digest)
+                done = True
         if (self.aux / f"{base}.glo").exists() and shutil.which("makeglossaries"):
-            self.say("  · " + t("tool", h="makeglossaries"))
-            self.run(["makeglossaries", "-d", str(self.aux), base], self.dir)
-            r.tools.append("makeglossaries")
-            done = True
+            run, digest = self.needs("makeglossaries", ".gls")
+            if run:
+                self.say("  · " + t("tool", h="makeglossaries"))
+                self.run(["makeglossaries", "-d", str(self.aux), base], self.dir)
+                r.tools.append("makeglossaries")
+                self.remember("makeglossaries", digest)
+                done = True
         return done
+
+    # -- Up-to-date check ---------------------------------------------------
+    def stamp_key(self, engine: str) -> str:
+        return f"{engine}|{','.join(sorted(self.define))}|{self.metadata}"
+
+    def recorded_inputs(self) -> list[str]:
+        """Every file the last run read (from the .fls), minus the ones it wrote."""
+        fls = self.aux / f"{self.name}.fls"
+        if not fls.exists():
+            return []
+        inputs, outputs = [], set()
+        for line in fls.read_text(encoding="utf-8", errors="replace").splitlines():
+            kind, _, path = line.partition(" ")
+            if kind not in ("INPUT", "OUTPUT"):
+                continue
+            full = os.path.normpath(os.path.join(self.dir, path))
+            if kind == "OUTPUT":
+                outputs.add(full)
+            elif full not in inputs:
+                inputs.append(full)
+        aux = str(self.aux.resolve())
+        files = [f for f in inputs if f not in outputs and not f.startswith(aux + os.sep)
+                 and os.path.isfile(f)]
+        for tool in ("biber", "bibtex"):  # .bib files are read by the tool, not by TeX
+            if (self.aux / f"{self.name}.{tool}-stamp").exists():
+                files += [str(f) for f in self.tool_inputs(tool) if f.suffix == ".bib" and f.is_file()]
+        return files
+
+    @staticmethod
+    def signature(path: str) -> list:
+        st = os.stat(path)
+        return [st.st_size, st.st_mtime_ns]
+
+    def save_stamp(self, engine: str, reason: str):
+        files = {}
+        for f in self.recorded_inputs():
+            try:
+                files[f] = self.signature(f)
+            except OSError:
+                pass
+        data = {"key": self.stamp_key(engine), "engine": engine, "reason": reason, "files": files}
+        (self.aux / f"{self.name}.meowtex-stamp.json").write_text(json.dumps(data), encoding="utf-8")
+
+    def up_to_date(self, engine: str) -> dict | None:
+        """The saved stamp when the PDF is current: same engine and options, and
+        every file the last build read has the same size and modification time."""
+        stamp = self.aux / f"{self.name}.meowtex-stamp.json"
+        if not stamp.exists() or not (self.aux / f"{self.name}.pdf").exists():
+            return None
+        try:
+            data = json.loads(stamp.read_text(encoding="utf-8"))
+            if data.get("key") != self.stamp_key(engine) or not data.get("files"):
+                return None
+            for f, sig in data["files"].items():
+                if self.signature(f) != sig:
+                    return None
+        except (OSError, ValueError):
+            return None
+        return data
+
+    def forget_stamp(self):
+        (self.aux / f"{self.name}.meowtex-stamp.json").unlink(missing_ok=True)
 
     def compile(self, engine: str, reason: str, r: Result) -> bool:
         r.engine, r.reason = engine, reason
         self.say(t("engine", engine=engine, reason=reason))
         self.aux.mkdir(parents=True, exist_ok=True)
-        previous = None
-        aux_done = False
+        self.forget_stamp()
+        # The cross-reference files of the last build are the baseline: if the
+        # first pass writes them unchanged, the document is already stable.
+        previous = self.fingerprint() if (self.aux / f"{self.name}.aux").exists() else None
         for n in range(1, self.args.max_passes + 1):
             self.say("  · " + t("run_pass", n=n, engine=engine))
             r.passes = n
             if not self.run_pass(engine):
                 return False
-            if not aux_done:
-                aux_done = True
-                if self.auxiliary_tools(r):
-                    previous = None
-                    continue
-                if r.errors:
-                    return False
+            # Bibliography and index tools run whenever their inputs changed
+            # (a citation in a caption only reaches the .bcf on the second pass).
+            if n < self.args.max_passes and self.auxiliary_tools(r):
+                previous = None
+                continue
+            if r.errors:
+                return False
             log = self.log_text()
             current = self.fingerprint()
+            # Requests to run Biber/BibTeX are answered by the digests above.
             asks = re.search(r"Rerun to get|Label\(s\) may have changed|Please rerun LaTeX|"
-                             r"Please \(re\)run Biber|run BibTeX|Rerun LaTeX", log)
+                             r"Rerun LaTeX", log)
             if not asks and current == previous:
                 break
             if n == 1 and not asks and not self.has_references():
@@ -601,20 +741,96 @@ def count_pages(log: str) -> int:
     return int(m.group(1)) if m else 0
 
 
-def generate_previews(pdf: Path, target: Path, dpi: int, pages: str | None) -> list[str]:
+SHEET_FROM = 5          # documents with this many pages get an overview sheet
+SHEET_WIDTH = 1568      # px: the largest side an image keeps when a model reads it
+SHEET_MAX = 40          # pages per sheet
+
+
+def generate_previews(pdf: Path, target: Path, dpi: int, pages: str | None,
+                      count: int = 0, sheet_only: bool = False) -> tuple[list[str], str]:
+    """PNG previews. Returns (page images, overview sheet or "").
+
+    A model looking at a 30-page document does not need 30 images: one sheet
+    with every page as a thumbnail shows the layout (breaks, empty pages,
+    figure placement) for the cost of one image, and page 1 shows the type.
+    """
     if not shutil.which("pdftoppm"):
         print(t("no_pdftoppm"), file=sys.stderr)
-        return []
+        return [], ""
     target.mkdir(parents=True, exist_ok=True)
-    for old in target.glob(f"{pdf.stem}-vista-*.png"):
+    for old in list(target.glob(f"{pdf.stem}-page-*.png")) + list(target.glob(f"{pdf.stem}-sheet*.png")):
         old.unlink()
+    sheet = ""
+    if sheet_only or (not pages and count >= SHEET_FROM):
+        sheet = contact_sheet(pdf, target / f"{pdf.stem}-sheet.png", count)
+        if sheet_only:
+            return [], sheet
+        pages = "1"
     cmd = ["pdftoppm", "-png", "-r", str(dpi)]
-    if pages:
+    if pages and pages != "all":
         a, _, b = pages.partition("-")
         cmd += ["-f", a, "-l", b or a]
-    cmd += [str(pdf), str(target / f"{pdf.stem}-vista")]
+    cmd += [str(pdf), str(target / f"{pdf.stem}-page")]
     subprocess.run(cmd, check=False)
-    return sorted(str(p) for p in target.glob(f"{pdf.stem}-vista-*.png"))
+    return sorted(str(p) for p in target.glob(f"{pdf.stem}-page-*.png")), sheet
+
+
+def contact_sheet(pdf: Path, out: Path, count: int) -> str:
+    """Every page (up to SHEET_MAX) as a thumbnail on one PNG, in reading order."""
+    import tempfile
+    n = min(count or SHEET_MAX, SHEET_MAX)
+    cols = 4 if n <= 12 else 6 if n <= 24 else 8
+    gap = 4
+    width = (SHEET_WIDTH - gap * (cols + 1)) // cols
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run(["pdftoppm", "-l", str(n), "-scale-to-x", str(width), "-scale-to-y", "-1",
+                        str(pdf), str(Path(tmp) / "p")], check=False)
+        thumbs = [read_ppm(f) for f in sorted(Path(tmp).glob("p-*.ppm"))]
+    if not thumbs:
+        return ""
+    cell_h = max(h for _, h, _ in thumbs)
+    rows = -(-len(thumbs) // cols)
+    W, H = gap + cols * (width + gap), gap + rows * (cell_h + gap)
+    grey = bytes((150, 150, 150))
+    canvas = [bytearray(grey * W) for _ in range(H)]
+    for i, (w, h, data) in enumerate(thumbs):
+        x0 = gap + (i % cols) * (width + gap)
+        y0 = gap + (i // cols) * (cell_h + gap)
+        for y in range(h):
+            canvas[y0 + y][3 * x0:3 * (x0 + w)] = data[3 * w * y:3 * w * (y + 1)]
+    write_png(out, W, H, canvas)
+    return str(out)
+
+
+def read_ppm(path: Path) -> tuple[int, int, bytes]:
+    data = path.read_bytes()
+    fields, pos = [], 0
+    while len(fields) < 4:  # P6, width, height, maxval
+        while data[pos:pos + 1].isspace():
+            pos += 1
+        start = pos
+        while not data[pos:pos + 1].isspace():
+            pos += 1
+        fields.append(data[start:pos])
+    w, h = int(fields[1]), int(fields[2])
+    return w, h, data[pos + 1:pos + 1 + 3 * w * h]
+
+
+def write_png(path: Path, w: int, h: int, rows: list) -> None:
+    import struct
+    import zlib
+    def chunk(kind: bytes, body: bytes) -> bytes:
+        return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
+    raw = b"".join(b"\0" + bytes(r) for r in rows)
+    path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+                     + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b""))
+
+
+def compact_json(data: dict) -> str:
+    """One line, without empty or false fields except "ok": agents read less."""
+    return json.dumps({k: v for k, v in data.items() if k == "ok" or v not in ("", [], {}, None, False, 0.0)
+                       or (k == "passes" and data.get("ok"))},
+                      ensure_ascii=False)
 
 
 # ---------------------------------------------------------------------------
@@ -631,7 +847,13 @@ def main(argv=None) -> int:
     ap.add_argument("--name", help="PDF name without extension (default: that of the .tex)")
     ap.add_argument("--preview", action="store_true", help="generate PNG images of the pages")
     ap.add_argument("--preview-dpi", type=int, default=110)
-    ap.add_argument("--preview-pages", help="page range for the previews, e.g. 1-3")
+    ap.add_argument("--preview-pages",
+                    help="page range for the previews, e.g. 1-3, or 'all'. Default: every page up "
+                         f"to {SHEET_FROM - 1} pages; longer documents get page 1 and one overview sheet")
+    ap.add_argument("--preview-sheet", action="store_true",
+                    help="only the overview sheet (every page as a thumbnail, one image)")
+    ap.add_argument("--force", action="store_true",
+                    help="compile even if nothing changed since the last build")
     ap.add_argument("--define", action="append", metavar="MACRO",
                     help="define an empty macro before compiling (e.g. solutions); repeatable")
     ap.add_argument("--pdfa", nargs="?", const="2b", choices=["1b", "2b", "2u", "3b", "3u"],
@@ -673,7 +895,14 @@ def main(argv=None) -> int:
         return 2
 
     r.diagrams, diagram_warnings = prepare_diagrams(tex, comp.say)
-    ok = comp.compile(engine, reason, r)
+    stamp = None if args.force else comp.up_to_date(engine)
+    if stamp:
+        # Nothing the last build read has changed: reuse its PDF and log.
+        ok, r.cached = True, True
+        r.engine, r.reason = stamp["engine"], stamp["reason"]
+        comp.say(t("cached"))
+    else:
+        ok = comp.compile(engine, reason, r)
     log = comp.log_text()
 
     # Automatic recovery (never modifies the user's files)
@@ -712,15 +941,18 @@ def main(argv=None) -> int:
             r.warnings += [{"type": "pdfa", "text": x} for x in check_pdfa(pdf)]
         if args.tagged:
             r.tagged = True
-        if args.preview:
-            r.previews = generate_previews(pdf, target / "previews", args.preview_dpi, args.preview_pages)
+        if args.preview or args.preview_sheet:
+            r.previews, r.sheet = generate_previews(pdf, target / "previews", args.preview_dpi,
+                                                    args.preview_pages, r.pages, args.preview_sheet)
+        if not r.cached:
+            comp.save_stamp(r.engine, r.reason)
     else:
         r.errors = r.errors or parse_errors(log, tex.name)
         r.warnings = diagram_warnings
 
     # Report
     if args.json:
-        print(json.dumps(r.__dict__, ensure_ascii=False, indent=2))
+        print(compact_json(r.__dict__))
     elif r.ok:
         comp.say("✓ " + t("ok", pdf=r.pdf, pages=r.pages, passes=r.passes, t=r.seconds))
         if r.warnings:
@@ -729,6 +961,8 @@ def main(argv=None) -> int:
                 comp.say("  ! " + a["text"])
         if r.previews:
             comp.say(t("previews", n=len(r.previews), dir=Path(r.previews[0]).parent))
+        if r.sheet:
+            comp.say(t("sheet", f=r.sheet))
     else:
         print("✗ " + t("failure"), file=sys.stderr)
         for e in r.errors:
