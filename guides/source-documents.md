@@ -159,6 +159,10 @@ with it.
    only the pieces' results in context.
 7. Ask once, early, when a wrong guess would waste a whole pass (length,
    scope); do not ask what a default resolves.
+8. Scripts answer agents briefly: one-line JSON, no empty fields, problems
+   rather than passed checks, details on request (`--all`, `--statistics`).
+9. Do not redo work whose inputs did not change (builds, extractions,
+   bibliography runs), and batch repeated work into one run.
 
 **Applied to each workflow**
 
@@ -167,12 +171,12 @@ with it.
 | Summary, notes, cheat sheet from a PDF | `source.py outline` → `length` → `text` by ranges → `visual`/`render` only where needed → `chunks` + notes when large |
 | Turn a digital PDF into LaTeX | `source.py text` per range and rewrite; not `transcribe.py`, which is for scans |
 | Scans and handwriting | `transcribe.py` batches; when a page has digital text (`pNNN.txt`) read it and look at the image only to check formulas and tables; `--halves` instead of a bigger dpi; `--gray` for black and white |
-| Compile and review | `compile.py --json` (read `errors[]`, not the log); preview only what changed: `--preview-pages` with the affected pages; `--preview-dpi 70` is enough to check layout, 110 to read text |
+| Compile and review | `compile.py --json` (read `errors[]`, not the log); an unchanged document is not rebuilt (`cached`), an edit usually takes one pass; long documents preview as one overview `sheet` plus page 1, then only the pages that need it (`--preview-pages`, `--preview-dpi 70` for layout); `review.py --json --level warning` |
 | Editing a long `.tex` | find the section with `grep -n`, read and edit only it; `review.py --json` for statistics instead of reading the whole file |
 | Long document from scratch | write and compile chapter by chapter (`\include` / `\includeonly`) |
 | Data, tables, charts | `table.py data.csv` shows how it reads the columns; never paste the whole file into context; `table.py`/`chart.py` generate the code |
-| Mail merge | `merge.py --rows 1-2` (longest and emptiest rows) before the full run |
-| CV | `check_ats.py --json` instead of reading the PDF text |
+| Mail merge | `merge.py --rows 1-2` (longest and emptiest rows) before the full run; fields only in the body, so all rows compile in one run |
+| CV | `check_ats.py --json` instead of reading the PDF text (it lists only the problems) |
 | Converting `.md`/`.docx` | `convert.py` does the conversion; review its warnings, not the whole output |
 | Comparing versions | `diff.py` produces the marked PDF; read its summary |
 | PDF operations | `pdf.py info` instead of opening the PDF |

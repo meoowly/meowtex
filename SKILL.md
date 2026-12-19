@@ -35,57 +35,12 @@ engine. `<skill>` is the folder of this skill.
 
 ## Preferences
 
-The first time you use the skill (or when the person asks to change their
-settings), check whether there are preferences:
-
-```bash
-python3 <skill>/scripts/preferences.py show --json
-```
-
-If `configured` is `false`, **before creating the first document** ask them
-in a single round, with options to choose from (use a multiple-choice
-question if the interface has one) and the recommendation marked. Ask in
-the person's language:
-
-| Key | Question | Options (recommended first) |
-|---|---|---|
-| `language` | Language of the documents | the language they write to you in; `en`, `es`, `pt`, `fr`, `de`… |
-| `color` | Colour palette | `blue`; two-tone: `ocean`, `slate`, `teal`, `green`, `burgundy`, `earth`, `navy-gold`, `gray`; single hue: `blues`, `greens`, `wine` (crimson and wine), `plum` |
-| `font` | Font | `lmodern` (Latin Modern), `termes` (Times-like), `pagella` (Palatino-like), `heros` (sans serif) |
-| `paper` | Paper | `a4`; `letter` in the US, Canada, Mexico and the Philippines |
-| `citations` | Default citation style | `apa`, `ieee`, `vancouver`, `chicago`, `iso690`, `harvard`, `numeric` |
-| `cv_color` | CV palette | `ocean` or another one from the list |
-
-They can answer "the usual" or skip questions: leave those keys unsaved.
-Save what they answer and confirm it in one line:
-
-```bash
-python3 <skill>/scripts/preferences.py set language=es color=wine paper=a4 citations=apa
-```
-
-Then:
-
-- `new.sh` writes the preferences into the template it copies (language,
-  font, palette, paper and citation style). The templates are written in
-  English: when the document is in another language, replace their sample
-  text with the person's content in that language. Templates with a fixed
-  format keep it: `apa` keeps Times and letter paper, `cv-ats-en` keeps US English and
-  letter paper.
-- If you write a document without a template, take from the preferences
-  the `\usepackage[...]{meowtex}` options the request does not set.
-- `chart.py` and `table.py` use their language; `compile.py` uses `engine`
-  if it is saved.
-- What the person asks for in a message ("in English this time", "in
-  green") applies only to that document. If they say they **always** want
-  it that way, update it with `preferences.py set key=value`.
-- Project preferences (for example, a team that always uses IEEE):
-  `preferences.py set citations=ieee --project <folder>` creates
-  `<folder>/meowtex.json`, which overrides the personal ones in that folder.
-- If the environment does not keep files between conversations, the
-  preferences are not kept from one time to the next: tell the person and,
-  if you have memory across conversations, remember them there and pass
-  them with `set` at the start.
-
+Before the first document, run `python3 <skill>/scripts/preferences.py show --json`.
+If `configured` is `false`, follow `guides/preferences.md` (one round of
+questions, then `preferences.py set`). `new.sh` writes the saved preferences
+into the template; without a template, take the `\usepackage[...]{meowtex}`
+options from them. What the person asks in a message applies to that
+document only; if they say **always**, save it with `preferences.py set key=value`.
 ## What to do for each request
 
 | Request | Workflow | Guide (read it before starting) |
@@ -121,47 +76,32 @@ Then:
 | PDF/A for archiving or deposit, accessible PDF | [Compile](#compile-and-review) with `--pdfa` / `--tagged` | `guides/pdf.md` |
 | Merge, extract, compress, protect or stamp a PDF | `scripts/pdf.py` | `guides/pdf.md` |
 
-`docs/reference.md` has every option and command of the packages. Look it
-up when you need something that is not in the template.
+`docs/reference.md` has every option and command of the packages: `grep -n`
+it for what is not in the template instead of reading it whole.
 
 ## Workflow: data
 
-When the person gives you a CSV, an Excel or a JSON file (or pastes a
-table), do not copy the numbers by hand: generate the code with the scripts.
+CSV, Excel or JSON (or a pasted table): never copy numbers by hand. Read
+`guides/tables-images.md` (it says which chart type fits each question).
 
-1. Look at the columns: `python3 <skill>/scripts/table.py data.csv` shows the
-   table as it reads it (it detects `;` or `,`, decimal comma or point).
-2. Table: `scripts/table.py data.csv --caption "…" --label tab:x -o table.tex`
-   (`--total`, `--decimals N`, `--columns A,B`, `--long` for several pages,
-   `--sheet` for Excel).
-3. Chart: `scripts/chart.py data.csv --type TYPE --caption "…" -o chart.tex`
-   (`--x`, `--y A,B`, `--xlabel`, `--ylabel`, `--labels`, `--error A,B`).
-   Pick the type by the message: compare categories → `bars` (`bars-h` with
-   long names, `stacked` for composition, `combo` for actual against
-   target); change over time → `lines` (`area` if they add up, `steps` if it
-   changes in jumps); distribution → `histogram` or `boxplot`; relationship
-   → `scatter` (`bubble` with a third measure); table of intensities →
-   `heatmap`; parts of a whole (≤ 6) → `pie` or `donut`; profile across
-   several dimensions → `radar`. Uncertainty → `--error` with the error
-   columns.
-4. Add `\usepackage{meowtex-charts}` to the document and include it with `\input{chart}`.
-5. Compile and look at the preview: overlapping labels, a legend covering
-   data, axes without units.
-
+1. `scripts/table.py data.csv` shows how it reads the columns (separator,
+   decimals) without printing the whole file.
+2. Table: `table.py data.csv --caption "…" --label tab:x -o table.tex`
+   (`--total`, `--decimals N`, `--columns A,B`, `--long`, `--sheet`).
+3. Chart: `chart.py data.csv --type TYPE --caption "…" -o chart.tex`
+   (`--x`, `--y A,B`, `--labels`, `--error A,B`); `\usepackage{meowtex-charts}`
+   and `\input{chart}`.
+4. Compile and check the preview: overlapping labels, legends over data,
+   axes without units.
 ## Workflow: mail merge
 
 One document per row of a CSV, Excel or JSON file (certificates, letters,
-diplomas).
-
-1. Template with `\usepackage{meowtex-dynamic}` (start from `certificate`
-   for a certificate) and `\field{column}` where each value goes; `\fields{…}`
-   in the preamble with sample values so that it compiles on its own.
-2. Text that depends on the row: `\iffield{col}{yes}{no}`, `\iffieldis{col}{value}{yes}{no}`.
-3. Try a few rows: `scripts/merge.py main.tex data.csv --rows 1-2`. Check
-   the row with the longest text and one with empty cells.
-4. Full run: `--name "certificate-{surname}"` (one PDF per row) or `--merge`
-   (one PDF). The package's `strict` option makes an empty field an error.
-
+diplomas); details in `guides/dynamic-documents.md`. Template with
+`\usepackage{meowtex-dynamic}` and `\field{column}` (start from
+`certificate`). Try `scripts/merge.py main.tex data.csv --rows 1-2` (longest
+and emptiest rows), then the full run with `--name "certificate-{surname}"`
+or `--merge`. Keep fields out of the preamble when possible: then every row
+is compiled in one run and split, many times faster.
 ## Workflow: document
 
 1. **Template.** Pick it with the table and copy it:
@@ -209,19 +149,9 @@ Summaries, notes, cheat sheets or slides from a long PDF. Read
 `guides/source-documents.md` first. Never read the whole PDF, and never as
 images.
 
-1. **Kind.** Cheat sheet = dense (formulas, definitions, tables, no
-   prose); summary = prose that explains. Pick the kind:
-
-   | Kind | Default length | Template |
-   |---|---|---|
-   | `cheatsheet` | 1 page per chapter or topic, 2 for a whole book | `cheatsheet` |
-   | `exam-sheet` | the sheets allowed (1 if not said) | `cheatsheet-exam` |
-   | `refcard` | 1-2 pages | `refcard` |
-   | `abstract` | 150-300 words | — |
-   | `executive` | 1 page up to 50 source pages, 2 above | `one-pager` |
-   | `study` | ~1 page per chapter, ≤ 15 % of the source, ≤ 30 pages | `notes` |
-   | `notes` | 5-10 % of the source pages | `notes` |
-   | `slides` | 2-3 slides per chapter (8-30) | `presentation` |
+1. **Kind** (the guide's table gives the default length and template):
+   `cheatsheet`, `exam-sheet`, `refcard`, `abstract`, `executive`, `study`,
+   `notes` or `slides`. Cheat sheet = dense, no prose; summary = prose.
 2. **Structure and length** (a few hundred tokens, whatever the size):
 
    ```bash
@@ -282,20 +212,12 @@ go over the result, and compile.
 
 ## Workflow: transcribe
 
-Scans, photos or handwriting. Read `guides/scanned-documents.md` before
-starting. For a PDF, run `scripts/source.py outline` first: if it has a text
-layer it is digital, and the [Source](#workflow-source) workflow reads it
-for a fraction of the cost.
-
-1. `scripts/transcribe.py prepare ORIGINAL --profile general|notes|math|business|legal`
-   (`--halves` for handwriting or small print).
-2. `scripts/transcribe.py status FOLDER` → next batch: look at its images and
-   write the transcription in `parts/batch-NN.tex`; delete the line
-   `% meowtex: pending`. One batch per step.
-3. Faithfulness first: `\doubtful{}` and `\unreadable[]` instead of guessing.
-4. Compile, check with `review.py` (it lists the unresolved marks) and
-   deliver the clean version: `compile.py main.tex --define clean --name final`.
-
+Scans, photos or handwriting; read `guides/scanned-documents.md` first. For
+a PDF, run `scripts/source.py outline` before: if it has a text layer it is
+digital, and [Source](#workflow-source) reads it for a fraction of the cost.
+Otherwise: `transcribe.py prepare ORIGINAL --profile …`, then one batch per
+step as `transcribe.py status FOLDER` says; `\doubtful{}` and
+`\unreadable[]` instead of guessing; deliver with `--define clean`.
 ## Workflow: debug
 
 1. Compile with `--json` and read `errors[]` (fields `file`, `line`,
@@ -310,52 +232,27 @@ for a fraction of the cost.
 python3 <skill>/scripts/compile.py <folder>/main.tex --preview --json
 ```
 
-- The compiler picks pdfLaTeX, XeLaTeX or LuaLaTeX, and runs Biber or
-  BibTeX and the passes needed. Do not call `pdflatex` by hand.
-- `ok: false` → [Debug](#workflow-debug).
+- The compiler picks the engine, runs Biber/BibTeX and only the passes
+  needed, and does nothing when no input changed (`"cached": true`). Do not
+  call `pdflatex` by hand.
+- `ok: false` → [Debug](#workflow-debug). The JSON leaves out empty fields.
 - `warnings`: fix undefined citations or references, lines running into the
   margin and characters the font does not have.
-- Open the images in `previews` and check the title page, margins, tables,
-  page breaks, page count and that no sample text is left. On long
-  documents and after small edits, preview only the affected pages
-  (`--preview-pages 3-4`); `--preview-dpi 70` is enough to check layout.
-- Before delivering, run the source review:
-
-  ```bash
-  python3 <skill>/scripts/review.py <folder>/main.tex --json
-  ```
-
-  Fix every `error` (they break the build or print something wrong) and the
-  `warning`s that make sense for the document. `note`s are suggestions.
-  `statistics` gives words, words per section, readability and counts: use
-  them when there is a word limit.
-
+- `previews`: up to 4 pages, one image each; longer documents give page 1
+  and one `sheet` with every page as a thumbnail. Check the sheet (breaks,
+  empty pages, figures, page count), then ask only for the pages that need a
+  closer look (`--preview-pages 3-4`, `--preview-dpi 70` for layout).
+- Before delivering: `python3 <skill>/scripts/review.py <folder>/main.tex --json --level warning`.
+  Fix every `error` and the `warning`s that make sense. `statistics` has
+  words and counts; add `--statistics` for words per section (word limits).
 ## Files
 
-```
-templates/<name>/main.tex     templates (in English)
-tex/                          packages (the compiler finds them on its own)
-guides/                       guides by topic (read them when the table says so)
-docs/reference.md             full reference of options and commands
-examples/                     galleries: languages, diagrams, maths, code, charts, palettes, conversion
-scripts/compile.py            compiles, explains errors, previews
-scripts/convert.py            Markdown/Word → LaTeX
-scripts/table.py              CSV/Excel/JSON → booktabs table
-scripts/review.py             review of the .tex and statistics
-scripts/doi.py                .bib entries from DOIs
-scripts/merge.py              one PDF per data row (mail merge)
-scripts/diff.py               PDF with the changes between two versions (latexdiff)
-scripts/pdf.py                merge, extract, compress, protect, stamp, PDF/A
-scripts/transcribe.py         scans and handwriting: pages, batches and status
-scripts/source.py             long source PDFs: outline, length, text by pages, chunks, cache
-scripts/diagram.py            Mermaid, Graphviz and PlantUML → PDF
-scripts/chart.py              CSV/Excel/JSON → pgfplots chart
-scripts/check_ats.py          ATS check of a CV in PDF
-scripts/matrices.py           matrix steps with exact fractions
-scripts/new.sh                copies a template with your preferences
-scripts/preferences.py        default preferences (language, palette, font, paper, citations)
-```
-
+`templates/<name>/main.tex` (in English), `tex/` packages (found
+automatically), `guides/` (read when the table says so), `docs/reference.md`
+(every option; search it with `grep -n`, do not read it whole), `examples/`,
+and `scripts/`: compile, convert, table, chart, review, doi, merge, diff,
+pdf, transcribe, source, diagram, check_ats, matrices, preferences (`.py`),
+new.sh.
 ## Dependencies
 
 If TeX is missing and you can install packages (Debian/Ubuntu), install

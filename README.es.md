@@ -179,13 +179,14 @@ sustituye a `latexmk` y añade lo que normalmente se hace a mano:
 |---|---|
 | **Elige el motor** | Lee el documento: `% !TEX program`, paquetes (`fontspec`, `polyglossia`, `luacode`…), el `language` y la `font` de meowTeX y la escritura del texto (CJK, árabe, hebreo…). Árabe y hebreo van a LuaLaTeX; otras escrituras no latinas, a XeLaTeX; el resto, a pdfLaTeX. |
 | **Bibliografía e índices** | Tras la primera pasada mira qué generó LaTeX: `.bcf` → Biber, `\bibdata` → BibTeX, `.idx` → makeindex, `.glo` → makeglossaries. |
-| **Pasadas justas** | Repite hasta que el `.aux`, el índice y la bibliografía dejan de cambiar (máximo configurable). Si no hay nada que resolver, se detiene en una pasada. |
+| **Pasadas justas** | Repite hasta que el `.aux`, el índice y la bibliografía dejan de cambiar (máximo configurable). Si no hay nada que resolver, se detiene en una pasada. Tras una edición suele bastar una pasada; Biber y BibTeX solo se ejecutan si cambian las citas o el `.bib`. |
+| **Nada dos veces** | Si nada de lo que leyó la última compilación ha cambiado, reutiliza el PDF al instante (`--force` recompila). |
 | **Errores explicados** | Convierte los errores habituales (comando desconocido, `$` que falta, llaves, entornos, `&`, paquetes que faltan, caracteres Unicode, fuentes…) a una explicación y una solución, con archivo, línea y el fragmento de código. |
 | **Avisos útiles** | Resume referencias y citas sin definir, líneas que se salen del margen, **caracteres que la fuente no tiene** y **idiomas sin patrones de separación silábica**. |
 | **Recuperación automática** | Si los auxiliares están dañados, los borra y repite; si pdfLaTeX no admite un carácter, reintenta con XeLaTeX; si la caché de Biber está rota, la limpia. Nunca modifica tus archivos. |
-| **Vistas previas** | `--preview` genera PNG de las páginas (`--preview-dpi`, `--preview-pages 1-3`) para revisarlas sin abrir el PDF. |
+| **Vistas previas** | `--preview` genera PNG de las páginas (`--preview-dpi`, `--preview-pages 1-3`) para revisarlas sin abrir el PDF. Con 5 páginas o más da la página 1 y una hoja-resumen con todas las páginas en miniatura: una imagen en lugar de decenas. |
 | **PDF de archivo y accesible** | `--pdfa` genera PDF/A-2b (o 1b, 2u, 3b, 3u) y `--tagged`, un PDF etiquetado para lectores de pantalla, sin tocar el documento. |
-| **Salida para agentes** | `--json` devuelve motor, pasadas, páginas, errores y avisos en JSON. |
+| **Salida para agentes** | `--json` devuelve motor, pasadas, páginas, errores y avisos en una línea de JSON, sin campos vacíos. |
 
 ```bash
 python3 scripts/compile.py thesis/main.tex --preview          # PDF + vistas previas

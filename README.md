@@ -179,14 +179,15 @@ that replaces `latexmk` and adds what is usually done by hand:
 |---|---|
 | **Picks the engine** | Reads the document: `% !TEX program`, packages (`fontspec`, `polyglossia`, `luacode`…), meowTeX's `language` and `font`, and the script of the text (CJK, Arabic, Hebrew…). Arabic and Hebrew go to LuaLaTeX, other non-Latin scripts to XeLaTeX, everything else to pdfLaTeX. |
 | **Bibliography and indexes** | After the first pass it checks what LaTeX produced: `.bcf` → Biber, `\bibdata` → BibTeX, `.idx` → makeindex, `.glo` → makeglossaries. |
-| **Just enough passes** | Repeats until `.aux`, contents and bibliography stop changing; stops after one pass when there is nothing to resolve. |
+| **Just enough passes** | Repeats until `.aux`, contents and bibliography stop changing; stops after one pass when there is nothing to resolve. After an edit, one pass is usually enough; Biber and BibTeX run only when citations or `.bib` files change. |
+| **No work twice** | If nothing the last build read has changed, the PDF is reused at once (`--force` rebuilds). |
 | **Errors explained** | Turns common errors (unknown command, missing `$`, braces, environments, `&`, missing packages, Unicode characters, fonts…) into an explanation and a fix, with file, line and the offending code. |
 | **Useful warnings** | Summarises undefined references and citations, lines that overflow the margin, **characters the font lacks** and **languages without hyphenation patterns**. |
 | **Automatic recovery** | Deletes damaged auxiliary files and retries; retries with XeLaTeX when pdfLaTeX cannot handle a character; clears a broken Biber cache. Never touches your files. |
-| **Previews** | `--preview` renders PNG pages (`--preview-dpi`, `--preview-pages 1-3`). |
+| **Previews** | `--preview` renders PNG pages (`--preview-dpi`, `--preview-pages 1-3`); documents of 5 pages or more get page 1 and one overview sheet with every page, which costs an agent one image instead of dozens. |
 | **Variants** | `--define solutions` defines a macro before compiling, e.g. to build an exam's answer key from the same source. |
 | **Archival and accessible PDF** | `--pdfa` builds PDF/A-2b (or 1b, 2u, 3b, 3u) and `--tagged` a tagged PDF for screen readers, without editing the document. |
-| **Agent-friendly output** | `--json` returns engine, passes, pages, errors and warnings as JSON. |
+| **Agent-friendly output** | `--json` returns engine, passes, pages, errors and warnings as one line of JSON, without empty fields. |
 
 ```bash
 python3 scripts/compile.py thesis/main.tex --preview          # PDF + previews
