@@ -11,11 +11,30 @@ PREFS_DIR="$(mktemp -d)"; export MEOWTEX_PREFERENCES="$PREFS_DIR/preferences.jso
 ok()   { echo "  ✓ $1"; }
 fail() { echo "  ✗ $1"; failures=$((failures+1)); }
 
+# Independent compilations run in parallel (MEOW_JOBS, default: one per CPU)
+# and are reported in order once the batch ends.
+JOBS="${MEOW_JOBS:-$(nproc 2>/dev/null || echo 2)}"
+JOBDIR="$(mktemp -d)"; queued=()
+job() {  # job NAME COMMAND...
+  local key="${#queued[@]}"; queued+=("$1"); shift
+  ( "$@" >"$JOBDIR/$key.out" 2>&1; echo $? >"$JOBDIR/$key.rc" ) &
+  while (( $(jobs -rp | wc -l) >= JOBS )); do wait -n; done
+}
+batch_end() {
+  wait
+  local i
+  for i in "${!queued[@]}"; do
+    if [[ "$(cat "$JOBDIR/$i.rc")" == 0 ]]; then ok "${queued[$i]}"; else fail "${queued[$i]}"; fi
+  done
+  queued=(); rm -f "$JOBDIR"/*
+}
+
 echo "== Templates"
 for d in "$ROOT"/templates/*/; do
   n="$(basename "$d")"
-  if "$PY" "$C" "$d/main.tex" --output "$OUT" --name "$n" --quiet; then ok "$n"; else fail "$n"; fi
+  job "$n" "$PY" "$C" "$d/main.tex" --output "$OUT" --name "$n" --quiet
 done
+batch_end
 
 echo "== Exam answer key (--define solutions)"
 if "$PY" "$C" "$ROOT/templates/exam/main.tex" --output "$OUT" --name exam-solutions \
@@ -55,17 +74,60 @@ if "$PY" "$C" "$MA/main.tex" --quiet \
    && pdftotext -f 1 -l 1 "$MA/main.pdf" - | tr -d ' \n' | grep -q "DR" \
    && ! pdftotext -f 3 -l 3 "$MA/main.pdf" - | grep -q "DR"; then ok "watermark and landscapepage"; else fail "watermark and landscapepage"; fi
 
+echo "== Incremental builds and previews (compile.py)"
+IB="$OUT/incremental"; rm -rf "$IB"; mkdir -p "$IB"
+cat > "$IB/main.tex" <<'TEXEOF'
+\documentclass{article}
+\usepackage[language=en]{meowtex}
+\usepackage[backend=biber]{biblatex}
+\addbibresource{refs.bib}
+\begin{document}
+\section{Intro}\label{s:intro}
+See Section~\ref{s:intro} and \cite{knuth}.
+\input{part}
+\printbibliography
+\end{document}
+TEXEOF
+echo 'First version of the part.' > "$IB/part.tex"
+printf '@book{knuth, author={Knuth, Donald}, title={The TeXbook}, year={1984}, publisher={AW}}\n' > "$IB/refs.bib"
+cj() { "$PY" "$C" "$IB/main.tex" --json "$@"; }
+cj > "$IB/1.json"; cj > "$IB/2.json"
+if grep -q '"biber"' "$IB/1.json" && grep -q '"cached": true' "$IB/2.json" \
+   && [[ "$(wc -l < "$IB/2.json")" -eq 1 ]] && ! grep -q '"errors"\|"previews"\|"retries"' "$IB/2.json"; then
+  ok "nothing changed: cached, compact JSON"; else fail "cached build"; fi
+echo 'Second version of the part.' > "$IB/part.tex"; cj > "$IB/3.json"
+if ! grep -q '"cached"' "$IB/3.json" && grep -q '"passes": 1,' "$IB/3.json" && ! grep -q '"biber"' "$IB/3.json" \
+   && pdftotext "$IB/main.pdf" - | grep -q "Second version"; then
+  ok "edited \\input file: one pass, Biber skipped"; else fail "incremental pass"; fi
+sed -i 's/The TeXbook/The METAFONTbook/' "$IB/refs.bib"; cj > "$IB/4.json"
+if grep -q '"biber"' "$IB/4.json" && pdftotext "$IB/main.pdf" - | grep -q "METAFONTbook"; then
+  ok "edited .bib: Biber runs again"; else fail "bib change"; fi
+if cj --force | grep -q '"passes": [1-9]'; then ok "--force rebuilds"; else fail "--force"; fi
+# Previews: short documents page by page; long ones page 1 and one overview sheet.
+cj --preview > "$IB/p.json"
+if [[ "$(ls "$IB/previews" | wc -l)" -eq 1 ]] && grep -q 'main-page-1.png' "$IB/p.json" && ! grep -q '"sheet"' "$IB/p.json"; then
+  ok "short document: one image per page"; else fail "short previews"; fi
+LP="$IB/long"; mkdir -p "$LP"
+printf '\\documentclass{article}\n\\begin{document}\nA\\newpage B\\newpage C\\newpage D\\newpage E\\newpage F\n\\end{document}\n' > "$LP/main.tex"
+"$PY" "$C" "$LP/main.tex" --preview --json > "$LP/p.json"
+if grep -q '"sheet": ".*main-sheet.png"' "$LP/p.json" && [[ "$(ls "$LP"/previews/main-page-*.png | wc -l)" -eq 1 ]] \
+   && file "$LP/previews/main-sheet.png" | grep -q "PNG image data, 1568 x"; then
+  ok "long document: page 1 and overview sheet"; else fail "overview sheet"; fi
+if "$PY" "$C" "$LP/main.tex" --preview --preview-pages all --json | grep -q 'main-page-6.png'; then
+  ok "--preview-pages all"; else fail "--preview-pages all"; fi
+
 echo "== Examples by language"
 for f in "$ROOT"/examples/languages/*.tex; do
-  n="$(basename "$f" .tex)"
-  if "$PY" "$C" "$f" --output "$OUT/languages" --quiet; then ok "$n"; else fail "$n"; fi
+  job "$(basename "$f" .tex)" "$PY" "$C" "$f" --output "$OUT/languages" --quiet
 done
+batch_end
 
 echo "== Example galleries"
 for f in "$ROOT"/examples/*/main.tex; do
   n="$(basename "$(dirname "$f")")"
-  if "$PY" "$C" "$f" --output "$OUT/examples" --name "$n" --quiet; then ok "$n"; else fail "$n"; fi
+  job "$n" "$PY" "$C" "$f" --output "$OUT/examples" --name "$n" --quiet
 done
+batch_end
 
 echo "== Error diagnostics"
 # file | text expected in the explanation | forced engine (optional)
@@ -89,6 +151,10 @@ for n in cv-ats cv-ats-junior cv-ats-en; do
 done
 # A report is not a CV: the checker must flag it.
 if "$PY" "$ROOT/scripts/check_ats.py" "$OUT/report.pdf" --minimum 70 >/dev/null; then fail "report < 70"; else ok "report < 70"; fi
+# JSON lists only problems; passed checks are counted (--all lists them).
+if "$PY" "$ROOT/scripts/check_ats.py" "$OUT/cv-ats.pdf" --json | grep -q '"results": \[\], "passed": [1-9]' \
+   && "$PY" "$ROOT/scripts/check_ats.py" "$OUT/cv-ats.pdf" --json --all | grep -q '"level": "ok"'; then
+  ok "JSON: problems only"; else fail "check_ats JSON"; fi
 
 echo "== Matrix workings (scripts/matrices.py)"
 M="$ROOT/scripts/matrices.py"
@@ -218,6 +284,19 @@ done
 [[ $clean -eq 1 ]] && ok "templates and examples without errors"
 words="$("$PY" "$RV" "$ROOT/templates/report/main.tex" --json | "$PY" -c 'import json,sys; print(json.load(sys.stdin)["statistics"]["words"])')"
 if [[ "$words" -gt 100 ]]; then ok "word count ($words)"; else fail "word count ($words)"; fi
+# Short JSON for agents: one line, relative paths, --level, sections only with --statistics.
+if "$PY" - "$RV" "$ROOT/tests/review/problems.tex" <<'PYEOF'
+import json, subprocess, sys
+run = lambda *a: subprocess.run([sys.executable, sys.argv[1], sys.argv[2], "--json", *a],
+                                capture_output=True, text=True).stdout
+full, warn, stats = run(), run("--level", "warning"), run("--statistics")
+assert full.count("\n") == 1
+d, w, s = json.loads(full), json.loads(warn), json.loads(stats)
+assert all(p["file"] in ("problems.tex", "problems.bib") or not p["file"].startswith("/") for p in d["problems"])
+assert any(p["type"] == "note" for p in d["problems"]) and not any(p["type"] == "note" for p in w["problems"])
+assert "sections" not in d["statistics"] and "sections" in s["statistics"] and "problems" not in s
+PYEOF
+then ok "compact JSON: relative paths, --level, --statistics"; else fail "review JSON"; fi
 
 echo "== References from DOIs (scripts/doi.py, offline)"
 DO="$ROOT/scripts/doi.py"
@@ -287,6 +366,19 @@ if "$PY" "$M" "$CE/main.tex" "$CE/participants.csv" -o "$DY/merge" --merge --row
    && pdftotext "$DY/merge/all.pdf" - | grep -q "Mary Johnson"; then
   ok "--merge and --rows"; else fail "merge --merge"; fi
 [[ ! -e "$CE/main-merge.tex" ]] && ok "no temporary files left in the template" || fail "main-merge.tex left behind"
+# One PDF per row from a single LaTeX run, split by row; same pages as separate runs.
+if "$PY" "$M" "$CE/main.tex" "$CE/participants.csv" -o "$DY/merge1" --name "c{n}" --json > "$DY/m1.json" \
+   && grep -q '"mode": "single-run"' "$DY/m1.json" && [[ "$(ls "$DY"/merge1/c*.pdf | wc -l)" -eq 4 ]] \
+   && [[ "$(pdfinfo "$DY/merge1/c03.pdf" | awk '/^Pages/{print $2}')" -eq 1 ]] \
+   && pdftotext "$DY/merge1/c03.pdf" - | grep -q "Mary Johnson" \
+   && ! pdftotext "$DY/merge1/c03.pdf" - | grep -q "John Smith"; then
+  ok "single run split by row"; else fail "merge single run"; fi
+# A field in the preamble (title, PDF metadata) needs one run per row.
+MP="$DY/merge-preamble"; rm -rf "$MP"; mkdir -p "$MP"
+sed 's/^\\begin{document}/\\hypersetup{pdftitle={\\fieldtext{name}}}\n\\begin{document}/' "$CE/main.tex" > "$MP/main.tex"
+if "$PY" "$M" "$MP/main.tex" "$CE/participants.csv" -o "$MP/out" --rows 1-2 --json | grep -q '"mode": "per-row"' \
+   && [[ "$(ls "$MP"/out/*.pdf | wc -l)" -eq 2 ]]; then
+  ok "fields in the preamble: one run per row"; else fail "merge per row"; fi
 if ! "$PY" "$M" "$CE/main.tex" "$CE/participants.csv" -o "$DY/merge" --name "x-{missing}" >/dev/null 2>&1; then
   ok "unknown column in --name"; else fail "--name with unknown column"; fi
 
@@ -326,7 +418,7 @@ PA="$OUT/pdf"; mkdir -p "$PA"
 xmp() { qpdf --qdf --object-streams=disable "$1" - 2>/dev/null | grep -a -c "pdfaid:part>2<\|pdfaid:part=.2." ; }
 if command -v qpdf >/dev/null; then
   if "$PY" "$C" "$ROOT/templates/report/main.tex" --output "$PA" --name report-pdfa --pdfa --json > "$PA/pdfa.json" \
-     && grep -q '"pdfa": "2b"' "$PA/pdfa.json" && grep -q '"warnings": \[\]' "$PA/pdfa.json" \
+     && grep -q '"pdfa": "2b"' "$PA/pdfa.json" && ! grep -q '"warnings"' "$PA/pdfa.json" \
      && [[ "$(xmp "$PA/report-pdfa.pdf")" -ge 1 ]]; then ok "PDF/A-2b from LaTeX"; else fail "--pdfa"; fi
 else echo "  - qpdf is not installed; PDF/A check skipped"; fi
 if "$PY" "$C" "$ROOT/templates/cv/main.tex" --output "$PA" --name cv-tagged --tagged --quiet \
@@ -338,6 +430,8 @@ if [[ "$out" == *"--tagged"*"tcolorbox"* ]] || pdfinfo "$PA/exam-tagged.pdf" 2>/
 echo "== PDF operations (scripts/pdf.py)"
 PD="$ROOT/scripts/pdf.py"
 pages() { pdfinfo "$1" 2>/dev/null | awk '/^Pages/{print $2}'; }
+if "$PY" "$PD" info "$OUT/thesis.pdf" --json | grep -q '"pages": [1-9]' \
+   && ! "$PY" "$PD" info "$OUT/thesis.pdf" --json | grep -q '"message"'; then ok "info: JSON without repeated text"; else fail "info JSON"; fi
 if command -v qpdf >/dev/null && command -v gs >/dev/null; then
   "$PY" "$PD" merge "$OUT/report.pdf" "$OUT/cv.pdf" "$OUT/letter.pdf" -o "$PA/merged.pdf" >/dev/null \
     && [[ "$(pages "$PA/merged.pdf")" -eq $(( $(pages "$OUT/report.pdf") + 2 )) ]] && ok "merge" || fail "merge"
@@ -428,7 +522,7 @@ TEXEOF
 if command -v dot >/dev/null; then
   "$PY" "$C" "$DD/doc/main.tex" --json > "$DD/1.json"; "$PY" "$C" "$DD/doc/main.tex" --json > "$DD/2.json"
   if grep -q '"ok": true' "$DD/1.json" && grep -q 'modules.pdf' "$DD/1.json" \
-     && grep -q '"type": "diagram"' "$DD/1.json" && grep -q '"diagrams": \[\]' "$DD/2.json" \
+     && grep -q '"type": "diagram"' "$DD/1.json" && ! grep -q '"diagrams"' "$DD/2.json" \
      && pdftotext "$DD/doc/main.pdf" - | grep -q "missing.mmd"; then
     ok "\\externaldiagram: builds, reuses and warns"; else fail "\\externaldiagram"; fi
 fi
@@ -487,7 +581,7 @@ pdftoppm -r 40 -f 1 -l 1 -png -singlefile "$OUT/report.pdf" "$SD/scan"
 if (cd "$SD" && pdflatex -interaction=batchmode plain.tex >/dev/null 2>&1) \
    && "$PY" "$SO" outline "$SD/plain.pdf" --json > "$SD/p.json" \
    && grep -q '"outline_source": "headings"' "$SD/p.json" \
-   && [[ "$(grep -c '"title": "Chapter' "$SD/p.json")" -eq 3 ]]; then ok "outline from headings"; else fail "outline headings"; fi
+   && [[ "$(grep -o '"title": "Chapter' "$SD/p.json" | wc -l)" -eq 3 ]]; then ok "outline from headings"; else fail "outline headings"; fi
 "$PY" "$SO" visual "$SD/plain.pdf" --json > "$SD/v.json"
 last="$(pdfinfo "$SD/plain.pdf" | awk '/^Pages/{print $2}')"
 if grep -q 'maths' "$SD/v.json" && grep -q "\"page\": $last" "$SD/v.json" && grep -q 'scanned' "$SD/v.json" \
@@ -512,6 +606,9 @@ for g in $(grep -o "guides/[a-z0-9-]*\.md" "$ROOT/SKILL.md" | sort -u); do
   [[ -f "$ROOT/$g" ]] || missing="$missing $g"
 done
 if [[ -z "$missing" ]]; then ok "guides"; else fail "missing:$missing"; fi
+# The skill is read on every use: keep it short (details live in the guides).
+size="$(wc -c < "$ROOT/SKILL.md")"
+if [[ "$size" -le 16000 ]]; then ok "SKILL.md within budget ($size bytes)"; else fail "SKILL.md too long ($size > 16000 bytes)"; fi
 
 echo "== Automatic engine detection"
 out="$("$PY" "$C" "$ROOT/tests/errors/unicode-cjk.tex" --json 2>/dev/null)"
