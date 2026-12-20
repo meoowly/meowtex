@@ -3,13 +3,9 @@
   \centering
   \begin{tikzpicture}[font=\small]
     \draw[mtxRule, line width=0.4pt] (90.00:0.575) -- (30.00:0.575) -- (-30.00:0.575) -- (-90.00:0.575) -- (-150.00:0.575) -- (-210.00:0.575) -- cycle;
-    \node[font=\tiny, text=mtxGray, anchor=south west, inner sep=1pt] at (90:0.575) {\pgfmathprintnumber{2.5}};
     \draw[mtxRule, line width=0.4pt] (90.00:1.150) -- (30.00:1.150) -- (-30.00:1.150) -- (-90.00:1.150) -- (-150.00:1.150) -- (-210.00:1.150) -- cycle;
-    \node[font=\tiny, text=mtxGray, anchor=south west, inner sep=1pt] at (90:1.150) {\pgfmathprintnumber{5}};
     \draw[mtxRule, line width=0.4pt] (90.00:1.725) -- (30.00:1.725) -- (-30.00:1.725) -- (-90.00:1.725) -- (-150.00:1.725) -- (-210.00:1.725) -- cycle;
-    \node[font=\tiny, text=mtxGray, anchor=south west, inner sep=1pt] at (90:1.725) {\pgfmathprintnumber{7.5}};
     \draw[mtxRule, line width=0.4pt] (90.00:2.300) -- (30.00:2.300) -- (-30.00:2.300) -- (-90.00:2.300) -- (-150.00:2.300) -- (-210.00:2.300) -- cycle;
-    \node[font=\tiny, text=mtxGray, anchor=south west, inner sep=1pt] at (90:2.300) {\pgfmathprintnumber{10}};
     \draw[mtxRule, line width=0.4pt] (0,0) -- (90.00:2.3);
     \node[anchor=south, text=mtxText, inner sep=3pt] at (90.00:2.3) {Communication};
     \draw[mtxRule, line width=0.4pt] (0,0) -- (30.00:2.3);
@@ -36,6 +32,10 @@
     \fill[mtxAccent] (-90.00:1.380) circle (1.7pt);
     \fill[mtxAccent] (-150.00:1.840) circle (1.7pt);
     \fill[mtxAccent] (-210.00:2.070) circle (1.7pt);
+    \node[font=\tiny, text=mtxGray, fill=white, fill opacity=0.75, text opacity=1, inner sep=0.6pt, anchor=north] at (60.00:0.498) {\pgfmathprintnumber{2.5}};
+    \node[font=\tiny, text=mtxGray, fill=white, fill opacity=0.75, text opacity=1, inner sep=0.6pt, anchor=north] at (60.00:0.996) {\pgfmathprintnumber{5}};
+    \node[font=\tiny, text=mtxGray, fill=white, fill opacity=0.75, text opacity=1, inner sep=0.6pt, anchor=north] at (60.00:1.494) {\pgfmathprintnumber{7.5}};
+    \node[font=\tiny, text=mtxGray, fill=white, fill opacity=0.75, text opacity=1, inner sep=0.6pt, anchor=north] at (60.00:1.992) {\pgfmathprintnumber{10}};
     \node[anchor=north, text=mtxText] at (0,-2.8499999999999996) {\textcolor{mtxPrimary}{\rule{7pt}{7pt}}~Team A\quad \textcolor{mtxAccent}{\rule{7pt}{7pt}}~Team B};
   \end{tikzpicture}
   \caption{Radar: skills profile}

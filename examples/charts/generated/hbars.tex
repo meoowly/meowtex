@@ -4,12 +4,14 @@
   \begin{tikzpicture}
     \begin{axis}[
       mtx/bars-h,
-    width=0.85\linewidth,
-    height=0.4\linewidth,
+    scale only axis,
+    width=0.9\linewidth-8.3em,
+    height=0.4\linewidth-3em,
     ytick={1,...,4},
     yticklabels={{North},{Central},{South},{Islands \& Coast}},
     bar width=0.450,
     nodes near coords,
+    enlarge x limits={upper, value=0.12},
     legend style={draw=none}
     ]
       \addplot coordinates {(1605.2,1) (1180,2) (1002.4,3) (410.7,4)};

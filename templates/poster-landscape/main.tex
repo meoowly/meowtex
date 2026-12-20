@@ -67,9 +67,9 @@
   \begin{center}
   \begin{tikzpicture}
     \begin{axis}[width=0.92\linewidth, height=12cm, ybar, bar width=1.6cm,
-        ymin=0, ymax=260, ytick={0,100,200}, symbolic x coords={Mon,Tue,Wed,Thu,Fri,Sat,Sun},
-        xtick=data, axis lines=left, tick style={color=mtxGray},
-        nodes near coords, every node near coord/.style={font=\small},
+        ymin=0, ymax=270, ytick={0,100,200}, symbolic x coords={Mon,Tue,Wed,Thu,Fri,Sat,Sun},
+        xtick=data, axis lines=left, enlarge x limits=0.08, tick style={color=mtxGray},
+        nodes near coords,
         grid=major, grid style={color=mtxRule!60}]
       \addplot[fill=mtxPrimary, draw=none]
         coordinates {(Mon,232) (Tue,214) (Wed,205) (Thu,203) (Fri,209) (Sat,186) (Sun,178)};

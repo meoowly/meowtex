@@ -168,11 +168,13 @@ def radar(categories: list[str], names: list[str], series: list[list[float]], ar
                    + " -- ".join(pts) + " -- cycle;")
         for p in pts:
             out.append(rf"  \fill[{color}] {p} circle (1.7pt);")
-    # Scale numbers between the first two spokes, over the polygons on a light patch
+    # Scale numbers between the first two spokes, over the polygons on a light patch,
+    # just inside each ring so the outer one stays clear of the top label
     mid = 90 - 180.0 / n
+    edge = math.cos(math.pi / n)   # the ring's edge, halfway between two spokes
     for lv in range(1, levels + 1):
         out.append(rf"  \node[font=\tiny, text=mtxGray, fill=white, fill opacity=0.75, text opacity=1, "
-                   rf"inner sep=0.6pt] at ({mid:.2f}:{R * lv / levels:.3f}) "
+                   rf"inner sep=0.6pt, anchor=north] at ({mid:.2f}:{edge * R * lv / levels:.3f}) "
                    rf"{{\pgfmathprintnumber{{{format(vmax * lv / levels)}}}}};")
     if len(series) > 1 and not args.no_legend:
         items = r"\quad ".join(rf"\textcolor{{{LINES[k % len(LINES)]}}}{{\rule{{7pt}}{{7pt}}}}~{escape(nm)}"
