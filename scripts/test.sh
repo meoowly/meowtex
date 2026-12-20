@@ -579,7 +579,7 @@ assert any("siunitx" in c for c in j["changes"]) and any("title block" in x for 
 assert len(j["authors"]) == 2
 PY
 then ok "front matter, citations and meowTeX commands carried over"; else fail "venue.py content"; fi
-if { "$PY" "$RV" "$ROOT/templates/neurips-paper/main.tex" --final --json || true; } | grep -q '"code": "venue_standin"'; then
+if { "$PY" "$RV" "$VD/neurips-paper/main.tex" --final --json || true; } | grep -q '"code": "venue_standin"'; then
   ok "--final refuses the NeurIPS stand-in style"; else fail "--final and the stand-in style"; fi
 
 echo "== Fragments for someone else's document (scripts/snippet.py)"
