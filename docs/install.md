@@ -7,8 +7,7 @@ and a TeX distribution on the machine where Claude runs the scripts.
 ## Claude Code
 
 The repository is a plugin marketplace with one plugin (`.claude-plugin/`).
-While the repository is private, anyone with read access to it on GitHub
-can install it:
+Install it with:
 
 ```bash
 claude plugin marketplace add meoowly/meowtex
@@ -18,8 +17,7 @@ claude plugin install meowtex@meowtex
 The same thing from inside a session is `/plugin marketplace add
 meoowly/meowtex`, then `/plugin install meowtex@meowtex`.
 
-For a private repository, Claude Code clones it with your git credentials,
-for example `gh auth login` or an SSH key. To receive updates, run
+To receive updates, run
 `claude plugin marketplace update meowtex`.
 
 Two other ways need no marketplace:
@@ -34,7 +32,8 @@ Check that the skill loaded with `claude plugin details meowtex`, or ask for
 
 ## claude.ai and the desktop app
 
-1. Build the zip:
+1. Download [`meowtex.zip`](https://github.com/meoowly/meowtex/releases/latest/download/meowtex.zip) from the latest release, or build it
+   from a clone:
 
    ```bash
    scripts/package.sh
@@ -53,7 +52,6 @@ works.
 
 Uploading the zip shares nothing. On Team and Enterprise plans, the skill
 can be shared with people or with the organization from the same page.
-Only do that once meowTeX is ready to be public.
 
 ## Before publishing
 
@@ -91,9 +89,10 @@ latest commit. Do these in order.
    force pushes or deletion. GitHub does not let authors approve their own
    pull requests, so the maintainer merges their own work with the
    ruleset's bypass for repository admins.
-5. **Actions** (**Settings → Actions → General**): require approval to run
-   workflows for all outside collaborators, and keep the default workflow
-   permissions at "Read repository contents". `build.yml` also asks for
+5. **Actions** (**Settings → Actions → General**): keep GitHub's default
+   of approving workflow runs for first-time contributors, and the default
+   workflow permissions at "Read repository contents". The workflow uses
+   no secrets, so runs from forks cannot leak anything. `build.yml` also asks for
    read-only access on its own.
 6. **Security** (**Settings → Code security**): turn on private
    vulnerability reporting (used by `SECURITY.md`) and check that secret

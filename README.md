@@ -12,7 +12,7 @@ Understated templates for work, university and research, citation styles
 (APA, IEEE, Vancouver, Chicago, ISO 690…) ready to use, and a Claude
 *skill* that writes and compiles your documents.
 
-[![Build and test](https://github.com/meoowly/meowtex/actions/workflows/build.yml/badge.svg?branch=Dev)](https://github.com/meoowly/meowtex/actions/workflows/build.yml)
+[![Build and test](https://github.com/meoowly/meowtex/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/meoowly/meowtex/actions/workflows/build.yml)
 ![LaTeX](https://img.shields.io/badge/LaTeX-pdf%20%7C%20Xe%20%7C%20Lua-1F3A5F)
 ![Languages](https://img.shields.io/badge/languages-es%20en%20pt%20fr%20de%20it%20ca%20ru%20ar%20%E2%80%A6-2E6DA4)
 ![License](https://img.shields.io/badge/license-MIT-5F6368)
@@ -648,8 +648,9 @@ In Claude Code (the repository is a plugin marketplace):
 /plugin install meowtex@meowtex
 ```
 
-For claude.ai or the desktop app, build `dist/meowtex.zip` with
-`scripts/package.sh` and upload it under **Customize → Skills**. Other
+For claude.ai or the desktop app, download [`meowtex.zip`](https://github.com/meoowly/meowtex/releases/latest/download/meowtex.zip) from the
+latest release (or build it with `scripts/package.sh`) and upload it under
+**Customize → Skills**. Other
 options and details are in [docs/install.md](docs/install.md).
 
 ## Requirements

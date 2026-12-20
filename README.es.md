@@ -12,7 +12,7 @@ Plantillas sobrias para el trabajo, la universidad y la investigación, normas
 de citación (APA, IEEE, Vancouver, Chicago, ISO 690…) listas para usar y una
 *skill* para que Claude redacte y compile tus documentos.
 
-[![Compilar y probar](https://github.com/meoowly/meowtex/actions/workflows/build.yml/badge.svg?branch=Dev)](https://github.com/meoowly/meowtex/actions/workflows/build.yml)
+[![Compilar y probar](https://github.com/meoowly/meowtex/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/meoowly/meowtex/actions/workflows/build.yml)
 ![LaTeX](https://img.shields.io/badge/LaTeX-pdf%20%7C%20Xe%20%7C%20Lua-1F3A5F)
 ![Idiomas](https://img.shields.io/badge/idiomas-es%20en%20pt%20fr%20de%20it%20ca%20ru%20ar%20%E2%80%A6-2E6DA4)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-5F6368)
@@ -688,8 +688,9 @@ En Claude Code (el repositorio es un marketplace de plugins):
 /plugin install meowtex@meowtex
 ```
 
-Para claude.ai o la app de escritorio, genera `dist/meowtex.zip` con
-`scripts/package.sh` y súbelo en **Customize → Skills**. Hay más opciones y
+Para claude.ai o la app de escritorio, descarga [`meowtex.zip`](https://github.com/meoowly/meowtex/releases/latest/download/meowtex.zip) de
+la última versión (o genéralo con `scripts/package.sh`) y súbelo en
+**Customize → Skills**. Hay más opciones y
 detalles en [docs/install.md](docs/install.md) (en inglés).
 
 ## Requisitos
