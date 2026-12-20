@@ -1,0 +1,81 @@
+# Contributing to meowTeX
+
+Thanks for helping. meowTeX is a LaTeX toolkit and a Claude skill, so a
+change has to work for two readers: the person compiling a document and the
+model reading `SKILL.md`. These rules keep both working.
+
+## Before you write code
+
+- **Bug fixes:** open a pull request directly. Include the smallest `.tex`
+  file or command that shows the bug.
+- **New features, templates or scripts:** open a feature request first and
+  wait for a reply. A large pull request with no prior issue may be closed,
+  however good it is, if it does not fit the project.
+
+## How to send a change
+
+1. Fork the repository and create a branch in your fork from `main`.
+2. Make the change, with a test (see below).
+3. Run `scripts/test.sh` until it ends with "All tests passed."
+   `scripts/doctor.py` lists what your machine needs to run it.
+4. Open a pull request against `main` and fill in the template.
+
+CI runs the same suite on every pull request. A maintainer has to approve
+the first CI run of a new contributor. Every pull request needs a
+maintainer's review before it is merged.
+
+## Rules
+
+**Language.** Everything in the repository is in English: code,
+comments, script messages, templates, examples, commits and pull requests.
+Documents themselves can be in any language. Per-language strings go in
+`tex/meowtex-language.sty` and the matching tables in the other packages.
+
+**Dependencies.**
+- Scripts use the Python standard library only, and must run on Python 3.8.
+- LaTeX packages must be in TeX Live.
+- External tools (qpdf, poppler, Graphviz...) must be optional. The script
+  should say what is missing, and `scripts/doctor.py` should know about it.
+
+**Context budget.**
+- `SKILL.md` is loaded into Claude's context, and the suite fails if it
+  goes over 16,000 bytes.
+- A new feature gets at most one or two lines there. Put the detail in a
+  guide under `guides/`, which Claude reads only when it needs it.
+- Script output for agents (`--json`) is one line without empty fields.
+
+**Tests.**
+- Every new template is compiled by CI automatically: add a folder
+  `templates/<name>/main.tex`.
+- Every new script or option needs a check in `scripts/test.sh`, with any
+  sample data under `tests/`.
+- Do not skip or weaken a test to make the suite pass.
+
+**Look.**
+- Templates follow the house style: Latin Modern by default, the meowTeX
+  palettes, and no logos or decoration.
+- If you change something visible, run `scripts/previews.sh` and include
+  the updated images.
+
+**Privacy and safety.**
+- Nothing may send a document or personal data to an outside service
+  unless the person opts in, as with `grammar.py --public`.
+- No feature may sign a document on the person's behalf, or remove a PDF
+  password from a file that is not theirs.
+
+**Originality.** Do not copy templates, guides or code from other LaTeX
+skills or projects unless their license allows it and you say so in the
+pull request.
+
+**AI-assisted contributions** are welcome. You are responsible for every
+line: read it, run the tests, and say in the pull request which tool you
+used.
+
+## Reporting security issues
+
+See [SECURITY.md](SECURITY.md). Do not open a public issue for them.
+
+## License
+
+By contributing, you agree that your contribution is licensed under the
+[MIT License](LICENSE).

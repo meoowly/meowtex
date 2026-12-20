@@ -1,0 +1,33 @@
+name: Bug report
+description: Something does not compile, looks wrong or a script fails.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you got.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce it
+      description: The smallest .tex file or command that shows the problem. Remove anything private.
+      render: latex
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The error, or the relevant part of the .log or the script's output.
+      render: text
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system, TeX distribution and year, and where it ran (Claude Code, claude.ai, by hand).
+      placeholder: macOS 15, TeX Live 2025, Claude Code
+    validations:
+      required: true

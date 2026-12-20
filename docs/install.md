@@ -64,3 +64,18 @@ Only do that once meowTeX is ready to be public.
 - Choose an icon if meowTeX goes to the plugin directory.
 - Other assistants (Codex, Gemini…) read skills differently. That is a
   separate step.
+
+### GitHub settings when the repository goes public
+
+- Create `main` from `Dev`, make it the default branch, and point the README
+  build badges at `branch=main`.
+- Protect `main` with a ruleset: pull requests only, one approving review,
+  review from code owners (`.github/CODEOWNERS`), and the "Build and test"
+  check required. GitHub does not let authors approve their own pull
+  requests, so the maintainer merges their own work with the ruleset's
+  bypass for repository admins.
+- Under **Settings → Actions → General**, require approval to run
+  workflows for all outside collaborators.
+- Under **Settings → Code security**, turn on private vulnerability
+  reporting (used by `SECURITY.md`).
+- Contributors work from forks, so nobody else needs write access.

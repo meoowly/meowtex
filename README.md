@@ -719,13 +719,11 @@ meowtex/
 
 ## Contributing
 
-1. Work on the `Dev` branch.
-2. A new template is a folder `templates/<name>/main.tex`; CI compiles it automatically.
-3. To support another document language, add a `\mtx@str{...}` line in
-   `tex/meowtex-language.sty` (and the matching lines in the other packages).
-4. Before opening a PR, `scripts/test.sh` must end with "All tests passed."
-5. Everything in the repository is in English: code, comments, messages,
-   templates, examples, commits and PR descriptions.
+Bug fixes are welcome as pull requests. For a new feature, template or
+script, open a feature request first. [CONTRIBUTING.md](CONTRIBUTING.md)
+has the rules: English only, the Python standard library and TeX Live
+only, a test for every change, and a 16 KB budget for `SKILL.md`.
+Security issues go through [SECURITY.md](SECURITY.md), not public issues.
 
 Upcoming work is listed in the [roadmap](docs/roadmap.md).
 

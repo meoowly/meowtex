@@ -763,14 +763,13 @@ meowtex/
 
 ## Contribuir
 
-1. Trabaja sobre la rama `Dev`.
-2. Una plantilla nueva es una carpeta `templates/<nombre>/main.tex`; la CI la compila sola.
-3. Para admitir otro idioma en los documentos, añade una línea
-   `\mtx@str{...}` en `tex/meowtex-language.sty` (y las líneas equivalentes
-   en los demás paquetes).
-4. Antes de abrir un PR, `scripts/test.sh` debe terminar en «All tests passed.».
-5. Todo el repositorio está en inglés: código, comentarios, mensajes,
-   plantillas, ejemplos, commits y descripciones de PR.
+Los arreglos de errores pueden llegar directamente como pull request. Para
+una función, plantilla o script nuevo, abre antes una propuesta (*feature
+request*). Las reglas están en [CONTRIBUTING.md](CONTRIBUTING.md) (en
+inglés): todo en inglés, solo la biblioteca estándar de Python y paquetes
+de TeX Live, una prueba por cada cambio y un tope de 16 KB para
+`SKILL.md`. Los problemas de seguridad se reportan como indica
+[SECURITY.md](SECURITY.md), no en issues públicos.
 
 Lo que viene está en la [hoja de ruta](docs/roadmap.md) (en inglés).
 

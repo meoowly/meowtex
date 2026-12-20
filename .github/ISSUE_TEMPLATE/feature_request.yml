@@ -1,0 +1,26 @@
+name: Feature request
+description: A new template, script or option. Please open one before writing a large pull request.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you want to do
+      description: The document or task, not the solution. Who needs it and how often?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How meowTeX could do it
+      description: A template, an option, a script... and any example document or standard (journal, form, norm) it should follow.
+  - type: dropdown
+    id: contribute
+    attributes:
+      label: Would you like to build it?
+      options:
+        - Yes, with some guidance
+        - Maybe
+        - No
+    validations:
+      required: true
