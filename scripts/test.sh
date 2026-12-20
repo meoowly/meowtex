@@ -619,8 +619,14 @@ plugin = json.load(open(f"{root}/.claude-plugin/plugin.json"))
 market = json.load(open(f"{root}/.claude-plugin/marketplace.json"))
 assert name == plugin["name"] == market["plugins"][0]["name"] == "meowtex" and len(desc) <= 1024
 assert market["plugins"][0]["source"] == "./" and market["owner"]["name"]
+import os, struct
+icon = f"{root}/.claude-plugin/icon.png"
+head = open(icon, "rb").read(24)
+w, h = struct.unpack(">II", head[16:24])
+assert head[:8] == b"\x89PNG\r\n\x1a\n" and w == h and 512 <= w <= 2048, "icon"
+assert os.path.getsize(icon) < 2 * 1024 * 1024, "icon size"
 PY
-then ok "zip for claude.ai and plugin manifests agree"; else fail "packaging"; fi
+then ok "zip for claude.ai, plugin manifests and icon agree"; else fail "packaging"; fi
 
 echo "== Dynamic documents: fields and conditionals (meowtex-dynamic)"
 DY="$OUT/dynamic"; mkdir -p "$DY"
