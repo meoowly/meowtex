@@ -846,6 +846,22 @@ that is not empty. JSON fields: `main`, `engine`, `overleaf_compiler`,
 Overleaf connector cannot upload) and `outside` (files read from outside
 the document's folder, not copied).
 
+## `scripts/doctor.py`
+
+```
+doctor.py [--for core,citations,ieee,languages,fonts,pdf,diff,convert,diagrams,grammar | --all]
+          [--install] [--json]
+```
+
+Checks programs (`pdflatex`, `biber`, `qpdf`, `dot`…), TeX files (one
+`kpsewhich` call: `tcolorbox.sty`, `apa.bbx`, `spanish.ldf`…) and, for
+`grammar`, the LanguageTool server. Default: `core,citations`. Reports only
+what is missing, with the Debian/Ubuntu package (or the `tlmgr`/`brew`/`npm`
+command elsewhere) and, on Debian/Ubuntu, one `install` command line;
+`--install` runs it (`sudo -n` when not root) and checks again. Without
+`pdflatex` it adds `without_tex`: deliver with `export.py` for Overleaf.
+Exit codes: 0 nothing missing, 1 something missing, 2 unknown workflow.
+
 ## Known limitations
 
 - In Arabic and Hebrew, the `note`/`warning`/`tip` boxes and `siunitx` `S`

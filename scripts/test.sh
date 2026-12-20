@@ -737,6 +737,16 @@ if "$PY" "$ROOT/scripts/export.py" "$EX/exam/main.tex" --define solutions >/dev/
    && unzip -p "$EX/exam/main-solutions-overleaf.zip" main.tex | head -1 | grep -q 'def\\solutions{}'; then
   ok "--define variant written into the main file"; else fail "export --define"; fi
 
+echo "== Dependencies (scripts/doctor.py)"
+DR="$ROOT/scripts/doctor.py"
+if "$PY" "$DR" --json | grep -q '"ok": true'; then ok "core and citations installed"; else fail "doctor: $("$PY" "$DR")"; fi
+NOTEX="$(mktemp -d)"; ln -s "$(command -v "$PY")" "$NOTEX/python3"
+out="$(PATH="$NOTEX" python3 "$DR" --json)"
+if [[ "$out" == *'"pdflatex": {"for": ["core"]'* && "$out" == *without_tex* && "$out" == *'"ok": false'* ]]; then
+  ok "without TeX: what is missing, and the Overleaf way out"; else fail "doctor without TeX: $out"; fi
+rm -rf "$NOTEX"
+if "$PY" "$DR" --for nope >/dev/null 2>&1; [[ $? -eq 2 ]]; then ok "unknown workflow rejected"; else fail "doctor --for"; fi
+
 echo "== Skill: the guides cited in SKILL.md exist"
 missing=""
 for g in $(grep -o "guides/[a-z0-9-]*\.md" "$ROOT/SKILL.md" | sort -u); do

@@ -261,6 +261,8 @@ pdf, transcribe, source, diagram, export, grammar, check_ats, matrices, preferen
 new.sh.
 ## Dependencies
 
-If TeX is missing and you can install packages (Debian/Ubuntu), install
-what the "Requirements" section of `README.md` lists. If a specific package
-is missing, the compiler will say so: install only that one.
+Before the first compile on a new machine, or when a tool is missing:
+`python3 <skill>/scripts/doctor.py --json` (add `--for pdf,diagrams,…` for
+the workflow at hand). It lists only what is missing and the package that
+provides it; `--install` installs it on Debian/Ubuntu. No TeX and no way to
+install it: write the document and deliver it with `export.py` for Overleaf.
