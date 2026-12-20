@@ -30,7 +30,8 @@ Options:
   --center TEXT         text under the total in a donut
   --title TEXT          title above the plot
   --xlabel / --ylabel   axis labels
-  --width / --height    size, e.g. 0.9\\linewidth or 8cm
+  --width / --height    size, e.g. 0.9\\linewidth or 8cm (default 0.85\\linewidth by
+                        0.5\\linewidth; less with long bar or heat map names)
   --labels              print the value on every bar, point or cell
   --no-legend           no legend even with several series
   --caption TEXT        figure caption (wraps the chart in a figure)
@@ -68,6 +69,14 @@ FREQUENCY = {"es": "Frecuencia", "en": "Frequency", "pt": "Frequência", "fr": "
 def list_tex(names: list[str]) -> str:
     """Comma list for pgfplots keys; braces protect commas inside a name."""
     return ",".join("{" + escape(n) + "}" for n in names)
+
+
+def is_round(x: float) -> bool:
+    """True for 1, 2, 2.5 or 5 times a power of ten (good steps for a scale)."""
+    if x <= 0:
+        return False
+    m = x / 10 ** math.floor(math.log10(x) + 1e-12)
+    return any(abs(m - k) < 1e-9 for k in (1, 2, 2.5, 5, 10))
 
 
 def nice(x: float, up: bool = True) -> float:
@@ -138,15 +147,15 @@ def radar(categories: list[str], names: list[str], series: list[list[float]], ar
     vmax = args.max or nice(top)
     if vmax <= 0:
         raise ValueError("a radar chart needs positive values")
-    R, levels = 2.3, 4
+    R = 2.3
+    # Rings at round steps: 5 rings for a 0-5 scale (not 1.25, 2.5...), else 4 or 5
+    levels = next((n for n in (4, 5, 3, 6, 2) if is_round(vmax / n)), 4)
     angles = [90 - 360.0 * k / n for k in range(n)]
     out = [r"\begin{tikzpicture}[font=\small]"]
     for lv in range(1, levels + 1):
         rr = R * lv / levels
         ring = " -- ".join(f"({a:.2f}:{rr:.3f})" for a in angles)
         out.append(rf"  \draw[mtxRule, line width=0.4pt] {ring} -- cycle;")
-        out.append(rf"  \node[font=\tiny, text=mtxGray, anchor=south west, inner sep=1pt] at (90:{rr:.3f}) "
-                   rf"{{\pgfmathprintnumber{{{format(vmax * lv / levels)}}}}};")
     for a, cat in zip(angles, categories):
         c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
         anchor = "west" if c > 0.3 else "east" if c < -0.3 else "south" if s > 0 else "north"
@@ -159,6 +168,12 @@ def radar(categories: list[str], names: list[str], series: list[list[float]], ar
                    + " -- ".join(pts) + " -- cycle;")
         for p in pts:
             out.append(rf"  \fill[{color}] {p} circle (1.7pt);")
+    # Scale numbers between the first two spokes, over the polygons on a light patch
+    mid = 90 - 180.0 / n
+    for lv in range(1, levels + 1):
+        out.append(rf"  \node[font=\tiny, text=mtxGray, fill=white, fill opacity=0.75, text opacity=1, "
+                   rf"inner sep=0.6pt] at ({mid:.2f}:{R * lv / levels:.3f}) "
+                   rf"{{\pgfmathprintnumber{{{format(vmax * lv / levels)}}}}};")
     if len(series) > 1 and not args.no_legend:
         items = r"\quad ".join(rf"\textcolor{{{LINES[k % len(LINES)]}}}{{\rule{{7pt}}{{7pt}}}}~{escape(nm)}"
                                for k, nm in enumerate(names))
@@ -169,8 +184,24 @@ def radar(categories: list[str], names: list[str], series: list[list[float]], ar
     return out
 
 
-def common_options(args) -> list[str]:
-    options = [f"mtx/{args.type}", f"width={args.width}", f"height={args.height}"]
+def label_em(names: list[str]) -> float:
+    """Rough width in em of the widest tick label (Latin Modern, about 0.5 em a character)."""
+    return 0.5 * max((len(n) for n in names), default=0) + 0.8
+
+
+def common_options(args, side: float = 0.0) -> list[str]:
+    """Axis options. side = em taken on the left and right by tick labels or a colour bar
+    that pgfplots does not count in width= (it assumes short numbers): with it, the axis
+    itself is sized ('scale only axis') so that the whole chart stays inside the margin."""
+    width = args.width or r"0.85\linewidth"
+    height = args.height or r"0.5\linewidth"
+    if side and not args.width:
+        extra = 2.2 if args.ylabel else 0.0
+        width = rf"0.9\linewidth-{side + extra:.1f}em"
+        height = rf"{height}-3em"
+        options = [f"mtx/{args.type}", "scale only axis", f"width={width}", f"height={height}"]
+    else:
+        options = [f"mtx/{args.type}", f"width={width}", f"height={height}"]
     if args.title:
         options.append("title={" + escape(args.title) + "}")
     if args.xlabel:
@@ -258,11 +289,13 @@ def heatmap(header_row, rows, ix, iys, commas, args) -> list[str]:
     if not values:
         raise ValueError("there are no values for the heat map")
     lo, hi = min(values), max(values)
-    options = common_options(args)
+    options = common_options(args, label_em(ylabels) + 3.5)  # 3.5 em: colour bar and its numbers
     options += [f"xtick={{0,...,{len(xlabels) - 1}}}", f"xticklabels={{{list_tex(xlabels)}}}",
                 f"ytick={{0,...,{len(ylabels) - 1}}}", f"yticklabels={{{list_tex(ylabels)}}}",
                 f"point meta min={format(lo)}", f"point meta max={format(hi)}", "legend style={draw=none}"]
-    if max(len(t) for t in xlabels) * len(xlabels) > 60:
+    # Column names wider than their cell (axis about 38 em minus the row names) are rotated
+    cell = (38 - label_em(ylabels) - 3.5) / len(xlabels) if not args.width else 60 / len(xlabels)
+    if 0.55 * max(len(t) for t in xlabels) + 0.6 > 0.85 * cell:
         options.append("x tick label style={rotate=40, anchor=north east, inner sep=1pt}")
     table = ["x y v"]
     for r, row in enumerate(cells):
@@ -279,6 +312,52 @@ def heatmap(header_row, rows, ix, iys, commas, args) -> list[str]:
                 text = "white" if (v - lo) / span > 0.55 else "mtxText"
                 body.append(rf"    \node[font=\scriptsize, text={text}] at (axis cs:{c},{r}) {{\pgfmathprintnumber{{{format(v)}}}}};")
     return wrap(options, body)
+
+
+def place_labels(points, sizes) -> list[str]:
+    """Node options that put each bubble's name where it overlaps no other bubble or name.
+
+    Works in em on the default axis (about 34 x 19 em, the 0.12 margins included): the
+    real size is only known to TeX, but the estimate is enough to keep names apart.
+    Tries inside the bubble (when the name fits), then right, left, above and below,
+    and keeps the place with the least overlap."""
+    W, H, PT = 34.0, 19.0, 0.1  # axis width and height in em; 1 pt = 0.1 em at 10 pt
+    xs, ys = [p[0] for p in points], [p[1] for p in points]
+    xr = (max(xs) - min(xs)) or 1.0
+    yr = (max(ys) - min(ys)) or 1.0
+    ex, ey = W / (xr * 1.24), H / (yr * 1.24)
+    centres = [((x - min(xs) + 0.12 * xr) * ex, (y - min(ys) + 0.12 * yr) * ey) for x, y in zip(xs, ys)]
+    radii = [s * PT for s in sizes]
+
+    def overlap(a, b):
+        w = min(a[2], b[2]) - max(a[0], b[0])
+        h = min(a[3], b[3]) - max(a[1], b[1])
+        return w * h if w > 0 and h > 0 else 0.0
+
+    taken = [(cx - r, cy - r, cx + r, cy + r) for (cx, cy), r in zip(centres, radii)]
+    placed, result = [], []
+    for k, ((cx, cy), r, p) in enumerate(zip(centres, radii, points)):
+        w, h = 0.45 * len(p[3]) + 0.8, 1.1  # with a little padding around the text
+        gap = r + 0.15
+        options = [("", 0.0, 0.0)] if w <= 1.9 * r else []
+        options += [(f", anchor=west, xshift={gap / PT:.1f}pt", gap + w / 2 - 0.4, 0.0),
+                    (f", anchor=east, xshift=-{gap / PT:.1f}pt", -gap - w / 2 + 0.4, 0.0),
+                    (f", anchor=south, yshift={gap / PT:.1f}pt", 0.0, gap + h / 2),
+                    (f", anchor=north, yshift=-{gap / PT:.1f}pt", 0.0, -gap - h / 2)]
+        best = None
+        for opt, dx, dy in options:
+            box = (cx + dx - w / 2, cy + dy - h / 2, cx + dx + w / 2, cy + dy + h / 2)
+            cost = sum(overlap(box, t) for j, t in enumerate(taken) if j != k or opt)
+            cost += sum(overlap(box, q) for q in placed)
+            # outside the axis box counts as overlap too (names spill over the margin)
+            cost += 4 * (max(0.0, -box[0]) * h + max(0.0, box[2] - W) * h + max(0.0, box[3] - H) * w
+                         + max(0.0, -box[1]) * w)
+            cost -= 0.0 if opt else 1e-9  # inside wins ties
+            if best is None or cost < best[0] - 1e-9:
+                best = (cost, opt, box)
+        placed.append(best[2])
+        result.append(best[1])
+    return result
 
 
 def bubble(header_row, rows, columns, ix, commas, args) -> list[str]:
@@ -304,14 +383,14 @@ def bubble(header_row, rows, columns, ix, commas, args) -> list[str]:
         if None not in (x, y, s):
             points.append((x, y, s, f[names] if names is not None else ""))
     smax = max(abs(p[2]) for p in points) or 1.0
+    sizes = [3 + 12 * math.sqrt(abs(s) / smax) for _, _, s, _ in points]
     body = []
-    for k, (x, y, s, name) in enumerate(points):
-        size = 3 + 12 * math.sqrt(abs(s) / smax)
+    for (x, y, _, _), size in zip(points, sizes):
         body.append(rf"    \addplot[only marks, mark=*, mark size={size:.1f}pt, draw=mtxPrimary, "
                     rf"fill=mtxPrimary, fill opacity=0.4, forget plot] coordinates {{({format(x)},{format(y)})}};")
+    for (x, y, _, name), place in zip(points, place_labels(points, sizes)):
         if name:
-            where = "" if size >= 9 else f", anchor=south, yshift={size:.1f}pt"
-            body.append(rf"    \node[font=\scriptsize, text=mtxText{where}] at (axis cs:{format(x)},{format(y)}) {{{escape(name)}}};")
+            body.append(rf"    \node[font=\scriptsize, text=mtxText{place}] at (axis cs:{format(x)},{format(y)}) {{{escape(name)}}};")
     return wrap(options, body)
 
 
@@ -325,8 +404,8 @@ def axes(header_row, rows, ix, iys, errors, commas, args) -> list[str]:
     xs = [number(t, comma_x) for t in xs_text] if x_numeric else list(range(1, len(rows) + 1))
     n_series = len(iys)
 
-    options = common_options(args)
     horizontal = type == "bars-h"
+    options = common_options(args, label_em(xs_text) if horizontal and not x_numeric else 0.0)
     if not x_numeric:
         axis = "y" if horizontal else "x"
         options.append(f"{axis}tick={{1,...,{len(rows)}}}")
@@ -346,6 +425,8 @@ def axes(header_row, rows, ix, iys, errors, commas, args) -> list[str]:
         options.append("bar width=0.55")
     if args.labels:
         options.append("nodes near coords")
+        if type in ("bars", "bars-h"):  # room for the number after the longest bar
+            options.append(f"enlarge {'x' if horizontal else 'y'} limits={{upper, value=0.12}}")
         if type == "stacked":
             options.append("every node near coord/.append style={font=\\tiny, anchor=center}")
     if n_series < 2 or args.no_legend:
@@ -403,8 +484,8 @@ def main(argv=None) -> int:
     ap.add_argument("--title")
     ap.add_argument("--xlabel")
     ap.add_argument("--ylabel")
-    ap.add_argument("--width", default=r"0.85\linewidth")
-    ap.add_argument("--height", default=r"0.5\linewidth")
+    ap.add_argument("--width", help=r"chart width (default 0.85\linewidth, less for long labels)")
+    ap.add_argument("--height", help=r"chart height (default 0.5\linewidth)")
     ap.add_argument("--labels", action="store_true")
     ap.add_argument("--no-legend", action="store_true")
     ap.add_argument("--caption")

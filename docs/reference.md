@@ -495,6 +495,13 @@ numeric columns and labels each bubble with the first text column;
 draws one axis per row and one polygon per series. Pie, donut and radar are
 drawn in TikZ, without `pgfplots`.
 
+Layout is checked for you: horizontal bars and heat maps with long names
+shrink the plot so the names stay inside the margin (unless you give
+`--width`), heat map column names turn when they do not fit their cell,
+bubble names go to the side of each bubble where they cover no other
+bubble or name, value labels get room after the longest bar, and radar
+rings fall on round steps (1 to 5 on a 0–5 scale).
+
 ## `scripts/review.py`
 
 ```

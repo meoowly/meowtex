@@ -248,6 +248,22 @@ if [[ "$out" == *"lower quartile=3,"* && "$out" == *"median=5,"* && "$out" == *"
 out="$("$PY" "$ROOT/scripts/chart.py" "$DT/grades.csv" --type histogram --bins 5 --y "Group A")"
 if [[ "$out" == *"(4,10)"* && "$out" == *"(10,3)"* ]]; then ok "histogram bins"; else fail "histogram bins"; echo "$out"; fi
 
+# Long category names stay inside the margin (pgfplots does not count them in width=)
+printf 'Stage,Ours,Theirs\nDescription loaded in every conversation,0.2,0.9\nSkill file when it starts,3.6,8.5\nAverage guide read on demand,0.8,5\n' > "$GR/long.csv"
+for t in "bars-h --labels" heatmap; do
+  # shellcheck disable=SC2086
+  "$PY" "$ROOT/scripts/chart.py" "$GR/long.csv" --type $t --document -o "$GR/long-${t%% *}.tex"
+  if r="$("$PY" "$C" "$GR/long-${t%% *}.tex" --json)" && [[ "$r" == *'"ok": true'* && "$r" != *overfull* ]]; then
+    ok "$t with long names fits the margin"; else fail "$t with long names: $r"; fi
+done
+out="$("$PY" "$ROOT/scripts/chart.py" "$DT/skills.csv" --type radar --max 5)"
+if [[ "$out" == *"{1}};"* && "$out" == *"{4}};"* && "$out" != *"1.25"* ]]; then
+  ok "radar 0-5 scale rings at whole numbers"; else fail "radar rings"; fi
+# Bubbles on the same spot: the names go to different sides
+out="$(printf 'Name,x,y,s\nAlpha,2,3,4\nBeta,2,3,3\nGamma,2.2,3,3\n' | "$PY" "$ROOT/scripts/chart.py" - --type bubble --size s)"
+if [[ "$(grep -o 'anchor=[a-z]*' <<<"$out" | sort -u | wc -l)" -ge 2 ]]; then
+  ok "bubble names do not pile up"; else fail "bubble names"; echo "$out"; fi
+
 echo "== Preferences (scripts/preferences.py, scripts/new.sh)"
 PF="$ROOT/scripts/preferences.py"
 if [[ "$("$PY" "$PF" show --json | "$PY" -c 'import json,sys; d=json.load(sys.stdin); print(d["configured"], d["preferences"]["color"])')" == "False blue" ]]; then
