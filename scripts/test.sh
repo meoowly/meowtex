@@ -582,6 +582,25 @@ then ok "front matter, citations and meowTeX commands carried over"; else fail "
 if { "$PY" "$RV" "$ROOT/templates/neurips-paper/main.tex" --final --json || true; } | grep -q '"code": "venue_standin"'; then
   ok "--final refuses the NeurIPS stand-in style"; else fail "--final and the stand-in style"; fi
 
+echo "== Fragments for someone else's document (scripts/snippet.py)"
+SN="$ROOT/scripts/snippet.py"; SD="$OUT/snippet"; rm -rf "$SD"; mkdir -p "$SD"
+cp -r "$ROOT/tests/snippet/." "$SD/"
+if "$PY" "$SN" check "$SD/table.tex" --render "$SD/table.png" --json >"$SD/alone.json" \
+   && grep -q '"needs": \["booktabs", "siunitx"\], "ok": true' "$SD/alone.json" && [[ -s "$SD/table.png" ]]; then
+  ok "check: compiles alone and names the packages it needs"; else fail "snippet check alone"; cat "$SD/alone.json"; fi
+"$PY" "$SN" check "$SD/table.tex" --preamble "$SD/theirs/main.tex" --json >"$SD/theirs.json"; rc=$?
+if [[ $rc -eq 1 ]] && grep -q '"missing": \["siunitx"\]' "$SD/theirs.json" \
+   && [[ ! -e "$SD/theirs/meowtex-snippet-check.tex" && ! -e "$SD/theirs/.meowtex-aux" ]]; then
+  ok "check: in the person's preamble, says what it lacks and leaves nothing behind"; else fail "snippet check with a preamble"; cat "$SD/theirs.json"; fi
+"$PY" "$SN" check "$SD/broken.tex" --json >"$SD/broken.json"; rc1=$?
+"$PY" "$SN" check "$SD/meowtex.tex" --json >"$SD/meowtex.json"; rc2=$?
+if [[ $rc1 -eq 1 && $rc2 -eq 1 ]] && grep -q '"file": "broken.tex", "line": 5' "$SD/broken.json" \
+   && grep -q 'keyresult' "$SD/meowtex.json" && grep -q '"environment flowchart", "package": "meowtex-diagrams"' "$SD/meowtex.json"; then
+  ok "check: errors at the fragment's lines, meowTeX-only commands named"; else fail "snippet errors"; cat "$SD/broken.json" "$SD/meowtex.json"; fi
+if "$PY" "$SN" extract "$ROOT/templates/report/main.tex" -o "$SD/body.tex" >/dev/null \
+   && head -1 "$SD/body.tex" | grep -q '^\\section{' && ! grep -q 'mtxtitlepage\|\\maketitle\|documentclass' "$SD/body.tex"; then
+  ok "extract: the body of a document, without title page or preamble"; else fail "snippet extract"; head -3 "$SD/body.tex"; fi
+
 echo "== Dynamic documents: fields and conditionals (meowtex-dynamic)"
 DY="$OUT/dynamic"; mkdir -p "$DY"
 if "$PY" "$C" "$ROOT/tests/dynamic/fields.tex" --output "$DY" --quiet; then

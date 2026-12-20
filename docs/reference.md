@@ -540,6 +540,28 @@ and its adaptation for Portuguese; 0 = very hard, 100 = very easy),
 figures, tables, numbered equations, footnotes, works cited and `.bib`
 entries.
 
+## `scripts/snippet.py`
+
+```
+snippet.py check FRAGMENT.tex [--preamble MAIN.tex] [--render PNG] [--json]
+snippet.py extract DOC.tex [-o FRAGMENT.tex] [--preamble MAIN.tex] [--json]
+```
+
+- `check` refuses a whole document (exit 2): use `extract` for that.
+  - Without `--preamble` it wraps the fragment in `article` with T1,
+    Latin Modern and the packages it detects.
+  - With `--preamble` it uses that file's preamble and compiles next to
+    it. A temporary `meowtex-snippet-check.tex` is written there and
+    removed afterwards.
+- JSON fields: `needs`, `missing` (with `--preamble`), `meowtex` (`name`,
+  `package`), `ok`, `pages`, `errors` (`file`, `line`, `message`),
+  `warnings`, and `image` with `--render`.
+- `extract` drops `\maketitle`, `\mtxtitlepage`, the contents and lists
+  of figures and tables, the bibliography commands, and any leading page
+  breaks.
+- Exit codes: 0 fine, 1 does not compile or the preamble lacks a package,
+  2 bad input.
+
 ## `scripts/venue.py`
 
 ```

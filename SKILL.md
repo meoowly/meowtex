@@ -77,6 +77,7 @@ document only; if they say **always**, save it with `preferences.py set key=valu
 | PDF/A for archiving or deposit, accessible PDF | [Compile](#compile-and-review) with `--pdfa` / `--tagged` | `guides/pdf.md` |
 | Merge, extract, compress, protect or stamp a PDF | `scripts/pdf.py` | `guides/pdf.md` |
 | Fill in a PDF form the person received | `pdf.py fields` / `fill` | `guides/pdf.md` |
+| Only the body or a fragment for the person's own .tex | `snippet.py` | `guides/snippets.md` |
 | Overleaf, sources for a co-author or a journal | `scripts/export.py` (zip or folder) | `guides/overleaf.md` |
 
 `docs/reference.md` has every option and command of the packages: `grep -n`
@@ -262,7 +263,7 @@ python3 <skill>/scripts/compile.py <folder>/main.tex --preview --json
 automatically), `guides/` (read when the table says so), `docs/reference.md`
 (every option; search it with `grep -n`, do not read it whole), `examples/`,
 and `scripts/`: compile, convert, table, chart, review, qa, grammar, bib,
-venue, doi, merge, diff, pdf, transcribe, source, diagram, export, doctor,
+venue, snippet, doi, merge, diff, pdf, transcribe, source, diagram, export, doctor,
 check_ats, matrices, preferences (`.py`), new.sh.
 ## Dependencies
 

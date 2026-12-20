@@ -1,0 +1,15 @@
+% A results table to paste into someone else's paper
+\begin{table}[htbp]
+  \centering
+  \caption{Forecast error by model.}
+  \label{tab:error}
+  \begin{tabular}{lS[table-format=2.1]S[table-format=2.0]}
+    \toprule
+    Model & {MAE} & {Coverage (\%)} \\
+    \midrule
+    ARIMA   & 14.2 & 91 \\
+    Hybrid  & 11.6 & 95 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+The hybrid model lowers the error to \num{11.6} admissions a day.

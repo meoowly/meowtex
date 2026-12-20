@@ -586,6 +586,14 @@ cita para la nueva clase, y dice qué queda pendiente:
 python3 scripts/venue.py articulo/main.tex --to lncs   # IEEE -> Springer LNCS
 ```
 
+¿Ya tienes tu documento y solo quieres una tabla, una figura o una sección
+para pegar? Pide "solo el cuerpo". `scripts/snippet.py` compila el fragmento
+dentro de tu preámbulo y te dice qué paquetes añadir:
+
+```bash
+python3 scripts/snippet.py check tabla.tex --preamble tesis/main.tex
+```
+
 ¿Tienes DOI? `scripts/doi.py` escribe las entradas a partir de los metadatos
 oficiales (doi.org y Crossref), con acrónimos protegidos, `--` en las páginas
 y claves legibles, y nunca añade dos veces el mismo DOI:
@@ -685,6 +693,7 @@ meowtex/
 │   ├── review.py            revisión del código, citas y estadísticas
 │   ├── doi.py               entradas .bib a partir de DOI
 │   ├── qa.py                revisión visual página a página (desbordes, solapes, imágenes)
+│   ├── snippet.py           fragmentos para tu propio .tex: comprobación, paquetes, solo el cuerpo
 │   ├── venue.py             pasar un artículo a otro congreso o revista
 │   ├── bib.py               importar de Zotero / CSL-JSON / RIS, cobertura de citas
 │   ├── table.py             CSV, Excel o JSON → tabla booktabs

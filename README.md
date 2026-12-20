@@ -549,6 +549,14 @@ lists what is left to do:
 python3 scripts/venue.py paper/main.tex --to lncs    # IEEE -> Springer LNCS
 ```
 
+Already have your own document and want only a table, a figure or a section
+to paste in? Ask for "just the body". `scripts/snippet.py` compiles the
+fragment inside your preamble and tells you which packages to add:
+
+```bash
+python3 scripts/snippet.py check table.tex --preamble thesis/main.tex
+```
+
 Have DOIs? `scripts/doi.py` writes the entries for you from the official
 metadata (doi.org and Crossref), with acronyms protected, `--` page ranges
 and readable keys, and never adds the same DOI twice:
@@ -646,6 +654,7 @@ meowtex/
 │   ├── review.py            lint, citation check and statistics
 │   ├── doi.py               .bib entries from DOIs
 │   ├── qa.py                page-by-page visual check (overflow, overlaps, images)
+│   ├── snippet.py           fragments for your own .tex: check, packages needed, body only
 │   ├── venue.py             move a paper to another venue (IEEE, ACM, LNCS, Elsevier, NeurIPS)
 │   ├── bib.py               Zotero / CSL-JSON / RIS import, citation coverage
 │   ├── table.py             CSV, Excel or JSON → booktabs table
