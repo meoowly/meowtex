@@ -567,7 +567,7 @@ if command -v qpdf >/dev/null && command -v gs >/dev/null; then
     ok "fill: fields with accents, a choice, a radio button, text after a label, --flatten"; else fail "fill"; fi
   printf '{"nosuch": "x"}' > "$PA/bad.json"; printf '{"course": "Cooking"}' > "$PA/bad2.json"
   if ! "$PY" "$PD" fill "$OUT/form.pdf" "$PA/bad.json" -o "$PA/x.pdf" >/dev/null 2>&1 \
-     && "$PY" "$PD" fill "$OUT/form.pdf" "$PA/bad2.json" -o "$PA/x.pdf" --json | grep -q "Applied statistics"; then
+     && { "$PY" "$PD" fill "$OUT/form.pdf" "$PA/bad2.json" -o "$PA/x.pdf" --json || true; } | grep -q "Applied statistics"; then
     ok "fill: unknown field and impossible option explained"; else fail "fill errors"; fi
   # A PDF without fields: lines with positions, a grid image, text at a label
   if "$PY" "$PD" words "$OUT/letter.pdf" --json | grep -q '"lines": \[{"text"' \
