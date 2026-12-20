@@ -26,3 +26,6 @@ __pycache__/
 
 # Generated from .mmd/.dot/.puml sources by scripts/diagram.py
 examples/external-diagrams/*.pdf
+
+# Packaged skill
+dist/

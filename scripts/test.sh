@@ -601,6 +601,27 @@ if "$PY" "$SN" extract "$ROOT/templates/report/main.tex" -o "$SD/body.tex" >/dev
    && head -1 "$SD/body.tex" | grep -q '^\\section{' && ! grep -q 'mtxtitlepage\|\\maketitle\|documentclass' "$SD/body.tex"; then
   ok "extract: the body of a document, without title page or preamble"; else fail "snippet extract"; head -3 "$SD/body.tex"; fi
 
+echo "== Packaging as a Claude skill (scripts/package.sh, .claude-plugin)"
+PK="$OUT/package"; rm -rf "$PK"; mkdir -p "$PK"
+if "$ROOT/scripts/package.sh" "$PK" >/dev/null && "$PY" - "$PK/meowtex.zip" "$ROOT" <<'PY'
+import json, re, sys, zipfile
+names = zipfile.ZipFile(sys.argv[1]).namelist()
+root = sys.argv[2]
+assert all(n.startswith("meowtex/") for n in names) and "meowtex/SKILL.md" in names
+assert not any(n.startswith(("meowtex/tests/", "meowtex/docs/img/")) or n.endswith("/test.sh") for n in names)
+for need in ("scripts/compile.py", "tex/meowtex.sty", "templates/report/main.tex", "guides/venues.md",
+             "docs/reference.md", "LICENSE"):
+    assert "meowtex/" + need in names, need
+skill = open(f"{root}/SKILL.md").read()
+name = re.search(r"^name: *(\S+)", skill, re.M).group(1)
+desc = re.search(r"^description: *(.+)", skill, re.M).group(1)
+plugin = json.load(open(f"{root}/.claude-plugin/plugin.json"))
+market = json.load(open(f"{root}/.claude-plugin/marketplace.json"))
+assert name == plugin["name"] == market["plugins"][0]["name"] == "meowtex" and len(desc) <= 1024
+assert market["plugins"][0]["source"] == "./" and market["owner"]["name"]
+PY
+then ok "zip for claude.ai and plugin manifests agree"; else fail "packaging"; fi
+
 echo "== Dynamic documents: fields and conditionals (meowtex-dynamic)"
 DY="$OUT/dynamic"; mkdir -p "$DY"
 if "$PY" "$C" "$ROOT/tests/dynamic/fields.tex" --output "$DY" --quiet; then

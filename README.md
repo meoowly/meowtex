@@ -600,6 +600,18 @@ python3 scripts/bib.py coverage main.tex
 
 Every option and command is documented in [`docs/reference.md`](docs/reference.md).
 
+## Install as a Claude skill
+
+In Claude Code (the repository is a plugin marketplace):
+
+```bash
+/plugin install meowtex --marketplace meoowly/meowtex
+```
+
+For claude.ai or the desktop app, build `dist/meowtex.zip` with
+`scripts/package.sh` and upload it under **Customize → Skills**. Other
+options and details are in [docs/install.md](docs/install.md).
+
 ## Requirements
 
 TeX Live 2022 or later and Python 3.8+. On Debian/Ubuntu:

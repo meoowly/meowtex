@@ -1,12 +1,12 @@
 ---
 name: meowtex
-description: Creates, converts, compiles and reviews professional LaTeX documents in any language - ATS-friendly CVs and résumés, reports, theses (TFG/TFM), APA papers, IEEE articles, slides, posters, exams with answer keys, homework, lecture notes and formal letters - with citation styles (APA, IEEE, Vancouver, Chicago, ISO 690, Harvard), diagrams, step-by-step maths, code and pseudocode. Turns long PDFs and books into summaries, study notes, cheat sheets or slides reading only what is needed. Converts Markdown and Word to LaTeX and explains compilation errors. Use it when someone asks for a PDF, CV, currículum, resume, report, informe, thesis, tesis, paper, slides, poster, exam, examen, letter, carta, "a LaTeX document" / "un documento en LaTeX", to compile a .tex file, to turn a .md/.docx into LaTeX, or to summarise a PDF or book ("resumen", "chuleta", "cheat sheet").
+description: Creates, converts, compiles and reviews professional LaTeX documents in any language - ATS-friendly CVs and résumés, reports, theses (TFG/TFM), papers for APA, IEEE, ACM, Springer, Elsevier or NeurIPS, slides, posters, exams with answer keys, homework, lecture notes and formal letters - with citation styles (APA, IEEE, Vancouver, Chicago, ISO 690, Harvard), diagrams, step-by-step maths, code and pseudocode. Turns long PDFs and books into summaries, study notes, cheat sheets or slides reading only what is needed. Converts Markdown and Word to LaTeX and explains compilation errors. Use it when someone asks for a PDF, CV, currículum, resume, report, informe, thesis, tesis, paper, slides, poster, exam, examen, letter, carta, "a LaTeX document" / "un documento en LaTeX", to compile a .tex file or to summarise a PDF or book ("resumen", "chuleta", "cheat sheet").
 ---
 
 # meowTeX
 
 Sober, professional LaTeX documents, compiled with meowTeX's own build
-engine. `<skill>` is the folder of this skill.
+engine. `<skill>` is this skill's folder (${CLAUDE_SKILL_DIR}).
 
 ## Principles
 

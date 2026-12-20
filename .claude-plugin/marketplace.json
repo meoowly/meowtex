@@ -1,0 +1,14 @@
+{
+  "name": "meowtex",
+  "description": "meowTeX, a LaTeX document skill",
+  "owner": {
+    "name": "meoowly"
+  },
+  "plugins": [
+    {
+      "name": "meowtex",
+      "source": "./",
+      "description": "Sober, professional LaTeX documents with their own build, review and visual checks."
+    }
+  ]
+}

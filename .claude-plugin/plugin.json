@@ -1,0 +1,12 @@
+{
+  "name": "meowtex",
+  "displayName": "meowTeX",
+  "version": "0.9.0",
+  "description": "Sober, professional LaTeX documents: CVs, theses, papers for APA, IEEE, ACM, Springer, Elsevier and NeurIPS, slides, posters, exams and letters, with their own build, review and visual checks.",
+  "author": {
+    "name": "meoowly"
+  },
+  "repository": "https://github.com/meoowly/meowtex",
+  "license": "MIT",
+  "keywords": ["latex", "pdf", "cv", "thesis", "paper", "beamer", "bibliography"]
+}
