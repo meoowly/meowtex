@@ -2,6 +2,8 @@
 
 [English](README.md) · **Español**
 
+<img src=".claude-plugin/icon.png" width="96" alt="meowTeX">
+
 # meowTeX
 
 **Documentos LaTeX profesionales en cualquier idioma, con un motor de compilación que piensa por ti.**
@@ -658,12 +660,48 @@ python3 scripts/bib.py coverage main.tex
 La referencia completa de opciones y comandos está en
 [`docs/reference.md`](docs/reference.md) (en inglés).
 
+## Comparación con otras skills
+
+Cómo cubre meowTeX diez capacidades frente a otras skills de LaTeX para
+Claude, en diciembre de 2026. ● completo, ◐ parcial, ○ nada. Es nuestra
+lectura del repositorio público de cada proyecto: todos tienen virtudes
+fuera de esta lista, y las correcciones son bienvenidas.
+
+| Capacidad | meowTeX | [ndpvt](https://github.com/ndpvt-web/latex-document-skill) | [koppor](https://github.com/koppor/koppor-skills) | [flonat](https://github.com/flonat/claude-research) | [K-Dense](https://github.com/K-Dense-AI/claude-scientific-skills) | [lingzhi](https://github.com/lingzhi227/agent-research-skills) |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| Plantillas | ● | ● | ○ | ◐ | ◐ | ◐ |
+| Compilación e informe de errores | ● | ◐ | ● | ● | ◐ | ● |
+| Documentos en cualquier idioma | ● | ◐ | ○ | ○ | ○ | ○ |
+| Citas y bibliografía | ● | ◐ | ◐ | ● | ● | ◐ |
+| Tablas y gráficos desde datos | ● | ● | ○ | ◐ | ◐ | ○ |
+| Gramática y estilo | ● | ◐ | ● | ● | ◐ | ◐ |
+| Revisión visual del PDF | ● | ◐ | ○ | ● | ◐ | ○ |
+| Formatos de congresos y revistas | ● | ◐ | ○ | ● | ○ | ● |
+| Operaciones con PDF | ● | ● | ○ | ◐ | ○ | ○ |
+| Ahorro de contexto | ● | ○ | ● | ◐ | ◐ | ◐ |
+
+El contexto es lo que una skill cuesta en cada conversación. Medido frente
+a la skill generalista más completa, en tokens (estimados como bytes ÷ 4):
+
+| Qué se carga | meowTeX | ndpvt |
+|---|--:|--:|
+| Descripción, en todas las conversaciones | ~220 | ~950 |
+| `SKILL.md`, al activarse la skill | ~4.000 | ~8.500 |
+| Una guía media, cuando hace falta | ~870 | ~5.000 |
+
+meowTeX lo consigue con paquetes de LaTeX propios (19), de modo que sus 33
+plantillas comparten aspecto y opciones, scripts de Python que solo usan
+la biblioteca estándar y una CI que compila todas las plantillas en cada
+cambio. La mayoría de los scripts responden con una línea de JSON en lugar
+de instrucciones largas.
+
 ## Instalar como skill de Claude
 
 En Claude Code (el repositorio es un marketplace de plugins):
 
 ```bash
-/plugin install meowtex --marketplace meoowly/meowtex
+/plugin marketplace add meoowly/meowtex
+/plugin install meowtex@meowtex
 ```
 
 Para claude.ai o la app de escritorio, genera `dist/meowtex.zip` con

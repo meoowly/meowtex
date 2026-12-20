@@ -2,6 +2,8 @@
 
 **English** · [Español](README.es.md)
 
+<img src=".claude-plugin/icon.png" width="96" alt="meowTeX">
+
 # meowTeX
 
 **Professional LaTeX documents in any language, with a compilation engine that does the thinking for you.**
@@ -618,12 +620,47 @@ python3 scripts/bib.py coverage main.tex
 
 Every option and command is documented in [`docs/reference.md`](docs/reference.md).
 
+## How it compares
+
+How meowTeX covers ten capabilities next to other LaTeX skills for Claude,
+as of December 2026. ● full support, ◐ partial, ○ none. This is our own
+reading of each project's public repository: every one of them has
+strengths beyond this list, and corrections are welcome.
+
+| Capability | meowTeX | [ndpvt](https://github.com/ndpvt-web/latex-document-skill) | [koppor](https://github.com/koppor/koppor-skills) | [flonat](https://github.com/flonat/claude-research) | [K-Dense](https://github.com/K-Dense-AI/claude-scientific-skills) | [lingzhi](https://github.com/lingzhi227/agent-research-skills) |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| Templates | ● | ● | ○ | ◐ | ◐ | ◐ |
+| Compilation and error reports | ● | ◐ | ● | ● | ◐ | ● |
+| Documents in any language | ● | ◐ | ○ | ○ | ○ | ○ |
+| Citations and bibliography | ● | ◐ | ◐ | ● | ● | ◐ |
+| Tables and charts from data | ● | ● | ○ | ◐ | ◐ | ○ |
+| Grammar and style | ● | ◐ | ● | ● | ◐ | ◐ |
+| Visual QA of the PDF | ● | ◐ | ○ | ● | ◐ | ○ |
+| Conference and journal formats | ● | ◐ | ○ | ● | ○ | ● |
+| PDF operations | ● | ● | ○ | ◐ | ○ | ○ |
+| Context economy | ● | ○ | ● | ◐ | ◐ | ◐ |
+
+Context is what a skill costs in every conversation. Measured against the
+most complete general-purpose skill, in tokens (estimated as bytes ÷ 4):
+
+| Loaded | meowTeX | ndpvt |
+|---|--:|--:|
+| Description, in every conversation | ~220 | ~950 |
+| `SKILL.md`, when the skill starts | ~4,000 | ~8,500 |
+| An average guide, when one is needed | ~870 | ~5,000 |
+
+meowTeX gets there with its own LaTeX packages (19), so its 33 templates
+share one look and one set of options, Python scripts that use only the
+standard library, and a CI that compiles every template on each change.
+Most scripts answer with one line of JSON instead of long instructions.
+
 ## Install as a Claude skill
 
 In Claude Code (the repository is a plugin marketplace):
 
 ```bash
-/plugin install meowtex --marketplace meoowly/meowtex
+/plugin marketplace add meoowly/meowtex
+/plugin install meowtex@meowtex
 ```
 
 For claude.ai or the desktop app, build `dist/meowtex.zip` with
