@@ -58,24 +58,61 @@ Only do that once meowTeX is ready to be public.
 ## Before publishing
 
 - `scripts/test.sh` passes.
-- `claude plugin validate .` passes. It currently warns only that there is
-  no icon, which matters only for Anthropic's plugin directory.
+- `claude plugin validate .` passes with no warnings.
 - `SKILL.md` stays under the 16 KB budget, which `test.sh` checks.
-- Choose an icon if meowTeX goes to the plugin directory.
+- The plugin icon is `.claude-plugin/icon.png` (1024 × 1024 PNG, which
+  `test.sh` checks). Anthropic's plugin directory takes the icon only the
+  first time the plugin is submitted, so settle it before submitting.
 - Other assistants (Codex, Gemini…) read skills differently. That is a
   separate step.
 
-### GitHub settings when the repository goes public
+### Going public
 
-- Create `main` from `Dev`, make it the default branch, and point the README
-  build badges at `branch=main`.
-- Protect `main` with a ruleset: pull requests only, one approving review,
-  review from code owners (`.github/CODEOWNERS`), and the "Build and test"
-  check required. GitHub does not let authors approve their own pull
-  requests, so the maintainer merges their own work with the ruleset's
-  bypass for repository admins.
-- Under **Settings → Actions → General**, require approval to run
-  workflows for all outside collaborators.
-- Under **Settings → Code security**, turn on private vulnerability
-  reporting (used by `SECURITY.md`).
-- Contributors work from forks, so nobody else needs write access.
+Making the repository public publishes its whole history, not only the
+latest commit. Do these in order.
+
+1. **Check the history.** Every commit should use the GitHub noreply
+   address, and no file in any commit should hold a secret:
+
+   ```bash
+   git log --all --format='%an <%ae>' | sort -u
+   git log --all -p | grep -nIiE '(api[_-]?key|secret|token|password) *[:=]'
+   ```
+
+2. **Version.** Set `version` in `.claude-plugin/plugin.json` to `1.0.0`.
+   Claude Code compares it to offer updates.
+3. **Branches.** Create `main` from `Dev` and make it the default branch
+   (**Settings → General → Default branch**). Point the build badges of
+   `README.md` and `README.es.md` at `branch=main`. Work goes on in `Dev`
+   and reaches `main` through pull requests.
+4. **Protect `main`** with a ruleset (**Settings → Rules → Rulesets**):
+   pull requests only, one approving review, review from code owners
+   (`.github/CODEOWNERS`), the "Build and test" check required, and no
+   force pushes or deletion. GitHub does not let authors approve their own
+   pull requests, so the maintainer merges their own work with the
+   ruleset's bypass for repository admins.
+5. **Actions** (**Settings → Actions → General**): require approval to run
+   workflows for all outside collaborators, and keep the default workflow
+   permissions at "Read repository contents". `build.yml` also asks for
+   read-only access on its own.
+6. **Security** (**Settings → Code security**): turn on private
+   vulnerability reporting (used by `SECURITY.md`) and check that secret
+   scanning, push protection and Dependabot alerts are on. GitHub turns
+   the first two on for new public repositories, but a repository that
+   was private may need them turned on by hand.
+7. **Repository page:** a one-line description and topics (`latex`,
+   `claude-skill`, `claude-code-plugin`, `pdf`, `cv`, `thesis`) under
+   **About**; a social preview image (1280 × 640) under **Settings →
+   General**; Wiki and Projects off if they are not used.
+8. **Release:** tag `v1.0.0` on `main` and attach `dist/meowtex.zip` from
+   `scripts/package.sh` to a GitHub release, so that claude.ai users can
+   download the skill instead of building it.
+9. **Visibility:** **Settings → General → Danger Zone → Change
+   visibility → Public**.
+
+Contributors work from forks, so nobody else needs write access.
+
+After the change, check that the build badge shows and that the run on
+`main` is green, and install the plugin from an account without access to
+the private repository:
+`claude plugin marketplace add meoowly/meowtex`.
