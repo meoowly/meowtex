@@ -103,9 +103,11 @@ latest commit. Do these in order.
    `claude-skill`, `claude-code-plugin`, `pdf`, `cv`, `thesis`) under
    **About**; a social preview image (1280 × 640) under **Settings →
    General**; Wiki and Projects off if they are not used.
-8. **Release:** tag `v1.0.0` on `main` and attach `dist/meowtex.zip` from
-   `scripts/package.sh` to a GitHub release, so that claude.ai users can
-   download the skill instead of building it.
+8. **Release:** push a tag that matches the plugin version, such as
+   `git tag v1.0.0 main && git push origin v1.0.0`. The Release workflow
+   builds `meowtex.zip` and publishes it with the notes in
+   `.github/releases/<tag>.md`, so that claude.ai users can download the
+   skill instead of building it.
 9. **Visibility:** **Settings → General → Danger Zone → Change
    visibility → Public**.
 

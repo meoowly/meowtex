@@ -1,0 +1,39 @@
+name: Release
+
+# Pushing a tag such as v1.0.0 builds meowtex.zip and publishes a GitHub
+# release with it. The notes come from .github/releases/<tag>.md when that
+# file exists, otherwise GitHub writes them from the merged pull requests.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Publish the release
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check that the tag matches the plugin version
+        run: |
+          version="$(python3 -c 'import json; print(json.load(open(".claude-plugin/plugin.json"))["version"])')"
+          if [[ "v$version" != "$GITHUB_REF_NAME" ]]; then
+            echo "Tag $GITHUB_REF_NAME does not match plugin.json version $version" >&2
+            exit 1
+          fi
+
+      - name: Build the skill zip
+        run: scripts/package.sh
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes=".github/releases/$GITHUB_REF_NAME.md"
+          if [[ -f "$notes" ]]; then set -- --notes-file "$notes"; else set -- --generate-notes; fi
+          gh release create "$GITHUB_REF_NAME" dist/meowtex.zip \
+            --title "meowTeX ${GITHUB_REF_NAME#v}" --verify-tag "$@"
