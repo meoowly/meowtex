@@ -3,6 +3,7 @@ name: Release
 # Pushing a tag such as v1.0.0 builds meowtex.zip and publishes a GitHub
 # release with it. The notes come from .github/releases/<tag>.md when that
 # file exists, otherwise GitHub writes them from the merged pull requests.
+# A release created by hand on GitHub, with a new tag, gets the zip added.
 
 on:
   push:
@@ -35,5 +36,10 @@ jobs:
         run: |
           notes=".github/releases/$GITHUB_REF_NAME.md"
           if [[ -f "$notes" ]]; then set -- --notes-file "$notes"; else set -- --generate-notes; fi
-          gh release create "$GITHUB_REF_NAME" dist/meowtex.zip \
-            --title "meowTeX ${GITHUB_REF_NAME#v}" --verify-tag "$@"
+          # A release made by hand on GitHub only gets the zip.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/meowtex.zip --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/meowtex.zip \
+              --title "meowTeX ${GITHUB_REF_NAME#v}" --verify-tag "$@"
+          fi
