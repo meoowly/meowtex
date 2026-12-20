@@ -38,6 +38,10 @@ Plantillas agrupadas por uso. Todas compilan tal cual y aceptan las mismas opcio
 | [`thesis`](templates/thesis/main.tex) | TFG, TFM o tesis: preliminares, resumen bilingüe, capítulos, bibliografía y apéndices. | `report` + `meowtex` |
 | [`apa`](templates/apa/main.tex) | Trabajo académico con **formato y citas APA 7** (portada de estudiante, doble espacio, encabezados APA). | `article` + `meowtex` |
 | [`ieee-article`](templates/ieee-article/main.tex) | Artículo de congreso con la **clase oficial IEEEtran** y bibliografía IEEE. | `IEEEtran` |
+| [`acm-article`](templates/acm-article/main.tex) | Artículo para actas de ACM con la **clase oficial acmart** (sigconf; opciones de revisión y anónimo). | `acmart` |
+| [`lncs-paper`](templates/lncs-paper/main.tex) | Artículo para actas de Springer LNCS / LNAI / CCIS con la **clase oficial llncs**. | `llncs` |
+| [`elsevier-article`](templates/elsevier-article/main.tex) | Artículo para revistas de Elsevier con la **clase oficial elsarticle** (formato preprint o de revista). | `elsarticle` |
+| [`neurips-paper`](templates/neurips-paper/main.tex) | Artículo para NeurIPS: usa el estilo oficial del año, o un sustituto marcado hasta que lo añadas. | `neurips_YYYY` / `meowtex-mlconf` |
 | [`article-2col`](templates/article-2col/main.tex) | Artículo genérico a dos columnas, con resumen a todo el ancho y figuras anchas. | `article` + `meowtex` |
 | [`lab-report`](templates/lab-report/main.tex) | Informe de laboratorio: objetivo, método, tabla de datos, gráfica con ajuste por mínimos cuadrados, incertidumbres y conclusiones. | `article` + `meowtex-charts` |
 | [`book`](templates/book/main.tex) | Libro a doble cara: portada, página de créditos y dedicatoria, partes, capítulos y apéndice; cabeceras según la página. | `book` + `meowtex` |
@@ -58,6 +62,12 @@ Plantillas agrupadas por uso. Todas compilan tal cual y aceptan las mismas opcio
   <tr>
     <td align="center"><img src="docs/img/academic/book.png" width="170" alt="Portada del libro"><br><sub>book</sub></td>
     <td align="center"><img src="docs/img/academic/book-chapter.png" width="170" alt="Capítulo del libro"><br><sub>book (capítulo)</sub></td>
+    <td align="center"><img src="docs/img/academic/acm-article.png" width="170" alt="Artículo ACM"><br><sub>acm-article</sub></td>
+    <td align="center"><img src="docs/img/academic/lncs-paper.png" width="170" alt="Artículo LNCS"><br><sub>lncs-paper</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/img/academic/elsevier-article.png" width="170" alt="Artículo Elsevier"><br><sub>elsevier-article</sub></td>
+    <td align="center"><img src="docs/img/academic/neurips-paper.png" width="170" alt="Artículo NeurIPS"><br><sub>neurips-paper</sub></td>
   </tr>
 </table>
 
@@ -566,6 +576,16 @@ Además, `format=apa` aplica el **formato de página APA 7** (Times 12 pt, doble
 espacio, márgenes de 2,54 cm, sangría, encabezados por niveles y portada de
 estudiante), y la plantilla `ieee-article` usa la clase oficial del IEEE.
 
+Los artículos para ACM, Springer LNCS, Elsevier y NeurIPS también tienen
+plantillas con las clases oficiales. Si un congreso rechaza el artículo,
+`scripts/venue.py` lo pasa al formato del siguiente. Reescribe autores,
+afiliaciones, resumen, palabras clave, estilo de bibliografía y comandos de
+cita para la nueva clase, y dice qué queda pendiente:
+
+```bash
+python3 scripts/venue.py articulo/main.tex --to lncs   # IEEE -> Springer LNCS
+```
+
 ¿Tienes DOI? `scripts/doi.py` escribe las entradas a partir de los metadatos
 oficiales (doi.org y Crossref), con acrónimos protegidos, `--` en las páginas
 y claves legibles, y nunca añade dos veces el mismo DOI:
@@ -665,6 +685,7 @@ meowtex/
 │   ├── review.py            revisión del código, citas y estadísticas
 │   ├── doi.py               entradas .bib a partir de DOI
 │   ├── qa.py                revisión visual página a página (desbordes, solapes, imágenes)
+│   ├── venue.py             pasar un artículo a otro congreso o revista
 │   ├── bib.py               importar de Zotero / CSL-JSON / RIS, cobertura de citas
 │   ├── table.py             CSV, Excel o JSON → tabla booktabs
 │   ├── chart.py             CSV, Excel o JSON → gráfico pgfplots
@@ -681,8 +702,9 @@ meowtex/
 │                            meowtex-exam, meowtex-letter, meowtex-poster,
 │                            meowtex-charts, meowtex-cheatsheet, meowtex-invoice,
 │                            meowtex-dynamic, meowtex-forms, meowtex-transcription,
-│                            meowtex-base y el tema Beamer
-├── templates/               report, thesis, book, apa, ieee-article, article-2col,
+│                            meowtex-base, meowtex-mlconf y el tema Beamer
+├── templates/               report, thesis, book, apa, ieee-article, acm-article,
+│                            lncs-paper, elsevier-article, neurips-paper, article-2col,
 │                            lab-report, cv, cv-ats*, cv-academic, cover-letter, letter,
 │                            invoice, one-pager, presentation, poster, exam, homework,
 │                            notes, cheatsheet, cheatsheet-exam, refcard, certificate,

@@ -38,6 +38,10 @@ Templates grouped by what they are for. Every one compiles as is and takes the s
 | [`thesis`](templates/thesis/main.tex) | Bachelor's, master's or PhD thesis: front matter, bilingual abstract, chapters, bibliography, appendices. | `report` + `meowtex` |
 | [`apa`](templates/apa/main.tex) | Academic paper with **APA 7 formatting and citations** (student title page, double spacing, APA headings). | `article` + `meowtex` |
 | [`ieee-article`](templates/ieee-article/main.tex) | Conference paper with the **official IEEEtran class** and IEEE references. | `IEEEtran` |
+| [`acm-article`](templates/acm-article/main.tex) | ACM proceedings paper with the **official acmart class** (sigconf; review and anonymous options). | `acmart` |
+| [`lncs-paper`](templates/lncs-paper/main.tex) | Springer LNCS / LNAI / CCIS proceedings paper with the **official llncs class**. | `llncs` |
+| [`elsevier-article`](templates/elsevier-article/main.tex) | Elsevier journal article with the **official elsarticle class** (preprint or journal layouts). | `elsarticle` |
+| [`neurips-paper`](templates/neurips-paper/main.tex) | NeurIPS paper: uses the year's official style file, or a marked stand-in until you add it. | `neurips_YYYY` / `meowtex-mlconf` |
 | [`article-2col`](templates/article-2col/main.tex) | Generic two-column journal or conference article with a full-width abstract and wide figures. | `article` + `meowtex` |
 | [`lab-report`](templates/lab-report/main.tex) | Lab report: objective, method, data table, plot with a least-squares fit, uncertainty and conclusions. | `article` + `meowtex-charts` |
 | [`book`](templates/book/main.tex) | Two-sided book: title, copyright and dedication pages, parts, chapters, appendix; running heads by page side. | `book` + `meowtex` |
@@ -58,6 +62,12 @@ Templates grouped by what they are for. Every one compiles as is and takes the s
   <tr>
     <td align="center"><img src="docs/img/academic/book.png" width="170" alt="Book title page"><br><sub>book</sub></td>
     <td align="center"><img src="docs/img/academic/book-chapter.png" width="170" alt="Book chapter"><br><sub>book (chapter)</sub></td>
+    <td align="center"><img src="docs/img/academic/acm-article.png" width="170" alt="ACM paper"><br><sub>acm-article</sub></td>
+    <td align="center"><img src="docs/img/academic/lncs-paper.png" width="170" alt="LNCS paper"><br><sub>lncs-paper</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/img/academic/elsevier-article.png" width="170" alt="Elsevier article"><br><sub>elsevier-article</sub></td>
+    <td align="center"><img src="docs/img/academic/neurips-paper.png" width="170" alt="NeurIPS paper"><br><sub>neurips-paper</sub></td>
   </tr>
 </table>
 
@@ -529,6 +539,16 @@ languages. For non-Latin scripts, pick a font that covers them
 spacing, 2.54 cm margins, indentation, heading levels and student title
 page), and the `ieee-article` template uses IEEE's official class.
 
+Papers for ACM, Springer LNCS, Elsevier and NeurIPS have templates on the
+official classes too. A paper rejected at one venue moves to the next with
+`scripts/venue.py`, which rewrites the authors, affiliations, abstract,
+keywords, bibliography style and citation commands for the new class and
+lists what is left to do:
+
+```bash
+python3 scripts/venue.py paper/main.tex --to lncs    # IEEE -> Springer LNCS
+```
+
 Have DOIs? `scripts/doi.py` writes the entries for you from the official
 metadata (doi.org and Crossref), with acronyms protected, `--` page ranges
 and readable keys, and never adds the same DOI twice:
@@ -626,6 +646,7 @@ meowtex/
 │   ├── review.py            lint, citation check and statistics
 │   ├── doi.py               .bib entries from DOIs
 │   ├── qa.py                page-by-page visual check (overflow, overlaps, images)
+│   ├── venue.py             move a paper to another venue (IEEE, ACM, LNCS, Elsevier, NeurIPS)
 │   ├── bib.py               Zotero / CSL-JSON / RIS import, citation coverage
 │   ├── table.py             CSV, Excel or JSON → booktabs table
 │   ├── chart.py             CSV, Excel or JSON → pgfplots chart
@@ -642,8 +663,9 @@ meowtex/
 │                            meowtex-exam, meowtex-letter, meowtex-poster,
 │                            meowtex-charts, meowtex-cheatsheet, meowtex-invoice,
 │                            meowtex-dynamic, meowtex-forms, meowtex-transcription,
-│                            meowtex-base and the Beamer theme
-├── templates/               report, thesis, book, apa, ieee-article, article-2col,
+│                            meowtex-base, meowtex-mlconf and the Beamer theme
+├── templates/               report, thesis, book, apa, ieee-article, acm-article,
+│                            lncs-paper, elsevier-article, neurips-paper, article-2col,
 │                            lab-report, cv, cv-ats*, cv-academic, cover-letter, letter,
 │                            invoice, one-pager, presentation, poster, exam, homework,
 │                            notes, cheatsheet, cheatsheet-exam, refcard, certificate,

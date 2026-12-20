@@ -540,6 +540,28 @@ and its adaptation for Portuguese; 0 = very hard, 100 = very easy),
 figures, tables, numbered equations, footnotes, works cited and `.bib`
 entries.
 
+## `scripts/venue.py`
+
+```
+venue.py MAIN.tex --to ieee|acm|lncs|elsevier|neurips|article [-o DIR] [--force] [--json]
+venue.py --list
+```
+
+The source kind is detected from the class: `IEEEtran`, `acmart`, `llncs`
+or `elsarticle`. A NeurIPS, ICML or ICLR style, or `meowtex-mlconf`, counts
+as NeurIPS. Anything else is a plain article.
+
+Plain-article authors can be written with `\and`, with the word "and", or
+with commas. Affiliations and e-mails are taken from `\\` lines or
+`\thanks`. A hand-made title block in `\twocolumn[...]` is dropped and
+reported.
+
+The output folder (`<folder>-<venue>` by default) is a copy of the source
+folder without build files, with only `main.tex` rewritten.
+
+The JSON fields are `from`, `to`, `main`, `title`, `authors`, `keywords`
+(a count), `changes` and `todo`.
+
 ## `scripts/qa.py`
 
 ```
@@ -913,7 +935,7 @@ the document's folder, not copied).
 ## `scripts/doctor.py`
 
 ```
-doctor.py [--for core,citations,ieee,languages,fonts,pdf,diff,convert,diagrams,grammar | --all]
+doctor.py [--for core,citations,ieee,venues,languages,fonts,pdf,diff,convert,diagrams,grammar | --all]
           [--install] [--json]
 ```
 

@@ -1,0 +1,96 @@
+% =============================================================
+%  meowTeX · NEURIPS PAPER template (also a start for ICML and ICLR)
+%  Build:     scripts/compile.py templates/neurips-paper/main.tex
+%
+%  The official style file changes every year and is not part of TeX
+%  Live: download it from the conference site (Call for Papers > LaTeX
+%  style files) and put it next to this file, e.g. neurips_2026.sty. Set
+%  its name below. Until then the paper compiles with meowtex-mlconf, a
+%  stand-in with the same page size, marked "Do not submit" on every page.
+%
+%  Official style options: (none) anonymous submission, preprint (arXiv,
+%  with authors), final (camera-ready). The main text limit is usually
+%  9 pages; references, the checklist and appendices do not count.
+% =============================================================
+\documentclass{article}
+\def\venuestyle{neurips_2026}
+\IfFileExists{\venuestyle.sty}
+  {\usepackage[preprint]{\venuestyle}}
+  {\usepackage[preprint]{meowtex-mlconf}}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts,amsmath}
+\usepackage{nicefrac}
+\usepackage{microtype}
+
+\title{Early Fault Detection in Sensor Networks with Lightweight Models}
+
+\author{%
+  First Last\\
+  Department of Engineering\\
+  University of Example\\
+  \texttt{first.last@example.edu}
+  \And
+  Second Author\\
+  Example Institute\\
+  \texttt{second.author@example.org}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This paper presents a lightweight method to detect faults in wireless sensor
+networks. The method cuts energy consumption by 22\,\% compared with the
+reference techniques while keeping a comparable accuracy.
+\end{abstract}
+
+\section{Introduction}
+Wireless sensor networks are used in environmental and industrial
+monitoring~\citep{akyildiz2002}. Early fault detection is essential to
+guarantee data quality, as \citet{ni2009} show.
+
+\section{Proposed method}
+Let $x_t$ be the reading of a sensor at time $t$. We define the residual
+\begin{equation}
+  r_t = x_t - \hat{x}_t,
+  \label{eq:residual}
+\end{equation}
+where $\hat{x}_t$ is the prediction of the model. A fault is declared when
+$|r_t| > k\sigma$, with $r_t$ as in Equation~\eqref{eq:residual}.
+
+\section{Results}
+Table~\ref{tab:res} compares the method with two alternatives.
+
+\begin{table}[htbp]
+  \caption{Comparison of methods.}
+  \label{tab:res}
+  \centering
+  \begin{tabular}{lcc}
+    \toprule
+    Method & Accuracy (\%) & Energy (mJ) \\
+    \midrule
+    Reference A & 94.1 & 12.8 \\
+    Reference B & 95.3 & 15.2 \\
+    Proposed    & 95.0 & 10.0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Conclusions}
+The proposed method offers a good balance between accuracy and energy use.
+
+\begin{ack}
+We thank the operators of the test network. This work received no third-party funding.
+\end{ack}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+% The NeurIPS paper checklist goes here, after the references (see the
+% style file's example document); appendices follow it.
+
+\end{document}

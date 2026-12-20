@@ -41,6 +41,15 @@ CHECKS = {
         ("biblatex-apa", "tex:apa.bbx", "texlive-bibtex-extra", "tlmgr install biblatex-apa"),
     ],
     "ieee": [("IEEEtran", "tex:IEEEtran.cls", "texlive-publishers", "tlmgr install ieeetran")],
+    "venues": [
+        ("IEEEtran", "tex:IEEEtran.cls", "texlive-publishers", "tlmgr install ieeetran"),
+        ("acmart", "tex:acmart.cls", "texlive-publishers", "tlmgr install acmart"),
+        ("llncs", "tex:llncs.cls", "texlive-publishers", "tlmgr install llncs"),
+        ("elsarticle", "tex:elsarticle.cls", "texlive-publishers", "tlmgr install elsarticle"),
+        ("ACM fonts: Libertine", "tex:libertine.sty", "texlive-fonts-extra", "tlmgr install libertine"),
+        ("ACM fonts: Inconsolata", "tex:zi4.sty", "texlive-fonts-extra", "tlmgr install inconsolata"),
+        ("ACM fonts: newtx", "tex:newtxmath.sty", "texlive-fonts-extra", "tlmgr install newtx"),
+    ],
     "languages": [
         ("xelatex", "bin:xelatex", "texlive-xetex", "tlmgr install xetex"),
         ("lualatex", "bin:lualatex", "texlive-luatex", "tlmgr install luatex"),

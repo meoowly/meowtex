@@ -1,0 +1,87 @@
+% =============================================================
+%  meowTeX · SPRINGER LNCS PAPER template (Lecture Notes in Computer
+%  Science and the other Springer proceedings series: LNAI, LNBI, CCIS)
+%  Build:     scripts/compile.py templates/lncs-paper/main.tex
+%
+%  Uses the official llncs class and the splncs04 BibTeX style. Springer
+%  asks for this layout unchanged: do not alter margins, fonts or spacing.
+%  Page limits count the references; check the call for papers.
+% =============================================================
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}  % Type 1 fonts for T1 (no bitmap fonts in the PDF)
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+\title{Early Fault Detection in Sensor Networks with Lightweight Models}
+\titlerunning{Early Fault Detection in Sensor Networks}
+
+\author{First Last\inst{1}\orcidID{0000-0000-0000-0000} \and
+        Second Author\inst{2}}
+\authorrunning{F. Last and S. Author}
+
+\institute{University of Example, City, Country\\
+  \email{first.last@example.edu} \and
+  Example Institute, City, Country\\
+  \email{second.author@example.org}}
+
+\maketitle
+
+\begin{abstract}
+This paper presents a lightweight method to detect faults in wireless sensor
+networks. The method cuts energy consumption by 22\,\% compared with the
+reference techniques while keeping a comparable accuracy.
+
+\keywords{Sensor networks \and Fault detection \and Machine learning}
+\end{abstract}
+
+\section{Introduction}
+Wireless sensor networks are used in environmental and industrial
+monitoring~\cite{akyildiz2002}. Early fault detection is essential to
+guarantee data quality~\cite{ni2009}.
+
+\section{Proposed Method}
+Let $x_t$ be the reading of a sensor at time $t$. We define the residual
+\begin{equation}
+  r_t = x_t - \hat{x}_t,
+  \label{eq:residual}
+\end{equation}
+where $\hat{x}_t$ is the prediction of the model. A fault is declared when
+$|r_t| > k\sigma$, with $r_t$ as in Eq.~\ref{eq:residual}.
+
+\section{Results}
+Table~\ref{tab:res} compares the method with two alternatives.
+
+\begin{table}[htbp]
+\caption{Comparison of methods.}
+\label{tab:res}
+\centering
+\begin{tabular}{lcc}
+\toprule
+Method & Accuracy (\%) & Energy (mJ) \\
+\midrule
+Reference A & 94.1 & 12.8 \\
+Reference B & 95.3 & 15.2 \\
+Proposed    & 95.0 & 10.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusions}
+The proposed method offers a good balance between accuracy and energy use.
+
+\begin{credits}
+\subsubsection{\ackname} We thank the operators of the test network.
+
+\subsubsection{\discintname}
+The authors have no competing interests to declare.
+\end{credits}
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+
+\end{document}

@@ -48,7 +48,7 @@ document only; if they say **always**, save it with `preferences.py set key=valu
 | CV, résumé | [CV](#workflow-cv) | `guides/cv-ats.md` |
 | Report, documentation | [Document](#workflow-document) | `guides/long-documents.md` if longer than 5 pages |
 | Thesis, dissertation, TFG, TFM | [Document](#workflow-document) | `guides/citation-styles.md`, `guides/long-documents.md` |
-| Paper "following APA", IEEE article or another style guide | [Document](#workflow-document) | `guides/citation-styles.md` |
+| Paper "following APA", for IEEE, ACM, LNCS, Elsevier, NeurIPS; move a paper to another venue (`venue.py`) | [Document](#workflow-document) | `guides/venues.md`, `guides/citation-styles.md` |
 | Presentation, slides | [Document](#workflow-document) | `guides/presentations.md` |
 | Conference poster | [Document](#workflow-document) | `guides/poster.md` |
 | Exam, quiz, test | [Exam](#workflow-exam) | `guides/exams.md` |
@@ -114,7 +114,7 @@ is compiled in one run and split, many times faster.
    | report, documentation | `report` |
    | thesis, dissertation, TFG, TFM | `thesis` |
    | paper or essay following APA | `apa` |
-   | IEEE article | `ieee-article` |
+   | IEEE, ACM, Springer LNCS, Elsevier, NeurIPS paper | `ieee-article`, `acm-article`, `lncs-paper`, `elsevier-article`, `neurips-paper` |
    | presentation | `presentation` |
    | poster | `poster` |
    | homework, problem set | `homework` |
@@ -262,7 +262,7 @@ python3 <skill>/scripts/compile.py <folder>/main.tex --preview --json
 automatically), `guides/` (read when the table says so), `docs/reference.md`
 (every option; search it with `grep -n`, do not read it whole), `examples/`,
 and `scripts/`: compile, convert, table, chart, review, qa, grammar, bib,
-doi, merge, diff, pdf, transcribe, source, diagram, export, doctor,
+venue, doi, merge, diff, pdf, transcribe, source, diagram, export, doctor,
 check_ats, matrices, preferences (`.py`), new.sh.
 ## Dependencies
 

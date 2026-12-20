@@ -546,6 +546,42 @@ for n in charts diagrams math code; do
 done
 if [[ -z "$qa_dirty" ]]; then ok "templates and galleries: no errors or warnings"; else fail "qa.py flags:$qa_dirty"; fi
 
+echo "== Venue templates and moving a paper between venues (scripts/venue.py)"
+VN="$ROOT/scripts/venue.py"; VD="$OUT/venue"; rm -rf "$VD"; mkdir -p "$VD"
+for s in ieee-article acm-article lncs-paper elsevier-article neurips-paper article-2col; do
+  cp -r "$ROOT/templates/$s" "$VD/$s"; rm -rf "$VD/$s/.meowtex-aux" "$VD/$s"/*.pdf
+done
+venue_bad=""
+for pair in ieee-article:lncs lncs-paper:acm acm-article:neurips neurips-paper:elsevier \
+            elsevier-article:ieee neurips-paper:article ieee-article:article article-2col:lncs; do
+  s="${pair%%:*}"; t="${pair##*:}"
+  if "$PY" "$VN" "$VD/$s/main.tex" --to "$t" -o "$VD/$s-$t" --json >"$VD/$s-$t.json" \
+     && r="$("$PY" "$C" "$VD/$s-$t/main.tex" --json)" && [[ "$r" == *'"ok": true'* && "$r" != *'"type": "citation"'* \
+          && "$r" != *'"type": "ref"'* ]]; then :; else venue_bad+=" $s->$t"; fi
+done
+if [[ -z "$venue_bad" ]]; then ok "8 conversions between IEEE, ACM, LNCS, Elsevier, NeurIPS and plain article compile"
+else fail "venue.py:$venue_bad"; fi
+if "$PY" - "$VD" <<'PY'
+import json, re, subprocess, sys
+d = sys.argv[1]
+def text(name):
+    return " ".join(subprocess.run(["pdftotext", f"{d}/{name}/main.pdf", "-"], capture_output=True, text=True).stdout.split())
+t = text("ieee-article-lncs")   # authors, e-mails, keywords and the citation survive
+assert "Second Author" in t and "second.author@example.org" in t and "Keywords: sensor networks" in t, t[:400]
+src = open(f"{d}/ieee-article-lncs/main.tex").read()
+assert "\\institute{Department of Engineering, University of Example, City, Country" in src
+src = open(f"{d}/lncs-paper-acm/main.tex").read()   # LNCS institutes -> ACM affiliation fields
+assert "\\institution{University of Example}\n  \\city{City}\n  \\country{Country}" in src, src[:900]
+j = json.load(open(f"{d}/neurips-paper-article.json"))   # natbib -> biblatex
+assert any("\\citet → \\textcite" in c for c in j["changes"]) and j["authors"] == ["First Last", "Second Author"]
+j = json.load(open(f"{d}/article-2col-lncs.json"))   # hand-made title block, meowtex commands
+assert any("siunitx" in c for c in j["changes"]) and any("title block" in x for x in j["todo"])
+assert len(j["authors"]) == 2
+PY
+then ok "front matter, citations and meowTeX commands carried over"; else fail "venue.py content"; fi
+if { "$PY" "$RV" "$ROOT/templates/neurips-paper/main.tex" --final --json || true; } | grep -q '"code": "venue_standin"'; then
+  ok "--final refuses the NeurIPS stand-in style"; else fail "--final and the stand-in style"; fi
+
 echo "== Dynamic documents: fields and conditionals (meowtex-dynamic)"
 DY="$OUT/dynamic"; mkdir -p "$DY"
 if "$PY" "$C" "$ROOT/tests/dynamic/fields.tex" --output "$DY" --quiet; then

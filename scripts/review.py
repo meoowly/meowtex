@@ -91,6 +91,7 @@ M = {
     # --final (before the document leaves the authors)
     "final_build": "The document does not compile: fix it before the final check.",
     "final_undefined": "The PDF prints “??” or “[?]”: {x}.",
+    "venue_standin": "The PDF uses meowTeX's stand-in for the conference style: put the official style file next to main.tex (see the template's header).",
     "final_pages": "{n} pages: the limit is {max}.",
     "final_words": "{n} words: the limit is {max}.",
     "acronym_undefined": "“{x}” is used but never spelt out; write the full form first: “Full Name ({x})”.",
@@ -529,7 +530,7 @@ def review(primary: Path, packages: bool = True) -> dict:
             for mt in re.finditer(r"\\(usepackage|RequirePackage)(?:\[[^\]]*\])?\{([^}]+)\}", uncommented):
                 for p in mt.group(2).split(","):
                     p = p.strip()
-                    if not p:
+                    if not p or p.startswith("\\"):   # a name held in a macro
                         continue
                     if p in OBSOLETE:
                         prob("warning", "obsolete_package", f, mt.start(), x=p, new=OBSOLETE[p])
@@ -756,6 +757,10 @@ def final_checks(primary: Path, r: dict, pages: int | None, words: int | None,
         for w in result.get("warnings", []):
             if w.get("type") in ("ref", "citation"):
                 add("error", "final_undefined", None, None, x=w["text"].rstrip("."))
+        first = subprocess.run(["pdftotext", "-l", "1", result["pdf"], "-"], capture_output=True,
+                               text=True).stdout if shutil.which("pdftotext") else ""
+        if "Layout stand-in by meowTeX" in first:
+            add("error", "venue_standin", None, None)
         n = result.get("pages")
         if pages and n and n > pages:
             add("error", "final_pages", None, None, n=n, max=pages)

@@ -1,0 +1,93 @@
+% =============================================================
+%  meowTeX · ELSEVIER JOURNAL ARTICLE template
+%  Build:     scripts/compile.py templates/elsevier-article/main.tex
+%
+%  Uses the official elsarticle class. Options:
+%    preprint, 12pt          single column for submission (default here)
+%    final, 1p | 3p | 5p     journal-like layouts (5p = two columns)
+%    review                  double spacing for refereeing
+%  Bibliography: elsarticle-num (numbered, default), elsarticle-harv
+%  (author-year, with \citet / \citep) or the style the journal's Guide for
+%  Authors names. Highlights and a graphical abstract are separate files.
+% =============================================================
+\documentclass[preprint,12pt]{elsarticle}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\journal{Journal of Example Engineering}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Early fault detection in sensor networks with lightweight models}
+
+\author[uex]{First Last\corref{cor1}}
+\ead{first.last@example.edu}
+\author[inst]{Second Author}
+\ead{second.author@example.org}
+\cortext[cor1]{Corresponding author.}
+
+\affiliation[uex]{organization={Department of Engineering, University of Example},
+  city={City}, country={Country}}
+\affiliation[inst]{organization={Example Institute}, city={City}, country={Country}}
+
+\begin{abstract}
+This paper presents a lightweight method to detect faults in wireless sensor
+networks. The method cuts energy consumption by 22\,\% compared with the
+reference techniques while keeping a comparable accuracy.
+\end{abstract}
+
+\begin{keyword}
+sensor networks \sep fault detection \sep machine learning
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}
+Wireless sensor networks are used in environmental and industrial
+monitoring~\cite{akyildiz2002}. Early fault detection is essential to
+guarantee data quality~\cite{ni2009}.
+
+\section{Proposed method}
+Let $x_t$ be the reading of a sensor at time $t$. We define the residual
+\begin{equation}
+  r_t = x_t - \hat{x}_t,
+  \label{eq:residual}
+\end{equation}
+where $\hat{x}_t$ is the prediction of the model. A fault is declared when
+$|r_t| > k\sigma$, with $r_t$ as in Eq.~\eqref{eq:residual}.
+
+\section{Results}
+Table~\ref{tab:res} compares the method with two alternatives.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of methods.}
+\label{tab:res}
+\begin{tabular}{lcc}
+\toprule
+Method & Accuracy (\%) & Energy (mJ) \\
+\midrule
+Reference A & 94.1 & 12.8 \\
+Reference B & 95.3 & 15.2 \\
+Proposed    & 95.0 & 10.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusions}
+The proposed method offers a good balance between accuracy and energy use.
+
+\section*{CRediT authorship contribution statement}
+\textbf{First Last:} Conceptualization, Methodology, Writing -- original draft.
+\textbf{Second Author:} Validation, Writing -- review \& editing.
+
+\section*{Declaration of competing interest}
+The authors declare no competing interests.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\end{document}

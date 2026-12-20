@@ -1,0 +1,67 @@
+% meowTeX · stand-in for machine-learning conference styles (NeurIPS, ICML,
+% ICLR) when the official style file is not installed.
+%
+% Same page as NeurIPS: US letter, 5.5 x 9 in text block, Times 10 pt,
+% title between two rules, natbib. It is meant for writing and checking the
+% page count while the official file is missing, NEVER for submitting:
+% every page says so in the footer, and review.py --final refuses it.
+%
+% Options: anonymous (default: "Anonymous Author(s)"), final (show authors).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{meowtex-mlconf}[2026/12/20 meowTeX ML conference stand-in]
+\newif\ifmtx@anon \mtx@anontrue
+\DeclareOption{anonymous}{\mtx@anontrue}
+\DeclareOption{final}{\mtx@anonfalse}
+\DeclareOption{preprint}{\mtx@anonfalse}
+\ProcessOptions\relax
+
+\RequirePackage[letterpaper, textwidth=5.5in, textheight=9in, top=1in,
+  headheight=12pt, headsep=25pt, footskip=30pt, hmarginratio=1:1]{geometry}
+\RequirePackage[T1]{fontenc}
+\RequirePackage{mathptmx}
+\RequirePackage{tgtermes}
+\RequirePackage[scale=0.9]{tgheros}
+\renewcommand{\ttdefault}{lmtt}   % Type 1 typewriter in T1
+\RequirePackage{natbib}
+\RequirePackage{fancyhdr}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\renewcommand{\normalsize}{\fontsize{10}{11}\selectfont}
+\normalsize
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\thepage}
+\fancyfoot[L]{\scriptsize\sffamily Layout stand-in by meowTeX, not the official style file. Do not submit.}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}%
+  \fancyfoot[L]{\scriptsize\sffamily Layout stand-in by meowTeX, not the official style file. Do not submit.}}
+
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-2.0ex plus -0.5ex minus -0.2ex}%
+  {1.5ex plus 0.3ex minus 0.2ex}{\large\bfseries\raggedright}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-1.8ex plus -0.5ex minus -0.2ex}%
+  {0.8ex plus 0.2ex}{\normalsize\bfseries\raggedright}}
+
+\renewcommand{\maketitle}{\par\begingroup
+  \thispagestyle{plain}%
+  \vbox{\hsize\textwidth\linewidth\hsize
+    \vskip 0.1in\hrule height 4pt\vskip 0.25in
+    \centering{\LARGE\bfseries\@title\par}\vskip 0.29in\hrule height 1pt\vskip 0.09in
+    \ifmtx@anon
+      \begin{tabular}[t]{c}\bfseries Anonymous Author(s)\\Affiliation\\Address\\\texttt{email}\end{tabular}%
+    \else
+      \def\And{\end{tabular}\hfil\linebreak[0]\hfil\begin{tabular}[t]{c}\bfseries\ignorespaces}%
+      \def\AND{\end{tabular}\hfil\linebreak[4]\hfil\begin{tabular}[t]{c}\bfseries\ignorespaces}%
+      \begin{tabular}[t]{c}\bfseries\@author\end{tabular}%
+    \fi
+    \vskip 0.3in}%
+  \endgroup
+  \let\maketitle\relax}
+
+\renewenvironment{abstract}{\vskip 0.075in\centerline{\large\bfseries Abstract}\vspace{0.5ex}%
+  \begin{quote}}{\par\end{quote}\vskip 1ex}
+% Acknowledgements: hidden in anonymous submissions, as the official style does
+\RequirePackage{environ}
+\NewEnviron{ack}{\ifmtx@anon\else\section*{Acknowledgments and Disclosure of Funding}\BODY\fi}
+\endinput

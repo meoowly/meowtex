@@ -1,0 +1,88 @@
+% =============================================================
+%  meowTeX · ACM ARTICLE template (conference proceedings)
+%  Build:     scripts/compile.py templates/acm-article/main.tex
+%
+%  Uses the official acmart class and the ACM-Reference-Format BibTeX
+%  style. Class options:
+%    sigconf               two-column conference paper (default here)
+%    acmsmall, acmlarge    single-column journals (TOPS, CSUR...)
+%    review, anonymous     line numbers and no authors, for blind review
+%  Before the camera-ready version, replace \setcopyright{none} and the
+%  \acmConference lines with the rights block ACM e-mails to the authors.
+% =============================================================
+\documentclass[sigconf]{acmart}
+\setcopyright{none}
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\acmConference[Conf '27]{Conference on Example Systems}{June 2027}{City, Country}
+\usepackage{booktabs}
+
+\begin{document}
+
+\title{Early Fault Detection in Sensor Networks with Lightweight Models}
+
+\author{First Last}
+\affiliation{%
+  \institution{University of Example}
+  \department{Department of Engineering}
+  \city{City}
+  \country{Country}}
+\email{first.last@example.edu}
+
+\author{Second Author}
+\affiliation{%
+  \institution{Example Institute}
+  \city{City}
+  \country{Country}}
+\email{second.author@example.org}
+
+\begin{abstract}
+This paper presents a lightweight method to detect faults in wireless sensor
+networks. The method cuts energy consumption by 22\,\% compared with the
+reference techniques while keeping a comparable accuracy.
+\end{abstract}
+
+% Classification: generate the CCS block at https://dl.acm.org/ccs and
+% paste it here (\begin{CCSXML} ... \ccsdesc[500]{...}).
+\keywords{sensor networks, fault detection, machine learning}
+
+\maketitle
+
+\section{Introduction}
+Wireless sensor networks are used in environmental and industrial
+monitoring~\cite{akyildiz2002}. Early fault detection is essential to
+guarantee data quality~\cite{ni2009}.
+
+\section{Proposed Method}
+Let $x_t$ be the reading of a sensor at time $t$. We define the residual
+\begin{equation}
+  r_t = x_t - \hat{x}_t,
+  \label{eq:residual}
+\end{equation}
+where $\hat{x}_t$ is the prediction of the model. A fault is declared when
+$|r_t| > k\sigma$, with $r_t$ as in Equation~\ref{eq:residual}.
+
+\section{Results}
+Table~\ref{tab:res} compares the method with two alternatives.
+
+\begin{table}[htbp]
+\caption{Comparison of methods}
+\label{tab:res}
+\begin{tabular}{lcc}
+\toprule
+Method & Accuracy (\%) & Energy (mJ) \\
+\midrule
+Reference A & 94.1 & 12.8 \\
+Reference B & 95.3 & 15.2 \\
+Proposed    & 95.0 & 10.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusions}
+The proposed method offers a good balance between accuracy and energy use.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}
