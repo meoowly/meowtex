@@ -13,6 +13,8 @@ this guide is about the content.
 | Experienced professional | `cv-ats` | Profile → Experience → Education → Skills → Languages |
 | Student or recent graduate | `cv-ats-junior` | Profile → Education → Projects → Experience → Skills |
 | US or Canada, in English | `cv-ats-en` | Summary → Core Competencies → Experience → Education → Technical Skills |
+| Director, executive, board member | `cv-executive` | Executive Summary → Selected Achievements → Competencies → Experience (with scope: team, budget, P&L) → Board Roles → Education |
+| Software, data or other engineering role | `cv-technical` | Summary → Technical Skills → Selected Projects → Experience → Education → Certifications |
 | To hand over in person | `cv` | Free, two-column layout (not ATS-friendly) |
 
 The templates are in English; for a CV in another language, set

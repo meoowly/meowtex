@@ -1,0 +1,166 @@
+% =============================================================
+%  meowTeX · SCIENTIFIC POSTER template, LANDSCAPE (tikzposter, A0)
+%  Build:    scripts/compile.py templates/poster-landscape/main.tex
+%
+%  Size:     a0paper | a1paper | a2paper; portrait | landscape
+%  Language: language=en | es | pt | fr | de | it | ca | gl
+%  Palette:  color=blue (any palette: blues, wine, teal, navy-gold...)
+%  Font:     Latin Modern Sans; add `serif` for Latin Modern Roman
+%  Layout:   three columns, results in the wider middle one
+%  US/ML conferences: \geometry{paperwidth=48in, paperheight=36in} (or the
+%            size the call gives) right after \usepackage{meowtex-poster}
+% =============================================================
+\documentclass[25pt, a0paper, landscape, margin=0mm, innermargin=20mm,
+  blockverticalspace=18mm, colspace=18mm, subcolspace=10mm]{tikzposter}
+\usepackage[language=en, color=blue]{meowtex-poster}
+\usepackage{meowtex-diagrams}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\title{Forecasting hospital demand with time series models}
+\author{Anna Garcia, Louis Fernandez and Martha Ruiz}
+\institute{Data Science Laboratory · University of Example}
+\posterinfo{National Conference on Applied Statistics · Boston · June 2026}
+
+\begin{document}
+\maketitle
+
+\begin{columns}
+\column{0.3}
+
+\block{Introduction}{
+  Planning beds and staff depends on anticipating how many patients will
+  come to the emergency department. We compare three time series models with
+  daily data from five public hospitals between 2019 and 2025.
+
+  \keyresult{The hybrid model cuts the forecast error by 18\,\%.}
+}
+
+\block{Objectives}{
+  \begin{itemize}
+    \item Forecast daily admissions seven days ahead.
+    \item Quantify the effect of temperature and public holidays.
+    \item Provide confidence intervals that are useful for management.
+  \end{itemize}
+}
+
+\block{Data}{
+  Anonymised daily emergency records, joined to the mean temperature and the
+  working calendar of each region.
+  \begin{center}
+  \begin{tabular}{lrr}
+    \toprule
+    Hospital & Days & Admissions/day \\
+    \midrule
+    H1 · Boston & 2,557 & 231 \\
+    H2 · Chicago & 2,557 & 184 \\
+    H3 · Denver & 2,190 & 167 \\
+    H4 · Seattle & 2,557 & 142 \\
+    H5 · Atlanta & 2,374 & 128 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+}
+
+\block{Weekly pattern}{
+  Mean admissions per weekday, all hospitals:
+  \begin{center}
+  \begin{tikzpicture}
+    \begin{axis}[width=0.92\linewidth, height=12cm, ybar, bar width=1.6cm,
+        ymin=0, ymax=260, ytick={0,100,200}, symbolic x coords={Mon,Tue,Wed,Thu,Fri,Sat,Sun},
+        xtick=data, axis lines=left, tick style={color=mtxGray},
+        nodes near coords, every node near coord/.style={font=\small},
+        grid=major, grid style={color=mtxRule!60}]
+      \addplot[fill=mtxPrimary, draw=none]
+        coordinates {(Mon,232) (Tue,214) (Wed,205) (Thu,203) (Fri,209) (Sat,186) (Sun,178)};
+    \end{axis}
+  \end{tikzpicture}
+  \end{center}
+}
+
+\column{0.4}
+
+\block{Method}{
+  \begin{center}
+    \begin{scaled}[2.6]
+    \begin{flowchart}
+        \startnode{data}{Daily data}
+        \processnode{cleaning}{Cleaning and\\ calendar variables}
+        \processnode{fitting}{Fitting and time\\ cross-validation}
+        \decisionnode{error}{Error\\ acceptable?}
+        \endnode{final}{Final model}
+        \processnode[right=of error]{tuning}{Tune\\ hyperparameters}
+        \connectyes{error}{final}
+        \connectno{error}{tuning}
+        \draw[mtx/arrow] (tuning.north) |- (fitting.east);
+      \end{flowchart}
+    \end{scaled}
+  \end{center}
+}
+
+\block{Results}{
+  \begin{center}
+  \begin{tikzpicture}
+    \begin{axis}[width=0.92\linewidth, height=24cm,
+        xlabel={Day}, ylabel={Admissions},
+        xtick=data, ytick={180,200,...,260}, legend pos=north west, legend style={draw=none, fill=none},
+        axis lines=left, tick style={color=mtxGray}, grid=major,
+        grid style={color=mtxRule!60}]
+      \addplot[color=mtxGray, mark=*, mark size=3pt, line width=2pt]
+        coordinates {(1,212) (2,198) (3,240) (4,231) (5,260) (6,205) (7,190)};
+      \addlegendentry{Observed}
+      \addplot[color=mtxPrimary, line width=3pt]
+        coordinates {(1,208) (2,204) (3,236) (4,238) (5,252) (6,210) (7,196)};
+      \addlegendentry{Hybrid model}
+    \end{axis}
+  \end{tikzpicture}
+  \end{center}
+}
+
+\column{0.3}
+
+\block{Accuracy}{
+  Mean absolute error and coverage of the 95\,\% interval over 2025, seven
+  days ahead, averaged over the five hospitals.
+  \begin{center}
+  \begin{tabular}{lrr}
+    \toprule
+    Model & MAE & 95\,\% CI coverage \\
+    \midrule
+    ARIMA & 14.2 & 91\,\% \\
+    Prophet & 13.1 & 93\,\% \\
+    Hybrid & \textbf{11.6} & \textbf{95\,\%} \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+}
+
+\block{Conclusions}{
+  \begin{itemize}
+    \item Calendar variables explain most of the weekly variation.
+    \item The hybrid model is the most accurate and the best calibrated.
+    \item The tool is being trialled in two hospitals.
+  \end{itemize}
+}
+
+\block{Next steps}{
+  \begin{itemize}
+    \item Add flu surveillance data as an early signal.
+    \item Forecast by triage level, not only in total.
+    \item Publish the code and an anonymised sample.
+  \end{itemize}
+}
+
+\block{Acknowledgements}{
+  Funded by grant PID2025-000000 of the National Research Programme. We thank
+  the emergency departments for their collaboration.
+}
+
+\block{References}{
+  \small
+  [1] Hyndman, R. J. and Athanasopoulos, G. (2021). \emph{Forecasting: Principles and Practice}. OTexts.\par
+  [2] Taylor, S. J. and Letham, B. (2018). Forecasting at scale. \emph{The American Statistician}, 72(1), 37--45.
+}
+
+\end{columns}
+\end{document}

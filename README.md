@@ -94,6 +94,8 @@ Templates grouped by what they are for. Every one compiles as is and takes the s
 | [`cv-ats`](templates/cv-ats/main.tex) | **ATS-friendly** CV, reverse chronological, for experienced profiles. | `meowtex-cv` with `ats` |
 | [`cv-ats-junior`](templates/cv-ats-junior/main.tex) | ATS-friendly CV for recent graduates: education and projects first. | `meowtex-cv` with `ats` |
 | [`cv-ats-en`](templates/cv-ats-en/main.tex) | US résumé, letter paper, hybrid format (skills first). | `meowtex-cv` with `ats` |
+| [`cv-executive`](templates/cv-executive/main.tex) | Executive CV: summary, selected achievements with figures, scope of each role and board seats. | `meowtex-cv` with `ats` |
+| [`cv-technical`](templates/cv-technical/main.tex) | Technical CV: skills grouped by area and selected projects before the experience. | `meowtex-cv` with `ats` |
 | [`cv-academic`](templates/cv-academic/main.tex) | Academic CV: publications with your name in bold, grants, teaching, supervision and talks. | `meowtex-cv` |
 | [`cover-letter`](templates/cover-letter/main.tex) | Job application letter with the same header and palette as the CVs. | `meowtex-letter` with `letterhead=cv` |
 
@@ -107,6 +109,8 @@ Templates grouped by what they are for. Every one compiles as is and takes the s
   <tr>
     <td align="center"><img src="docs/img/career/cv-academic.png" width="170" alt="Academic CV"><br><sub>cv-academic</sub></td>
     <td align="center"><img src="docs/img/career/cover-letter.png" width="170" alt="Cover letter"><br><sub>cover-letter</sub></td>
+    <td align="center"><img src="docs/img/career/cv-executive.png" width="170" alt="Executive CV"><br><sub>cv-executive</sub></td>
+    <td align="center"><img src="docs/img/career/cv-technical.png" width="170" alt="Technical CV"><br><sub>cv-technical</sub></td>
   </tr>
 </table>
 
@@ -138,6 +142,7 @@ Templates grouped by what they are for. Every one compiles as is and takes the s
 |---|---|---|
 | [`presentation`](templates/presentation/main.tex) | 16:9 slides with a sober Beamer theme. | `beamer` + `meowtex` theme |
 | [`poster`](templates/poster/main.tex) | Two-column A0 scientific poster. | `tikzposter` + `meowtex-poster` |
+| [`poster-landscape`](templates/poster-landscape/main.tex) | Three-column A0 landscape poster (or any board size). | `tikzposter` + `meowtex-poster` |
 
 <table>
   <tr>
@@ -146,6 +151,7 @@ Templates grouped by what they are for. Every one compiles as is and takes the s
   </tr>
   <tr>
     <td align="center"><img src="docs/img/presentations/poster.png" width="170" alt="Scientific poster"><br><sub>poster</sub></td>
+    <td colspan="2" align="center"><img src="docs/img/presentations/poster-landscape.png" width="340" alt="Landscape poster"><br><sub>poster-landscape</sub></td>
   </tr>
 </table>
 

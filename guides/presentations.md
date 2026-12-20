@@ -34,3 +34,15 @@
 
 `\documentclass[handout]{beamer}` collapses the pauses into a single
 slide; handy for handouts.
+
+## Speaker notes
+
+Write notes inside the frame with `\note{...}`. A normal build hides them.
+
+- `compile.py talk.tex --define notes` puts each slide and its notes side by
+  side on a double-width page, for presenter software that splits the screen
+  (pdfpc, Okular, dual-screen PDF viewers).
+- `compile.py talk.tex --define notesonly` prints only the notes pages, to read
+  from or print.
+
+Keep notes to two or three sentences per slide: they are prompts, not a script.

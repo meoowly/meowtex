@@ -1,0 +1,71 @@
+% =============================================================
+%  meowTeX · EXECUTIVE CV template (ATS-friendly)
+%  Build:    scripts/compile.py templates/cv-executive/main.tex
+%  Check:    scripts/check_ats.py templates/cv-executive/main.pdf
+%
+%  Best for: directors, VPs and C-level roles with 10+ years (up to two
+%  pages). An executive summary and selected achievements (with figures)
+%  come first; each role states its scope (budget, team, markets) before
+%  the results.
+% =============================================================
+\documentclass[10pt]{article}
+\usepackage[language=en, ats]{meowtex-cv}
+
+\begin{document}
+
+\cvheader{Elena Varga}{Chief Operating Officer}{%
+  elena.varga@example.com\cvsep +44 20 7946 0000\cvsep London, UK\cvsep
+  linkedin.com/in/username}
+
+\cvsection{Executive Summary}
+Operations executive with 18 years of experience leading logistics and
+retail businesses through growth and turnaround. Has led teams of up to
+2,400 people in six countries, delivered a 9-point margin
+improvement and led two integrations after acquisitions. Board member and
+audit committee chair in a listed company.
+
+\cvsection{Selected Achievements}
+\begin{itemize}
+  \item Raised operating margin from 4.1\% to 13.0\% in three years while
+    revenue grew from \pounds 310M to \pounds 520M.
+  \item Integrated two acquired companies (1,100 employees) ahead of plan,
+    with \pounds 24M of annual synergies.
+  \item Cut order-to-delivery time by 38\% by redesigning the European
+    distribution network.
+\end{itemize}
+
+\cvsection{Core Competencies}
+\cvcompetencies{P\&L Management, Mergers and Integration, Supply Chain,
+  Transformation, Board Governance}
+
+\cvsection{Professional Experience}
+\cventry{2019 -- Present}{Chief Operating Officer}{Example Logistics Group plc}{London, UK}{%
+  Scope: \pounds 520M revenue, 2,400 employees, operations in six countries;
+  reports to the CEO.
+  \begin{itemize}
+    \item Led the operating plan that lifted margin by 9 points.
+    \item Chaired the integration office for two acquisitions.
+    \item Launched a safety programme that halved lost-time incidents.
+  \end{itemize}}
+\cventry{2013 -- 2019}{Vice President, European Operations}{Example Retail SA}{Paris, France}{%
+  Scope: \pounds 180M cost base, 900 employees, 14 warehouses.
+  \begin{itemize}
+    \item Consolidated 14 warehouses into 8 with no service disruption.
+    \item Negotiated carrier contracts that saved \pounds 11M per year.
+  \end{itemize}}
+\cventry{2007 -- 2013}{Director of Operations}{Example Foods Ltd}{Manchester, UK}{%
+  Led production planning and logistics for 3 plants (450 employees).}
+
+\cvsection{Board and Advisory Roles}
+\cvitem{2021 -- Present}{Non-executive director and audit committee chair, Example Industries plc}
+\cvitem{2018 -- Present}{Advisory board member, Example Business School}
+
+\cvsection{Education}
+\cventry{2005 -- 2006}{MBA}{Example Business School}{London, UK}{}
+\cventry{1998 -- 2002}{MEng in Industrial Engineering}{University of Example}{Leeds, UK}{}
+
+\cvsection{Languages}
+\cvskill{English}{Native}
+\cvskill{French}{Professional working proficiency}
+
+\end{document}

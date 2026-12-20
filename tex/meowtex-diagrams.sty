@@ -216,6 +216,26 @@
   \path[mtx/transition] (#2) edge[loop #1] node[font=\small] {#3} (#2);}
 
 % ---------------------------------------------------------------
+% Gantt charts: \usepackage{pgfgantt} after meowtex-diagrams and the
+% chart takes the palette, the document font and thin rules.
+% ---------------------------------------------------------------
+\AtBeginDocument{\@ifpackageloaded{pgfgantt}{%
+  \ganttset{
+    hgrid style/.style={draw=mtxRule!70, line width=0.3pt},
+    vgrid={*1{draw=mtxRule!70, line width=0.3pt}},
+    title/.append style={draw=mtxRule, fill=mtxBackground},
+    title label font=\footnotesize\color{mtxText},
+    bar/.append style={draw=mtxPrimary!80!black, fill=mtxAccent!70},
+    bar label font=\small\color{mtxText},
+    group/.append style={draw=mtxPrimary, fill=mtxPrimary},
+    group label font=\small\bfseries\color{mtxText},
+    milestone/.append style={draw=mtxPrimary!80!black, fill=mtxSeries3},
+    milestone label font=\small\itshape\color{mtxText},
+    link/.style={-latex, draw=mtxGray, line width=0.6pt},
+    bar height=0.55, group height=0.3, group peaks height=0.2,
+  }}{}}
+
+% ---------------------------------------------------------------
 % External diagrams (Mermaid, Graphviz, PlantUML) built by compile.py
 % ---------------------------------------------------------------
 \RequirePackage{graphicx}

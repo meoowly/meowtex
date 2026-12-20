@@ -1,8 +1,9 @@
-% meowTeX · diagram gallery: flowcharts, graphs, trees and automata
+% meowTeX · diagram gallery: flowcharts, graphs, trees, automata and Gantt charts
 %
 \documentclass[11pt]{article}
 \usepackage[language=en, compact]{meowtex}
 \usepackage{meowtex-diagrams}
+\usepackage{pgfgantt}
 
 \title{Diagram gallery}
 \begin{document}
@@ -74,6 +75,29 @@ Finite automaton that accepts the binary strings with an even number of zeros:
   \stateloop{even}{1}
   \stateloop{odd}{1}
 \end{automaton}
+\end{center}
+
+\section{Project schedule}
+
+Gantt chart of a twelve-week project, by week:
+
+\begin{center}
+\begin{ganttchart}[x unit=1.9em, y unit chart=1.6em, time slot format=simple,
+                   vgrid={*3{draw=none}, *1{draw=mtxRule!70, line width=0.3pt}}]{1}{12}
+  \gantttitle{Weeks}{12} \\
+  \gantttitlelist{1,...,12}{1} \\
+  \ganttgroup{Analysis}{1}{4} \\
+  \ganttbar[name=req]{Requirements}{1}{2} \\
+  \ganttbar[name=design]{Design}{3}{4} \\
+  \ganttgroup{Build}{5}{10} \\
+  \ganttbar[name=impl]{Implementation}{5}{9} \\
+  \ganttbar[name=tests]{Tests}{8}{10} \\
+  \ganttmilestone[name=release]{Release}{10} \\
+  \ganttbar{Training}{11}{12}
+  \ganttlink{req}{design}
+  \ganttlink{design}{impl}
+  \ganttlink{tests}{release}
+\end{ganttchart}
 \end{center}
 
 \end{document}

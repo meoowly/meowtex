@@ -75,6 +75,7 @@ SECTIONS = {
               "formation", "ausbildung", "istruzione", "formazione"],
     "s_skills": ["competencias técnicas", "competencias", "habilidades", "aptitudes",
                  "conocimientos", "skills", "technical skills", "core competencies",
+                 "key skills", "areas of expertise", "expertise",
                  "competências", "habilidades técnicas", "compétences", "kenntnisse",
                  "fähigkeiten", "competenze"],
 }

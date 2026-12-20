@@ -41,6 +41,24 @@ if MEOW_OUT="$OUT/build-sh" "$ROOT/scripts/build.sh" letter exam --quiet >/dev/n
    && [[ "$(ls "$OUT"/build-sh/{letter,exam,exam-solutions}.pdf 2>/dev/null | wc -l)" -eq 3 ]] \
    && ! "$ROOT/scripts/build.sh" nosuch >/dev/null 2>&1; then ok "build.sh"; else fail "build.sh"; fi
 
+echo "== Beamer speaker notes (--define notes / notesonly)"
+if "$PY" "$C" "$ROOT/templates/presentation/main.tex" --output "$OUT" --name talk-notes \
+     --define notes --quiet \
+   && "$PY" "$C" "$ROOT/templates/presentation/main.tex" --output "$OUT" --name talk-notesonly \
+     --define notesonly --quiet \
+   && "$PY" - "$OUT" <<'PY'
+import subprocess, sys
+def info(name):
+    out = subprocess.run(["pdfinfo", f"{sys.argv[1]}/{name}.pdf"], capture_output=True, text=True).stdout
+    width = float(out.split("Page size:")[1].split()[0])
+    pages = int(out.split("Pages:")[1].split()[0])
+    return width, pages
+w1, p1 = info("talk-notes"); w2, p2 = info("talk-notesonly")
+notes = subprocess.run(["pdftotext", f"{sys.argv[1]}/talk-notesonly.pdf", "-"], capture_output=True, text=True).stdout
+assert w1 > 1.9 * w2 and p1 > p2 >= 1 and "growth figure" in notes, (w1, w2, p1, p2)
+PY
+then ok "speaker notes side by side and alone"; else fail "speaker notes"; fi
+
 echo "== Exam answer key (--define solutions)"
 if "$PY" "$C" "$ROOT/templates/exam/main.tex" --output "$OUT" --name exam-solutions \
      --define solutions --quiet \

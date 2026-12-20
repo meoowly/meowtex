@@ -16,7 +16,8 @@ model in `examples/diagrams/main.tex`; reference in
 | Formal languages, states of a system | `automaton` |
 | Numeric data | `pgfplots` (see `guides/tables-images.md`) |
 | A diagram that already exists in Mermaid, Graphviz or PlantUML | `\externaldiagram` (below) |
-| Message sequences, UML classes, Gantt, entity-relationship | Mermaid or PlantUML with `\externaldiagram` |
+| A project schedule (tasks, phases, milestones) | `ganttchart` from `pgfgantt` (below) |
+| Message sequences, UML classes, entity-relationship | Mermaid or PlantUML with `\externaldiagram` |
 
 ## Flowcharts
 
@@ -50,6 +51,33 @@ model in `examples/diagrams/main.tex`; reference in
 - Choose the order of the vertices so that **edges do not cross**; if they
   cross, change the order or use `graphdiagram` with coordinates.
 - Directed: `directed` option. Weights after `/`.
+
+## Gantt charts
+
+Load `pgfgantt` after `meowtex-diagrams`; bars, groups and milestones take the
+palette and the document font with no options.
+
+```latex
+\usepackage{meowtex-diagrams}
+\usepackage{pgfgantt}
+...
+\begin{ganttchart}[x unit=1.9em, time slot format=simple]{1}{12}
+  \gantttitle{Weeks}{12} \\ \gantttitlelist{1,...,12}{1} \\
+  \ganttgroup{Analysis}{1}{4} \\
+  \ganttbar[name=req]{Requirements}{1}{2} \\
+  \ganttmilestone[name=go]{Sign-off}{4}
+  \ganttlink{req}{go}
+\end{ganttchart}
+```
+
+- One row per task, `\\` between rows; a group spans its tasks.
+- Choose `x unit` so the chart fits the text width: width ≈ slots × x unit plus
+  the label column. For 12 slots in a portrait page, 1.9em works; with more
+  than 16 slots use months or a landscape page (`\begin{landscape}` from
+  `pdflscape`).
+- For calendar dates use `time slot format=isodate` and give dates as
+  `2027-03-01`.
+- Long task names widen the label column: keep them under about 20 characters.
 
 ## Mermaid, Graphviz and PlantUML
 

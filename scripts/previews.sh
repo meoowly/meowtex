@@ -50,6 +50,8 @@ previews=(
   "career cv-ats-junior cv-ats-junior 1 500"
   "career cv-ats-en cv-ats-en 1 500"
   "career cv-academic cv-academic 1 500"
+  "career cv-executive cv-executive 1 500"
+  "career cv-technical cv-technical 1 500"
   "career cover-letter cover-letter 1 500"
   "business letter letter 1 500"
   "business invoice invoice 1 500"
@@ -59,6 +61,7 @@ previews=(
   "presentations presentation presentation 1 700"
   "presentations presentation-blocks presentation 5 700"
   "presentations poster poster 1 500"
+  "presentations poster-landscape poster-landscape 1 700"
 )
 
 failures=()

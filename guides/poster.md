@@ -1,17 +1,23 @@
 # Guide: posters
 
-`poster` template (`tikzposter` + `meowtex-poster`).
+`poster` (A0 portrait, two columns) and `poster-landscape` (A0 landscape,
+three columns, results in the wider middle one) templates (`tikzposter` +
+`meowtex-poster`).
 
 ## Size
 
 | Use | Class options |
 |---|---|
 | Typical European conference (A0 portrait) | `a0paper, portrait` |
-| Conferences that ask for landscape | `a0paper, landscape` |
+| Conferences that ask for landscape | `a0paper, landscape` (start from `poster-landscape`) |
 | Smaller size or office printing | `a1paper` or `a2paper` |
-| US (48 × 36 in) | `a0paper, landscape` and adjust with `\geometry{paperwidth=48in, paperheight=36in}` |
+| US boards (48 × 36 in and similar) | `poster-landscape` plus `\geometry{paperwidth=48in, paperheight=36in}` after `meowtex-poster` |
 
-Always ask whether the organisers set the size and orientation.
+Always ask whether the organisers set the size and orientation. Machine
+learning and vision conferences (NeurIPS, ICML, CVPR…) publish a maximum
+board size in inches every year and usually want landscape: read that year's
+poster instructions and set exactly that size with `\geometry`; the type
+sizes below stay the same.
 
 ## Type
 

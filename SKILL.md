@@ -181,8 +181,9 @@ images.
 
 1. Read `guides/cv-ats.md`.
 2. Template: `cv-ats` (default), `cv-ats-junior` (students), `cv-ats-en`
-   (US, in English), `cv` (to hand over in person) or `cv-academic`
-   (teaching and research positions, no page limit). For a cover letter, use
+   (US, in English), `cv-executive` (directors: scope and results),
+   `cv-technical` (engineers: skills and projects first), `cv` (to hand over
+   in person) or `cv-academic` (teaching and research, no page limit). For a cover letter, use
    `cover-letter`.
 3. Fill it in with real data only; ask for what is essential (name,
    contact, experience).

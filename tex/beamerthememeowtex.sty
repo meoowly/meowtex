@@ -102,4 +102,18 @@
 }
 \fi
 
+
+% ---------- Speaker notes ----------
+% \note{...} in a frame. compile.py --define notes puts each slide and its
+% notes side by side (for a second screen); --define notesonly prints the
+% notes pages alone, to read from or print.
+\ifdefined\notesonly
+  \setbeameroption{show only notes}
+\else\ifdefined\notes
+  \setbeameroption{show notes on second screen=right}
+\fi\fi
+\setbeamerfont{note page}{size=\small}
+\setbeamercolor{note page}{bg=white, fg=mtxText}
+\setbeamercolor{note title}{bg=mtxBackground, fg=mtxPrimary}
+
 \endinput

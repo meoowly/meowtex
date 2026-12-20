@@ -89,12 +89,13 @@
 }
 
 % Inline list of key competencies: \cvcompetencies{One, Two, Three}
+% (an item never splits across lines; a line may end after a bar)
 \newcommand{\cvcompetencies}[1]{%
   \par\noindent\begingroup\raggedright\bfseries
   \def\mtxcv@first{1}%
   \@for\mtxcv@c:=#1\do{%
-    \if1\mtxcv@first\def\mtxcv@first{0}\else\unskip\enspace\textmd{|}\enspace\fi
-    \expandafter\ignorespaces\mtxcv@c\unskip}%
+    \if1\mtxcv@first\def\mtxcv@first{0}\else\nobreak\hspace{0.5em}\textmd{|}\hspace{0.5em}\fi
+    \mbox{\expandafter\ignorespaces\mtxcv@c\unskip}}%
   \par\endgroup\vspace{0.2em}}
 
 % Two-column row: label on the left, content on the right.

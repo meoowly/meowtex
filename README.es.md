@@ -94,6 +94,8 @@ Plantillas agrupadas por uso. Todas compilan tal cual y aceptan las mismas opcio
 | [`cv-ats`](templates/cv-ats/main.tex) | CV **apto para ATS**, cronológico inverso, para perfiles con experiencia. | `meowtex-cv` con `ats` |
 | [`cv-ats-junior`](templates/cv-ats-junior/main.tex) | CV apto para ATS para recién titulados: formación y proyectos primero. | `meowtex-cv` con `ats` |
 | [`cv-ats-en`](templates/cv-ats-en/main.tex) | *Résumé* en inglés de EE. UU., carta, híbrido (competencias primero). | `meowtex-cv` con `ats` |
+| [`cv-executive`](templates/cv-executive/main.tex) | CV ejecutivo: resumen, logros destacados con cifras, alcance de cada puesto y consejos. | `meowtex-cv` con `ats` |
+| [`cv-technical`](templates/cv-technical/main.tex) | CV técnico: habilidades agrupadas por área y proyectos destacados antes de la experiencia. | `meowtex-cv` con `ats` |
 | [`cv-academic`](templates/cv-academic/main.tex) | CV académico: publicaciones con tu nombre en negrita, proyectos, docencia, dirección y ponencias. | `meowtex-cv` |
 | [`cover-letter`](templates/cover-letter/main.tex) | Carta de presentación para un empleo con la misma cabecera y paleta que los CV. | `meowtex-letter` con `letterhead=cv` |
 
@@ -107,6 +109,8 @@ Plantillas agrupadas por uso. Todas compilan tal cual y aceptan las mismas opcio
   <tr>
     <td align="center"><img src="docs/img/career/cv-academic.png" width="170" alt="CV académico"><br><sub>cv-academic</sub></td>
     <td align="center"><img src="docs/img/career/cover-letter.png" width="170" alt="Carta de presentación"><br><sub>cover-letter</sub></td>
+    <td align="center"><img src="docs/img/career/cv-executive.png" width="170" alt="CV ejecutivo"><br><sub>cv-executive</sub></td>
+    <td align="center"><img src="docs/img/career/cv-technical.png" width="170" alt="CV técnico"><br><sub>cv-technical</sub></td>
   </tr>
 </table>
 
@@ -138,6 +142,7 @@ Plantillas agrupadas por uso. Todas compilan tal cual y aceptan las mismas opcio
 |---|---|---|
 | [`presentation`](templates/presentation/main.tex) | Diapositivas 16:9 con un tema Beamer sobrio. | `beamer` + tema `meowtex` |
 | [`poster`](templates/poster/main.tex) | Póster científico A0 en dos columnas. | `tikzposter` + `meowtex-poster` |
+| [`poster-landscape`](templates/poster-landscape/main.tex) | Póster A0 horizontal en tres columnas (o la medida del tablón). | `tikzposter` + `meowtex-poster` |
 
 <table>
   <tr>
@@ -146,6 +151,7 @@ Plantillas agrupadas por uso. Todas compilan tal cual y aceptan las mismas opcio
   </tr>
   <tr>
     <td align="center"><img src="docs/img/presentations/poster.png" width="170" alt="Póster científico"><br><sub>poster</sub></td>
+    <td colspan="2" align="center"><img src="docs/img/presentations/poster-landscape.png" width="340" alt="Póster horizontal"><br><sub>poster-landscape</sub></td>
   </tr>
 </table>
 

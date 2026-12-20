@@ -1,0 +1,56 @@
+% =============================================================
+%  meowTeX · TECHNICAL CV template (ATS-friendly, skills first)
+%  Build:    scripts/compile.py templates/cv-technical/main.tex
+%  Check:    scripts/check_ats.py templates/cv-technical/main.pdf
+%
+%  Best for: software, data and engineering roles. Technical skills and
+%  selected projects come before experience, so a reviewer sees the stack
+%  and the evidence first. Keep it to one page with up to 8 years.
+% =============================================================
+\documentclass[10pt]{article}
+\usepackage[language=en, ats]{meowtex-cv}
+
+\begin{document}
+
+\cvheader{Sam Okafor}{Backend Engineer}{%
+  sam.okafor@example.com\cvsep +44 7700 900000\cvsep Manchester, UK\cvsep
+  github.com/username}
+
+\cvsection{Summary}
+Backend engineer with six years of experience building payment and data
+services in Go and Python. Focused on reliability: designs systems that
+handle millions of requests a day with clear monitoring and simple
+recovery.
+
+\cvsection{Technical Skills}
+\cvskill{Languages}{Go, Python, SQL, TypeScript}
+\cvskill{Data}{PostgreSQL, Redis, Kafka, BigQuery}
+\cvskill{Cloud}{AWS (ECS, Lambda, RDS), Terraform, Docker, Kubernetes}
+\cvskill{Practices}{Test-driven development, code review, incident response, observability}
+
+\cvsection{Selected Projects}
+\cvitem{Payments ledger}{Double-entry ledger service in Go processing 3M transactions a day with
+  99.99\% availability; reduced reconciliation errors to zero.}
+\cvitem{Open source}{Maintainer of a Python library for rate limiting (1.2k stars,
+  40 contributors).}
+
+\cvsection{Professional Experience}
+\cventry{Mar 2021 -- Present}{Senior Backend Engineer}{Example Pay Ltd}{Manchester, UK}{%
+  \begin{itemize}
+    \item Designed the ledger service and led its migration from a monolith.
+    \item Cut p99 latency of the checkout API from 900 ms to 180 ms.
+    \item Mentored four engineers and ran the on-call rotation.
+  \end{itemize}}
+\cventry{Sep 2018 -- Feb 2021}{Software Engineer}{Example Analytics}{Leeds, UK}{%
+  \begin{itemize}
+    \item Built streaming pipelines in Python and Kafka for 40 clients.
+    \item Introduced contract tests that halved integration incidents.
+  \end{itemize}}
+
+\cvsection{Education}
+\cventry{2014 -- 2018}{BSc in Computer Science}{University of Example}{Leeds, UK}{}
+
+\cvsection{Certifications}
+\cvskill{2023}{AWS Certified Solutions Architect -- Associate}
+
+\end{document}
