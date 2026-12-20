@@ -222,6 +222,15 @@ Error en main.tex, línea 4:
   Cómo arreglarlo: Rodea la expresión con $...$, o escapa el carácter si es texto: \_ \^{} \&.
 ```
 
+Para pasar las fuentes a un coautor, a una revista o a Overleaf,
+`scripts/export.py` empaqueta justo los archivos que leyó la compilación,
+más los paquetes de meowTeX, en un zip que compila en cualquier sitio
+(`--define` conserva una variante, como la hoja de soluciones):
+
+```bash
+python3 scripts/export.py tesis/main.tex           # tesis-overleaf.zip
+```
+
 ## Revisar un documento
 
 `scripts/review.py` lee el código fuente (siguiendo `\input`/`\include`) e
@@ -480,6 +489,17 @@ python3 scripts/pdf.py stamp informe.pdf --text BORRADOR
 python3 scripts/pdf.py pdfa escaneado.pdf                          # PDF/A-2b
 ```
 
+También rellena formularios que te envían, tengan campos o no: `fields` los
+lista, `fill` escribe los valores (o coloca texto junto a una etiqueta impresa,
+como "Fecha"), `--flatten` congela el resultado y `grid` dibuja una cuadrícula
+de coordenadas para colocar texto en un formulario escaneado. Nunca firma por
+ti.
+
+```bash
+python3 scripts/pdf.py fields solicitud.pdf
+python3 scripts/pdf.py fill solicitud.pdf valores.json --flatten -o relleno.pdf
+```
+
 También `split`, `rotate`, `unprotect` e `info`. La salida nunca
 sobrescribe la entrada, la compresión nunca devuelve un archivo mayor y las
 contraseñas no aparecen en la lista de procesos.
@@ -668,6 +688,9 @@ npm install -g @mermaid-js/mermaid-cli   # diagramas Mermaid (opcional)
 `latexdiff` solo hace falta para `diff.py`; `qpdf` y Ghostscript, para `pdf.py`;
 y Graphviz, PlantUML y mermaid-cli, para los diagramas externos.
 
+`scripts/doctor.py` comprueba lo que necesita cada flujo (`--for citations,venues`,
+`--all`) y nombra el paquete que da lo que falta; `--install` lo instala con apt.
+
 En macOS, [MacTeX](https://tug.org/mactex/); en Windows, [TeX Live](https://tug.org/texlive/) o [MiKTeX](https://miktex.org/).
 
 ## Como *skill* de Claude
@@ -677,14 +700,11 @@ un examen, convertir un Word, arreglar un `.tex` que no compila…) indica a
 Claude qué flujo seguir, qué plantilla usar y qué guía de
 [`guides/`](guides/) leer. Las guías (CV y ATS, normas de citación, documentos
 largos, errores, tablas, diagramas, matemáticas, código, exámenes, pósteres,
-presentaciones, idiomas, conversión, documentos dinámicos, PDF y
-escaneos) solo se cargan cuando hacen falta, así
+presentaciones, idiomas, conversión, documentos dinámicos, PDF, escaneos,
+corrección, congresos y revistas, fragmentos y Overleaf) solo se cargan cuando hacen falta, así
 que la skill sigue siendo ligera.
 
-- **Claude Code:** clona el repositorio en `~/.claude/skills/meowtex` (o en
-  `.claude/skills/meowtex` dentro de tu proyecto).
-- **Claude.ai:** comprime la carpeta en un `.zip` y súbela como *skill*
-  personalizada desde la configuración de Claude.
+Para instalarla, mira [Instalar como skill de Claude](#instalar-como-skill-de-claude).
 
 Ejemplos de peticiones: *«Hazme un CV en inglés a partir de este texto»*,
 *«Convierte estas notas en un trabajo con normas APA»*, *«Prepara un artículo

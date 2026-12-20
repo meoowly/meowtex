@@ -211,6 +211,14 @@ python3 scripts/compile.py doc.tex --engine lualatex --json  # force engine, JSO
 python3 scripts/compile.py thesis/main.tex --pdfa           # PDF/A for the repository
 ```
 
+To hand the sources to a co-author, a journal or Overleaf, `scripts/export.py`
+packs exactly the files the build read, plus meowTeX's packages, into a zip
+that compiles anywhere (`--define` keeps a variant such as the answer key):
+
+```bash
+python3 scripts/export.py thesis/main.tex          # thesis-overleaf.zip
+```
+
 ## Reviewing a document
 
 `scripts/review.py` reads the source (following `\input`/`\include`) and
@@ -445,6 +453,16 @@ python3 scripts/pdf.py stamp report.pdf --text DRAFT
 python3 scripts/pdf.py pdfa scanned.pdf                            # PDF/A-2b
 ```
 
+It also fills in forms you received, with or without fields: `fields` lists
+them, `fill` writes the values (or places text next to a printed label such as
+"Date"), `--flatten` freezes the result, and `grid` draws a coordinate grid to
+place text on a scanned form. It never signs for you.
+
+```bash
+python3 scripts/pdf.py fields application.pdf
+python3 scripts/pdf.py fill application.pdf values.json --flatten -o filled.pdf
+```
+
 Also `split`, `rotate`, `unprotect` and `info`. Outputs never
 overwrite the input, compression never returns a bigger file, and passwords
 stay out of the process list.
@@ -630,6 +648,10 @@ npm install -g @mermaid-js/mermaid-cli   # Mermaid diagrams (optional)
 `latexdiff` is only needed by `diff.py`, `qpdf` and Ghostscript by `pdf.py`, and
 Graphviz, PlantUML and mermaid-cli by external diagrams.
 
+`scripts/doctor.py` checks what each workflow needs (`--for citations,venues`,
+`--all`) and names the package that provides what is missing; `--install`
+installs it with apt.
+
 On macOS, [MacTeX](https://tug.org/mactex/); on Windows, [TeX Live](https://tug.org/texlive/) or [MiKTeX](https://miktex.org/).
 
 ## As a Claude skill
@@ -639,13 +661,11 @@ an exam, converting a Word file, fixing a `.tex` that does not compile…) it
 tells Claude which workflow to follow, which template to use and which guide
 from [`guides/`](guides/) to read. The guides (CVs and ATS, citation styles,
 long documents, errors, tables, diagrams, maths, code, exams, posters,
-presentations, languages, conversion, dynamic documents, PDF tools and
-scanned documents) are only loaded when needed, so the
+presentations, languages, conversion, dynamic documents, PDF tools, scanned
+documents, proofreading, venues, fragments and Overleaf) are only loaded when needed, so the
 skill stays light.
 
-- **Claude Code:** clone the repository into `~/.claude/skills/meowtex` (or
-  `.claude/skills/meowtex` inside your project).
-- **Claude.ai:** zip the folder and upload it as a custom skill in Claude's settings.
+To install it, see [Install as a Claude skill](#install-as-a-claude-skill).
 
 Example requests: *"Make me a CV in English from this text"*, *"Turn these
 notes into an APA paper"*, *"Prepare an IEEE paper with these results"*,

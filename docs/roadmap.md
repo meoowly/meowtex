@@ -18,6 +18,8 @@ style.
 
 ## What we were missing
 
+Blocks L–U come from the comparison with other LaTeX skills (December 2026).
+
 | # | Block | What it includes | Dependencies |
 |---|---|---|---|
 | A ✓ | **Skill structure** | `SKILL.md` as a router of workflows by task (create, convert, review, debug…) and guides in `guides/` that Claude reads only when it needs them. Bilingual EN/ES README. | — |
@@ -31,6 +33,16 @@ style.
 | I ✓ | **Palettes and preferences** | 13 palettes (two-tone and single-hue), saved preferences (language, font, colour, paper, citations) applied to every new document. | — |
 | J ✓ | **English only** | Templates, examples, tests and script messages in English; documents can still be written in any language. | — |
 | K ✓ | **Long sources, low cost** | Summaries, notes and cheat sheets from long PDFs: default lengths per kind, outline first, text by page ranges, images only where needed, chapter chunks for subagents, cached extraction. "Resource economy" rules for every workflow. | poppler |
+| L ✓ | **Overleaf export** | `export.py`: zip or folder with exactly the files the build read plus meowTeX's packages; compiles anywhere, variants with `--define`. | — |
+| M ✓ | **Final check** | `review.py --final`: `??` in the PDF, drafts and TODOs, page and word limits, anonymity for blind review, acronyms spelt out, floats cited. | — |
+| N ✓ | **Grammar** | `grammar.py`: LanguageTool on the prose only (LaTeX sent as markup), in the document's language, with a word list. | LanguageTool server |
+| O ✓ | **Forms received** | `pdf.py fields / fill / words / grid`: fill PDFs with or without fields, text next to printed labels, flattening. | qpdf |
+| P ✓ | **Dependencies** | `doctor.py`: what each workflow lacks and the package that provides it; `--install`. | — |
+| Q ✓ | **More formats** | Executive and technical CVs, Beamer speaker notes, Gantt charts, landscape poster. | pgfgantt |
+| R ✓ | **Reference managers** | `bib.py`: import from Zotero (local API), CSL-JSON, `.bib` and `.ris` without duplicates; citation coverage. | — |
+| S ✓ | **Visual check** | `qa.py`: page-by-page score (off-page or overlapping text, overfull lines, fonts, low-res images, gaps, stranded headings); images of flagged pages only. | poppler |
+| T ✓ | **Venues** | ACM, Springer LNCS, Elsevier and NeurIPS templates; `venue.py` moves a paper between venues. | texlive-publishers |
+| U ✓ | **Fragments** | `snippet.py`: check a fragment inside the person's preamble, packages it needs, body of a document. | — |
 
 Order followed: A → B → C → F → D → E → H → G (from most useful and
 dependency-free to more specialised). Each block ships with tests in
@@ -45,7 +57,8 @@ guides/             one guide per topic, loaded on demand
   tables-images.md  diagrams.md  math.md  code.md
   exams.md  poster.md  presentations.md  languages-fonts.md  conversion.md
   dynamic-documents.md  pdf.md  scanned-documents.md  source-documents.md
-scripts/            tools (compile, review, convert, table, chart, doi…)
+  overleaf.md  proofreading.md  venues.md  snippets.md  preferences.md
+scripts/            tools (compile, review, qa, convert, table, chart, bib, venue…)
 templates/          templates
 examples/           feature galleries
 ```

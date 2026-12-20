@@ -130,7 +130,7 @@ def overlaps(lines: list[dict]) -> list[tuple[str, str]]:
             # glyph boxes include the font's ascent and descent: keep the middle 60 %
             y0, y1 = y0 + 0.2 * (y1 - y0), y1 - 0.2 * (y1 - y0)
             if x1 - x0 < 1 or y1 - y0 < 1 or not any(c.isalnum() for c in text) \
-                    or any(unicodedata.category(c) in ("Sm", "So", "Sk", "Mn", "Pd") for c in text):
+                    or any(unicodedata.category(c) in ("Sm", "So", "Sk", "Lm", "Mn", "Pd") for c in text):
                 continue
             box = (x0, y0, x1, y1, text)
             for cx in range(int(x0 // 40), int(x1 // 40) + 1):
