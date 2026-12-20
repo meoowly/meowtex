@@ -780,6 +780,23 @@ private temporary file. `compress` uses Ghostscript and then a lossless
 qpdf pass; it never returns a file larger than the original. `pdfa`
 converts with Ghostscript and the sRGB profile.
 
+## `scripts/export.py`
+
+```
+export.py DOCUMENT [-o FILE.zip | --dir FOLDER] [--define MACRO] [--json]
+```
+
+Compiles the document (or finds it up to date) and packages exactly what
+the build read: the document's own files with their folders, plus the
+meowTeX packages it used next to the main file. No build files, nothing
+from TeX Live. Default output: `<name>-overleaf.zip` next to the `.tex`
+(`<name>-<macro>-overleaf.zip` with `--define`, which also defines the
+macro on the first line of the exported main file). `--dir` refuses a folder
+that is not empty. JSON fields: `main`, `engine`, `overleaf_compiler`,
+`files`, `bytes`, and when needed `binary` (non-text files, which the
+Overleaf connector cannot upload) and `outside` (files read from outside
+the document's folder, not copied).
+
 ## Known limitations
 
 - In Arabic and Hebrew, the `note`/`warning`/`tip` boxes and `siunitx` `S`

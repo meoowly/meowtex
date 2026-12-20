@@ -75,6 +75,7 @@ document only; if they say **always**, save it with `preferences.py set key=valu
 | "What changed between these versions", PDF with tracked changes | `scripts/diff.py` | `guides/dynamic-documents.md` |
 | PDF/A for archiving or deposit, accessible PDF | [Compile](#compile-and-review) with `--pdfa` / `--tagged` | `guides/pdf.md` |
 | Merge, extract, compress, protect or stamp a PDF | `scripts/pdf.py` | `guides/pdf.md` |
+| Overleaf, sources for a co-author or a journal | `scripts/export.py` (zip or folder) | `guides/overleaf.md` |
 
 `docs/reference.md` has every option and command of the packages: `grep -n`
 it for what is not in the template instead of reading it whole.
@@ -140,8 +141,9 @@ is compiled in one run and split, many times faster.
 3. **Content.** Replace all the sample text. Escape `& % $ # _ { } ~ ^ \`
    in the text. Numbers with `\num{}`, units with `\SI{}{}`.
 4. **Compile** and **review** (see [Compile and review](#compile-and-review)).
-5. **Deliver** the PDF and, if the person will keep editing, the `.tex` and
-   the `.bib`. Say which language and which style guide you applied.
+5. **Deliver** the PDF and, if the person will keep editing, the sources
+   (`export.py` zip: compiles anywhere, Overleaf included). Say which
+   language and which style guide you applied.
 
 ## Workflow: source
 

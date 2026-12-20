@@ -637,6 +637,26 @@ if "$PY" "$SO" cache --clear | grep -q "Cache cleared" && [[ -z "$(ls "$SD/cache
   ok "cache --clear"; else fail "cache --clear"; fi
 unset MEOWTEX_CACHE
 
+echo "== Export for Overleaf (scripts/export.py)"
+EX="$OUT/export"; rm -rf "$EX"; mkdir -p "$EX"
+"$ROOT/scripts/new.sh" thesis "$EX/thesis" --defaults >/dev/null
+out="$("$PY" "$ROOT/scripts/export.py" "$EX/thesis/main.tex" --json)"
+if [[ "$out" == *'"overleaf_compiler": "pdfLaTeX"'* ]] && unzip -q "$EX/thesis/main-overleaf.zip" -d "$EX/unzipped" \
+   && [[ -f "$EX/unzipped/meowtex.sty" && -f "$EX/unzipped/references.bib" && ! -e "$EX/unzipped/.meowtex-aux" ]] \
+   && [[ ! -f "$EX/unzipped/meowtex-cv.sty" ]]; then ok "zip with the packages used and the .bib only"; else fail "export zip: $out"; fi
+# The zip compiles with a plain TeX installation that has never seen meowTeX
+if ( cd "$EX/unzipped" && env -u TEXINPUTS pdflatex -interaction=nonstopmode main.tex >/dev/null \
+     && biber main >/dev/null && env -u TEXINPUTS pdflatex -interaction=nonstopmode main.tex >/dev/null ) \
+   && [[ -s "$EX/unzipped/main.pdf" ]]; then ok "exported thesis compiles on its own"; else fail "exported thesis compile"; fi
+"$ROOT/scripts/new.sh" cv-ats "$EX/cv" --defaults >/dev/null
+if "$PY" "$ROOT/scripts/export.py" "$EX/cv/main.tex" --dir "$EX/cv-dir" --json | grep -q '"dir"' \
+   && [[ -f "$EX/cv-dir/meowtex-cv.sty" ]] && ! "$PY" "$ROOT/scripts/export.py" "$EX/cv/main.tex" --dir "$EX/cv-dir" >/dev/null 2>&1; then
+  ok "--dir, and it refuses a folder that is not empty"; else fail "export --dir"; fi
+"$ROOT/scripts/new.sh" exam "$EX/exam" --defaults >/dev/null
+if "$PY" "$ROOT/scripts/export.py" "$EX/exam/main.tex" --define solutions >/dev/null \
+   && unzip -p "$EX/exam/main-solutions-overleaf.zip" main.tex | head -1 | grep -q 'def\\solutions{}'; then
+  ok "--define variant written into the main file"; else fail "export --define"; fi
+
 echo "== Skill: the guides cited in SKILL.md exist"
 missing=""
 for g in $(grep -o "guides/[a-z0-9-]*\.md" "$ROOT/SKILL.md" | sort -u); do
