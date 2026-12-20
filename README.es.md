@@ -2,7 +2,7 @@
 
 [English](README.md) · **Español**
 
-<img src=".claude-plugin/icon.png" width="96" alt="meowTeX">
+<img src="docs/img/cover.jpg" width="640" alt="Un gato apoyado en una hoja con una m, entre libros, un tintero y una taza">
 
 # meowTeX
 
