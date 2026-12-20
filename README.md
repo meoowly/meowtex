@@ -620,39 +620,24 @@ python3 scripts/bib.py coverage main.tex
 
 Every option and command is documented in [`docs/reference.md`](docs/reference.md).
 
-## How it compares
+## Why meowTeX
 
-How meowTeX covers ten capabilities next to other LaTeX skills for Claude,
-as of December 2026. ● full support, ◐ partial, ○ none. This is our own
-reading of each project's public repository: every one of them has
-strengths beyond this list, and corrections are welcome.
+A skill is paid for in context, so meowTeX keeps what Claude loads small
+(tokens estimated as bytes ÷ 4):
 
-| Capability | meowTeX | [ndpvt](https://github.com/ndpvt-web/latex-document-skill) | [koppor](https://github.com/koppor/koppor-skills) | [flonat](https://github.com/flonat/claude-research) | [K-Dense](https://github.com/K-Dense-AI/claude-scientific-skills) | [lingzhi](https://github.com/lingzhi227/agent-research-skills) |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|
-| Templates | ● | ● | ○ | ◐ | ◐ | ◐ |
-| Compilation and error reports | ● | ◐ | ● | ● | ◐ | ● |
-| Documents in any language | ● | ◐ | ○ | ○ | ○ | ○ |
-| Citations and bibliography | ● | ◐ | ◐ | ● | ● | ◐ |
-| Tables and charts from data | ● | ● | ○ | ◐ | ◐ | ○ |
-| Grammar and style | ● | ◐ | ● | ● | ◐ | ◐ |
-| Visual QA of the PDF | ● | ◐ | ○ | ● | ◐ | ○ |
-| Conference and journal formats | ● | ◐ | ○ | ● | ○ | ● |
-| PDF operations | ● | ● | ○ | ◐ | ○ | ○ |
-| Context economy | ● | ○ | ● | ◐ | ◐ | ◐ |
+| Loaded | Tokens |
+|---|--:|
+| Description, in every conversation | ~220 |
+| `SKILL.md`, when the skill starts | ~4,000 |
+| An average guide, only when one is needed | ~870 |
 
-Context is what a skill costs in every conversation. Measured against the
-most complete general-purpose skill, in tokens (estimated as bytes ÷ 4):
-
-| Loaded | meowTeX | ndpvt |
-|---|--:|--:|
-| Description, in every conversation | ~220 | ~950 |
-| `SKILL.md`, when the skill starts | ~4,000 | ~8,500 |
-| An average guide, when one is needed | ~870 | ~5,000 |
-
-meowTeX gets there with its own LaTeX packages (19), so its 33 templates
-share one look and one set of options, Python scripts that use only the
-standard library, and a CI that compiles every template on each change.
-Most scripts answer with one line of JSON instead of long instructions.
+- **Its own LaTeX packages (19),** so the 33 templates share one look and
+  one set of options.
+- **Any language** with `language=`, right-to-left and Cyrillic scripts
+  included.
+- **Python scripts that use only the standard library.** Most answer with
+  one line of JSON instead of long instructions.
+- **A CI that compiles every template** on each change.
 
 ## Install as a Claude skill
 
@@ -763,6 +748,17 @@ only, a test for every change, and a 16 KB budget for `SKILL.md`.
 Security issues go through [SECURITY.md](SECURITY.md), not public issues.
 
 Upcoming work is listed in the [roadmap](docs/roadmap.md).
+
+## Related projects
+
+meowTeX took ideas from these projects. Thanks to their authors.
+
+- [ndpvt-web/latex-document-skill](https://github.com/ndpvt-web/latex-document-skill): the general-purpose LaTeX skill that inspired meowTeX.
+- [koppor/koppor-skills](https://github.com/koppor/koppor-skills): prose checks with LanguageTool and a final check for papers (`grammar.py`, `review.py --final`).
+- [flonat/claude-research](https://github.com/flonat/claude-research): visual polish and moving a paper to another venue (`qa.py`, `venue.py`).
+- [lingzhi227/agent-research-skills](https://github.com/lingzhi227/agent-research-skills): conference templates.
+- [wenlzhang/beamer-skill](https://github.com/wenlzhang/beamer-skill): speaker notes and Gantt charts in Beamer.
+- [hameefy/claude-latex-skill](https://github.com/hameefy/claude-latex-skill): snippet mode (`snippet.py`).
 
 ## License
 
