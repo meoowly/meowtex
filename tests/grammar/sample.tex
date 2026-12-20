@@ -1,0 +1,12 @@
+% Test fixture for grammar.py: prose with one misspelling ("teh") on line 9.
+\documentclass[11pt]{article}
+\usepackage[language=en]{meowtex}
+\begin{document}
+\section{Introduction}
+The value of $x_\mathrm{teh}$ is shown in Table~\ref{tab:teh}, as
+\textcite{teh2020} argue. % teh in a comment is not prose
+\begin{verbatim}teh\end{verbatim}
+This is teh only real mistake, and it costs 50\% of the score.
+
+Acme is a name listed in meowtex-words.txt.
+\end{document}

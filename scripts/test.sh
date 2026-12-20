@@ -324,6 +324,64 @@ assert "sections" not in d["statistics"] and "sections" in s["statistics"] and "
 PYEOF
 then ok "compact JSON: relative paths, --level, --statistics"; else fail "review JSON"; fi
 
+# --final: what must not leave the authors (compiles a copy, so tests/ stays clean)
+FN="$OUT/final"; rm -rf "$FN"; mkdir -p "$FN"; cp "$ROOT/tests/review/final.tex" "$FN/"
+if "$PY" - "$RV" "$FN/final.tex" <<'PYEOF'
+import json, subprocess, sys
+out = subprocess.run([sys.executable, sys.argv[1], sys.argv[2], "--final", "--anonymous", "--words", "20",
+                      "--json"], capture_output=True, text=True)
+d = json.loads(out.stdout)
+codes = {p["code"]: p["type"] for p in d["problems"]}
+want = {"draft_left": "error", "anonymous": "error", "pending": "error", "final_undefined": "error",
+        "final_words": "error", "acronym_late": "warning", "float_unmentioned": "warning"}
+assert out.returncode == 1 and d["ready"] is False, d
+assert all(codes.get(c) == t for c, t in want.items()), codes
+acr = " ".join(p["message"] for p in d["problems"] if p["code"].startswith("acronym"))
+assert "LLM" not in acr and "PDF" not in acr and "“II”" not in acr, acr  # spelt out, known, roman
+PYEOF
+then ok "--final: draft, anonymity, TODO, ??, limits, acronyms, unmentioned figures"; else fail "review --final"; fi
+"$ROOT/scripts/new.sh" thesis "$FN/thesis" --defaults >/dev/null
+if "$PY" "$RV" "$FN/thesis/main.tex" --final --level warning --json | grep -q '"ready": true'; then
+  ok "--final: the thesis template is ready"; else fail "--final on the thesis template"; fi
+
+echo "== Spelling and grammar (scripts/grammar.py, with a stand-in LanguageTool server)"
+if "$PY" - "$ROOT/scripts/grammar.py" "$ROOT/tests/grammar/sample.tex" <<'PYEOF'
+import json, re, subprocess, sys, threading, urllib.parse
+from http.server import HTTPServer, BaseHTTPRequestHandler
+seen = []
+class LanguageTool(BaseHTTPRequestHandler):  # flags "teh" and "Acme" in the prose it receives
+    def log_message(self, *a): pass
+    def do_POST(self):
+        body = urllib.parse.parse_qs(self.rfile.read(int(self.headers["Content-Length"])).decode())
+        items = json.loads(body["data"][0])["annotation"]
+        seen.append((body["language"][0], items))
+        matches, pos = [], 0
+        for it in items:
+            s = it.get("text", it.get("markup"))
+            if "text" in it:
+                matches += [{"offset": pos + m.start(), "length": len(m.group(1)), "message": "Spelling.",
+                             "replacements": [{"value": "the"}], "rule": {"id": "MORFOLOGIK_RULE_EN_US"}}
+                            for m in re.finditer(r"\b(teh|Acme)\b", s)]
+            pos += len(s)
+        out = json.dumps({"matches": matches}).encode()
+        self.send_response(200); self.end_headers(); self.wfile.write(out)
+srv = HTTPServer(("127.0.0.1", 0), LanguageTool)
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+r = subprocess.run([sys.executable, sys.argv[1], sys.argv[2], "--json", "--server",
+                    f"http://127.0.0.1:{srv.server_port}"], capture_output=True, text=True)
+d = json.loads(r.stdout)
+# one finding: the "teh" of line 9 (maths, \ref and \cite keys, comments, verbatim and the
+# word list are not prose), with LaTeX sent as markup
+assert r.returncode == 1 and d["count"] == 1 and d["findings"][0]["line"] == 9, d
+lang, items = seen[0]
+text = "".join(it.get("text", "") for it in items)
+assert lang == "en-US" and "\\" not in text and "teh2020" not in text and "comment" not in text, text
+assert any(it.get("interpretAs") == "%" for it in items) and any(it.get("interpretAs") == "1" for it in items)
+PYEOF
+then ok "only the prose is checked, findings point to the right line"; else fail "grammar.py"; fi
+if "$PY" "$ROOT/scripts/grammar.py" "$ROOT/tests/grammar/sample.tex" --server http://127.0.0.1:9 >/dev/null 2>&1; [[ $? -eq 3 ]]; then
+  ok "no server: exit 3 with instructions"; else fail "grammar.py without a server"; fi
+
 echo "== References from DOIs (scripts/doi.py, offline)"
 DO="$ROOT/scripts/doi.py"
 out="$("$PY" "$DO" --csl "$ROOT/tests/doi/article.csl.json" --csl "$ROOT/tests/doi/proceedings.crossref.json")"

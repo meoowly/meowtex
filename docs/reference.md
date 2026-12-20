@@ -507,6 +507,7 @@ rings fall on round steps (1 to 5 on a 0–5 scale).
 ```
 review.py DOCUMENT [--json] [--statistics] [--level error|warning|note]
           [--strict] [--no-packages]
+          [--final [--pages N] [--words N] [--anonymous]]
 ```
 
 Follows `\input` and `\include`. Exits with 1 when there are errors (or
@@ -519,12 +520,45 @@ checked.
 | `warning` | Missing `~` before `\ref`/`\cite`, straight quotes, `\\` to separate paragraphs, `$$…$$`, `eqnarray`, `\bf`/`\it`…, space before `\footnote`, `\label` before `\caption`, floats without `\caption`, `.bib` entries missing required fields, obsolete packages (`subfigure`, `times`, `a4wide`…). |
 | `note` | Unreferenced labels, uncited `.bib` entries, repeated words, `TODO`/`FIXME`, sentences longer than 45 words, floats without `\label`. |
 
+`--final` is the check before a version leaves the authors (submission,
+delivery to a client, deposit). It compiles the document (cached when
+nothing changed) and adds `"ready": true|false` to the JSON. Errors:
+`??`/`[?]` in the PDF (undefined references or citations), `TODO`/`FIXME`,
+unresolved `\doubtful`/`\unreadable`, draft settings (`watermark=`,
+`\watermark{}`, class option `draft`, `\todo`), more pages than `--pages`
+or words than `--words`, and with `--anonymous` (blind review) a non-empty
+`\author`, e-mail addresses, `\thanks` and acknowledgements sections.
+Warnings: acronyms used before they are spelt out as "Full Name (ABC)" (or
+with `\newacronym`/`\DeclareAcronym`; common ones such as PDF or ISO are
+known), and figures or tables that the text never cites with `\ref`.
+`--pages`, `--words` and `--anonymous` imply `--final`.
+
 Statistics (`statistics` in the JSON): body words (without commands, maths
 or numbers), words per section, sentences, mean per sentence, paragraphs,
 reading time, readability (Fernández Huerta for Spanish, Flesch for English
 and its adaptation for Portuguese; 0 = very hard, 100 = very easy),
 figures, tables, numbered equations, footnotes, works cited and `.bib`
 entries.
+
+## `scripts/grammar.py`
+
+```
+grammar.py DOCUMENT [--server URL | --public] [--language CODE] [--words FILE]
+           [--disable IDS] [--picky] [--json]
+```
+
+Spelling, grammar and style with LanguageTool (about 30 languages). The
+body of the document and its `\input` files are sent as LanguageTool
+"annotated text": prose as text, everything else as markup (maths reads as
+"X", `\ref`/`\cite`/`\num` as "1", `\%` as "%"), so offsets map back to
+file and line exactly. Server: `--server`, `$LANGUAGETOOL_URL` or
+`http://localhost:8081`; `--public` uses api.languagetool.org. Language:
+from `language=` (`en` → `en-US`, `pt` → `pt-PT`, `de` → `de-DE`…) or
+`--language`. Words in `meowtex-words.txt` next to the document (or
+`--words`) are never reported. Exit codes: 0 nothing found, 1 findings,
+2 bad input, 3 no server. JSON: `language`, `server`, `count`, `findings`
+(`file`, `line`, `bad`, `message`, `fix`, `rule`; at most 6 per rule) and
+`more`.
 
 ## `scripts/doi.py`
 

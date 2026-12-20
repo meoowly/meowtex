@@ -68,6 +68,7 @@ document only; if they say **always**, save it with `preferences.py set key=valu
 | Turn a scanned PDF, photos or handwritten notes into LaTeX | [Transcribe](#workflow-transcribe) | `guides/scanned-documents.md` |
 | "It doesn't compile", "fix this .tex" | [Debug](#workflow-debug) | `guides/errors.md` |
 | "Check it", "how many words is it", before delivering | [Compile and review](#compile-and-review) | `guides/errors.md` |
+| Spelling and grammar, proofreading, final check before submitting | `grammar.py`, `review.py --final` | `guides/proofreading.md` |
 | Add references from DOIs | inside any workflow | `guides/citation-styles.md` |
 | Certificates, letters or diplomas for a list of people | [Mail merge](#workflow-mail-merge) | `guides/dynamic-documents.md` |
 | Fillable PDF form (registration, survey, application) | [Document](#workflow-document) with `form` | `guides/dynamic-documents.md` |
@@ -245,6 +246,8 @@ python3 <skill>/scripts/compile.py <folder>/main.tex --preview --json
   empty pages, figures, page count), then ask only for the pages that need a
   closer look (`--preview-pages 3-4`, `--preview-dpi 70` for layout).
 - Before delivering: `python3 <skill>/scripts/review.py <folder>/main.tex --json --level warning`.
+  A version that leaves for good (submission, client, deposit): add
+  `--final`, and deliver only with `"ready": true` (`guides/proofreading.md`).
   Fix every `error` and the `warning`s that make sense. `statistics` has
   words and counts; add `--statistics` for words per section (word limits).
 ## Files
@@ -253,7 +256,7 @@ python3 <skill>/scripts/compile.py <folder>/main.tex --preview --json
 automatically), `guides/` (read when the table says so), `docs/reference.md`
 (every option; search it with `grep -n`, do not read it whole), `examples/`,
 and `scripts/`: compile, convert, table, chart, review, doi, merge, diff,
-pdf, transcribe, source, diagram, check_ats, matrices, preferences (`.py`),
+pdf, transcribe, source, diagram, export, grammar, check_ats, matrices, preferences (`.py`),
 new.sh.
 ## Dependencies
 

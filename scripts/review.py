@@ -24,6 +24,14 @@ English: Flesch), floats, equations, footnotes and citations.
 
 A line ending in "% review: ignore" is not checked.
 
+--final checks a version that is about to be submitted or sent: it compiles
+the document (cached when nothing changed) and makes errors of what must
+not leave the authors: "??" or "[?]" in the PDF, TODO/FIXME, unresolved
+transcription marks, draft settings (watermark=DRAFT, draft, \\todo), page
+or word limits (--pages N, --words N), and, with --anonymous, names,
+e-mails, \\thanks and acknowledgements. It also warns about acronyms used
+before they are spelt out and figures or tables the text never mentions.
+
 Exit status: 0 = no errors, 1 = errors (or warnings with --strict),
 2 = the file could not be read.
 """
@@ -80,6 +88,16 @@ M = {
     "transcription_mark": "Unresolved \\{x}: check it against the original before the final version.",
     "long_sentence": "Sentence of {n} words: consider splitting it.",
     "missing_file": "\\input{{{x}}}: file not found.",
+    # --final (before the document leaves the authors)
+    "final_build": "The document does not compile: fix it before the final check.",
+    "final_undefined": "The PDF prints “??” or “[?]”: {x}.",
+    "final_pages": "{n} pages: the limit is {max}.",
+    "final_words": "{n} words: the limit is {max}.",
+    "acronym_undefined": "“{x}” is used but never spelt out; write the full form first: “Full Name ({x})”.",
+    "acronym_late": "“{x}” is used before it is spelt out (line {line}).",
+    "float_unmentioned": "{x} “{label}” is never mentioned in the text (\\ref).",
+    "draft_left": "Draft setting left in the final version: {x}.",
+    "anonymous": "Not anonymous: {x}.",
 }
 
 UI = {"title": "Review of {doc}", "errors": "errors", "warnings": "warnings", "notes": "notes",
@@ -91,7 +109,8 @@ UI = {"title": "Review of {doc}", "errors": "errors", "warnings": "warnings", "n
      "entries": "Entries in the .bib", "sections": "Words per section",
      "easy": ["very difficult", "difficult", "fairly difficult", "standard", "fairly easy", "easy", "very easy"],
      "more": "and {n} more of the same kind", "install": "Install it with: tlmgr install {p} (or your system's texlive-* package).",
-     "summary": "{e} errors, {a} warnings, {n} notes"}
+     "summary": "{e} errors, {a} warnings, {n} notes",
+     "ready": "Final check passed: ready to send.", "not_ready": "Final check: not ready (fix the errors)."}
 
 # ---------------------------------------------------------------------------
 # Tokenizer: marks which characters are running text
@@ -199,7 +218,7 @@ def parse(f: SourceFile, problems: list[Problem]) -> None:
                 if name in VERBATIM:
                     closing = t.find("\\end{" + name + "}", fin)
                     closing = n if closing < 0 else closing
-                    put(i, closing, "v")
+                    put(i, closing + len(name) + 6, "v")  # \end{name} included
                     i = closing + len(name) + 6
                     continue
                 if name in ("eqnarray", "eqnarray*"):
@@ -440,6 +459,16 @@ def document_language(text: str) -> str:
 # ---------------------------------------------------------------------------
 # Review
 # ---------------------------------------------------------------------------
+def without_ignored(problems: list[Problem], sources: list[SourceFile]) -> list[Problem]:
+    """Drops problems on lines marked "% review: ignore"."""
+    ignore = set()
+    for f in sources:
+        for k, line in enumerate(f.text.split("\n"), 1):
+            if re.search(r"%.*\breview:\s*ignore", line):
+                ignore.add((str(f.fpath), k))
+    return [p for p in problems if (p.file, p.line) not in ignore]
+
+
 def review(primary: Path, packages: bool = True) -> dict:
     problems: list[Problem] = []
     sources = load(primary, problems, set())
@@ -678,18 +707,116 @@ def review(primary: Path, packages: bool = True) -> dict:
         "citations": len(keys_cited - {"*"}), "entries_bib": len(entries),
         "sections": by_section,
     }
-    # Lines marked "% review: ignore" are skipped
-    ignore = set()
-    for f in sources:
-        for k, line in enumerate(f.text.split("\n"), 1):
-            if re.search(r"%.*\breview:\s*ignore", line):
-                ignore.add((str(f.fpath), k))
-    problems = [p for p in problems if (p.file, p.line) not in ignore]
+    problems = without_ignored(problems, sources)
     order = {"error": 0, "warning": 1, "note": 2}
     problems.sort(key=lambda p: (order[p.type], p.file, p.line or 0))
     return {"document": str(primary), "problems": [asdict(p) for p in problems],
             "statistics": statistics,
             "summary": {t: sum(1 for p in problems if p.type == t) for t in order}}
+
+# ---------------------------------------------------------------------------
+# --final: checks before a version leaves the authors
+# ---------------------------------------------------------------------------
+# Acronyms nobody spells out (or that are not acronyms at all)
+KNOWN = {"PDF", "URL", "HTML", "CSS", "XML", "JSON", "CSV", "API", "USB", "CPU", "GPU", "RAM",
+         "ID", "OK", "TV", "PC", "UK", "USA", "EU", "UN", "UNESCO", "NASA", "DNA", "RNA", "ISBN",
+         "ISSN", "DOI", "ORCID", "IEEE", "APA", "ISO", "AM", "PM", "BC", "AD", "CEO", "PhD", "MSc",
+         "BSc", "MBA", "SQL", "HTTP", "HTTPS", "IT", "AI", "GPS", "LED", "NB", "PS", "QR", "UTC",
+         "LaTeX", "TeX", "FAQ", "TODO", "FIXME", "XXX", "SD", "SE", "CI", "OR", "ANOVA", "SI", "IVA", "VAT", "IBAN", "SWIFT", "NIF", "DNI", "RFC", "CURP"}
+ROMAN = re.compile(r"^(?=[MDCLXVI])M*(C[MD]|D?C{0,3})(X[CL]|L?X{0,3})(I[XV]|V?I{0,3})$")
+ACRONYM = re.compile(r"(?<![\w\\])([A-Z][A-Z0-9]{1,4}s?)(?![\w])")
+DRAFT = [(re.compile(r"\\usepackage\[[^\]]*\bwatermark\s*=\s*[^,\]\s]+"), "watermark= option"),
+         (re.compile(r"\\documentclass\[[^\]]*\bdraft\b"), "class option draft"),
+         (re.compile(r"\\(?:todo|listoftodos|missingfigure)\b"), "\\todo notes"),
+         (re.compile(r"\\watermark\{[^}]+\}"), "\\watermark")]
+
+
+def final_checks(primary: Path, r: dict, pages: int | None, words: int | None,
+                 anonymous: bool) -> list[Problem]:
+    out: list[Problem] = []
+    sources = load(primary, [], set())
+    for f in sources:
+        parse(f, [])
+
+    def add(type, code, f, pos, **kw):
+        out.append(Problem(type, code, str(f.fpath) if f else str(primary),
+                           f.line(pos) if f is not None and pos is not None else None,
+                           M[code].format(**kw)))
+
+    # The PDF as it is now: undefined references and citations, page count
+    build = subprocess.run([sys.executable, str(ROOT / "scripts" / "compile.py"), str(primary), "--json"],
+                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    try:
+        result = json.loads(build.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        result = {"ok": False}
+    if not result.get("ok"):
+        add("error", "final_build", None, None)
+    else:
+        for w in result.get("warnings", []):
+            if w.get("type") in ("ref", "citation"):
+                add("error", "final_undefined", None, None, x=w["text"].rstrip("."))
+        n = result.get("pages")
+        if pages and n and n > pages:
+            add("error", "final_pages", None, None, n=n, max=pages)
+    if words and r["statistics"]["words"] > words:
+        add("error", "final_words", None, None, n=r["statistics"]["words"], max=words)
+
+    first_use: dict[str, tuple] = {}
+    spelt: dict[str, tuple] = {}
+    float_labels: list[tuple] = []
+    referenced: set[str] = set()
+    for f in sources:
+        t = f.text
+        uncommented = "".join(" " if k == "c" else ch for ch, k in zip(t, f.mask))
+        pre, body_from = uncommented[:f.body_start], f.body_start
+        for rx, what in DRAFT:
+            for mt in rx.finditer(uncommented):
+                add("error", "draft_left", f, mt.start(), x=what)
+        for mt in REF.finditer(uncommented):
+            referenced.update(k.strip() for k in mt.group(2).split(","))
+        for mt in re.finditer(r"\\begin\{(figure|table)\*?\}(.*?)\\end\{\1\*?\}", uncommented, re.S):
+            lab = re.search(r"\\label\{([^}]*)\}", mt.group(2))
+            if lab:
+                float_labels.append((lab.group(1), f, mt.start(), mt.group(1)))
+        # Acronyms in running text: where first used and where spelt out "Full Name (ABC)"
+        visible = visible_text(f)
+        for mt in ACRONYM.finditer(visible, body_from):
+            a = mt.group(1)
+            base = a[:-1] if a.endswith("s") and len(a) > 2 else a
+            if base in KNOWN or ROMAN.match(base) or not re.search("[A-Z].*[A-Z]", base):
+                continue
+            here = (f, mt.start(), sources.index(f))
+            before = visible[max(0, mt.start() - 2):mt.start()]
+            if before.endswith("(") and re.search(r"\w\s*\($", visible[max(0, mt.start() - 40):mt.start()]):
+                spelt.setdefault(base, here)
+            first_use.setdefault(base, here)
+        for mt in re.finditer(r"\\(?:newacronym|acro|DeclareAcronym)\s*(?:\[[^\]]*\])?\{([^}]*)\}", uncommented):
+            spelt.setdefault(mt.group(1).strip(), (f, mt.start(), -1))
+        if anonymous:
+            for mt in re.finditer(r"\\author(?:\[[^\]]*\])?\{((?:[^{}]|\{[^{}]*\})*)\}", uncommented):
+                name = re.sub(r"\\thanks\{[^{}]*\}", "", mt.group(1))
+                name = " ".join(re.sub(r"\\[A-Za-z]+|[{}~]", " ", name).split())
+                if name and not re.search(r"anonym|anónim|blind|redact", name, re.I):
+                    add("error", "anonymous", f, mt.start(), x=f"\\author{{{name[:40]}}}")
+            for mt in re.finditer(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", uncommented):
+                add("error", "anonymous", f, mt.start(), x=f"e-mail {mt.group(0)}")
+            for mt in re.finditer(r"\\thanks\b", uncommented):
+                add("error", "anonymous", f, mt.start(), x="\\thanks note")
+            for mt in re.finditer(r"\\(?:section|chapter)\*?\{(?:Acknowledg|Agradecimient|Remerciement|"
+                                  r"Danksagung|Ringraziament|Agradeciment)", uncommented):
+                add("error", "anonymous", f, mt.start(), x="acknowledgements section")
+    for a, (f, pos, k) in first_use.items():
+        if a not in spelt:
+            add("warning", "acronym_undefined", f, pos, x=a)
+        else:
+            g, spos, sk = spelt[a]
+            if sk >= 0 and (sk, spos) > (k, pos):
+                add("warning", "acronym_late", f, pos, x=a, line=g.line(spos))
+    for label, f, pos, kind in float_labels:
+        if label not in referenced:
+            add("warning", "float_unmentioned", f, pos, x={"figure": "Figure", "table": "Table"}[kind], label=label)
+    return without_ignored(out, sources)
 
 
 def report(r: dict, only_statistics: bool, level_min: str, base: Path) -> None:
@@ -718,6 +845,8 @@ def report(r: dict, only_statistics: bool, level_min: str, base: Path) -> None:
                 print("    … " + ui["more"].format(n=how_many - 8) + f" ({cod})")
         s = r["summary"]
         print("  " + ui["summary"].format(e=s["error"], a=s["warning"], n=s["note"]))
+        if "ready" in r:
+            print("  " + (ui["ready"] if r["ready"] else ui["not_ready"]))
         print()
     e = r["statistics"]
     print("== " + ui["statistics"])
@@ -782,7 +911,14 @@ def main(argv=None) -> int:
                     help="show from this level up (default: everything)")
     ap.add_argument("--strict", action="store_true", help="warnings also make it fail")
     ap.add_argument("--no-packages", action="store_true", help="do not check whether packages are installed")
+    ap.add_argument("--final", action="store_true",
+                    help="final version: compile and check what must not leave the authors")
+    ap.add_argument("--pages", type=int, help="page limit (with --final)")
+    ap.add_argument("--words", type=int, help="word limit (with --final)")
+    ap.add_argument("--anonymous", action="store_true", help="blind review: no names, e-mails or thanks (with --final)")
     args = ap.parse_args(argv)
+    if (args.pages or args.words or args.anonymous) and not args.final:
+        args.final = True
 
     fpath = Path(args.document)
     if fpath.is_dir():
@@ -791,6 +927,18 @@ def main(argv=None) -> int:
         print(f"{fpath} does not exist", file=sys.stderr)
         return 2
     r = review(fpath, packages=not args.no_packages)
+    if args.final:
+        promote = {"pending", "transcription_mark", "undefined_ref", "citation_without_entry"}
+        problems = [Problem(**p) for p in r["problems"]]
+        for p in problems:
+            if p.code in promote:
+                p.type = "error"
+        problems += final_checks(fpath, r, args.pages, args.words, args.anonymous)
+        order = {"error": 0, "warning": 1, "note": 2}
+        problems.sort(key=lambda p: (order[p.type], p.file, p.line or 0))
+        r["problems"] = [asdict(p) for p in problems]
+        r["summary"] = {t: sum(1 for p in problems if p.type == t) for t in order}
+        r["ready"] = r["summary"]["error"] == 0
     if args.json:
         print(json.dumps(brief(r, fpath.parent, args.statistics, args.level), ensure_ascii=False))
     else:
