@@ -551,6 +551,28 @@ if command -v qpdf >/dev/null && command -v gs >/dev/null; then
     && pdftotext -f 2 -l 2 "$PA/stamped.pdf" - | grep -q "DRAFT" && ok "stamp" || fail "stamp"
   "$PY" "$PD" pdfa "$OUT/letter.pdf" -o "$PA/letter-pdfa.pdf" >/dev/null \
     && [[ "$(xmp "$PA/letter-pdfa.pdf")" -ge 1 ]] && ok "convert to PDF/A-2b" || fail "pdfa"
+  # Someone else's form: fields of a fillable PDF (the form template stands in for it)
+  fl="$("$PY" "$PD" fields "$OUT/form.pdf" --json)"
+  if [[ "$fl" == *'"name": "mode", "kind": "radio"'* && "$fl" == *'"On site", "Online", "Blended"'* \
+        && "$fl" == *'"name": "privacy", "kind": "checkbox"'* && "$fl" != *mtxPrint* ]]; then
+    ok "fields: text, choice, radio and checkbox (buttons left out)"; else fail "fields: $fl"; fi
+  printf '%s' '{"fields": {"firstname": "José", "lastname": "Peña", "course": "Applied statistics",
+    "mode": "Online", "privacy": true}, "text": [{"page": 1, "after": "Place and date", "value": "Mérida"}]}' > "$PA/values.json"
+  if "$PY" "$PD" fill "$OUT/form.pdf" "$PA/values.json" -o "$PA/filled.pdf" >/dev/null \
+     && "$PY" "$PD" fields "$PA/filled.pdf" --json | grep -q '"name": "mode", "kind": "radio", "page": 1, "value": "Online"' \
+     && "$PY" "$PD" fill "$OUT/form.pdf" "$PA/values.json" --flatten -o "$PA/flat.pdf" >/dev/null \
+     && pdftotext "$PA/flat.pdf" - | grep -q "José" && pdftotext "$PA/flat.pdf" - | grep -q "Peña" \
+     && pdftotext "$PA/flat.pdf" - | grep -q "Mérida" \
+     && ! "$PY" "$PD" fields "$PA/flat.pdf" >/dev/null 2>&1; then
+    ok "fill: fields with accents, a choice, a radio button, text after a label, --flatten"; else fail "fill"; fi
+  printf '{"nosuch": "x"}' > "$PA/bad.json"; printf '{"course": "Cooking"}' > "$PA/bad2.json"
+  if ! "$PY" "$PD" fill "$OUT/form.pdf" "$PA/bad.json" -o "$PA/x.pdf" >/dev/null 2>&1 \
+     && "$PY" "$PD" fill "$OUT/form.pdf" "$PA/bad2.json" -o "$PA/x.pdf" --json | grep -q "Applied statistics"; then
+    ok "fill: unknown field and impossible option explained"; else fail "fill errors"; fi
+  # A PDF without fields: lines with positions, a grid image, text at a label
+  if "$PY" "$PD" words "$OUT/letter.pdf" --json | grep -q '"lines": \[{"text"' \
+     && "$PY" "$PD" grid "$OUT/letter.pdf" -o "$PA/grid.png" >/dev/null && [[ -s "$PA/grid.png" ]]; then
+    ok "words and grid"; else fail "words/grid"; fi
 else
   echo "  - qpdf or Ghostscript is not installed; skipped"
 fi

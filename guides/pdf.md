@@ -63,3 +63,42 @@ python3 <skill>/scripts/compile.py report/main.tex --pdfa --tagged
 It needs `qpdf` (everything except `compress` and `pdfa`) and Ghostscript
 (`compress`, `pdfa`). If one is missing, the script says how to install it.
 `merge`, `extract` and `split` also work with poppler alone.
+
+## Filling in someone else's form
+
+A PDF the person received (application, enrolment, tax or bank form) and
+must hand back filled in. Use the person's real data only; ask for what is
+missing and never sign on their behalf (leave signature boxes empty unless
+they give an image of their signature to place).
+
+1. **Fillable?** `pdf.py fields form.pdf --json`. It lists each field:
+   `name`, `kind` (text, choice, radio, checkbox), `options`, `required`,
+   `page` and any `value` already there. No fields: go to step 3.
+2. **Fields.** Write `values.json` with the field names as given:
+
+   ```json
+   {"fields": {"firstname": "José", "course": "Applied statistics",
+               "mode": "Online", "privacy": true}}
+   ```
+
+   Choices and radio buttons take one of the `options`; checkboxes take
+   `true`/`false`. `pdf.py fill form.pdf values.json` keeps the form
+   editable; `--flatten` turns it into plain text (for forms sent by email
+   or printed). Accents and ñ are drawn correctly in every viewer.
+3. **No fields** (a printed form scanned or exported to PDF):
+   `pdf.py words form.pdf --page 1 --json` gives each line of text with its
+   box in points from the top-left corner. Write next to the labels:
+
+   ```json
+   {"text": [{"page": 1, "after": "Surname:", "value": "Peña"},
+             {"page": 1, "below": "Address", "value": "5 Market Street"},
+             {"page": 2, "x": 72, "y": 410, "value": "X", "size": 12}]}
+   ```
+
+   `after` writes on the label's baseline just to its right, `below` under
+   it; `dx`/`dy` nudge it, `size` is in points (default 10). A scan has no
+   text layer (`words` returns nothing): `pdf.py grid scan.pdf --page 1`
+   makes a PNG with a grid in points; read the coordinates of the boxes
+   from it and use `x`/`y`. Look at that one image only, not at every page.
+4. **Check** only the filled pages (`pdftoppm -r 70 -png -f N -l N
+   form-filled.pdf check`) and fix positions with `dx`/`dy`.

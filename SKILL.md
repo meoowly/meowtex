@@ -76,6 +76,7 @@ document only; if they say **always**, save it with `preferences.py set key=valu
 | "What changed between these versions", PDF with tracked changes | `scripts/diff.py` | `guides/dynamic-documents.md` |
 | PDF/A for archiving or deposit, accessible PDF | [Compile](#compile-and-review) with `--pdfa` / `--tagged` | `guides/pdf.md` |
 | Merge, extract, compress, protect or stamp a PDF | `scripts/pdf.py` | `guides/pdf.md` |
+| Fill in a PDF form the person received | `pdf.py fields` / `fill` | `guides/pdf.md` |
 | Overleaf, sources for a co-author or a journal | `scripts/export.py` (zip or folder) | `guides/overleaf.md` |
 
 `docs/reference.md` has every option and command of the packages: `grep -n`

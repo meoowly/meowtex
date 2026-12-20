@@ -804,6 +804,10 @@ pdf.py protect PDF --password X [--owner-password Y] [--no-print] [--no-copy] [-
 pdf.py unprotect PDF --password X
 pdf.py stamp PDF --text T [--color gray|red|blue|<xcolor>] [--opacity 0.15] [--angle G] [--below]
 pdf.py pdfa PDF [--level 1b|2b|3b]
+pdf.py fields PDF                                   # fields of a fillable form
+pdf.py fill PDF VALUES.json [--flatten]             # {"fields": {...}, "text": [...]}
+pdf.py words PDF [--page N]                         # lines with boxes, in pt from the top left
+pdf.py grid PDF [--page N] [--dpi 100]              # PNG with a 50 pt grid (scans)
 ```
 
 All of them accept `-o` and `--json`. The default
@@ -813,6 +817,17 @@ password can go in `MEOW_PDF_PASSWORD` and is passed to qpdf through a
 private temporary file. `compress` uses Ghostscript and then a lossless
 qpdf pass; it never returns a file larger than the original. `pdfa`
 converts with Ghostscript and the sRGB profile.
+
+`fields` lists text, choice, radio and checkbox fields (push buttons are
+left out) with `options`, `required`, `multiline`, `page` and `value`.
+`fill` writes `fields` through qpdf (`/V`, `/AS`, appearances generated;
+the form's base-14 fonts get WinAnsi so accented text is drawn) and puts a
+tick over checked boxes that have no "on" appearance; unknown fields and
+impossible options stop it with the list of valid ones. `text` entries are
+typeset in Latin Modern on an overlay: `after`/`below` a label found with
+`pdftotext -bbox`, or at `x`/`y` (points from the top-left corner), with
+`dx`, `dy`, `size` and `anchor`. A file without `fields` or `text` keys is
+read as fields. Default output `<name>-filled.pdf`.
 
 ## `scripts/export.py`
 

@@ -11,6 +11,10 @@
   scripts/pdf.py unprotect contract.pdf --password SECRET
   scripts/pdf.py stamp report.pdf --text BORRADOR [--color gray|red|blue] [--opacity 0.15]
   scripts/pdf.py pdfa thesis.pdf [--level 2b]
+  scripts/pdf.py fields form.pdf                    # what a fillable form asks
+  scripts/pdf.py words form.pdf --page 1            # text lines with positions
+  scripts/pdf.py grid scan.pdf --page 1             # PNG with a coordinate grid
+  scripts/pdf.py fill form.pdf values.json [--flatten]
 
 Every command accepts -o (output; by default <name>-<command>.pdf next to
 the input, never overwriting it), --json and.
@@ -19,9 +23,21 @@ Pages use qpdf's syntax: 1-3,7,10-z (z is the last page, r1 also the last,
 r2 the one before...). Passwords can also be given in MEOW_PDF_PASSWORD; they
 are passed to qpdf through a private temporary file, not on the command line.
 
+Filling someone else's form: "fields" lists the fields of a fillable PDF
+(name, kind, options, page); "fill" takes a JSON file with
+  {"fields": {"name": "Ana", "privacy": true, "course": "Statistics"},
+   "text": [{"page": 1, "after": "Date:", "value": "1 March"},
+            {"page": 2, "x": 72, "y": 130, "value": "X", "size": 12}]}
+"fields" sets the form's own fields (appearances are generated, so every
+viewer shows them; --flatten makes them plain text); "text" writes on PDFs
+without fields, after a label found in the page ("after", "below") or at
+x, y in points from the top-left corner. "words" gives the labels and their
+positions without reading the page as an image; "grid" draws a grid in
+points over a page (for scans, whose text cannot be read).
+
 Tools: qpdf (all but compression and PDF/A), Ghostscript (compress, pdfa),
-poppler-utils (info; merge/extract/split also work with it when qpdf is
-missing), pdfLaTeX (stamp).
+poppler-utils (info, words, grid; merge/extract/split also work with it
+when qpdf is missing), pdfLaTeX (stamp, fill with "text", grid).
 """
 from __future__ import annotations
 
@@ -61,7 +77,15 @@ UI = {"not_found": "{x} does not exist.",
      "stamp": "PDF stamped with “{text}”: {pdf}.",
      "pdfa": "PDF/A-{level}: {pdf}. Check it with veraPDF if it goes to an official repository.",
      "icc": "Ghostscript's srgb.icc colour profile was not found.",
-     "info_header": "{pdf}: {pages} pages, {tam}, PDF {version}"}
+     "info_header": "{pdf}: {pages} pages, {tam}, PDF {version}",
+     "no_fields": "{x} has no form fields: write on it with \"text\" entries (see pdf.py words).",
+     "fields": "{n} fields in {x}.",
+     "unknown_field": "No field named “{x}”. Fields: {names}.",
+     "bad_option": "“{v}” is not an option of “{x}”. Options: {options}.",
+     "label_missing": "“{x}” was not found on page {p}. Lines of that page: pdf.py words --page {p}.",
+     "bad_values": "{x} must be a JSON object with \"fields\" and/or \"text\".",
+     "fill": "Filled PDF: {pdf} ({f} fields, {t} texts{flat}).",
+     "grid": "Grid image of page {p}: {png} (points from the top-left corner; page {w:.0f} x {h:.0f} pt)."}
 
 INSTALL = {"qpdf": "apt install qpdf · brew install qpdf · choco install qpdf",
             "gs": "apt install ghostscript · brew install ghostscript",
@@ -438,9 +462,376 @@ def cmd_pdfa(a, ui, h, res):
     return ui["pdfa"].format(pdf=a.output, level=a.level.upper())
 
 
+
+# ---------------------------------------------------------------------------
+# Forms: someone else's PDF, with or without fields
+# ---------------------------------------------------------------------------
+def pdf_name(name: str) -> str:
+    """A PDF name as qpdf's JSON writes it (/On#20site or /\376\377...) -> text."""
+    raw = name[1:] if name.startswith("/") else name
+    raw = re.sub(r"#([0-9A-Fa-f]{2})", lambda m: chr(int(m.group(1), 16)), raw)
+    raw = re.sub(r"\\([0-7]{3})", lambda m: chr(int(m.group(1), 8)), raw)
+    data = raw.encode("latin-1", "replace")
+    if data.startswith(b"\xfe\xff"):
+        return data[2:].decode("utf-16-be", "replace")
+    return data.decode("utf-8", "replace")
+
+
+def pdf_text(value) -> str:
+    if isinstance(value, str):
+        if value.startswith("u:"):
+            return value[2:]
+        if value.startswith("b:"):
+            try:
+                return bytes.fromhex(value[2:]).decode("utf-16" if value[2:6].lower() == "feff" else "latin-1")
+            except ValueError:
+                return ""
+        if value.startswith("/"):
+            return pdf_name(value)
+    return "" if value is None else str(value)
+
+
+def form_json(pdf: Path, h) -> dict:
+    p = h.run(["qpdf", "--json=2", str(pdf)], "qpdf", ok=(0, 3))
+    return json.loads(p.stdout)
+
+
+def form_fields(data: dict) -> list[dict]:
+    """Fields of the form, one entry per name (radio buttons gathered)."""
+    objs = data["qpdf"][1]
+    fields: dict[str, dict] = {}
+    for f in data.get("acroform", {}).get("fields", []):
+        if f.get("fieldflags", 0) & 65536:    # push buttons (print, reset) are not data
+            continue
+        name = f["fullname"]
+        if f.get("istext"):
+            kind = "text"
+        elif f.get("ischoice"):
+            kind = "choice"
+        elif f.get("isradiobutton"):
+            kind = "radio"
+        elif f.get("ischeckbox"):
+            kind = "checkbox"
+        else:
+            continue
+        widget = objs.get("obj:" + f["annotation"]["object"], {}).get("value", {})
+        states = [k for k in widget.get("/AP", {}).get("/N", {}) if k != "/Off"]
+        e = fields.setdefault(name, {"name": name, "kind": kind, "page": f.get("pageposfrom1"),
+                                      "objects": [], "states": []})
+        e["objects"].append(f["object"])
+        e["widgets"] = e.get("widgets", []) + [f["annotation"]["object"]]
+        e["states"] += [s for s in states if s not in e["states"]]
+        if f.get("fieldflags", 0) & 2:
+            e["required"] = True
+        if kind == "text" and f.get("fieldflags", 0) & 4096:
+            e["multiline"] = True
+        if kind == "choice":
+            e["options"] = f.get("choices", [])
+        value = pdf_text(f.get("value"))
+        if value and value != "Off":
+            e["value"] = value
+    for e in fields.values():
+        if e["kind"] == "radio":
+            e["options"] = [pdf_name(s) for s in e["states"]]
+        elif e["kind"] == "checkbox":
+            e["on"] = pdf_name(e["states"][0]) if e["states"] else "Yes"
+    return list(fields.values())
+
+
+def page_words(pdf: Path, page: int) -> tuple[float, float, list[dict]]:
+    """Lines of one page with their box in points from the top-left corner."""
+    p = subprocess.run(["pdftotext", "-bbox-layout", "-f", str(page), "-l", str(page), str(pdf), "-"],
+                       stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, errors="replace")
+    size = re.search(r'<page width="([\d.]+)" height="([\d.]+)"', p.stdout)
+    w, hgt = (float(size.group(1)), float(size.group(2))) if size else page_points(pdf)
+    lines = []
+    for line in re.finditer(r"<line ([^>]*)>(.*?)</line>", p.stdout, re.S):
+        words = [(dict(re.findall(r'(\w+)="([\d.]+)"', m.group(1))), html_unescape(m.group(2)))
+                 for m in re.finditer(r"<word ([^>]*)>(.*?)</word>", line.group(2), re.S)]
+        if words:
+            lines.append({"text": " ".join(t for _, t in words),
+                          "words": [(t, float(b["xMin"]), float(b["yMin"]), float(b["xMax"]), float(b["yMax"]))
+                                    for b, t in words]})
+    return w, hgt, lines
+
+
+def html_unescape(text: str) -> str:
+    import html
+    return html.unescape(text)
+
+
+def find_label(lines: list[dict], label: str) -> tuple[float, float, float, float] | None:
+    """Box (x1, y1, x2, y2) of the words that spell the label, first match."""
+    want = label.lower().split()
+    for line in lines:
+        words = line["words"]
+        low = [w[0].lower() for w in words]
+        for i in range(len(words) - len(want) + 1):
+            if all(low[i + k] == want[k] or (k == len(want) - 1 and low[i + k].startswith(want[k]))
+                   for k in range(len(want))):
+                chosen = words[i:i + len(want)]
+                return (chosen[0][1], min(w[2] for w in chosen), chosen[-1][3], max(w[4] for w in chosen))
+    return None
+
+
+def overlay_tex(pages: dict[int, list[str]], sizes: dict[int, tuple[float, float]], grid: bool = False) -> str:
+    """One LaTeX page per page that gets text: TikZ nodes placed in points
+    from the top-left corner, in Latin Modern."""
+    body = []
+    for n, (p, nodes) in enumerate(sorted(pages.items())):
+        w, hgt = sizes[p]
+        body.append(("" if n == 0 else "\\newpage\n")
+                    + f"\\pdfpagewidth={w}bp \\pdfpageheight={hgt}bp \\paperwidth={w}bp \\paperheight={hgt}bp\n"
+                    + "\\noindent\\begin{tikzpicture}[remember picture, overlay, x=1bp, y=-1bp,\n"
+                    + "  shift={(current page.north west)}]\n" + "\n".join(nodes) + "\n\\end{tikzpicture}")
+    return ("\\documentclass{article}\n\\usepackage[margin=0pt]{geometry}\n\\usepackage[T1]{fontenc}\n"
+            "\\usepackage[utf8]{inputenc}\n\\usepackage{lmodern}\n\\usepackage{tikz}\n\\pagestyle{empty}\n"
+            "\\begin{document}\n" + "\n".join(body) + "\n\\end{document}\n")
+
+
+def render_overlay(tex: str, h, tmp: Path) -> Path:
+    pdflatex = h.require("pdflatex")
+    (tmp / "overlay.tex").write_text(tex, encoding="utf-8")
+    for _ in range(2):  # remember picture needs two runs
+        h.run([pdflatex, "-interaction=nonstopmode", "-halt-on-error", f"-output-directory={tmp}",
+               str(tmp / "overlay.tex")], "pdflatex")
+    return tmp / "overlay.pdf"
+
+
+def page_sizes(pdf: Path, pages: list[int]) -> dict[int, tuple[float, float]]:
+    out = {}
+    p = subprocess.run(["pdfinfo", "-f", str(min(pages)), "-l", str(max(pages)), str(pdf)],
+                       stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, errors="replace")
+    for m in re.finditer(r"Page\s+(\d+) size:\s*([\d.]+) x ([\d.]+)", p.stdout):
+        out[int(m.group(1))] = (float(m.group(2)), float(m.group(3)))
+    for n in pages:
+        out.setdefault(n, page_points(pdf))
+    return out
+
+
+def cmd_fields(a, ui, h, res):
+    h.require("qpdf")
+    try:
+        fields = form_fields(form_json(a.input[0], h))
+    except Failure:  # a form that was flattened can keep a broken /AcroForm
+        fields = []
+    if not fields:
+        raise Failure(ui["no_fields"].format(x=a.input[0].name))
+    shown = [{k: v for k, v in f.items() if k not in ("objects", "widgets", "states")} for f in fields]
+    res["fields"] = shown
+    lines = [ui["fields"].format(n=len(shown), x=a.input[0].name)]
+    for f in shown:
+        extra = f" [{', '.join(f['options'])}]" if f.get("options") else ""
+        lines.append(f"  {f['name']}: {f['kind']}{extra}{' *' if f.get('required') else ''}"
+                     + (f" = {f['value']}" if f.get("value") else ""))
+    return "\n".join(lines)
+
+
+def cmd_words(a, ui, h, res):
+    h.require("pdftotext")
+    w, hgt, lines = page_words(a.input[0], a.page)
+    res.update(page=a.page, width=round(w, 1), height=round(hgt, 1),
+               lines=[{"text": l["text"], "x": round(l["words"][0][1], 1), "y": round(min(x[2] for x in l["words"]), 1),
+                       "x2": round(l["words"][-1][3], 1), "y2": round(max(x[4] for x in l["words"]), 1)}
+                      for l in lines])
+    return "\n".join(f"  ({l['x']:.0f}, {l['y']:.0f})–({l['x2']:.0f}, {l['y2']:.0f})  {l['text']}"
+                     for l in res["lines"]) or "  (no text layer: use pdf.py grid)"
+
+
+def cmd_grid(a, ui, h, res):
+    h.require("pdftoppm")
+    sizes = page_sizes(a.input[0], [a.page])
+    w, hgt = sizes[a.page]
+    step = 50
+    nodes = []
+    for x in range(0, int(w) + 1, step):
+        major = x % 100 == 0
+        nodes.append(rf"\draw[{'red!70' if major else 'red!35'}, line width={'0.5' if major else '0.25'}pt] ({x},0) -- ({x},{hgt:.1f});")
+        if major:
+            nodes.append(rf"\node[red!80!black, font=\scriptsize\sffamily, anchor=north west, inner sep=1pt] at ({x},0) {{{x}}};")
+    for y in range(0, int(hgt) + 1, step):
+        major = y % 100 == 0
+        nodes.append(rf"\draw[{'blue!70' if major else 'blue!35'}, line width={'0.5' if major else '0.25'}pt] (0,{y}) -- ({w:.1f},{y});")
+        if major:
+            nodes.append(rf"\node[blue!80!black, font=\scriptsize\sffamily, anchor=south west, inner sep=1pt] at (0,{y}) {{{y}}};")
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        layer = render_overlay(overlay_tex({a.page: nodes}, sizes), h, tmp)
+        page = tmp / "page.pdf"
+        h.run(["qpdf", str(a.input[0]), "--pages", str(a.input[0]), str(a.page), "--", str(page)], "qpdf")
+        h.run(["qpdf", str(page), "--overlay", str(layer), "--", str(tmp / "grid.pdf")], "qpdf")
+        out = Path(a.output) if a.output else a.input[0].with_name(f"{a.input[0].stem}-grid-{a.page}.png")
+        h.run(["pdftoppm", "-png", "-r", str(a.dpi), "-singlefile", str(tmp / "grid.pdf"), str(out.with_suffix(""))], "pdftoppm")
+    res.update(png=str(out), page=a.page, width=round(w, 1), height=round(hgt, 1))
+    return ui["grid"].format(p=a.page, png=out, w=w, h=hgt)
+
+
+def set_fields(pdf: Path, values: dict, h, ui, tmp: Path) -> tuple[Path, int]:
+    """Writes the values into the form's own fields (qpdf JSON update)."""
+    data = form_json(pdf, h)
+    objs = data["qpdf"][1]
+    fields = {f["name"]: f for f in form_fields(data)}
+    if not fields:
+        raise Failure(ui["no_fields"].format(x=pdf.name))
+    update: dict = {}
+
+    def obj(ref: str) -> dict:
+        key = "obj:" + ref
+        if key not in update:
+            update[key] = json.loads(json.dumps(objs[key]))
+        return update[key]["value"]
+
+    for name, value in values.items():
+        f = fields.get(name)
+        if f is None:
+            raise Failure(ui["unknown_field"].format(x=name, names=", ".join(fields)), 2)
+        if f["kind"] == "text":
+            for ref in f["objects"]:
+                obj(ref)["/V"] = "u:" + str(value)
+        elif f["kind"] == "choice":
+            if f.get("options") and str(value) not in f["options"]:
+                raise Failure(ui["bad_option"].format(v=value, x=name, options=", ".join(f["options"])), 2)
+            for ref in f["objects"]:
+                obj(ref)["/V"] = "u:" + str(value)
+        elif f["kind"] == "checkbox":
+            on = f["states"][0] if f["states"] else "/Yes"
+            state = on if value in (True, "true", "yes", "Yes", "on", "1", 1, "X", "x") else "/Off"
+            for ref in f["objects"]:
+                obj(ref)["/V"] = state
+            for ref in f["widgets"]:
+                obj(ref)["/AS"] = state
+        elif f["kind"] == "radio":
+            chosen = next((s for s in f["states"] if pdf_name(s) == str(value)), None)
+            if chosen is None:
+                raise Failure(ui["bad_option"].format(v=value, x=name, options=", ".join(f["options"])), 2)
+            for ref in f["objects"]:
+                obj(ref)["/V"] = chosen
+            for ref in f["widgets"]:
+                states = obj(ref).get("/AP", {}).get("/N", {})
+                obj(ref)["/AS"] = chosen if chosen in states else "/Off"
+    # Boxes ticked whose "on" look is empty (hyperref draws none): the mark is
+    # drawn on top later, so every viewer and the flattened copy show it.
+    marks = []
+    for name, value in values.items():
+        f = fields[name]
+        if f["kind"] not in ("checkbox", "radio"):
+            continue
+        for ref in f["widgets"]:
+            w = obj(ref) if "obj:" + ref in update else objs["obj:" + ref]["value"]
+            state = w.get("/AS", "/Off")
+            look = w.get("/AP", {}).get("/N", {}).get(state)
+            if state != "/Off" and (look is None or look == {}) and "/Rect" in w:
+                marks.append((page_of(data, ref) or f.get("page") or 1, w["/Rect"]))
+    # Ask viewers (and qpdf below) to draw the new values
+    root = data["qpdf"][1].get("trailer", {}).get("value", {}).get("/Root")
+    if root and "obj:" + root in objs:
+        form = objs["obj:" + root]["value"].get("/AcroForm")
+        if isinstance(form, str):
+            obj(form)["/NeedAppearances"] = True
+            form_dict = obj(form)
+        elif isinstance(form, dict):
+            obj(root)["/AcroForm"]["/NeedAppearances"] = True
+            form_dict = obj(root)["/AcroForm"]
+        else:
+            form_dict = {}
+        # qpdf draws accented text only with a standard encoding: the base 14
+        # fonts of the form get WinAnsi (é, ñ, ü...), as Acrobat itself does
+        fonts = form_dict.get("/DR", {}).get("/Font", {}) if isinstance(form_dict.get("/DR"), dict) else {}
+        for ref in fonts.values():
+            if isinstance(ref, str) and "obj:" + ref in objs:
+                font = objs["obj:" + ref]["value"]
+                if font.get("/BaseFont", "").startswith(("/Helvetica", "/Times", "/Courier")) \
+                        and not (isinstance(font.get("/Encoding"), str) and font["/Encoding"].startswith("/")):
+                    obj(ref)["/Encoding"] = "/WinAnsiEncoding"
+    upd = tmp / "fields.json"
+    upd.write_text(json.dumps({"qpdf": [data["qpdf"][0], update]}), encoding="utf-8")
+    out = tmp / "fields.pdf"
+    h.run(["qpdf", str(pdf), f"--update-from-json={upd}", "--generate-appearances", "--", str(out)],
+          "qpdf", ok=(0, 3))
+    return out, len(values), marks
+
+
+def page_of(data: dict, ref: str) -> int | None:
+    for n, page in enumerate(data.get("pages", []), 1):
+        if ref in page.get("annotations", []) or any(a.get("object") == ref for a in page.get("annotations", [])
+                                                      if isinstance(a, dict)):
+            return n
+    return None
+
+
+def cmd_fill(a, ui, h, res):
+    h.require("qpdf")
+    try:
+        values = json.loads(Path(a.values).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        raise Failure(f"{a.values}: {e}", 2)
+    if not isinstance(values, dict):
+        raise Failure(ui["bad_values"].format(x=a.values), 2)
+    if "fields" not in values and "text" not in values:
+        values = {"fields": values}
+    pdf = a.input[0]
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        n_fields, marks = 0, []
+        if values.get("fields"):
+            pdf, n_fields, marks = set_fields(pdf, values["fields"], h, ui, tmp)
+        texts = values.get("text", [])
+        pages: dict[int, list[str]] = {}
+        if marks:
+            sizes = page_sizes(a.input[0], sorted({p for p, _ in marks}))
+            for p, (x1, y1, x2, y2) in marks:   # PDF rectangles count from the bottom
+                hgt = sizes[p][1]
+                side = min(x2 - x1, y2 - y1)
+                cx, cy = (x1 + x2) / 2, hgt - (y1 + y2) / 2
+                pages.setdefault(p, []).append(
+                    rf"\draw[line width={side * 0.12:.2f}bp, line cap=round, line join=round] "
+                    rf"({cx - side * 0.28:.1f},{cy:.1f}) -- ({cx - side * 0.06:.1f},{cy + side * 0.24:.1f}) -- "
+                    rf"({cx + side * 0.3:.1f},{cy - side * 0.28:.1f});")
+        if texts or marks:
+            h.require("pdftotext")
+            words: dict[int, list[dict]] = {}
+            for t in texts:
+                p = int(t.get("page", 1))
+                size = float(t.get("size", 10))
+                value = escape(str(t.get("value", "")))
+                dx, dy = float(t.get("dx", 0)), float(t.get("dy", 0))
+                if "after" in t or "below" in t:
+                    if p not in words:
+                        words[p] = page_words(a.input[0], p)[2]
+                    label = t.get("after") or t.get("below")
+                    box = find_label(words[p], label)
+                    if box is None:
+                        raise Failure(ui["label_missing"].format(x=label, p=p), 2)
+                    x1, y1, x2, y2 = box
+                    if "after" in t:   # on the label's baseline, a little to its right
+                        x, y, anchor = x2 + 4, y2 - 0.22 * (y2 - y1), "base west"
+                    else:              # under the label, aligned with its start
+                        x, y, anchor = x1, y2 + size * 1.25, "base west"
+                else:
+                    x, y, anchor = float(t["x"]), float(t["y"]), t.get("anchor", "base west")
+                pages.setdefault(p, []).append(
+                    rf"\node[anchor={anchor}, inner sep=0pt, font=\fontsize{{{size}}}{{{size * 1.2:.1f}}}\selectfont] "
+                    rf"at ({x + dx:.1f},{y + dy:.1f}) {{{value}}};")
+        if pages:
+            layer = render_overlay(overlay_tex(pages, page_sizes(a.input[0], list(pages))), h, tmp)
+            order = sorted(pages)
+            stamped = tmp / "text.pdf"
+            h.run(["qpdf", str(pdf), "--overlay", str(layer), f"--to={','.join(map(str, order))}",
+                   f"--from=1-{len(order)}", "--", str(stamped)], "qpdf", ok=(0, 3))
+            pdf = stamped
+        final = Path(a.output)
+        if a.flatten:
+            h.run(["qpdf", str(pdf), "--generate-appearances", "--flatten-annotations=all", "--", str(final)],
+                  "qpdf", ok=(0, 3))
+        else:
+            shutil.copyfile(pdf, final)
+    res.update(pdf=str(final), fields=n_fields, texts=len(texts))
+    return ui["fill"].format(pdf=final, f=n_fields, t=len(texts), flat=", flattened" if a.flatten else "")
+
 COMMANDS = {"info": cmd_info, "merge": cmd_merge, "extract": cmd_extract, "split": cmd_split,
             "rotate": cmd_rotate, "compress": cmd_compress, "protect": cmd_protect,
-            "unprotect": cmd_unprotect, "stamp": cmd_stamp, "pdfa": cmd_pdfa}
+            "unprotect": cmd_unprotect, "stamp": cmd_stamp, "pdfa": cmd_pdfa,
+            "fields": cmd_fields, "words": cmd_words, "grid": cmd_grid, "fill": cmd_fill}
 
 
 def main(argv=None) -> int:
@@ -480,6 +871,14 @@ def main(argv=None) -> int:
     s = sub.add_parser("pdfa", parents=[common])
     s.add_argument("input", nargs=1)
     s.add_argument("--level", choices=["1b", "2b", "3b"], default="2b")
+    s = sub.add_parser("fields", parents=[common]); s.add_argument("input", nargs=1)
+    s = sub.add_parser("words", parents=[common]); s.add_argument("input", nargs=1)
+    s.add_argument("--page", type=int, default=1)
+    s = sub.add_parser("grid", parents=[common]); s.add_argument("input", nargs=1)
+    s.add_argument("--page", type=int, default=1); s.add_argument("--dpi", type=int, default=100)
+    s = sub.add_parser("fill", parents=[common])
+    s.add_argument("input", nargs=1); s.add_argument("values")
+    s.add_argument("--flatten", action="store_true")
 
     a = ap.parse_args(argv)
     ui = UI
@@ -495,18 +894,19 @@ def main(argv=None) -> int:
         a.output_dir = None
         if a.command == "split":
             a.output_dir = Path(a.output).resolve() if a.output else None
-        elif a.command != "info":
+        elif a.command not in ("info", "fields", "words", "grid"):
             first = a.input[0]
             suffix = {"merge": "merged", "extract": "excerpt", "rotate": "rotated",
                       "compress": "compressed", "protect": "protected",
-                      "unprotect": "no-password", "stamp": "stamped", "pdfa": "pdfa"}[a.command]
+                      "unprotect": "no-password", "stamp": "stamped", "pdfa": "pdfa",
+                      "fill": "filled"}[a.command]
             a.output = Path(a.output).resolve() if a.output else first.with_name(f"{first.stem}-{suffix}.pdf")
             if a.output in a.input:
                 raise Failure(ui["same_file"], 2)
             a.output.parent.mkdir(parents=True, exist_ok=True)
         msg = COMMANDS[a.command](a, ui, h, res)
         res["ok"] = True
-        if a.command != "info":  # info's message only repeats the fields above
+        if a.command not in ("info", "fields", "words"):  # their message repeats the fields above
             res["message"] = msg
         code = 0
     except Failure as f:
