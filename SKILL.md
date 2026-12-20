@@ -69,7 +69,7 @@ document only; if they say **always**, save it with `preferences.py set key=valu
 | "It doesn't compile", "fix this .tex" | [Debug](#workflow-debug) | `guides/errors.md` |
 | "Check it", "how many words is it", before delivering | [Compile and review](#compile-and-review) | `guides/errors.md` |
 | Spelling and grammar, proofreading, final check before submitting | `grammar.py`, `review.py --final` | `guides/proofreading.md` |
-| Add references from DOIs | inside any workflow | `guides/citation-styles.md` |
+| Add references from DOIs, Zotero, CSL-JSON, .bib or .ris; check citation coverage | inside any workflow | `guides/citation-styles.md` |
 | Certificates, letters or diplomas for a list of people | [Mail merge](#workflow-mail-merge) | `guides/dynamic-documents.md` |
 | Fillable PDF form (registration, survey, application) | [Document](#workflow-document) with `form` | `guides/dynamic-documents.md` |
 | Versions of the same file (student/teacher, short/long) | inside any workflow | `guides/dynamic-documents.md` |

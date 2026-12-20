@@ -69,6 +69,52 @@ with braces, puts `--` in page ranges and generates keys such as
 for `IEEEtran` or natbib. It needs the network; if there is none, say so
 and ask for the details of the reference.
 
+## References from Zotero, Mendeley, EndNote…
+
+If the person keeps the sources in a reference manager, bring them in
+instead of retyping them:
+
+```bash
+python3 scripts/bib.py import library.json refs.ris --bib references.bib
+python3 scripts/bib.py zotero --list                       # Zotero 7 running here
+python3 scripts/bib.py zotero --collection "Thesis" --bib references.bib
+```
+
+- `import` reads CSL-JSON (Zotero, Mendeley, Paperpile: *Export → CSL
+  JSON*), `.bib` (Better BibTeX, JabRef) and `.ris` (EndNote, databases).
+- Citation keys from the manager are kept, so existing `\cite` commands keep
+  working. A key that already names another entry gets a letter, and the
+  script says so.
+- A work already in the `.bib` (same DOI, or same title and year) is left
+  out, and the script names the key to cite instead.
+- `zotero` reads the desktop app through its local API, on this computer
+  only. The person must enable *Settings → Advanced → Allow other
+  applications on this computer to communicate with Zotero*. If Zotero is
+  closed (exit 3), ask for a CSL JSON export instead.
+
+## Citation coverage
+
+Before handing in anything with references, run:
+
+```bash
+python3 scripts/bib.py coverage main.tex
+```
+
+It reports:
+
+- citations without an entry, and entries never cited;
+- the same work under two keys;
+- missing required fields, articles without a DOI or URL, and entries
+  without a year;
+- sections with at least 150 words of prose and no citation (conclusions,
+  acknowledgements and abstracts are not counted);
+- a source that carries more than a quarter of all citations;
+- the age of the sources (oldest, newest, median, share from the last five
+  years).
+
+Exit code 1 means a missing entry or a duplicate. Fix those, then mention
+the rest to the person: whether a section needs sources is their call.
+
 ## Never invent references
 
 Use only the sources you are given. If the person asks to "add a
@@ -85,4 +131,5 @@ serious problem for whoever submits it.
   citation.
 - **Odd characters in the bibliography:** save the `.bib` as UTF-8.
 - `scripts/review.py` compares the citations with the `.bib`: missing keys,
-  duplicate keys, uncited entries and missing required fields.
+  duplicate keys, uncited entries and missing required fields;
+  `bib.py coverage` goes further (see above).

@@ -1,12 +1,13 @@
 # Proofreading and the final check
 
-Three tools, from cheapest to most thorough. None of them needs the PDF to
+Four tools, from cheapest to most thorough. None of them needs the PDF to
 be read into the conversation.
 
 | Tool | What it finds | Cost |
 |---|---|---|
 | `review.py --json --level warning` | LaTeX mistakes, references, citations, statistics | local, instant |
 | `grammar.py --json` | spelling, grammar and style in the document's language | needs a LanguageTool server |
+| `bib.py coverage --json` | how sources are cited: missing, unused or duplicated entries, uncited sections, age | local, instant |
 | `review.py --final` | what must not leave the authors | compiles (cached) |
 
 ## Spelling and grammar (`scripts/grammar.py`)

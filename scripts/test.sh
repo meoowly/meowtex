@@ -445,6 +445,79 @@ if MEOWTEX_CACHE="$DC" "$PY" "$DO" 10.9999/MEOWTEX.cache --json 2>/dev/null | gr
   ok "DOI answered from the cache"; else fail "DOI cache"; fi
 rm -rf "$DC"
 
+echo "== Reference managers and citation coverage (scripts/bib.py)"
+BB="$ROOT/scripts/bib.py"; BI="$OUT/bib"; rm -rf "$BI"; mkdir -p "$BI"
+cp "$ROOT/tests/bib/existing.bib" "$BI/references.bib"
+if "$PY" "$BB" import "$ROOT"/tests/bib/{zotero.json,library.bib,refs.ris} --bib "$BI/references.bib" --json >"$BI/import.json" \
+   && "$PY" - "$BI" <<'PY'
+import json, re, sys
+d = json.load(open(f"{sys.argv[1]}/import.json"))
+bib = open(f"{sys.argv[1]}/references.bib").read()
+# CSL-JSON (citation keys kept, raw dates, web pages), Better BibTeX and RIS;
+# the same work found by DOI (any case) or by title and year is left out
+assert d["added"] == ["he2016resneta", "zoterodocs", "hyndman2021forecasting", "vaswani2017attention",
+                      "box1968some", "taylor2018forecasting"], d
+assert {s["key"]: s["same_as"] for s in d["skipped"]} == {"lecun2015deep": "lecun2015",
+                                                          "hyndman2021fpp": "hyndman2021forecasting"}, d
+assert d["renamed"] == [{"from": "he2016resnet", "to": "he2016resneta"}]
+assert "date      = {2016-06}" in bib and "pages     = {770--778}" in bib and "@online{zoterodocs," in bib
+assert "editor    = {Doe, Jane}" in bib and "pages        = {91--109}" in bib
+PY
+then ok "import: CSL-JSON, .bib and RIS merged without duplicates"; else fail "bib.py import"; cat "$BI/import.json"; fi
+printf '%s\n' '\documentclass{article}' '\usepackage[citations=apa]{meowtex}' '\addbibresource{references.bib}' \
+  '\begin{document}' '\nocite{*}' '\printbibliography' '\end{document}' >"$BI/all.tex"
+if "$PY" "$C" "$BI/all.tex" --quiet && pdftotext "$BI/all.pdf" - | tr '\n' ' ' | grep -q "In J. Doe (Ed.), Collected papers.*Zotero. (2024)" \
+   && ! grep -qi "biber.*error\|ERROR -" "$BI/.meowtex-aux/all.blg" 2>/dev/null; then
+  ok "imported entries compile with Biber"; else fail "imported entries with Biber"; fi
+if "$PY" - "$BB" "$ROOT/tests/bib/zotero.json" "$BI" <<'PY'
+import json, subprocess, sys, threading, urllib.parse
+from http.server import HTTPServer, BaseHTTPRequestHandler
+items = json.load(open(sys.argv[2]))
+asked = []
+class Zotero(BaseHTTPRequestHandler):  # the Zotero 7 local API, one collection
+    def log_message(self, *a): pass
+    def do_GET(self):
+        u = urllib.parse.urlparse(self.path); asked.append(u.path)
+        q = urllib.parse.parse_qs(u.query)
+        if u.path == "/api/users/0/collections":
+            out = [{"key": "K1", "data": {"name": "Thesis"}, "meta": {"numItems": 4}}]
+        elif u.path == "/api/users/0/collections/K1/items/top" and q.get("format") == ["csljson"]:
+            out = {"items": items[int(q["start"][0]):int(q["start"][0]) + int(q["limit"][0])]}
+        else:
+            self.send_response(404); self.end_headers(); return
+        self.send_response(200); self.end_headers(); self.wfile.write(json.dumps(out).encode())
+srv = HTTPServer(("127.0.0.1", 0), Zotero)
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+url = f"http://127.0.0.1:{srv.server_port}/api"
+r = subprocess.run([sys.executable, sys.argv[1], "zotero", "--list", "--url", url, "--json"], capture_output=True, text=True)
+assert json.loads(r.stdout)["collections"][0]["name"] == "Thesis", r
+r = subprocess.run([sys.executable, sys.argv[1], "zotero", "--collection", "thesis", "--url", url,
+                    "--bib", f"{sys.argv[3]}/zotero.bib", "--json"], capture_output=True, text=True)
+d = json.loads(r.stdout)
+assert r.returncode == 0 and d["added"] == ["lecun2015deep", "he2016resnet", "zoterodocs", "hyndman2021forecasting"], r
+r = subprocess.run([sys.executable, sys.argv[1], "zotero", "--collection", "Nope", "--url", url], capture_output=True, text=True)
+assert r.returncode == 2 and "Thesis" in r.stderr
+r = subprocess.run([sys.executable, sys.argv[1], "zotero", "--url", "https://api.zotero.org"], capture_output=True, text=True)
+assert r.returncode == 2   # only localhost
+PY
+then ok "zotero: collections from the local API, localhost only"; else fail "bib.py zotero"; fi
+if "$PY" "$BB" zotero --url http://127.0.0.1:9/api >/dev/null 2>&1; [[ $? -eq 3 ]]; then
+  ok "zotero closed: exit 3 with instructions"; else fail "bib.py zotero closed"; fi
+"$PY" "$BB" coverage "$ROOT/tests/bib/coverage.tex" --json >"$BI/coverage.json"; rc=$?
+if [[ $rc -eq 1 ]] && "$PY" - "$BI/coverage.json" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+assert d["citations"] == 9 and d["cited"] == 5 and d["missing"] == ["ghost2020"], d
+assert d["uncited"] == ["unused2024"] and d["duplicates"] == [["box1970", "boxjenkins1970"]]
+assert d["incomplete"] == {"noyear": ["date"]} and d["undated"] == ["noyear"]
+assert d["concentrated"]["key"] == "taylor2018" and d["years"]["oldest"] == 1970
+# Background has prose and no citation; Conclusions is expected to have none
+assert [s["section"] for s in d["sections_without_citations"]] == ["Background"]
+PY
+then ok "coverage: missing, unused, same work twice, fields, sections, concentration, age"; else fail "bib.py coverage"; cat "$BI/coverage.json"; fi
+if "$PY" "$BB" coverage "$ROOT/templates/thesis/main.tex" >/dev/null; then
+  ok "coverage: the thesis template is clean"; else fail "coverage on the thesis template"; fi
+
 echo "== Dynamic documents: fields and conditionals (meowtex-dynamic)"
 DY="$OUT/dynamic"; mkdir -p "$DY"
 if "$PY" "$C" "$ROOT/tests/dynamic/fields.tex" --output "$DY" --quiet; then

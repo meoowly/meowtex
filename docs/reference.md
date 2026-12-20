@@ -574,6 +574,36 @@ book, report, thesis, dataset and preprint. With `--bib` it appends to the
 end of the file and skips DOIs already there. `--csl` uses metadata that
 was already downloaded (no network).
 
+## `scripts/bib.py`
+
+```
+bib.py import FILE... [--bib FILE.bib] [--format biblatex|bibtex] [--json]
+bib.py zotero [--list | --collection NAME] [--url URL] [--bib FILE.bib] [--format …] [--json]
+bib.py coverage DOC.tex [--min-words N] [--json]
+```
+
+- `import` accepts CSL-JSON (`.json`), `.bib` and `.ris`.
+  - Keys from the source are kept: `citation-key` in CSL-JSON, or
+    `Citation Key:` in its note. Otherwise a key such as `lecun2015deep` is
+    made.
+  - Duplicates are found by DOI (any case) or by normalised title and
+    year, both inside the sources and against `--bib`.
+  - JSON fields: `added`, `skipped` (`key`, `same_as`) and `renamed`
+    (`from`, `to`).
+- `zotero` uses the Zotero 7 local API, `http://localhost:23119/api` by
+  default. Only localhost URLs are accepted.
+  - `--list` gives the collections.
+  - `--collection` imports the top-level items of one collection, matched
+    by name with any case.
+  - With neither option, it imports the whole library.
+- `coverage` follows `\input`/`\include` and the `\addbibresource` or
+  `\bibliography` files. JSON fields: `citations`, `cited`, `entries`,
+  `missing`, `uncited`, `duplicates`, `incomplete`, `no_link`, `undated`,
+  `years`, `most_cited`, `concentrated`, `sections_without_citations` and
+  `ok`. Empty fields are left out.
+- Exit codes: 0 fine, 1 coverage problems (missing entry or duplicate) or
+  nothing imported, 2 bad input, 3 Zotero not reachable.
+
 ## `meowtex-dynamic`
 
 ```latex

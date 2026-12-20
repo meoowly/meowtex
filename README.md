@@ -517,6 +517,17 @@ and readable keys, and never adds the same DOI twice:
 python3 scripts/doi.py 10.1038/nature14539 10.1109/CVPR.2016.90 --bib references.bib
 ```
 
+Using Zotero, Mendeley or EndNote? `scripts/bib.py` imports CSL-JSON, `.bib`
+and `.ris` exports, or reads a running Zotero directly, keeping your citation
+keys and skipping works you already have. `bib.py coverage` then checks how
+the document cites: missing or unused entries, the same work under two keys,
+sections with no sources and the age of the bibliography.
+
+```bash
+python3 scripts/bib.py zotero --collection "Thesis" --bib references.bib
+python3 scripts/bib.py coverage main.tex
+```
+
 ## Style
 
 - **Typography:** Latin Modern, LaTeX's classic typeface (default, also for
@@ -594,6 +605,7 @@ meowtex/
 │   ├── convert.py           Markdown or Word → LaTeX (with or without pandoc)
 │   ├── review.py            lint, citation check and statistics
 │   ├── doi.py               .bib entries from DOIs
+│   ├── bib.py               Zotero / CSL-JSON / RIS import, citation coverage
 │   ├── table.py             CSV, Excel or JSON → booktabs table
 │   ├── chart.py             CSV, Excel or JSON → pgfplots chart
 │   ├── merge.py             mail merge: one PDF per data row

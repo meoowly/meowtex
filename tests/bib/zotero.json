@@ -1,0 +1,20 @@
+[
+  {"id": "http://zotero.org/users/local/abc/items/A1", "type": "article-journal",
+   "title": "Deep learning", "container-title": "Nature", "volume": "521", "issue": "7553",
+   "page": "436-444", "DOI": "10.1038/nature14539",
+   "author": [{"family": "LeCun", "given": "Yann"}, {"family": "Bengio", "given": "Yoshua"},
+              {"family": "Hinton", "given": "Geoffrey"}],
+   "issued": {"date-parts": [["2015", "5", "28"]]}},
+  {"id": "B2", "type": "paper-conference", "citation-key": "he2016resnet",
+   "title": "Deep residual learning for image recognition",
+   "container-title": "Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition",
+   "page": "770–778", "DOI": "10.1109/CVPR.2016.90",
+   "author": [{"family": "He", "given": "Kaiming"}, {"family": "Zhang", "given": "Xiangyu"}],
+   "issued": {"raw": "2016-06"}},
+  {"id": "C3", "type": "webpage", "title": "Zotero documentation", "URL": "https://www.zotero.org/support/",
+   "author": [{"literal": "Zotero"}], "issued": {"date-parts": [[2024]]}, "note": "Citation Key: zoterodocs"},
+  {"id": "D4", "type": "book", "title": "Forecasting: principles and practice",
+   "author": [{"family": "Hyndman", "given": "Rob J."}, {"family": "Athanasopoulos", "given": "George"}],
+   "publisher": "OTexts", "publisher-place": "Melbourne", "edition": "3",
+   "issued": {"date-parts": [[2021]]}}
+]

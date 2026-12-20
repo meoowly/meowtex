@@ -554,6 +554,17 @@ y claves legibles, y nunca añade dos veces el mismo DOI:
 python3 scripts/doi.py 10.1038/nature14539 10.1109/CVPR.2016.90 --bib references.bib
 ```
 
+¿Usas Zotero, Mendeley o EndNote? `scripts/bib.py` importa exportaciones
+CSL-JSON, `.bib` y `.ris`, o lee directamente un Zotero abierto. Conserva tus
+claves de cita y omite las obras que ya tienes. Después, `bib.py coverage`
+revisa cómo cita el documento: entradas que faltan o sobran, la misma obra
+con dos claves, secciones sin fuentes y la antigüedad de la bibliografía.
+
+```bash
+python3 scripts/bib.py zotero --collection "Tesis" --bib references.bib
+python3 scripts/bib.py coverage main.tex
+```
+
 ## Estilo
 
 - **Tipografía:** Latin Modern, la clásica de LaTeX (por defecto, también en
@@ -633,6 +644,7 @@ meowtex/
 │   ├── convert.py           Markdown o Word → LaTeX (con pandoc o sin él)
 │   ├── review.py            revisión del código, citas y estadísticas
 │   ├── doi.py               entradas .bib a partir de DOI
+│   ├── bib.py               importar de Zotero / CSL-JSON / RIS, cobertura de citas
 │   ├── table.py             CSV, Excel o JSON → tabla booktabs
 │   ├── chart.py             CSV, Excel o JSON → gráfico pgfplots
 │   ├── merge.py             correspondencia: un PDF por fila de datos
