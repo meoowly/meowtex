@@ -518,6 +518,34 @@ then ok "coverage: missing, unused, same work twice, fields, sections, concentra
 if "$PY" "$BB" coverage "$ROOT/templates/thesis/main.tex" >/dev/null; then
   ok "coverage: the thesis template is clean"; else fail "coverage on the thesis template"; fi
 
+echo "== Visual check page by page (scripts/qa.py)"
+QA="$ROOT/scripts/qa.py"; QD="$OUT/qa"; rm -rf "$QD"; mkdir -p "$QD"
+cp "$ROOT"/tests/qa/{sample.tex,small.png} "$QD/"
+"$PY" "$QA" "$QD/sample.tex" --render "$QD/img" --json >"$QD/qa.json"; rc=$?
+if [[ $rc -eq 1 ]] && "$PY" - "$QD/qa.json" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+found = {(i["page"], i["code"]) for i in d["issues"]}
+want = {(1, "off_page"), (1, "overlap"), (1, "overfull"), (1, "low_resolution"),
+        (2, "half_empty"), (3, "heading_at_bottom")}
+assert found == want, sorted(found ^ want)
+over = next(i for i in d["issues"] if i["code"] == "overfull")
+assert over["lines"].startswith("6") and "anywhere/at/all" in over["message"]
+assert d["flagged_pages"] == [1, 3] and len(d["images"]) == 2 and d["score"] < 80
+PY
+then ok "off the page, overlaps, overfull with page and lines, low-res image, gaps, stranded heading"
+else fail "qa.py fixture"; cat "$QD/qa.json"; fi
+qa_dirty=""
+for f in "$ROOT"/templates/*/main.tex; do
+  n="$(basename "$(dirname "$f")")"
+  [[ -f "$OUT/$n.pdf" ]] || continue
+  "$PY" "$QA" "$OUT/$n.pdf" >/dev/null || qa_dirty+=" $n"
+done
+for n in charts diagrams math code; do
+  "$PY" "$QA" "$OUT/examples/$n.pdf" >/dev/null || qa_dirty+=" examples/$n"
+done
+if [[ -z "$qa_dirty" ]]; then ok "templates and galleries: no errors or warnings"; else fail "qa.py flags:$qa_dirty"; fi
+
 echo "== Dynamic documents: fields and conditionals (meowtex-dynamic)"
 DY="$OUT/dynamic"; mkdir -p "$DY"
 if "$PY" "$C" "$ROOT/tests/dynamic/fields.tex" --output "$DY" --quiet; then

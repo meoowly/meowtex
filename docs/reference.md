@@ -540,6 +540,40 @@ and its adaptation for Portuguese; 0 = very hard, 100 = very easy),
 figures, tables, numbered equations, footnotes, works cited and `.bib`
 entries.
 
+## `scripts/qa.py`
+
+```
+qa.py DOC.tex|DOC.pdf [--log FILE] [--dpi N] [--threshold PT] [--underfull]
+      [--render DIR] [--json]
+```
+
+A `.tex` file is compiled first (cached), and its log is used. For a PDF,
+the log is looked for next to it, in `.meowtex-aux/`, or given with `--log`.
+Without a log, lines past the margin are not checked.
+
+| Code | Level | What |
+|---|---|---|
+| `off_page` | error | words within 14 pt of the paper edge, or past it |
+| `overlap` | error | words of different lines covering each other; maths symbols are ignored |
+| `font_not_embedded` | error | from `pdffonts` |
+| `overfull` | warning | overfull boxes over `--threshold` pt (default 2), with page and source lines |
+| `type3_font` | warning | bitmap fonts |
+| `low_resolution` | warning | images below `--dpi` ppi (default 150) |
+| `heading_at_bottom` | warning | the last line of a portrait page is a heading |
+| `half_empty` | note | under 55 % full, and the next page with ink does not open with a heading |
+| `blank` | note | a page with no ink that is not followed by a chapter |
+| `underfull` | note | badness 10000, only with `--underfull` |
+
+The JSON fields are:
+
+- `pages` and `score` (100 minus 10 per error, 4 per warning, 1 per note);
+- `counts` and `flagged_pages`;
+- `issues`, each with `page`, `type`, `code`, `message`, and `lines` for
+  overfull boxes;
+- `images`, when `--render` is given.
+
+Exit codes: 0 no errors or warnings, 1 something to fix, 2 bad input.
+
 ## `scripts/grammar.py`
 
 ```

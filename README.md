@@ -222,6 +222,26 @@ python3 scripts/review.py thesis/main.tex                 # report + statistics
 python3 scripts/review.py thesis/main.tex --statistics  # word count only
 ```
 
+Three more checks before a document leaves for good:
+
+- **`review.py --final`** compiles and blocks what must not go out. That
+  covers `??` in the PDF, draft watermarks, `\todo`, and page or word limits
+  (`--pages`, `--words`). With `--anonymous` it also checks that authors,
+  e-mails and acknowledgements are gone for blind review.
+- **`grammar.py`** checks spelling and grammar with LanguageTool in the
+  document's language. Only the prose is sent, never the LaTeX. It uses a
+  local server by default.
+- **`qa.py`** checks every page the way a reader would see it: text off the
+  page or overlapping, lines past the margin, blurry images, half-empty
+  pages and stranded headings. It gives a score and images of only the
+  pages that need a look.
+
+```bash
+python3 scripts/review.py paper/main.tex --final --pages 8 --anonymous
+python3 scripts/grammar.py paper/main.tex
+python3 scripts/qa.py paper/main.tex --render qa/
+```
+
 ## ATS-friendly CVs
 
 Many companies screen CVs with an ATS (*applicant tracking system*) that reads
@@ -605,6 +625,7 @@ meowtex/
 │   ├── convert.py           Markdown or Word → LaTeX (with or without pandoc)
 │   ├── review.py            lint, citation check and statistics
 │   ├── doi.py               .bib entries from DOIs
+│   ├── qa.py                page-by-page visual check (overflow, overlaps, images)
 │   ├── bib.py               Zotero / CSL-JSON / RIS import, citation coverage
 │   ├── table.py             CSV, Excel or JSON → booktabs table
 │   ├── chart.py             CSV, Excel or JSON → pgfplots chart

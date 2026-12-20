@@ -247,6 +247,10 @@ python3 <skill>/scripts/compile.py <folder>/main.tex --preview --json
   and one `sheet` with every page as a thumbnail. Check the sheet (breaks,
   empty pages, figures, page count), then ask only for the pages that need a
   closer look (`--preview-pages 3-4`, `--preview-dpi 70` for layout).
+- Layout of every page without reading it: `python3 <skill>/scripts/qa.py
+  <folder>/main.tex --json --render <folder>/qa` (text off the page or
+  overlapping, lines past the margin, low-resolution images, gaps, stranded
+  headings); look only at the images of the flagged pages.
 - Before delivering: `python3 <skill>/scripts/review.py <folder>/main.tex --json --level warning`.
   A version that leaves for good (submission, client, deposit): add
   `--final`, and deliver only with `"ready": true` (`guides/proofreading.md`).
@@ -257,9 +261,9 @@ python3 <skill>/scripts/compile.py <folder>/main.tex --preview --json
 `templates/<name>/main.tex` (in English), `tex/` packages (found
 automatically), `guides/` (read when the table says so), `docs/reference.md`
 (every option; search it with `grep -n`, do not read it whole), `examples/`,
-and `scripts/`: compile, convert, table, chart, review, doi, merge, diff,
-pdf, transcribe, source, diagram, export, grammar, check_ats, matrices, preferences (`.py`),
-new.sh.
+and `scripts/`: compile, convert, table, chart, review, qa, grammar, bib,
+doi, merge, diff, pdf, transcribe, source, diagram, export, doctor,
+check_ats, matrices, preferences (`.py`), new.sh.
 ## Dependencies
 
 Before the first compile on a new machine, or when a tool is missing:

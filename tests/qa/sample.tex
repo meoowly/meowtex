@@ -1,0 +1,31 @@
+% qa.py fixture: problems the PDF shows, on known pages
+\documentclass[11pt]{article}
+\usepackage[language=en]{meowtex}
+\begin{document}
+\section{Overflow, collisions and a small image}
+Plain text, followed by a line that cannot be broken:
+\texttt{https://example.org/a/very/long/address/that/latex/cannot/break/anywhere/at/all}
+
+\begin{center}
+\begin{tikzpicture}
+  \node at (0,0) {Collision};
+  \node at (0.1,0.05) {Overlap};
+\end{tikzpicture}
+\end{center}
+
+\begin{center}
+\includegraphics[width=8cm]{small.png}
+\end{center}
+\newpage
+This page ends early on purpose, and the next page carries on with plain
+text, so the gap is a layout problem and not a chapter break.
+\newpage
+A page whose heading is left at the foot, separated from its text by a
+manual page break. The paragraph is long enough to fill a few lines, as a
+real page would, so that the heading is clearly the last thing on the page
+and its section only begins on the next one.
+\vspace{0.6\textheight}
+\section{Stranded heading}
+\newpage
+Plain text continues on the last page.
+\end{document}

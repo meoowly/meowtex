@@ -233,6 +233,26 @@ python3 scripts/review.py tesis/main.tex                  # informe + estadísti
 python3 scripts/review.py tesis/main.tex --statistics   # solo el recuento
 ```
 
+Tres comprobaciones más antes de que un documento salga del todo:
+
+- **`review.py --final`** compila y bloquea lo que no debe salir. Eso
+  incluye `??` en el PDF, marcas de borrador, `\todo` y límites de páginas
+  o palabras (`--pages`, `--words`). Con `--anonymous` comprueba además que
+  no queden autores, correos ni agradecimientos, para la revisión ciega.
+- **`grammar.py`** revisa ortografía y gramática con LanguageTool en el
+  idioma del documento. Solo envía la prosa, nunca el LaTeX. Por defecto
+  usa un servidor local.
+- **`qa.py`** revisa cada página como la vería un lector: texto que se sale
+  de la página o se solapa, líneas que invaden el margen, imágenes
+  borrosas, páginas medio vacías y títulos huérfanos. Da una nota e
+  imágenes solo de las páginas que hay que mirar.
+
+```bash
+python3 scripts/review.py articulo/main.tex --final --pages 8 --anonymous
+python3 scripts/grammar.py articulo/main.tex
+python3 scripts/qa.py articulo/main.tex --render qa/
+```
+
 ## CV aptos para ATS
 
 Muchas empresas filtran los CV con un ATS (*applicant tracking system*) que
@@ -644,6 +664,7 @@ meowtex/
 │   ├── convert.py           Markdown o Word → LaTeX (con pandoc o sin él)
 │   ├── review.py            revisión del código, citas y estadísticas
 │   ├── doi.py               entradas .bib a partir de DOI
+│   ├── qa.py                revisión visual página a página (desbordes, solapes, imágenes)
 │   ├── bib.py               importar de Zotero / CSL-JSON / RIS, cobertura de citas
 │   ├── table.py             CSV, Excel o JSON → tabla booktabs
 │   ├── chart.py             CSV, Excel o JSON → gráfico pgfplots
