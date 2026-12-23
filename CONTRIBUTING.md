@@ -22,7 +22,8 @@ model reading `SKILL.md`. These rules keep both working.
 
 CI runs the same suite on every pull request. A maintainer has to approve
 the first CI run of a new contributor. Every pull request needs a
-maintainer's review before it is merged.
+maintainer's review before it is merged. Leave the version in
+`.claude-plugin/plugin.json` alone: maintainers change it when they publish.
 
 ## Rules
 

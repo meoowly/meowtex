@@ -103,11 +103,9 @@ latest commit. Do these in order.
    `claude-skill`, `claude-code-plugin`, `pdf`, `cv`, `thesis`) under
    **About**; a social preview image (1280 × 640) under **Settings →
    General**; Wiki and Projects off if they are not used.
-8. **Release:** push a tag that matches the plugin version, such as
-   `git tag v1.0.0 main && git push origin v1.0.0`. The Release workflow
-   builds `meowtex.zip` and publishes it with the notes in
-   `.github/releases/<tag>.md`, so that claude.ai users can download the
-   skill instead of building it.
+8. **Release:** the Release workflow publishes `meowtex.zip`, so that
+   claude.ai users can download the skill instead of building it. See
+   "Publishing a version" below.
 9. **Visibility:** **Settings → General → Danger Zone → Change
    visibility → Public**.
 
@@ -117,3 +115,19 @@ After the change, check that the build badge shows and that the run on
 `main` is green, and install the plugin from an account without access to
 the private repository:
 `claude plugin marketplace add meoowly/meowtex`.
+
+### Publishing a version
+
+Nobody tags or uploads anything by hand:
+
+1. On `Dev`, run `scripts/release.py patch` (or `minor`, `major`, or an exact
+   version). It sets the version in `.claude-plugin/plugin.json`, which Claude
+   Code compares to offer updates, and drafts the notes in
+   `.github/releases/v<version>.md` from the commits since the last version.
+2. Rewrite the notes for the people who use meowTeX and delete the draft
+   line. `test.sh` fails until that is done.
+3. Merge the pull request into `main`.
+
+Once "Build and test" passes on `main`, the Release workflow tags the merged
+commit, builds `meowtex.zip` and publishes the release. A merge that leaves
+the version as it is publishes nothing.
