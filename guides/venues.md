@@ -41,9 +41,9 @@ warns. That is fine for drafts, but not for the camera-ready version.
 ## Moving a paper to another venue
 
 ```bash
-python3 scripts/venue.py paper/main.tex --to lncs           # writes paper-lncs/
-python3 scripts/venue.py paper/main.tex --to acm -o acm-version --json
-python3 scripts/venue.py --list
+python3 <skill>/scripts/venue.py paper/main.tex --to lncs           # writes paper-lncs/
+python3 <skill>/scripts/venue.py paper/main.tex --to acm -o acm-version --json
+python3 <skill>/scripts/venue.py --list
 ```
 
 It reads the title, authors (name, affiliation, e-mail), abstract,

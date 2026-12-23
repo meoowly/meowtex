@@ -58,7 +58,7 @@ UI = {
     "images": "Images extracted to {d}",
     "warning": "! {t}",
     "missing_image": "Image {f} does not exist; check the path.",
-    "mermaid": "Mermaid diagrams were kept as text. Redraw them with meowtex-diagrams.",
+    "mermaid": "Mermaid diagrams were kept as text. Save each one as a .mmd file and include it with \\externaldiagram.",
     "html": "Embedded HTML was ignored ({n} fragments).",
     "pandoc_failure": "pandoc failed: {e}",
     "compiling": "Compiling the result…",

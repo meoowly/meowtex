@@ -5,12 +5,13 @@
 `exam` template (`exam` class + `meowtex-exam`). Solutions are written next
 to each question and only appear in the answer key.
 
-### Before writing, clarify
+### Before writing
 
-- Number of questions, total points and duration.
-- Question types: multiple choice, true/false, short answer, problems with
-  parts, code.
-- Whether they want an answer key (almost always yes).
+What defines the exam is the number of questions, the total points, the
+duration and the question types (multiple choice, true/false, short answer,
+problems with parts, code). If the request leaves some of them open, choose
+values that fit the level and the duration, and say which ones you chose when
+you deliver. Always make the answer key.
 
 ### Question types
 

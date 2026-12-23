@@ -29,9 +29,9 @@ It uses pandoc if it is installed; otherwise its built-in converter
    generic document.
 3. **Wide tables:** switch to `tabularx` or shrink them with `\small`.
 4. **Images:** adjust widths (`width=0.7\linewidth`) if one dominates the page.
-5. **Mermaid diagrams:** they stay as text; redo them with
-   `meowtex-diagrams` (see `guides/diagrams.md`) or include the source with
-   `\externaldiagram`.
+5. **Mermaid diagrams:** they stay as text in the output. Save each one as a
+   `.mmd` file next to the document and include it with `\externaldiagram`
+   (see `guides/diagrams.md`).
 6. **`convert.py` warnings:** missing images, ignored HTML.
 7. Compile with `compile.py --preview` and check it like any other document.
 

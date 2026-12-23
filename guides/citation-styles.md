@@ -59,7 +59,7 @@ If the person gives DOIs (or `https://doi.org/…` links), do not write the
 entry by hand:
 
 ```bash
-python3 scripts/doi.py 10.1038/nature14539 10.1109/CVPR.2016.90 --bib references.bib
+python3 <skill>/scripts/doi.py 10.1038/nature14539 10.1109/CVPR.2016.90 --bib references.bib
 ```
 
 It queries the official metadata (doi.org and Crossref), protects acronyms
@@ -75,9 +75,9 @@ If the person keeps the sources in a reference manager, bring them in
 instead of retyping them:
 
 ```bash
-python3 scripts/bib.py import library.json refs.ris --bib references.bib
-python3 scripts/bib.py zotero --list                       # Zotero 7 running here
-python3 scripts/bib.py zotero --collection "Thesis" --bib references.bib
+python3 <skill>/scripts/bib.py import library.json refs.ris --bib references.bib
+python3 <skill>/scripts/bib.py zotero --list                       # Zotero 7 running here
+python3 <skill>/scripts/bib.py zotero --collection "Thesis" --bib references.bib
 ```
 
 - `import` reads CSL-JSON (Zotero, Mendeley, Paperpile: *Export → CSL
@@ -97,7 +97,7 @@ python3 scripts/bib.py zotero --collection "Thesis" --bib references.bib
 Before handing in anything with references, run:
 
 ```bash
-python3 scripts/bib.py coverage main.tex
+python3 <skill>/scripts/bib.py coverage main.tex
 ```
 
 It reports:

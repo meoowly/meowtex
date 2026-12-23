@@ -52,8 +52,8 @@ With a CSV, Excel (`.xlsx`) or JSON file, generate the table instead of
 copying it:
 
 ```bash
-python3 scripts/table.py sales.csv --info     # rows, columns, kinds, ranges: read this, not the file
-python3 scripts/table.py sales.csv --caption "Sales by region" --label tab:sales --total -o table.tex
+python3 <skill>/scripts/table.py sales.csv --info     # rows, columns, kinds, ranges: read this, not the file
+python3 <skill>/scripts/table.py sales.csv --caption "Sales by region" --label tab:sales --total -o table.tex
 ```
 
 It detects the separator (`,` `;` tab) and whether numbers use a decimal
@@ -70,7 +70,7 @@ inherits the document font, uses the palette (`mtxPrimary`, `mtxAccent`,
 marker. The quickest way is to generate it:
 
 ```bash
-python3 scripts/chart.py sales.csv --type bars --ylabel "Thousands of €" --caption "Sales" -o chart.tex
+python3 <skill>/scripts/chart.py sales.csv --type bars --ylabel "Thousands of €" --caption "Sales" -o chart.tex
 ```
 
 | Message | Type |

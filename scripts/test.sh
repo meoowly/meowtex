@@ -954,6 +954,9 @@ for g in $(grep -o "guides/[a-z0-9-]*\.md" "$ROOT/SKILL.md" | sort -u); do
   [[ -f "$ROOT/$g" ]] || missing="$missing $g"
 done
 if [[ -z "$missing" ]]; then ok "guides"; else fail "missing:$missing"; fi
+# The person's folder is the working directory, so a bare scripts/ path fails.
+if grep -n "python3 scripts/" "$ROOT/SKILL.md" "$ROOT"/guides/*.md; then
+  fail "commands without <skill>/"; else ok "commands start with <skill>/"; fi
 # The skill is read on every use: keep it short (details live in the guides).
 size="$(wc -c < "$ROOT/SKILL.md")"
 if [[ "$size" -le 16000 ]]; then ok "SKILL.md within budget ($size bytes)"; else fail "SKILL.md too long ($size > 16000 bytes)"; fi
