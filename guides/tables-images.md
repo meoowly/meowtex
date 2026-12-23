@@ -48,8 +48,10 @@ Always `booktabs`, no vertical rules:
 
 ## Tables from data
 
-With a CSV, Excel (`.xlsx`) or JSON file, generate the table instead of
-copying it:
+With a CSV, Excel (`.xlsx`) or JSON file, or a table pasted in the message
+(save it as a CSV), generate the table or the [chart](#charts) and never copy
+numbers by hand. Start with `--info`: it describes the data in a few hundred
+bytes, so there is no need to print the file.
 
 ```bash
 python3 <skill>/scripts/table.py sales.csv --info     # rows, columns, kinds, ranges: read this, not the file
@@ -59,8 +61,9 @@ python3 <skill>/scripts/table.py sales.csv --caption "Sales by region" --label t
 It detects the separator (`,` `;` tab) and whether numbers use a decimal
 comma or point, aligns numeric columns with `S`, evens out the decimals of
 each column and escapes `&`, `%`, `_` or quotes. Useful options:
-`--columns`, `--decimals`, `--long` (`longtable`, needs
-`\usepackage{longtable}`), `--position H`.
+`--columns A,B`, `--decimals N`, `--sheet NAME` (Excel), `--long`
+(`longtable`, needs `\usepackage{longtable}`), `--position H`. Put it in the
+document with `\input{table}`.
 
 ## Charts
 
@@ -72,6 +75,10 @@ marker. The quickest way is to generate it:
 ```bash
 python3 <skill>/scripts/chart.py sales.csv --type bars --ylabel "Thousands of €" --caption "Sales" -o chart.tex
 ```
+
+Load `\usepackage{meowtex-charts}` in the preamble and put the chart in the
+document with `\input{chart}`. `--x COL` and `--y A,B` choose
+the columns, `--labels` prints the values and `--error A,B` adds error bars.
 
 | Message | Type |
 |---|---|

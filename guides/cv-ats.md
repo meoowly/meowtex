@@ -6,6 +6,19 @@ comes out jumbled or with odd characters, the CV is discarded before a
 person reads it. The `cv-ats*` templates already solve the technical side;
 this guide is about the content.
 
+## Steps
+
+1. Choose the template with the table below, copy it with
+   `<skill>/scripts/new.sh <template> <new-folder>` and fill it in with real data
+   only. Ask for what is essential and missing: name, contact, experience.
+2. Compile with `--preview --json` and run the checker:
+
+   ```bash
+   python3 <skill>/scripts/check_ats.py <folder>/main.pdf --json [--job posting.txt]
+   ```
+3. Fix what it marks as `error` or `warning`, go through
+   [Before delivering](#before-delivering) and deliver.
+
 ## Choosing a template
 
 | Situation | Template | Section order |
@@ -16,6 +29,8 @@ this guide is about the content.
 | Director, executive, board member | `cv-executive` | Executive Summary → Selected Achievements → Competencies → Experience (with scope: team, budget, P&L) → Board Roles → Education |
 | Software, data or other engineering role | `cv-technical` | Summary → Technical Skills → Selected Projects → Experience → Education → Certifications |
 | To hand over in person | `cv` | Free, two-column layout (not ATS-friendly) |
+| Teaching and research positions | `cv-academic` | No page limit (see [below](#academic-cv-and-cover-letter)) |
+| Cover letter to go with the CV | `cover-letter` | Same header as the CV (see [below](#academic-cv-and-cover-letter)) |
 
 The templates are in English; for a CV in another language, set
 `language=` and write the content in that language. In the US and Canada: no photo, no date of birth, no

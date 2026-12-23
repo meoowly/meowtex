@@ -7,6 +7,10 @@ left.
 
 ## 1. Prepare
 
+For a PDF, run `python3 <skill>/scripts/source.py outline FILE` before
+anything else. If it has a text layer it is digital, and
+`guides/source-documents.md` reads it for a fraction of the cost.
+
 ```bash
 python3 <skill>/scripts/transcribe.py prepare notes.pdf --profile notes --halves
 python3 <skill>/scripts/transcribe.py prepare photo1.jpg photo2.jpg --profile general --language en
@@ -94,5 +98,6 @@ and keep them posted.
    python3 <skill>/scripts/compile.py main.tex --define clean --name final
    ```
 
-Deliver `final.pdf` and the folder with the `.tex`. Say how many doubtful
+Deliver `final.pdf` and the sources, packed so that they compile anywhere
+(`export.py main.tex --define clean`). Say how many doubtful
 readings are left and where, if any.
