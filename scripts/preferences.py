@@ -163,6 +163,7 @@ WITH_COLOR = ("meowtex", "meowtex-cv", "meowtex-letter", "meowtex-exam", "meowte
 # A template can keep some options as they are with a comment such as
 #   % meowtex: keep language, paper
 KEEP = re.compile(r"^%\s*meowtex:\s*keep\s+([\w ,]+)$", re.M)
+CLASS_A4 = re.compile(r"(\\documentclass\s*\[[^\]]*\b)a4paper\b")
 LOAD = re.compile(r"\\(usepackage|usetheme)\s*(?:\[([^\]]*)\])?\s*\{(meowtex[\w-]*)\}")
 
 
@@ -230,6 +231,10 @@ def apply(text: str, prefs: dict) -> tuple[str, list[str]]:
         if line.lstrip().startswith("%"):
             continue
         code, sep, comment = line.partition("%") if "\\%" not in line else (line, "", "")
+        # Classes that set the paper themselves (exam, certificate).
+        if prefs["paper"] != "a4" and "paper" not in keep and CLASS_A4.search(code):
+            code = CLASS_A4.sub(rf"\g<1>{prefs['paper']}paper", code)
+            changes.append(f"paper={prefs['paper']}")
         lines[i] = LOAD.sub(edit, code) + sep + comment
     return "\n".join(lines), changes
 

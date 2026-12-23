@@ -37,8 +37,14 @@
 \RequirePackage{meowtex-language}
 \RequirePackage{meowtex-base}
 \mtxpalette{\mtxe@color}
-\RequirePackage[a4paper, top=2.2cm, bottom=2.4cm, left=2.3cm, right=2.3cm,
+% A4 unless the class asks for another size
+\def\mtxex@paper{a4paper}
+\@ifclasswith{exam}{letterpaper}{\def\mtxex@paper{letterpaper}}{}
+\@ifclasswith{exam}{legalpaper}{\def\mtxex@paper{legalpaper}}{}
+\@ifclasswith{exam}{a5paper}{\def\mtxex@paper{a5paper}}{}
+\RequirePackage[top=2.2cm, bottom=2.4cm, left=2.3cm, right=2.3cm,
   headheight=14pt, headsep=0.6cm, footskip=1cm]{geometry}
+\edef\mtx@tmp{\noexpand\geometry{\mtxex@paper}}\mtx@tmp
 \RequirePackage{amsmath}
 \RequirePackage{iftex}
 \ifPDFTeX\RequirePackage{amssymb}\fi

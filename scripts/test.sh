@@ -282,6 +282,13 @@ out="$(printf 'Name,x,y,s\nAlpha,2,3,4\nBeta,2,3,3\nGamma,2.2,3,3\n' | "$PY" "$R
 if [[ "$(grep -o 'anchor=[a-z]*' <<<"$out" | sort -u | wc -l)" -ge 2 ]]; then
   ok "bubble names do not pile up"; else fail "bubble names"; echo "$out"; fi
 
+# Few categories: the outer bars must not be cut at the edges
+for t in bars bars-h stacked combo; do
+  axis=x; [[ $t == bars-h ]] && axis=y
+  out="$(printf 'r,a,b,c\nN,1,2,3\nS,2,3,4\n' | "$PY" "$ROOT/scripts/chart.py" - --type $t)"
+  if [[ "$out" == *"enlarge $axis limits={abs=0.5}"* ]]; then ok "$t: whole outer bars"; else fail "$t: outer bars cut"; fi
+done
+
 echo "== Preferences (scripts/preferences.py, scripts/new.sh)"
 PF="$ROOT/scripts/preferences.py"
 if [[ "$("$PY" "$PF" show --json | "$PY" -c 'import json,sys; d=json.load(sys.stdin); print(d["configured"], d["preferences"]["color"])')" == "False blue" ]]; then
@@ -300,6 +307,11 @@ if [[ "$r" == *"color=wine"* && "$r" == *"paper=letter"* && "$r" == *"font=terme
   ok "new.sh applies preferences and respects fixed formats"; else fail "new.sh preferences"; echo "$r"; echo "$a"; echo "$c"; fi
 if "$PY" "$C" "$NP/report/main.tex" --quiet && pdfinfo "$NP/report/main.pdf" | grep -q "612 x 792"; then
   ok "report with preferences compiles on letter paper"; else fail "report with preferences"; fi
+for d in certificate exam; do  # their class sets the paper
+  "$ROOT/scripts/new.sh" $d "$NP/$d" >/dev/null
+  if "$PY" "$C" "$NP/$d/main.tex" --quiet && pdfinfo "$NP/$d/main.pdf" | grep -Eq "612 x 792|792 x 612"; then
+    ok "$d follows the paper preference"; else fail "$d ignores the paper preference"; fi
+done
 "$PY" "$PF" set citations=vancouver --project "$NP" >/dev/null
 if [[ "$("$PY" "$PF" show --json --dir "$NP/report" | "$PY" -c 'import json,sys; d=json.load(sys.stdin); print(d["preferences"]["citations"], d["sources"]["citations"])')" == "vancouver project" ]]; then
   ok "project meowtex.json overrides personal preferences"; else fail "project preferences"; fi
