@@ -639,6 +639,16 @@ assert head[:8] == b"\x89PNG\r\n\x1a\n" and w == h and 512 <= w <= 2048, "icon"
 assert os.path.getsize(icon) < 2 * 1024 * 1024, "icon size"
 PY
 then ok "zip for claude.ai, plugin manifests and icon agree"; else fail "packaging"; fi
+if "$PY" - "$ROOT" <<'PY'
+import os, re, sys
+root = sys.argv[1]
+found = {os.path.relpath(os.path.join(d, f), root).replace(os.sep, "/")
+         for d, _, files in os.walk(f"{root}/docs/img") for f in files}
+for readme in ("README.md", "README.es.md"):
+    used = set(re.findall(r'src="(docs/img/[^"]+)"', open(f"{root}/{readme}", encoding="utf-8").read()))
+    assert used == found, (readme, sorted(used ^ found))
+PY
+then ok "every README image exists and none is left over"; else fail "README images"; fi
 
 echo "== Publishing a version (scripts/release.py)"
 RL="$ROOT/scripts/release.py"; RT="$OUT/release"; rm -rf "$RT"; mkdir -p "$RT/.claude-plugin"

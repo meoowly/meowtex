@@ -50,26 +50,26 @@ Plantillas agrupadas por uso. Todas compilan tal cual y aceptan las mismas opcio
 
 <table>
   <tr>
-    <td align="center"><img src="docs/img/academic/report.png" width="170" alt="Portada del informe"><br><sub>report</sub></td>
-    <td align="center"><img src="docs/img/academic/report-inside.png" width="170" alt="Página interior del informe"><br><sub>report (interior)</sub></td>
-    <td align="center"><img src="docs/img/academic/thesis.png" width="170" alt="Portada de la tesis"><br><sub>thesis</sub></td>
-    <td align="center"><img src="docs/img/academic/thesis-chapter.png" width="170" alt="Capítulo de la tesis"><br><sub>thesis (capítulo)</sub></td>
+    <td align="center"><img src="docs/img/academic/report.webp" width="170" alt="Portada del informe"><br><sub>report</sub></td>
+    <td align="center"><img src="docs/img/academic/report-inside.webp" width="170" alt="Página interior del informe"><br><sub>report (interior)</sub></td>
+    <td align="center"><img src="docs/img/academic/thesis.webp" width="170" alt="Portada de la tesis"><br><sub>thesis</sub></td>
+    <td align="center"><img src="docs/img/academic/thesis-chapter.webp" width="170" alt="Capítulo de la tesis"><br><sub>thesis (capítulo)</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/img/academic/apa.png" width="170" alt="Artículo APA"><br><sub>apa</sub></td>
-    <td align="center"><img src="docs/img/academic/ieee-article.png" width="170" alt="Artículo IEEE"><br><sub>ieee-article</sub></td>
-    <td align="center"><img src="docs/img/academic/article-2col.png" width="170" alt="Artículo a dos columnas"><br><sub>article-2col</sub></td>
-    <td align="center"><img src="docs/img/academic/lab-report.png" width="170" alt="Informe de laboratorio"><br><sub>lab-report</sub></td>
+    <td align="center"><img src="docs/img/academic/apa.webp" width="170" alt="Artículo APA"><br><sub>apa</sub></td>
+    <td align="center"><img src="docs/img/academic/ieee-article.webp" width="170" alt="Artículo IEEE"><br><sub>ieee-article</sub></td>
+    <td align="center"><img src="docs/img/academic/article-2col.webp" width="170" alt="Artículo a dos columnas"><br><sub>article-2col</sub></td>
+    <td align="center"><img src="docs/img/academic/lab-report.webp" width="170" alt="Informe de laboratorio"><br><sub>lab-report</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/img/academic/book.png" width="170" alt="Portada del libro"><br><sub>book</sub></td>
-    <td align="center"><img src="docs/img/academic/book-chapter.png" width="170" alt="Capítulo del libro"><br><sub>book (capítulo)</sub></td>
-    <td align="center"><img src="docs/img/academic/acm-article.png" width="170" alt="Artículo ACM"><br><sub>acm-article</sub></td>
-    <td align="center"><img src="docs/img/academic/lncs-paper.png" width="170" alt="Artículo LNCS"><br><sub>lncs-paper</sub></td>
+    <td align="center"><img src="docs/img/academic/book.webp" width="170" alt="Portada del libro"><br><sub>book</sub></td>
+    <td align="center"><img src="docs/img/academic/book-chapter.webp" width="170" alt="Capítulo del libro"><br><sub>book (capítulo)</sub></td>
+    <td align="center"><img src="docs/img/academic/acm-article.webp" width="170" alt="Artículo ACM"><br><sub>acm-article</sub></td>
+    <td align="center"><img src="docs/img/academic/lncs-paper.webp" width="170" alt="Artículo LNCS"><br><sub>lncs-paper</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/img/academic/elsevier-article.png" width="170" alt="Artículo Elsevier"><br><sub>elsevier-article</sub></td>
-    <td align="center"><img src="docs/img/academic/neurips-paper.png" width="170" alt="Artículo NeurIPS"><br><sub>neurips-paper</sub></td>
+    <td align="center"><img src="docs/img/academic/elsevier-article.webp" width="170" alt="Artículo Elsevier"><br><sub>elsevier-article</sub></td>
+    <td align="center"><img src="docs/img/academic/neurips-paper.webp" width="170" alt="Artículo NeurIPS"><br><sub>neurips-paper</sub></td>
   </tr>
 </table>
 
@@ -86,15 +86,15 @@ Plantillas agrupadas por uso. Todas compilan tal cual y aceptan las mismas opcio
 
 <table>
   <tr>
-    <td align="center"><img src="docs/img/teaching/exam.png" width="170" alt="Examen"><br><sub>exam</sub></td>
-    <td align="center"><img src="docs/img/teaching/exam-solutions.png" width="170" alt="Solucionario del examen"><br><sub>exam (solucionario)</sub></td>
-    <td align="center"><img src="docs/img/teaching/homework.png" width="170" alt="Tarea"><br><sub>homework</sub></td>
-    <td align="center"><img src="docs/img/teaching/notes.png" width="170" alt="Apuntes"><br><sub>notes</sub></td>
+    <td align="center"><img src="docs/img/teaching/exam.webp" width="170" alt="Examen"><br><sub>exam</sub></td>
+    <td align="center"><img src="docs/img/teaching/exam-solutions.webp" width="170" alt="Solucionario del examen"><br><sub>exam (solucionario)</sub></td>
+    <td align="center"><img src="docs/img/teaching/homework.webp" width="170" alt="Tarea"><br><sub>homework</sub></td>
+    <td align="center"><img src="docs/img/teaching/notes.webp" width="170" alt="Apuntes"><br><sub>notes</sub></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><img src="docs/img/teaching/cheatsheet.png" width="340" alt="Hoja de fórmulas"><br><sub>cheatsheet</sub></td>
-    <td align="center"><img src="docs/img/teaching/cheatsheet-exam.png" width="170" alt="Chuleta de examen"><br><sub>cheatsheet-exam</sub></td>
-    <td align="center"><img src="docs/img/teaching/refcard.png" width="170" alt="Tarjeta de referencia"><br><sub>refcard</sub></td>
+    <td colspan="2" align="center"><img src="docs/img/teaching/cheatsheet.webp" width="340" alt="Hoja de fórmulas"><br><sub>cheatsheet</sub></td>
+    <td align="center"><img src="docs/img/teaching/cheatsheet-exam.webp" width="170" alt="Chuleta de examen"><br><sub>cheatsheet-exam</sub></td>
+    <td align="center"><img src="docs/img/teaching/refcard.webp" width="170" alt="Tarjeta de referencia"><br><sub>refcard</sub></td>
   </tr>
 </table>
 
@@ -113,16 +113,16 @@ Plantillas agrupadas por uso. Todas compilan tal cual y aceptan las mismas opcio
 
 <table>
   <tr>
-    <td align="center"><img src="docs/img/career/cv.png" width="170" alt="CV"><br><sub>cv</sub></td>
-    <td align="center"><img src="docs/img/career/cv-ats.png" width="170" alt="CV apto para ATS"><br><sub>cv-ats</sub></td>
-    <td align="center"><img src="docs/img/career/cv-ats-junior.png" width="170" alt="CV ATS para recién titulados"><br><sub>cv-ats-junior</sub></td>
-    <td align="center"><img src="docs/img/career/cv-ats-en.png" width="170" alt="Résumé estadounidense"><br><sub>cv-ats-en</sub></td>
+    <td align="center"><img src="docs/img/career/cv.webp" width="170" alt="CV"><br><sub>cv</sub></td>
+    <td align="center"><img src="docs/img/career/cv-ats.webp" width="170" alt="CV apto para ATS"><br><sub>cv-ats</sub></td>
+    <td align="center"><img src="docs/img/career/cv-ats-junior.webp" width="170" alt="CV ATS para recién titulados"><br><sub>cv-ats-junior</sub></td>
+    <td align="center"><img src="docs/img/career/cv-ats-en.webp" width="170" alt="Résumé estadounidense"><br><sub>cv-ats-en</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/img/career/cv-academic.png" width="170" alt="CV académico"><br><sub>cv-academic</sub></td>
-    <td align="center"><img src="docs/img/career/cover-letter.png" width="170" alt="Carta de presentación"><br><sub>cover-letter</sub></td>
-    <td align="center"><img src="docs/img/career/cv-executive.png" width="170" alt="CV ejecutivo"><br><sub>cv-executive</sub></td>
-    <td align="center"><img src="docs/img/career/cv-technical.png" width="170" alt="CV técnico"><br><sub>cv-technical</sub></td>
+    <td align="center"><img src="docs/img/career/cv-academic.webp" width="170" alt="CV académico"><br><sub>cv-academic</sub></td>
+    <td align="center"><img src="docs/img/career/cover-letter.webp" width="170" alt="Carta de presentación"><br><sub>cover-letter</sub></td>
+    <td align="center"><img src="docs/img/career/cv-executive.webp" width="170" alt="CV ejecutivo"><br><sub>cv-executive</sub></td>
+    <td align="center"><img src="docs/img/career/cv-technical.webp" width="170" alt="CV técnico"><br><sub>cv-technical</sub></td>
   </tr>
 </table>
 
@@ -138,13 +138,13 @@ Plantillas agrupadas por uso. Todas compilan tal cual y aceptan las mismas opcio
 
 <table>
   <tr>
-    <td align="center"><img src="docs/img/business/letter.png" width="170" alt="Carta formal"><br><sub>letter</sub></td>
-    <td align="center"><img src="docs/img/business/invoice.png" width="170" alt="Factura"><br><sub>invoice</sub></td>
-    <td align="center"><img src="docs/img/business/one-pager.png" width="170" alt="Ficha de una página"><br><sub>one-pager</sub></td>
-    <td align="center"><img src="docs/img/business/form.png" width="170" alt="Formulario rellenable"><br><sub>form</sub></td>
+    <td align="center"><img src="docs/img/business/letter.webp" width="170" alt="Carta formal"><br><sub>letter</sub></td>
+    <td align="center"><img src="docs/img/business/invoice.webp" width="170" alt="Factura"><br><sub>invoice</sub></td>
+    <td align="center"><img src="docs/img/business/one-pager.webp" width="170" alt="Ficha de una página"><br><sub>one-pager</sub></td>
+    <td align="center"><img src="docs/img/business/form.webp" width="170" alt="Formulario rellenable"><br><sub>form</sub></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><img src="docs/img/business/certificate.png" width="340" alt="Certificado"><br><sub>certificate</sub></td>
+    <td colspan="2" align="center"><img src="docs/img/business/certificate.webp" width="340" alt="Certificado"><br><sub>certificate</sub></td>
   </tr>
 </table>
 
@@ -158,12 +158,12 @@ Plantillas agrupadas por uso. Todas compilan tal cual y aceptan las mismas opcio
 
 <table>
   <tr>
-    <td colspan="2" align="center"><img src="docs/img/presentations/presentation.png" width="340" alt="Diapositiva de título"><br><sub>presentation</sub></td>
-    <td colspan="2" align="center"><img src="docs/img/presentations/presentation-blocks.png" width="340" alt="Diapositiva con bloques"><br><sub>presentation (bloques)</sub></td>
+    <td colspan="2" align="center"><img src="docs/img/presentations/presentation.webp" width="340" alt="Diapositiva de título"><br><sub>presentation</sub></td>
+    <td colspan="2" align="center"><img src="docs/img/presentations/presentation-blocks.webp" width="340" alt="Diapositiva con bloques"><br><sub>presentation (bloques)</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/img/presentations/poster.png" width="170" alt="Póster científico"><br><sub>poster</sub></td>
-    <td colspan="2" align="center"><img src="docs/img/presentations/poster-landscape.png" width="340" alt="Póster horizontal"><br><sub>poster-landscape</sub></td>
+    <td align="center"><img src="docs/img/presentations/poster.webp" width="170" alt="Póster científico"><br><sub>poster</sub></td>
+    <td colspan="2" align="center"><img src="docs/img/presentations/poster-landscape.webp" width="340" alt="Póster horizontal"><br><sub>poster-landscape</sub></td>
   </tr>
 </table>
 
@@ -301,7 +301,7 @@ Revisión ATS de mi-cv.pdf
 Puntuación: 100/100
 ```
 
-<img src="docs/img/career/cv-ats.png" width="260" alt="CV apto para ATS">
+<img src="docs/img/career/cv-ats.webp" width="260" alt="CV apto para ATS">
 
 ## Diagramas
 
@@ -316,7 +316,7 @@ Puntuación: 100/100
 - **Árboles:** `\tree{[Raíz [Hijo] [Hijo]]}` para jerarquías y `\binarytree` para estructuras de datos.
 - **Autómatas:** `\state[initial, final]`, `\transition` y `\stateloop`.
 
-<img src="docs/img/features/diagrams.png" width="420" alt="Diagrama de flujo de una búsqueda lineal">
+<img src="docs/img/features/diagrams.webp" width="420" alt="Diagrama de flujo de una búsqueda lineal">
 
 Galería completa en [`examples/diagrams/`](examples/diagrams/main.tex).
 
@@ -326,7 +326,7 @@ compilador genera el PDF con `scripts/diagram.py` cuando cambia la fuente, en
 Latin Modern y con el color del documento. Galería en
 [`examples/external-diagrams/`](examples/external-diagrams/main.tex).
 
-<img src="docs/img/features/external-diagrams.png" width="300" alt="Diagrama de secuencia de Mermaid en un documento">
+<img src="docs/img/features/external-diagrams.webp" width="300" alt="Diagrama de secuencia de Mermaid en un documento">
 
 ## Matemáticas
 
@@ -346,7 +346,7 @@ python3 scripts/matrices.py gauss-jordan "2 1 -1 8; -3 -1 2 -11; -2 1 2 -3" --au
 python3 scripts/matrices.py determinant "0 2 3; 4 5 6; 7 8 10" --language en
 ```
 
-<img src="docs/img/features/math.png" width="420" alt="Reducción de Gauss-Jordan paso a paso">
+<img src="docs/img/features/math.webp" width="420" alt="Reducción de Gauss-Jordan paso a paso">
 
 ## Código y pseudocódigo
 
@@ -363,7 +363,7 @@ Pygments ni `--shell-escape`, así que compila en cualquier sitio:
 - Además de los lenguajes de `listings` (Python, C, C++, Java, SQL, bash, R,
   MATLAB…): JavaScript, TypeScript, Go, Rust, Kotlin, Swift, JSON y YAML.
 
-<img src="docs/img/features/code.png" width="420" alt="Búsqueda binaria en Python con llamadas numeradas">
+<img src="docs/img/features/code.webp" width="420" alt="Búsqueda binaria en Python con llamadas numeradas">
 
 El **pseudocódigo** usa la sintaxis conocida de `algpseudocode` (`\If`,
 `\For`, `\While`, `\Function`, `\Return`…), pero las palabras clave salen en
@@ -380,7 +380,7 @@ el idioma del documento: «mientras … hacer / fin mientras», «pour tout … 
 \end{algo}
 ```
 
-<img src="docs/img/features/pseudocode.png" width="420" alt="Algoritmo de Euclides en pseudocódigo">
+<img src="docs/img/features/pseudocode.webp" width="420" alt="Algoritmo de Euclides en pseudocódigo">
 
 Galería completa en [`examples/code/`](examples/code/main.tex).
 
@@ -428,28 +428,28 @@ python3 scripts/chart.py ventas.csv --type bars --ylabel "Miles de €" -o grafi
 
 <table>
   <tr>
-    <td align="center"><img src="docs/img/charts/bars.png" width="200" alt="Barras agrupadas"><br><sub>Barras agrupadas · <code>bars</code></sub></td>
-    <td align="center"><img src="docs/img/charts/stacked.png" width="200" alt="Barras apiladas"><br><sub>Barras apiladas · <code>stacked</code></sub></td>
-    <td align="center"><img src="docs/img/charts/hbars.png" width="200" alt="Barras horizontales"><br><sub>Barras horizontales · <code>bars-h</code></sub></td>
-    <td align="center"><img src="docs/img/charts/combo.png" width="200" alt="Barras y línea"><br><sub>Barras y línea · <code>combo</code></sub></td>
+    <td align="center"><img src="docs/img/charts/bars.webp" width="200" alt="Barras agrupadas"><br><sub>Barras agrupadas · <code>bars</code></sub></td>
+    <td align="center"><img src="docs/img/charts/stacked.webp" width="200" alt="Barras apiladas"><br><sub>Barras apiladas · <code>stacked</code></sub></td>
+    <td align="center"><img src="docs/img/charts/hbars.webp" width="200" alt="Barras horizontales"><br><sub>Barras horizontales · <code>bars-h</code></sub></td>
+    <td align="center"><img src="docs/img/charts/combo.webp" width="200" alt="Barras y línea"><br><sub>Barras y línea · <code>combo</code></sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/img/charts/lines.png" width="200" alt="Líneas"><br><sub>Líneas · <code>lines</code></sub></td>
-    <td align="center"><img src="docs/img/charts/area.png" width="200" alt="Áreas apiladas"><br><sub>Áreas apiladas · <code>area</code></sub></td>
-    <td align="center"><img src="docs/img/charts/steps.png" width="200" alt="Escalones"><br><sub>Escalones · <code>steps</code></sub></td>
-    <td align="center"><img src="docs/img/charts/errors.png" width="200" alt="Barras de error"><br><sub>Barras de error · <code>lines --error</code></sub></td>
+    <td align="center"><img src="docs/img/charts/lines.webp" width="200" alt="Líneas"><br><sub>Líneas · <code>lines</code></sub></td>
+    <td align="center"><img src="docs/img/charts/area.webp" width="200" alt="Áreas apiladas"><br><sub>Áreas apiladas · <code>area</code></sub></td>
+    <td align="center"><img src="docs/img/charts/steps.webp" width="200" alt="Escalones"><br><sub>Escalones · <code>steps</code></sub></td>
+    <td align="center"><img src="docs/img/charts/errors.webp" width="200" alt="Barras de error"><br><sub>Barras de error · <code>lines --error</code></sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/img/charts/histogram.png" width="200" alt="Histograma"><br><sub>Histograma · <code>histogram</code></sub></td>
-    <td align="center"><img src="docs/img/charts/boxplot.png" width="200" alt="Diagrama de caja"><br><sub>Diagrama de caja · <code>boxplot</code></sub></td>
-    <td align="center"><img src="docs/img/charts/scatter.png" width="200" alt="Dispersión"><br><sub>Dispersión · <code>scatter</code></sub></td>
-    <td align="center"><img src="docs/img/charts/bubble.png" width="200" alt="Burbujas"><br><sub>Burbujas · <code>bubble</code></sub></td>
+    <td align="center"><img src="docs/img/charts/histogram.webp" width="200" alt="Histograma"><br><sub>Histograma · <code>histogram</code></sub></td>
+    <td align="center"><img src="docs/img/charts/boxplot.webp" width="200" alt="Diagrama de caja"><br><sub>Diagrama de caja · <code>boxplot</code></sub></td>
+    <td align="center"><img src="docs/img/charts/scatter.webp" width="200" alt="Dispersión"><br><sub>Dispersión · <code>scatter</code></sub></td>
+    <td align="center"><img src="docs/img/charts/bubble.webp" width="200" alt="Burbujas"><br><sub>Burbujas · <code>bubble</code></sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/img/charts/heatmap.png" width="200" alt="Mapa de calor"><br><sub>Mapa de calor · <code>heatmap</code></sub></td>
-    <td align="center"><img src="docs/img/charts/pie.png" width="200" alt="Tarta"><br><sub>Tarta · <code>pie</code></sub></td>
-    <td align="center"><img src="docs/img/charts/donut.png" width="200" alt="Rosquilla"><br><sub>Rosquilla · <code>donut</code></sub></td>
-    <td align="center"><img src="docs/img/charts/radar.png" width="200" alt="Radar"><br><sub>Radar · <code>radar</code></sub></td>
+    <td align="center"><img src="docs/img/charts/heatmap.webp" width="200" alt="Mapa de calor"><br><sub>Mapa de calor · <code>heatmap</code></sub></td>
+    <td align="center"><img src="docs/img/charts/pie.webp" width="200" alt="Tarta"><br><sub>Tarta · <code>pie</code></sub></td>
+    <td align="center"><img src="docs/img/charts/donut.webp" width="200" alt="Rosquilla"><br><sub>Rosquilla · <code>donut</code></sub></td>
+    <td align="center"><img src="docs/img/charts/radar.webp" width="200" alt="Radar"><br><sub>Radar · <code>radar</code></sub></td>
   </tr>
 </table>
 
@@ -568,7 +568,7 @@ los nombres («Tabla», «Índice», «Referencias»…), las fechas, las comill
 palabras clave). Con `secondary=en/fr` puedes mezclar idiomas en un mismo
 documento, por ejemplo para el *abstract* de una tesis.
 
-<img src="docs/img/features/languages.png" alt="El mismo informe en francés, ruso y árabe">
+<img src="docs/img/features/languages.webp" alt="El mismo informe en francés, ruso y árabe">
 
 En [`examples/languages/`](examples/languages/) hay el mismo informe en ocho idiomas.
 Para escrituras no latinas basta con elegir una fuente que las cubra
@@ -650,8 +650,8 @@ python3 scripts/bib.py coverage main.tex
 
 <table>
   <tr>
-    <td align="center"><img src="docs/img/features/palettes.png" width="400" alt="Paletas de dos tonos"></td>
-    <td align="center" valign="top"><img src="docs/img/features/palettes-shades.png" width="400" alt="Paletas de un solo tono"></td>
+    <td align="center"><img src="docs/img/features/palettes.webp" width="400" alt="Paletas de dos tonos"></td>
+    <td align="center" valign="top"><img src="docs/img/features/palettes-shades.webp" width="400" alt="Paletas de un solo tono"></td>
   </tr>
 </table>
 
