@@ -24,14 +24,11 @@ engine. `<skill>` is this skill's folder (${CLAUDE_SKILL_DIR}).
    delivering.
 5. **Style:** Latin Modern by default, sober palettes, no ornaments. Do not
    change the font unless a style guide or the person asks for it.
-6. **Preferences:** before the first document, check whether the person has
-   saved preferences (see [Preferences](#preferences)). They are the base of
-   everything you create; what they ask for in the message overrides them.
-7. **Spend little:** structure before content, text before images, only the
+6. **Spend little:** structure before content, text before images, only the
    pages, sections and rows that answer, scripts that count and check
    instead of reading, cached extractions, big jobs in chunks. Each
-   workflow below says its cheap path; the full list, and the rules for new
-   workflows, are in `guides/source-documents.md` ("Resource economy").
+   workflow below says its cheap path; the general rules are in
+   `guides/source-documents.md` ("Resource economy").
 
 ## Preferences
 
@@ -41,6 +38,7 @@ questions, then `preferences.py set`). `new.sh` writes the saved preferences
 into the template; without a template, take the `\usepackage[...]{meowtex}`
 options from them. What the person asks in a message applies to that
 document only; if they say **always**, save it with `preferences.py set key=value`.
+
 ## What to do for each request
 
 | Request | Workflow | Guide (read it before starting) |
@@ -97,6 +95,7 @@ CSV, Excel or JSON (or a pasted table): never copy numbers by hand. Read
    and `\input{chart}`.
 4. Compile and check the preview: overlapping labels, legends over data,
    axes without units.
+
 ## Workflow: mail merge
 
 One document per row of a CSV, Excel or JSON file (certificates, letters,
@@ -106,25 +105,19 @@ diplomas); details in `guides/dynamic-documents.md`. Template with
 and emptiest rows), then the full run with `--name "certificate-{surname}"`
 or `--merge`. Keep fields out of the preamble when possible: then every row
 is compiled in one run and split, many times faster.
+
 ## Workflow: document
 
-1. **Template.** Pick it with the table and copy it:
+1. **Template.** These are named after their use: `report`, `thesis`,
+   `presentation`, `poster`, `homework`, `notes`, `letter`, `book`,
+   `lab-report`. The others:
 
    | Request | Template |
    |---|---|
-   | report, documentation | `report` |
-   | thesis, dissertation, TFG, TFM | `thesis` |
    | paper or essay following APA | `apa` |
    | IEEE, ACM, Springer LNCS, Elsevier, NeurIPS paper | `ieee-article`, `acm-article`, `lncs-paper`, `elsevier-article`, `neurips-paper` |
-   | presentation | `presentation` |
-   | poster | `poster` |
-   | homework, problem set | `homework` |
-   | lecture notes | `notes` |
-   | formal letter | `letter` |
    | cover letter for a job | `cover-letter` (same header as the CV) |
-   | book, long manual | `book` |
    | two-column article (not IEEE) | `article-2col` |
-   | lab report | `lab-report` |
    | invoice, quote | `invoice` (`quote` option) |
    | fact sheet, one-page project summary | `one-pager` |
    | cheat sheet, formula sheet | `cheatsheet`; `cheatsheet-exam` if everything must fit; `refcard` for commands or shortcuts |
@@ -150,9 +143,9 @@ is compiled in one run and split, many times faster.
 
 ## Workflow: source
 
-Summaries, notes, cheat sheets or slides from a long PDF. Read
-`guides/source-documents.md` first. Never read the whole PDF, and never as
-images.
+Summaries, notes, cheat sheets or slides from a PDF. Read
+`guides/source-documents.md` first. Read text, not page images, and only
+what the output needs; `outline` says how big the source is.
 
 1. **Kind** (the guide's table gives the default length and template):
    `cheatsheet`, `exam-sheet`, `refcard`, `abstract`, `executive`, `study`,
@@ -199,13 +192,8 @@ images.
 
 1. Read `guides/exams.md` and copy the `exam` template.
 2. Write questions and solutions together.
-3. Compile twice:
-
-   ```bash
-   python3 <skill>/scripts/compile.py exam/main.tex --name exam
-   python3 <skill>/scripts/compile.py exam/main.tex --define solutions --name exam-solutions
-   ```
-4. Check the total points and deliver both PDFs.
+3. Compile the student version and the answer key (the guide has both
+   commands), check the total points and deliver both PDFs.
 
 ## Workflow: convert
 
@@ -224,12 +212,14 @@ digital, and [Source](#workflow-source) reads it for a fraction of the cost.
 Otherwise: `transcribe.py prepare ORIGINAL --profile …`, then one batch per
 step as `transcribe.py status FOLDER` says; `\doubtful{}` and
 `\unreadable[]` instead of guessing; deliver with `--define clean`.
+
 ## Workflow: debug
 
 1. Compile with `--json` and read `errors[]` (fields `file`, `line`,
    `explanation` and `solution`).
-2. Fix **only the first error** and compile again; the next ones are usually
-   a consequence of the first.
+2. The build stops at its first error. Before compiling again, run
+   `review.py main.tex --json --level error` to find the other mistakes in
+   the source, and fix them in the same pass.
 3. If the error is not explained, follow `guides/errors.md`.
 
 ## Compile and review
@@ -257,14 +247,15 @@ python3 <skill>/scripts/compile.py <folder>/main.tex --preview --json
   `--final`, and deliver only with `"ready": true` (`guides/proofreading.md`).
   Fix every `error` and the `warning`s that make sense. `statistics` has
   words and counts; add `--statistics` for words per section (word limits).
+
 ## Files
 
 `templates/<name>/main.tex` (in English), `tex/` packages (found
-automatically), `guides/` (read when the table says so), `docs/reference.md`
-(every option; search it with `grep -n`, do not read it whole), `examples/`,
+automatically), `guides/`, `docs/reference.md`, `examples/`,
 and `scripts/`: compile, convert, table, chart, review, qa, grammar, bib,
 venue, snippet, doi, merge, diff, pdf, transcribe, source, diagram, export, doctor,
 check_ats, matrices, preferences (`.py`), new.sh.
+
 ## Dependencies
 
 Before the first compile on a new machine, or when a tool is missing:

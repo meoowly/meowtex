@@ -52,10 +52,6 @@ Each bullet: **action verb + what you did + measurable result**.
 - Weak: "Responsible for the customer database".
 - Good: "Migrated the customer database to PostgreSQL and cut query time by 40 %".
 
-Useful verbs: *led, designed, built, automated, reduced, increased,
-negotiated, trained, coordinated, launched* (es: *dirigí, diseñé, implanté,
-automaticé, reduje, aumenté, negocié, formé, coordiné, lancé*).
-
 If the person gives no figures, do not invent them: ask about volume,
 time frame, team or result, or leave the achievement without a figure.
 
