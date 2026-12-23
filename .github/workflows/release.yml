@@ -1,45 +1,86 @@
 name: Release
 
-# Pushing a tag such as v1.0.0 builds meowtex.zip and publishes a GitHub
-# release with it. The notes come from .github/releases/<tag>.md when that
-# file exists, otherwise GitHub writes them from the merged pull requests.
-# A release created by hand on GitHub, with a new tag, gets the zip added.
+# A new version in .claude-plugin/plugin.json is published on its own: once
+# "Build and test" passes on main, this workflow tags that commit, builds
+# meowtex.zip and publishes a GitHub release with the notes in
+# .github/releases/<tag>.md. If the version already has a tag, it does nothing.
+# scripts/release.py prepares the version and its notes.
+#
+# A tag pushed by hand, or a release created by hand on GitHub with a new
+# tag, also works: the release is published, or gets the zip added.
 
 on:
+  workflow_run:
+    workflows: ["Build and test"]
+    types: [completed]
+    branches: [main]
   push:
     tags: ["v*"]
 
 permissions:
   contents: write
 
+concurrency:
+  group: release
+
 jobs:
   release:
     name: Publish the release
+    # Pull requests also run "Build and test", and a fork can name its branch
+    # main, so only pushes to this repository's main count.
+    if: >-
+      github.event_name == 'push' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-24.04
+    env:
+      COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.COMMIT }}
 
-      - name: Check that the tag matches the plugin version
+      - name: Decide whether there is a version to publish
+        id: version
         run: |
-          version="$(python3 -c 'import json; print(json.load(open(".claude-plugin/plugin.json"))["version"])')"
-          if [[ "v$version" != "$GITHUB_REF_NAME" ]]; then
-            echo "Tag $GITHUB_REF_NAME does not match plugin.json version $version" >&2
-            exit 1
+          tag="v$(python3 -c 'import json; print(json.load(open(".claude-plugin/plugin.json"))["version"])')"
+          publish=true
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            if [[ "$tag" != "$GITHUB_REF_NAME" ]]; then
+              echo "Tag $GITHUB_REF_NAME does not match plugin.json version ${tag#v}" >&2
+              exit 1
+            fi
+          else
+            # Exit code 2 means that the tag does not exist; anything else
+            # that is not 0 is a real error.
+            rc=0
+            git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null || rc=$?
+            case $rc in
+              0) publish=false; echo "$tag is already published: nothing to do." ;;
+              2) echo "$tag is new: publishing it." ;;
+              *) exit "$rc" ;;
+            esac
           fi
+          echo "tag=$tag" >>"$GITHUB_OUTPUT"
+          echo "publish=$publish" >>"$GITHUB_OUTPUT"
 
       - name: Build the skill zip
+        if: steps.version.outputs.publish == 'true'
         run: scripts/package.sh
 
       - name: Publish
+        if: steps.version.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
-          notes=".github/releases/$GITHUB_REF_NAME.md"
-          if [[ -f "$notes" ]]; then set -- --notes-file "$notes"; else set -- --generate-notes; fi
           # A release made by hand on GitHub only gets the zip.
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" dist/meowtex.zip --clobber
-          else
-            gh release create "$GITHUB_REF_NAME" dist/meowtex.zip \
-              --title "meowTeX ${GITHUB_REF_NAME#v}" --verify-tag "$@"
+          if [[ "$GITHUB_EVENT_NAME" == push ]] && gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/meowtex.zip --clobber
+            exit
           fi
+          notes=".github/releases/$TAG.md"
+          if [[ -f "$notes" ]]; then set -- --notes-file "$notes"; else set -- --generate-notes; fi
+          gh release create "$TAG" dist/meowtex.zip \
+            --title "meowTeX ${TAG#v}" --target "$COMMIT" "$@"

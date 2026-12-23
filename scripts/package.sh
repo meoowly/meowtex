@@ -25,6 +25,7 @@ trap 'rm -rf "$STAGE"' EXIT
 cd "$ROOT"
 git ls-files -z -- SKILL.md LICENSE scripts tex templates guides examples docs/reference.md \
   | grep -zv -e '^scripts/test\.sh$' -e '^scripts/previews\.sh$' -e '^scripts/package\.sh$' \
+      -e '^scripts/release\.py$' \
   | while IFS= read -r -d '' f; do
       [[ -f "$f" ]] || continue
       mkdir -p "$STAGE/meowtex/$(dirname "$f")"

@@ -620,7 +620,7 @@ import json, re, sys, zipfile
 names = zipfile.ZipFile(sys.argv[1]).namelist()
 root = sys.argv[2]
 assert all(n.startswith("meowtex/") for n in names) and "meowtex/SKILL.md" in names
-assert not any(n.startswith(("meowtex/tests/", "meowtex/docs/img/")) or n.endswith("/test.sh") for n in names)
+assert not any(n.startswith(("meowtex/tests/", "meowtex/docs/img/")) or n.endswith(("/test.sh", "/release.py")) for n in names)
 for need in ("scripts/compile.py", "tex/meowtex.sty", "templates/report/main.tex", "guides/venues.md",
              "docs/reference.md", "LICENSE"):
     assert "meowtex/" + need in names, need
@@ -639,6 +639,23 @@ assert head[:8] == b"\x89PNG\r\n\x1a\n" and w == h and 512 <= w <= 2048, "icon"
 assert os.path.getsize(icon) < 2 * 1024 * 1024, "icon size"
 PY
 then ok "zip for claude.ai, plugin manifests and icon agree"; else fail "packaging"; fi
+
+echo "== Publishing a version (scripts/release.py)"
+RL="$ROOT/scripts/release.py"; RT="$OUT/release"; rm -rf "$RT"; mkdir -p "$RT/.claude-plugin"
+if "$PY" "$RL" --check >/dev/null; then ok "the current version has its notes"; else fail "release notes of the current version"; fi
+printf '{\n  "name": "x",\n  "version": "1.2.3"\n}\n' >"$RT/.claude-plugin/plugin.json"
+rgit() { git -C "$RT" -c user.name=t -c user.email=t@example.com -c commit.gpgsign=false -c tag.gpgsign=false "$@"; }
+rgit init -q && rgit add -A && rgit commit -qm "First" && rgit tag v1.2.3
+"$PY" "$RL" patch --root "$RT" >/dev/null 2>&1; rc1=$?   # nothing new to publish
+rgit commit -q --allow-empty -m "Add a thing"
+"$PY" "$RL" 1.2.3 --root "$RT" >/dev/null 2>&1; rc2=$?   # not newer
+if [[ $rc1 -eq 1 && $rc2 -eq 1 ]] && "$PY" "$RL" minor --root "$RT" >/dev/null \
+   && [[ "$(cat "$RT/.claude-plugin/plugin.json")" == $'{\n  "name": "x",\n  "version": "1.3.0"\n}' ]] \
+   && grep -qx -- '- Add a thing' "$RT/.github/releases/v1.3.0.md" \
+   && ! "$PY" "$RL" --check --root "$RT" >/dev/null 2>&1 \
+   && sed -i.bak 1d "$RT/.github/releases/v1.3.0.md" \
+   && "$PY" "$RL" --check --root "$RT" >/dev/null; then
+  ok "sets the version, drafts the notes and refuses a draft"; else fail "release.py"; fi
 
 echo "== Dynamic documents: fields and conditionals (meowtex-dynamic)"
 DY="$OUT/dynamic"; mkdir -p "$DY"
