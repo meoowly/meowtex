@@ -48,7 +48,7 @@ function CodeBlock(el)
     return raw("\\begin{codeoutput}\n" .. code .. "\n\\end{codeoutput}")
   elseif lang == "mermaid" then
     return {
-      raw("% meowTeX: mermaid diagram kept as text; redraw it with meowtex-diagrams."),
+      raw("% meowTeX: mermaid diagram kept as text; save it as a .mmd file and use \\externaldiagram."),
       raw("\\begin{codetext}\n" .. code .. "\n\\end{codetext}") }
   else
     return raw("\\begin{codetext}\n" .. code .. "\n\\end{codetext}")

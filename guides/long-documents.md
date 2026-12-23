@@ -7,11 +7,11 @@ preview.
 ## Typical flaws and how to avoid them
 
 1. **Everything in bullets.** Lists are for parallel items (requirements,
-   steps). Ideas, arguments and conclusions go in paragraphs. Rule of
-   thumb: no more than one list per section and never two in a row.
-2. **Cloned sections.** If every section is "paragraph + list + table", the
-   reader gets bored. Alternate prose, a figure, a table, a `note` box or an
-   example when the content calls for it.
+   steps). Ideas, arguments and conclusions go in paragraphs, because a list
+   drops the reasoning that joins them.
+2. **Cloned sections.** Not every section needs the same "paragraph + list +
+   table". Let the content of each one decide its form, and add a figure, a
+   table or a `note` box only when it says something the prose does not.
 3. **`\newpage` everywhere.** Let LaTeX paginate. `\chapter` already starts
    a page; use `\clearpage` only before appendices or the bibliography.
 4. **Huge or pinned figures.** Width between `0.6\linewidth` and
@@ -46,8 +46,9 @@ compile only some of them with `\includeonly{…}`.
 | Thesis | Title page → Abstract (in both languages if required) → Contents → Introduction → State of the art → Methodology → Results → Discussion → Conclusions → Bibliography → Appendices |
 | Book | Optional parts → chapters of similar length → index if it is technical |
 
-Each section opens with a paragraph that says what it contains, and each
-thesis chapter closes with a summary paragraph.
+In a thesis or a book, each chapter opens by saying what it covers, and a
+thesis chapter closes with a summary paragraph. In a report, each section
+opens with its main point.
 
 ## Check before delivering
 

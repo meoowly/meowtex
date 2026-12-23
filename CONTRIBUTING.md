@@ -43,6 +43,8 @@ Documents themselves can be in any language. Per-language strings go in
 - A new feature gets at most one or two lines there. Put the detail in a
   guide under `guides/`, which Claude reads only when it needs it.
 - Script output for agents (`--json`) is one line without empty fields.
+- Design each new workflow with the "Resource economy" rules in
+  `guides/source-documents.md`.
 
 **Tests.**
 - Every new template is compiled by CI automatically: add a folder

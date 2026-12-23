@@ -425,6 +425,10 @@ def axes(header_row, rows, ix, iys, errors, commas, args) -> list[str]:
         options.append(f"bar width={width:.3f}")
     elif type == "stacked":
         options.append("bar width=0.55")
+    if type in ("bars", "bars-h", "stacked", "combo") and not x_numeric:
+        # Half a category at each end: a relative margin cuts the outer bars
+        # when there are few categories.
+        options.append(f"enlarge {'y' if horizontal else 'x'} limits={{abs=0.5}}")
     if args.labels:
         options.append("nodes near coords")
         if type in ("bars", "bars-h"):  # room for the number after the longest bar

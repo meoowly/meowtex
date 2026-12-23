@@ -24,14 +24,11 @@ engine. `<skill>` is this skill's folder (${CLAUDE_SKILL_DIR}).
    delivering.
 5. **Style:** Latin Modern by default, sober palettes, no ornaments. Do not
    change the font unless a style guide or the person asks for it.
-6. **Preferences:** before the first document, check whether the person has
-   saved preferences (see [Preferences](#preferences)). They are the base of
-   everything you create; what they ask for in the message overrides them.
-7. **Spend little:** structure before content, text before images, only the
+6. **Spend little:** structure before content, text before images, only the
    pages, sections and rows that answer, scripts that count and check
    instead of reading, cached extractions, big jobs in chunks. Each
-   workflow below says its cheap path; the full list, and the rules for new
-   workflows, are in `guides/source-documents.md` ("Resource economy").
+   workflow below says its cheap path; the general rules are in
+   `guides/source-documents.md` ("Resource economy").
 
 ## Preferences
 
@@ -41,36 +38,41 @@ questions, then `preferences.py set`). `new.sh` writes the saved preferences
 into the template; without a template, take the `\usepackage[...]{meowtex}`
 options from them. What the person asks in a message applies to that
 document only; if they say **always**, save it with `preferences.py set key=value`.
+
 ## What to do for each request
 
-| Request | Workflow | Guide (read it before starting) |
+Read the guide before starting. Where the workflow says **guide**, its steps
+are in the guide, not here; [Compile and review](#compile-and-review) applies
+to every document.
+
+| Request | Workflow | Guide |
 |---|---|---|
-| CV, résumé | [CV](#workflow-cv) | `guides/cv-ats.md` |
+| CV, résumé | **guide** | `guides/cv-ats.md` |
 | Report, documentation | [Document](#workflow-document) | `guides/long-documents.md` if longer than 5 pages |
 | Thesis, dissertation, TFG, TFM | [Document](#workflow-document) | `guides/citation-styles.md`, `guides/long-documents.md` |
 | Paper "following APA", for IEEE, ACM, LNCS, Elsevier, NeurIPS; move a paper to another venue (`venue.py`) | [Document](#workflow-document) | `guides/venues.md`, `guides/citation-styles.md` |
 | Presentation, slides | [Document](#workflow-document) | `guides/presentations.md` |
 | Conference poster | [Document](#workflow-document) | `guides/poster.md` |
-| Exam, quiz, test | [Exam](#workflow-exam) | `guides/exams.md` |
+| Exam, quiz, test | **guide** | `guides/exams.md` |
 | Homework, worked exercises, lecture notes | [Document](#workflow-document) | `guides/math.md`, `guides/code.md` |
-| Summary, notes, cheat sheet or slides **from** a PDF or book | [Source](#workflow-source) | `guides/source-documents.md` |
-| Turn a digital (not scanned) PDF into LaTeX | [Source](#workflow-source): `source.py text` by ranges, then rewrite | `guides/source-documents.md` |
+| Summary, notes, cheat sheet or slides **from** a PDF or book | **guide** | `guides/source-documents.md` |
+| Turn a digital (not scanned) PDF into LaTeX | **guide**: `source.py text` by ranges, then rewrite | `guides/source-documents.md` |
 | Formal letter or cover letter | [Document](#workflow-document) | — |
 | Book, invoice, cheat sheet, one-pager, lab report | [Document](#workflow-document) | — |
 | Tables, figures, images | inside any workflow | `guides/tables-images.md` |
-| Table or chart from a CSV, Excel or JSON file | [Data](#workflow-data) | `guides/tables-images.md` |
+| Table or chart from a CSV, Excel or JSON file | **guide**; see the data with `table.py FILE --info`, do not print it | `guides/tables-images.md` |
 | Flowcharts, graphs, trees, automata | inside any workflow | `guides/diagrams.md` |
 | Mermaid, Graphviz (`.dot`) or PlantUML diagram | inside any workflow (`\externaldiagram`) | `guides/diagrams.md` |
 | Maths, theorems, step-by-step matrices | inside any workflow | `guides/math.md` |
 | Code, pseudocode, algorithms | inside any workflow | `guides/code.md` |
 | Document in Russian, Arabic, Chinese… or in several languages | inside any workflow | `guides/languages-fonts.md` |
-| Turn a `.md`, `.docx`, `.odt` or `.html` file into LaTeX | [Convert](#workflow-convert) | `guides/conversion.md` |
-| Turn a scanned PDF, photos or handwritten notes into LaTeX | [Transcribe](#workflow-transcribe) | `guides/scanned-documents.md` |
+| Turn a `.md`, `.docx`, `.odt` or `.html` file into LaTeX | **guide** (`convert.py`) | `guides/conversion.md` |
+| Turn a scanned PDF, photos or handwritten notes into LaTeX | **guide** | `guides/scanned-documents.md` |
 | "It doesn't compile", "fix this .tex" | [Debug](#workflow-debug) | `guides/errors.md` |
 | "Check it", "how many words is it", before delivering | [Compile and review](#compile-and-review) | `guides/errors.md` |
 | Spelling and grammar, proofreading, final check before submitting | `grammar.py`, `review.py --final` | `guides/proofreading.md` |
 | Add references from DOIs, Zotero, CSL-JSON, .bib or .ris; check citation coverage | inside any workflow | `guides/citation-styles.md` |
-| Certificates, letters or diplomas for a list of people | [Mail merge](#workflow-mail-merge) | `guides/dynamic-documents.md` |
+| Certificates, letters or diplomas for a list of people | **guide** (`merge.py`) | `guides/dynamic-documents.md` |
 | Fillable PDF form (registration, survey, application) | [Document](#workflow-document) with `form` | `guides/dynamic-documents.md` |
 | Versions of the same file (student/teacher, short/long) | inside any workflow | `guides/dynamic-documents.md` |
 | "What changed between these versions", PDF with tracked changes | `scripts/diff.py` | `guides/dynamic-documents.md` |
@@ -83,60 +85,30 @@ document only; if they say **always**, save it with `preferences.py set key=valu
 `docs/reference.md` has every option and command of the packages: `grep -n`
 it for what is not in the template instead of reading it whole.
 
-## Workflow: data
-
-CSV, Excel or JSON (or a pasted table): never copy numbers by hand. Read
-`guides/tables-images.md` (it says which chart type fits each question).
-
-1. `scripts/table.py data.csv --info`: rows, kind and range of each column
-   and the first rows, in a few hundred bytes. Never print the whole file.
-2. Table: `table.py data.csv --caption "…" --label tab:x -o table.tex`
-   (`--total`, `--decimals N`, `--columns A,B`, `--long`, `--sheet`).
-3. Chart: `chart.py data.csv --type TYPE --caption "…" -o chart.tex`
-   (`--x`, `--y A,B`, `--labels`, `--error A,B`); `\usepackage{meowtex-charts}`
-   and `\input{chart}`.
-4. Compile and check the preview: overlapping labels, legends over data,
-   axes without units.
-## Workflow: mail merge
-
-One document per row of a CSV, Excel or JSON file (certificates, letters,
-diplomas); details in `guides/dynamic-documents.md`. Template with
-`\usepackage{meowtex-dynamic}` and `\field{column}` (start from
-`certificate`). Try `scripts/merge.py main.tex data.csv --rows 1-2` (longest
-and emptiest rows), then the full run with `--name "certificate-{surname}"`
-or `--merge`. Keep fields out of the preamble when possible: then every row
-is compiled in one run and split, many times faster.
 ## Workflow: document
 
-1. **Template.** Pick it with the table and copy it:
+1. **Template.** These are named after their use: `report`, `thesis`,
+   `presentation`, `poster`, `homework`, `notes`, `letter`, `book`,
+   `lab-report`. The others:
 
    | Request | Template |
    |---|---|
-   | report, documentation | `report` |
-   | thesis, dissertation, TFG, TFM | `thesis` |
    | paper or essay following APA | `apa` |
    | IEEE, ACM, Springer LNCS, Elsevier, NeurIPS paper | `ieee-article`, `acm-article`, `lncs-paper`, `elsevier-article`, `neurips-paper` |
-   | presentation | `presentation` |
-   | poster | `poster` |
-   | homework, problem set | `homework` |
-   | lecture notes | `notes` |
-   | formal letter | `letter` |
    | cover letter for a job | `cover-letter` (same header as the CV) |
-   | book, long manual | `book` |
    | two-column article (not IEEE) | `article-2col` |
-   | lab report | `lab-report` |
    | invoice, quote | `invoice` (`quote` option) |
    | fact sheet, one-page project summary | `one-pager` |
    | cheat sheet, formula sheet | `cheatsheet`; `cheatsheet-exam` if everything must fit; `refcard` for commands or shortcuts |
-   | study summary, notes from a source | `notes` (and [Source](#workflow-source) to read it) |
-   | certificate, diploma | `certificate` (with data: [Mail merge](#workflow-mail-merge)) |
+   | study summary, notes from a source | `notes` (read the source as `guides/source-documents.md` says) |
+   | certificate, diploma | `certificate` (for a list of people: `guides/dynamic-documents.md`) |
    | form to fill in on screen or by hand | `form` |
 
    If nothing fits, start from `report`. Draft or confidential document:
    `watermark=DRAFT` option. Very wide table or figure: `\begin{landscapepage}`.
 
    ```bash
-   <skill>/scripts/new.sh <template> <working-folder>
+   <skill>/scripts/new.sh <template> <new-folder>
    ```
 2. **Options.** `new.sh` has already applied the preferences; change only
    what the request asks for: `language=`, `color=`, `citations=` and
@@ -148,88 +120,13 @@ is compiled in one run and split, many times faster.
    (`export.py` zip: compiles anywhere, Overleaf included). Say which
    language and which style guide you applied.
 
-## Workflow: source
-
-Summaries, notes, cheat sheets or slides from a long PDF. Read
-`guides/source-documents.md` first. Never read the whole PDF, and never as
-images.
-
-1. **Kind** (the guide's table gives the default length and template):
-   `cheatsheet`, `exam-sheet`, `refcard`, `abstract`, `executive`, `study`,
-   `notes` or `slides`. Cheat sheet = dense, no prose; summary = prose.
-2. **Structure and length** (a few hundred tokens, whatever the size):
-
-   ```bash
-   python3 <skill>/scripts/source.py outline book.pdf
-   python3 <skill>/scripts/source.py length --kind study --pdf book.pdf
-   ```
-
-   A length the person gave wins. If not, and `ask_if_unspecified` is
-   `true`, ask **once** with 2-3 options; otherwise use the default and say
-   it at the end ("2 pages; want it longer?").
-3. **Read only what is needed**, as text: `source.py text book.pdf --pages 45-60`;
-   `find` to locate a topic; `visual` lists pages where an image matters
-   and `render --pages N` shows only those (100 dpi).
-4. **More than ~25 000 tokens** to read: `source.py chunks book.pdf --kind study`
-   and one subagent per chunk (or one chunk at a time without them), each
-   writing `notes/chunk-NN.md` within its `notes_words` budget, with page
-   numbers. Then merge from the notes only.
-5. Write with the template, compile, check, and say the length and what was
-   left out. Later edits use the cached text: ask `text` for the pages
-   again instead of rereading the PDF.
-
-## Workflow: CV
-
-1. Read `guides/cv-ats.md`.
-2. Template: `cv-ats` (default), `cv-ats-junior` (students), `cv-ats-en`
-   (US, in English), `cv-executive` (directors: scope and results),
-   `cv-technical` (engineers: skills and projects first), `cv` (to hand over
-   in person) or `cv-academic` (teaching and research, no page limit). For a cover letter, use
-   `cover-letter`.
-3. Fill it in with real data only; ask for what is essential (name,
-   contact, experience).
-4. Compile and run the checker:
-
-   ```bash
-   python3 <skill>/scripts/check_ats.py <folder>/main.pdf --json [--job posting.txt]
-   ```
-5. Fix what it marks as `error` or `warning` and deliver.
-
-## Workflow: exam
-
-1. Read `guides/exams.md` and copy the `exam` template.
-2. Write questions and solutions together.
-3. Compile twice:
-
-   ```bash
-   python3 <skill>/scripts/compile.py exam/main.tex --name exam
-   python3 <skill>/scripts/compile.py exam/main.tex --define solutions --name exam-solutions
-   ```
-4. Check the total points and deliver both PDFs.
-
-## Workflow: convert
-
-```bash
-python3 <skill>/scripts/convert.py input.docx -o <working-folder>/ --json
-```
-
-Do not rewrite the document by hand. Then follow `guides/conversion.md` to
-go over the result, and compile.
-
-## Workflow: transcribe
-
-Scans, photos or handwriting; read `guides/scanned-documents.md` first. For
-a PDF, run `scripts/source.py outline` before: if it has a text layer it is
-digital, and [Source](#workflow-source) reads it for a fraction of the cost.
-Otherwise: `transcribe.py prepare ORIGINAL --profile …`, then one batch per
-step as `transcribe.py status FOLDER` says; `\doubtful{}` and
-`\unreadable[]` instead of guessing; deliver with `--define clean`.
 ## Workflow: debug
 
 1. Compile with `--json` and read `errors[]` (fields `file`, `line`,
    `explanation` and `solution`).
-2. Fix **only the first error** and compile again; the next ones are usually
-   a consequence of the first.
+2. The build stops at its first error. Before compiling again, run
+   `review.py main.tex --json --level error` to find the other mistakes in
+   the source, and fix them in the same pass.
 3. If the error is not explained, follow `guides/errors.md`.
 
 ## Compile and review
@@ -257,14 +154,15 @@ python3 <skill>/scripts/compile.py <folder>/main.tex --preview --json
   `--final`, and deliver only with `"ready": true` (`guides/proofreading.md`).
   Fix every `error` and the `warning`s that make sense. `statistics` has
   words and counts; add `--statistics` for words per section (word limits).
+
 ## Files
 
 `templates/<name>/main.tex` (in English), `tex/` packages (found
-automatically), `guides/` (read when the table says so), `docs/reference.md`
-(every option; search it with `grep -n`, do not read it whole), `examples/`,
+automatically), `guides/`, `docs/reference.md`, `examples/`,
 and `scripts/`: compile, convert, table, chart, review, qa, grammar, bib,
 venue, snippet, doi, merge, diff, pdf, transcribe, source, diagram, export, doctor,
 check_ats, matrices, preferences (`.py`), new.sh.
+
 ## Dependencies
 
 Before the first compile on a new machine, or when a tool is missing:

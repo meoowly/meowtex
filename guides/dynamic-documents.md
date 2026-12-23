@@ -31,14 +31,16 @@ Four tools for documents that change without being rewritten:
 5. Generate the PDFs:
 
    ```bash
+   python3 <skill>/scripts/merge.py main.tex people.csv --rows 1-2 --json       # a trial with a few rows
    python3 <skill>/scripts/merge.py main.tex people.csv --name "certificate-{surname}"
    python3 <skill>/scripts/merge.py main.tex clients.xlsx --sheet 2025 --merge   # a single PDF
-   python3 <skill>/scripts/merge.py main.tex data.json --rows 1-3 --json       # try with 3 rows
    ```
 
    By default the PDFs go to `merge/` next to the template. `{n}` in
    `--name` is the row number. Values are escaped (`&`, `%`, `_`…); use
-   `--latex` if the cells already contain LaTeX code.
+   `--latex` if the cells already contain LaTeX code. Keep `\field` out of the
+   preamble when possible: then all the rows compile in one run and are split,
+   many times faster.
 6. Check at least the PDF of the longest row (name, course) and one of a
    row with empty cells. For the final run, `\usepackage[strict]{meowtex-dynamic}`
    makes an empty field stop the build instead of printing the grey box.

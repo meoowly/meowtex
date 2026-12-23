@@ -21,9 +21,9 @@ own preamble" mean this mode.
 ## Check it before handing it over
 
 ```bash
-python3 scripts/snippet.py check table.tex                                # alone
-python3 scripts/snippet.py check table.tex --preamble their/main.tex --json
-python3 scripts/snippet.py check fig.tex --render fig.png                 # a look
+python3 <skill>/scripts/snippet.py check table.tex                                # alone
+python3 <skill>/scripts/snippet.py check table.tex --preamble their/main.tex --json
+python3 <skill>/scripts/snippet.py check fig.tex --render fig.png                 # a look
 ```
 
 `check` compiles the fragment inside a minimal article, or inside the
@@ -43,7 +43,7 @@ fragment.
 ## Taking the body out of a meowTeX document
 
 ```bash
-python3 scripts/snippet.py extract report/main.tex -o body.tex
+python3 <skill>/scripts/snippet.py extract report/main.tex -o body.tex
 ```
 
 This keeps what is between `\begin{document}` and `\end{document}`. It

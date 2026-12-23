@@ -46,4 +46,5 @@ of `compile.py` says so: change the font.
 ## Right to left
 
 In Arabic and Hebrew avoid `tcolorbox` boxes and siunitx `S` columns: they
-get misplaced. Use simple tables and text. Check the preview carefully.
+get misplaced. Use simple tables and text. In the preview, check the column
+order of the tables and any numbers or Latin words inside a sentence.
