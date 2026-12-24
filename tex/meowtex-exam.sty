@@ -6,7 +6,7 @@
 %   \usepackage[language=en]{meowtex-exam}
 %
 % Options:
-%   language, secondary, font   passed to meowtex-language
+%   language, secondary, font   passed to meowtex-language (es-mx: Mexico)
 %   color=blue|gray|...     palette
 %   solutions              print the answer key (solutions, correct choices)
 % The answer key can also be produced without editing the file:
@@ -48,6 +48,8 @@
 \RequirePackage{amsmath}
 \RequirePackage{iftex}
 \ifPDFTeX\RequirePackage{amssymb}\fi
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}
 \RequirePackage{tabularx}
 \RequirePackage[skins,breakable]{tcolorbox}
 
@@ -108,11 +110,64 @@
   Nome e apelidos, DNI, Grupo, P\'axina, de, Contin\'ua na p\'axina seguinte,
   Solucions, Duraci\'on, Instruci\'ons, Puntos, extra}
 
+% Mexico: students are identified by their enrolment number
+\ifmtx@mexico\@namedef{mtx@e@spanish@id}{Matr\'icula}\@namedef{mtx@e@spanish@name}{Nombre}\fi
+
 % \mtxexamstring{key}: string in the active language (English fallback).
+% Anything that is not a key is printed as it is, so \studentfields takes
+% its own labels too: \studentfields[name,Matr\'icula,group].
 \newcommand{\mtxexamstring}[1]{%
-  \ifcsname mtx@e@\languagename @#1\endcsname
-    \csname mtx@e@\languagename @#1\endcsname
-  \else\csname mtx@e@english@#1\endcsname\fi}
+  \ifcsname mtx@e@\languagename @\detokenize{#1}\endcsname
+    \csname mtx@e@\languagename @\detokenize{#1}\endcsname
+  \else\ifcsname mtx@e@english@\detokenize{#1}\endcsname
+    \csname mtx@e@english@\detokenize{#1}\endcsname
+  \else#1\fi\fi}
+
+% ---------------------------------------------------------------
+% Decimal points: \question[0.5], \part[1.5], \question[2,5]
+% The class only counts whole and half points, wants them written
+% 1\half and prints a fraction. Here the decimal spelling is accepted
+% and printed with the decimal marker of the document language; other
+% decimals (0.25) stop with a message that says what to do.
+% ---------------------------------------------------------------
+\def\mtxe@marker{.}
+\ifmtx@decimalcomma\def\mtxe@marker{,}\fi
+\renewcommand*\half{\mtxe@marker 5}
+\renewcommand*\prt@halforzero[1]{\csname if#1@half\endcsname 0\half\else 0\fi}
+\renewcommand*\prtaux@halforzero[1]{\csname if#1@half\endcsname 0\string\half\else 0\fi}
+\ExplSyntaxOn
+\tl_new:N \l__mtxe_points_tl
+\cs_new_protected:Npn \__mtxe_points:n #1
+  {
+    \tl_set:Nn \l__mtxe_points_tl {#1}
+    \regex_match:nnT { \A \s* \d* [.,] \d+ \s* \Z } {#1}
+      {
+        \regex_replace_once:nnNF { \A \s* (\d*) [.,] 0* \s* \Z } { \1 } \l__mtxe_points_tl
+          {
+            \regex_replace_once:nnNF { \A \s* (\d*) [.,] 5 0* \s* \Z } { \1 \c{half} }
+              \l__mtxe_points_tl
+              {
+                \PackageError { meowtex-exam }
+                  { Points~'#1'~are~not~whole~or~half~points }
+                  { The~exam~class~adds~up~whole~and~half~points~only~(1,~0.5,~2.5).~
+                    Round~the~value~or~multiply~every~score~by~the~same~factor~
+                    (0.25~->~1~on~a~scale~four~times~larger). }
+                \tl_set:Nn \l__mtxe_points_tl { 0 }
+              }
+          }
+      }
+    % "0.5 points", never ".5 point"
+    \tl_if_head_eq_meaning:VNT \l__mtxe_points_tl \half
+      { \tl_put_left:Nn \l__mtxe_points_tl { 0 } }
+  }
+\cs_generate_variant:Nn \tl_if_head_eq_meaning:nNT { V }
+\cs_set_eq:NN \mtxe@origreadpoints \@readpoints
+\cs_set_protected:Npn \@readpoints [ #1 ]
+  {
+    \__mtxe_points:n {#1}
+    \exp_last_unbraced:NNV \mtxe@origreadpoints [ \l__mtxe_points_tl ]
+  }
+\ExplSyntaxOff
 
 % ---------------------------------------------------------------
 % Exam class settings
@@ -125,6 +180,14 @@
   \hsword{\mtxexamstring{score}:}\htword{\mtxexamstring{total}}%
   \vqword{\mtxexamstring{question}}\vpword{\mtxexamstring{Points}}%
   \vsword{\mtxexamstring{score}}\vtword{\mtxexamstring{total}}%
+  % Combined table (points and bonus points)
+  \edef\mtx@tmp{\mtxexamstring{bonus}}%
+  \chqword{\mtxexamstring{question}:}\chpword{\mtxexamstring{Points}:}%
+  \chbpword{\expandafter\MakeUppercase\mtx@tmp:}%
+  \chsword{\mtxexamstring{score}:}\chtword{\mtxexamstring{total}}%
+  \cvqword{\mtxexamstring{question}}\cvpword{\mtxexamstring{Points}}%
+  \cvbpword{\expandafter\MakeUppercase\mtx@tmp}%
+  \cvsword{\mtxexamstring{score}}\cvtword{\mtxexamstring{total}}%
   \renewcommand{\solutiontitle}{\noindent
     \textbf{\color{mtxPrimary}\mtxexamstring{solution}.}\enspace}}
 \renewcommand{\questionlabel}{\textbf{\color{mtxPrimary}\thequestion.}}
@@ -141,6 +204,11 @@
      left=8pt, right=6pt, top=3pt, bottom=3pt, before skip=4pt, after skip=8pt]%
    \solutiontitle\ignorespaces}
   {\end{tcolorbox}}
+% One-line choices start on their own line, indented like the others.
+\AddToHook{env/oneparchoices/begin}{\par\nobreak
+  \advance\@totalleftmargin 2.9em\advance\linewidth -2.9em
+  \parshape\@ne\@totalleftmargin\linewidth}
+\AddToHook{env/oneparchoices/end}{\@@par}
 \renewcommand{\thechoice}{\alph{choice}}
 \renewcommand{\choicelabel}{\thechoice)}
 
@@ -163,7 +231,7 @@
 \newcommand{\examheader}{%
   \begingroup\parindent=0pt
   \ifx\mtx@institution\@empty\else
-    {\small\scshape\color{mtxGray}\mtx@institution}\par\smallskip\fi
+    {\small\scshape\color{mtxGray}\mtx@institution}\par\vspace{6pt}\fi
   \begin{tabularx}{\linewidth}{@{}X r@{}}
     \leavevmode{\Large\bfseries\color{mtxPrimary}\@title} &
       \ifprintanswers{\small\bfseries\color{mtxAccent}\MakeUppercase{\mtxexamstring{answerkey}}}\fi\\[2pt]
@@ -182,12 +250,16 @@
 \newcommand{\studentfields}[1][name,id,group]{%
   \begingroup\parindent=0pt
   \def\mtx@sep{}\def\mtx@name{name}%
-  \hbox to \linewidth{%
-    \@for\mtx@field:=#1\do{%
-      \mtx@sep\mtxexamstring{\mtx@field}:\,%
-      \ifx\mtx@field\mtx@name\mtx@line{3}\else\mtx@line{1}\fi
-      \def\mtx@sep{\hspace{1.2em}}}}%
+  \hbox to \linewidth{\mtx@fields{#1}}%
   \par\vspace{12pt}\endgroup}
+\newcommand{\mtx@onefield}[1]{%
+  \mtx@sep\mtxexamstring{#1}:\,\def\mtx@field{#1}%
+  \ifx\mtx@field\mtx@name\mtx@line{3}\else\mtx@line{1}\fi
+  \def\mtx@sep{\hspace{1.2em}}}
+% The list is read by expl3, which ignores the spaces around each field.
+\ExplSyntaxOn
+\cs_new_protected:Npn \mtx@fields #1 { \clist_map_inline:nn {#1} { \mtx@onefield {##1} } }
+\ExplSyntaxOff
 
 \newenvironment{instructions}
   {\begin{tcolorbox}[enhanced, colback=mtxBackground, colframe=mtxRule,
@@ -197,7 +269,25 @@
    \begin{itemize}\setlength{\itemsep}{1pt}\setlength{\topsep}{0pt}}
   {\end{itemize}\end{tcolorbox}}
 
-\newcommand{\scoretable}{\begin{center}\small\gradetable[h][questions]\end{center}}
+% Grade table by question. With bonus questions it gets a row for them,
+% and with many questions it is split into as many rows as the line needs.
+\newcommand{\scoretable}{\begin{center}\small
+  \begingroup\def\half{5}\def\mtxe@kind{}%
+  \ifcsname exam@numbonuspoints\endcsname
+    \ifnum 0\exam@numbonuspoints>0 \def\mtxe@kind{combined}\fi\fi
+  \@tempcnta=\ifcsname exam@numquestions\endcsname\exam@numquestions\else 1\fi\relax
+  \advance\@tempcnta 1 % the total has a column too
+  \@tempdima=\dimexpr\linewidth-2.6cm\relax
+  \@tempcntb=\@tempdima \divide\@tempcntb \dimexpr 1.2cm\relax
+  \ifnum\@tempcntb<2 \@tempcntb=2 \fi
+  \advance\@tempcnta\@tempcntb \advance\@tempcnta -1 \divide\@tempcnta\@tempcntb
+  \edef\mtx@tmp{\endgroup
+    \ifnum\@tempcnta>1
+      \expandafter\noexpand\csname multirow\mtxe@kind gradetable\endcsname{\the\@tempcnta}[questions]%
+    \else
+      \expandafter\noexpand\csname\mtxe@kind gradetable\endcsname[h][questions]%
+    \fi}\mtx@tmp
+  \end{center}}
 
 % Colours for exam's own boxes and lines
 \colorsolutionboxes

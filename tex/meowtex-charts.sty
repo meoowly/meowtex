@@ -140,6 +140,9 @@
     % babel stores \languagename with "other" catcodes: compare detokenized
     \edef\mtx@g@tmp{\noexpand\in@{,\detokenize\expandafter{\languagename},}%
       {\detokenize\expandafter{\mtx@g@comma}}}\mtx@g@tmp
+    % es-mx is Spanish with a decimal point (meowtex-language knows)
+    \ifcsname ifmtx@decimalcomma\endcsname\expandafter\@firstofone\else\expandafter\@gobble\fi
+      {\ifmtx@decimalcomma\else\in@false\fi}%
     \ifin@
       \pgfkeys{/pgf/number format/.cd, use comma, 1000 sep={\,},
         min exponent for 1000 sep=4}%

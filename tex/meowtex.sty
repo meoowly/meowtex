@@ -223,7 +223,10 @@
 
 % Compact header for homework, notes and short documents: title and
 % \subtitle on the left, \author and \date on the right.
-\newcommand{\compactheader}{\par\thispagestyle{plain}\begingroup\parindent=0pt
+% Several authors: \author{A \and B}. Outside \maketitle there is no table
+% for \and to split, so the headers below join the names themselves.
+\newcommand{\mtx@andcomma}{\def\and{\unskip, \ignorespaces}}
+\newcommand{\compactheader}{\par\thispagestyle{plain}\begingroup\parindent=0pt\mtx@andcomma
   \ifx\mtx@institution\@empty\else
     {\small\scshape\color{mtxGray}\mtx@institution}\par\smallskip\fi
   \begin{tabularx}{\linewidth}{@{}X r@{}}
@@ -240,7 +243,7 @@
 % APA 7 student title page: it carries page number 1.
 \newcommand{\mtx@titlepageapa}{%
   \begingroup
-    \setlength{\parindent}{0pt}\centering
+    \setlength{\parindent}{0pt}\centering\mtx@andcomma
     \vspace*{0.22\textheight}
     {\bfseries\@title\par}
     \ifx\mtx@subtitle\@empty\else{\bfseries\mtx@subtitle\par}\fi
@@ -271,7 +274,7 @@
     \vspace{1.2em}
     {\color{mtxPrimary}\rule{\linewidth}{1pt}\par}
     \vspace{3em}
-    {\Large\@author\par}
+    {\Large\def\and{\par\vspace{0.3em}}\@author\par}
     \ifx\mtx@extra\@empty\else
       \vspace{1.5em}{\color{mtxGray}\mtx@extra\par}
     \fi

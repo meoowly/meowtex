@@ -132,18 +132,28 @@
 \mtxinv@defsymbol{CLP}{CLP\$}
 \mtxinv@defsymbol{BRL}{R\$}
 \mtxinv@defsymbol{JPY}{\textyen}
+% In Mexico the peso is written $1,250.00, and "Subtotal" heads the net amount
+\ifmtx@mexico
+  \mtxinv@defsymbol{MXN}{\$}
+  \mtxdefineinvoice{spanish}{subtotal=Subtotal, number=Folio}
+\fi
 \ifx\mtxinv@symbol\@empty\else\let\mtxinv@sym\mtxinv@symbol\fi
-% Symbol before the amount in English, after it (with a space) elsewhere
+% Symbol before the amount in English and in Mexico, after it (with a space)
+% elsewhere. A negative amount keeps its sign in front of the symbol.
+\newcommand{\mtxinv@symfirst}[2]{%
+  \ifnum\fpeval{sign(#2)}<0 \ensuremath{-}\mtxinv@sym#1\mtxinv@amount{\fpeval{abs(#2)}}%
+  \else\mtxinv@sym#1\mtxinv@amount{#2}\fi}
 \newcommand{\money}[1]{%
   \edef\mtx@tmplanguage{\detokenize\expandafter{\languagename}}%
   \def\mtx@tmpa{english}\def\mtx@tmpb{american}\def\mtx@tmpc{british}%
   \edef\mtx@tmpa{\detokenize\expandafter{\mtx@tmpa}}%
   \edef\mtx@tmpb{\detokenize\expandafter{\mtx@tmpb}}%
   \edef\mtx@tmpc{\detokenize\expandafter{\mtx@tmpc}}%
-  \ifx\mtx@tmplanguage\mtx@tmpa\mtxinv@sym\,\mtxinv@amount{#1}%
-  \else\ifx\mtx@tmplanguage\mtx@tmpb\mtxinv@sym\mtxinv@amount{#1}%
-  \else\ifx\mtx@tmplanguage\mtx@tmpc\mtxinv@sym\mtxinv@amount{#1}%
-  \else\mtxinv@amount{#1}\,\mtxinv@sym\fi\fi\fi}
+  \ifmtx@mexico\mtxinv@symfirst{}{#1}%
+  \else\ifx\mtx@tmplanguage\mtx@tmpa\mtxinv@symfirst{\,}{#1}%
+  \else\ifx\mtx@tmplanguage\mtx@tmpb\mtxinv@symfirst{}{#1}%
+  \else\ifx\mtx@tmplanguage\mtx@tmpc\mtxinv@symfirst{}{#1}%
+  \else\mtxinv@amount{#1}\,\mtxinv@sym\fi\fi\fi\fi}
 \newcommand{\mtxinv@amount}[1]{\num[round-mode=places, round-precision=2,
   group-minimum-digits=4]{#1}}
 

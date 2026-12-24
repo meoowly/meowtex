@@ -41,6 +41,7 @@
 \fi
 \RequirePackage{fancyhdr}
 \RequirePackage{lastpage}
+\RequirePackage{booktabs}      % price lists and other small tables in a letter
 \RequirePackage[hidelinks]{hyperref}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.7\baselineskip}
@@ -154,7 +155,8 @@
   \vspace{0.3cm}%
   #1\par}
  {\par\vspace{0.4cm}%
-  \begingroup\parskip=0pt
+  % One unbreakable block: the enclosures never go to the next page alone.
+  \vbox\bgroup\parskip=0pt
   \ifx\mtx@closing\@empty\else\mtx@closing\par\fi
   \vspace{1.8cm}%
   \ifx\mtx@signname\@empty\else\textbf{\mtx@signname}\par\fi
@@ -163,7 +165,7 @@
     \vspace{0.8cm}{\small\textbf{\mtxletterstring{enclosures}:} \mtx@enclosures}\par\fi
   \ifx\mtx@copy\@empty\else
     \vspace{0.2cm}{\small\textbf{\mtxletterstring{copy}:} \mtx@copy}\par\fi
-  \endgroup}
+  \egroup}
 
 \AtBeginDocument{\hypersetup{pdfauthor={\mtx@signname},
   pdftitle={\mtx@subject}, pdfcreator={meowTeX}}}

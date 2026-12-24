@@ -2,13 +2,14 @@
 %  meowTeX · EXAM template (exam class) with answer key
 %  Student version:  scripts/compile.py templates/exam/main.tex
 %  Answer key:       scripts/compile.py templates/exam/main.tex \
-%                      --define solutions --name main-en-solutions
+%                      --define solutions --name main-solutions
 %  (or add the `solutions` option below)
 %
-%  Language: language=en | en-gb | es | pt | fr | de | it | ca | gl
+%  Language: language=en | en-gb | es | es-mx | pt | fr | de | it | ca | gl
 %  Question types: \question[points], parts, choices/checkboxes with
-%  (\bonusquestion also works; its points are not added to the total)
 %  \CorrectChoice, \fillin[answer], solution / solutionorlines.
+%  Points are whole or half (\question[1.5]). \bonusquestion[1] is extra:
+%  its points are not added to the total.
 % =============================================================
 \documentclass[11pt,a4paper]{exam}
 \usepackage[language=en]{meowtex-exam}

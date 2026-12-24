@@ -79,6 +79,15 @@
 % ---------------------------------------------------------------
 % Base listings style
 % ---------------------------------------------------------------
+% Check marks in code: pifont when it is loaded (meowtex-language loads it)
+\newcommand{\mtxc@yes}{\ifdefined\ding\ding{51}\else$\surd$\fi}
+\newcommand{\mtxc@no}{\ifdefined\ding\ding{55}\else x\fi}
+% Mark of a wrapped line. It is typeset once: a colour command inside the
+% line break fails in Beamer frames.
+\newsavebox\mtxc@breakmark
+\AtBeginDocument{\sbox\mtxc@breakmark{\small\textcolor{mtxGray}{$\hookrightarrow$}}}
+% Code is printed as typed: Spanish babel would add a space before each %
+\lst@AddToHook{Init}{\let\es@sppercent\@empty}
 \lstdefinestyle{mtx}{
   basicstyle=\ttfamily\small\color{mtxText},
   keywordstyle=\color{mtxPrimary}\bfseries,
@@ -87,7 +96,7 @@
   stringstyle=\color{mtxString},
   numberstyle=\scriptsize\color{mtxGray}, numbersep=8pt,
   breaklines=true, breakatwhitespace=true,
-  postbreak=\mbox{\textcolor{mtxGray}{$\hookrightarrow$}\space},
+  postbreak=\mbox{\usebox\mtxc@breakmark\space},
   showstringspaces=false, columns=flexible, keepspaces=true, tabsize=4,
   upquote=true, extendedchars=true, inputencoding=utf8,
   escapeinside={(*@}{@*)},
@@ -97,6 +106,27 @@
            {õ}{{\~o}}1 {à}{{\`a}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {â}{{\^a}}1
            {ô}{{\^o}}1 {ö}{{\"o}}1 {ä}{{\"a}}1 {ß}{{\ss}}1
            {¿}{{?`}}1 {¡}{{!`}}1 {€}{{EUR}}3 {·}{{$\cdot$}}1
+           {ì}{{\`i}}1 {ò}{{\`o}}1 {ù}{{\`u}}1 {ë}{{\"e}}1 {ï}{{\"i}}1 {î}{{\^i}}1
+           {û}{{\^u}}1 {À}{{\`A}}1 {È}{{\`E}}1 {Ê}{{\^E}}1 {Â}{{\^A}}1 {Ô}{{\^O}}1
+           {Ü}{{\"U}}1 {Ö}{{\"O}}1 {Ä}{{\"A}}1 {Ç}{{\c C}}1 {Ã}{{\~A}}1 {Õ}{{\~O}}1
+           {å}{{\aa}}1 {Å}{{\AA}}1 {ø}{{\o}}1 {Ø}{{\O}}1 {œ}{{\oe}}1 {æ}{{\ae}}1
+           {ª}{{\textordfeminine}}1 {º}{{\textordmasculine}}1 {°}{{\textdegree}}1
+           {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1 {“}{{\textquotedblleft}}1
+           {”}{{\textquotedblright}}1 {‘}{{\textquoteleft}}1 {’}{{\textquoteright}}1
+           {…}{{...}}3 {–}{{--}}1 {—}{{---}}1 {•}{{\textbullet}}1 {£}{{\pounds}}1
+           {µ}{{\textmu}}1 {×}{{$\times$}}1 {÷}{{$\div$}}1 {±}{{$\pm$}}1 {²}{{$^2$}}1
+           {³}{{$^3$}}1 {½}{{\textonehalf}}1 {−}{{-}}1 {≠}{{$\neq$}}1 {≤}{{$\leq$}}1
+           {≥}{{$\geq$}}1 {≈}{{$\approx$}}1 {∞}{{$\infty$}}1 {→}{{$\rightarrow$}}1
+           {←}{{$\leftarrow$}}1 {↔}{{$\leftrightarrow$}}1 {⇒}{{$\Rightarrow$}}1
+           {↑}{{$\uparrow$}}1 {↓}{{$\downarrow$}}1 {∈}{{$\in$}}1 {∑}{{$\Sigma$}}1
+           {√}{{$\surd$}}1 {∅}{{$\emptyset$}}1 {∀}{{$\forall$}}1 {∃}{{$\exists$}}1
+           {α}{{$\alpha$}}1 {β}{{$\beta$}}1 {γ}{{$\gamma$}}1 {δ}{{$\delta$}}1
+           {ε}{{$\varepsilon$}}1 {θ}{{$\theta$}}1 {λ}{{$\lambda$}}1 {μ}{{$\mu$}}1
+           {π}{{$\pi$}}1 {σ}{{$\sigma$}}1 {τ}{{$\tau$}}1 {φ}{{$\varphi$}}1
+           {ω}{{$\omega$}}1 {Δ}{{$\Delta$}}1 {Σ}{{$\Sigma$}}1 {Ω}{{$\Omega$}}1
+           {✓}{{\mtxc@yes}}1 {✔}{{\mtxc@yes}}1 {✗}{{\mtxc@no}}1 {✘}{{\mtxc@no}}1 {│}{{|}}1 {─}{{-}}1
+           {├}{{|}}1 {└}{{`}}1 {┌}{{,}}1 {┐}{{,}}1 {┘}{{'}}1 {┤}{{|}}1 {┬}{{-}}1
+           {┴}{{-}}1 {┼}{{+}}1
 }
 % Plain lstlisting environments get the same look.
 \lstset{style=mtx, numbers=left, frame=lines, rulecolor=\color{mtxRule},

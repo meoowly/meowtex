@@ -108,7 +108,7 @@
   \color{titlefgcolor}%
   {\fontsize{80}{92}\selectfont\bfseries\@title\par}%
   \vspace{0.8em}%
-  {\huge\@author\par}%
+  {\huge\def\and{\unskip, \ignorespaces}\@author\par}%
   \vspace{0.4em}%
   {\LARGE\@institute\par}%
   \ifx\mtx@posterinfo\@empty\else
