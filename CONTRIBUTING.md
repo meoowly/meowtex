@@ -1,8 +1,17 @@
 # Contributing to meowTeX
 
-Thanks for helping. meowTeX is a LaTeX toolkit and a Claude skill, so a
-change has to work for two readers: the person compiling a document and the
-model reading `SKILL.md`. These rules keep both working.
+Thanks for helping. meowTeX is a LaTeX toolkit and a skill for AI
+assistants (Claude, Codex, Gemini CLI and others), so a change has to work
+for two readers: the person compiling a document and the model reading
+`SKILL.md`. These rules keep both working.
+
+The skill is the folder `skills/meowtex/`: `SKILL.md`, `guides/`,
+`scripts/`, `tex/`, `templates/`, `examples/` and `docs/reference.md`. Every
+assistant installs that folder and nothing else, so what a document needs
+goes there. The paths below are inside it unless they start with
+`scripts/test.sh` or another file of the repository: `tests/`, `docs/`, and
+the top-level `scripts/` (test, build, previews, package, assistants,
+release) stay outside.
 
 ## Before you write code
 
@@ -17,13 +26,14 @@ model reading `SKILL.md`. These rules keep both working.
 1. Fork the repository and create a branch in your fork from `main`.
 2. Make the change, with a test (see below).
 3. Run `scripts/test.sh` until it ends with "All tests passed."
-   `scripts/doctor.py` lists what your machine needs to run it.
+   `skills/meowtex/scripts/doctor.py` lists what your machine needs to run it.
 4. Open a pull request against `main` and fill in the template.
 
 CI runs the same suite on every pull request. A maintainer has to approve
 the first CI run of a new contributor. Every pull request needs a
 maintainer's review before it is merged. Leave the version in
-`.claude-plugin/plugin.json` alone: maintainers change it when they publish.
+`.claude-plugin/plugin.json`, `plugin.json` and `gemini-extension.json`
+alone: maintainers change it when they publish.
 
 ## Rules
 
@@ -39,17 +49,26 @@ Documents themselves can be in any language. Per-language strings go in
   should say what is missing, and `scripts/doctor.py` should know about it.
 
 **Context budget.**
-- `SKILL.md` is loaded into Claude's context, and the suite fails if it
-  goes over 16,000 bytes.
+- `SKILL.md` is loaded into the assistant's context, and the suite fails if
+  it goes over 16,000 bytes.
 - A new feature gets at most one or two lines there. Put the detail in a
-  guide under `guides/`, which Claude reads only when it needs it.
+  guide under `guides/`, which the assistant reads only when it needs it.
 - Script output for agents (`--json`) is one line without empty fields.
 - Design each new workflow with the "Resource economy" rules in
   `guides/source-documents.md`.
 
+**Any assistant.**
+- Write `SKILL.md` and the guides for whatever model reads them: say what
+  to do, not which tool of one product does it ("ask with a
+  multiple-choice question if the interface has one"). The suite fails if a
+  file of the skill names one assistant.
+- `SKILL.md` keeps to the [Agent Skills](https://agentskills.io) format:
+  only `name`, `description` and `license` in its front matter, and a
+  description of at most 1024 characters.
+
 **Tests.**
 - Every new template is compiled by CI automatically: add a folder
-  `templates/<name>/main.tex`.
+  `skills/meowtex/templates/<name>/main.tex`.
 - Every new script or option needs a check in `scripts/test.sh`, with any
   sample data under `tests/`.
 - Do not skip or weaken a test to make the suite pass.

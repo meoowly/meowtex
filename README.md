@@ -9,8 +9,9 @@
 **Professional LaTeX documents in any language, with a compilation engine that does the thinking for you.**
 
 Understated templates for work, university and research, citation styles
-(APA, IEEE, Vancouver, Chicago, ISO 690…) ready to use, and a Claude
-*skill* that writes and compiles your documents.
+(APA, IEEE, Vancouver, Chicago, ISO 690…) ready to use, and a *skill* for
+Claude, Codex, Gemini and other AI assistants that writes and compiles your
+documents.
 
 [![Build and test](https://github.com/meoowly/meowtex/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/meoowly/meowtex/actions/workflows/build.yml)
 ![LaTeX](https://img.shields.io/badge/LaTeX-pdf%20%7C%20Xe%20%7C%20Lua-1F3A5F)
@@ -36,17 +37,17 @@ Templates grouped by what they are for. Every one compiles as is and takes the s
 
 | Template | Use it for | Based on |
 |---|---|---|
-| [`report`](templates/report/main.tex) | Technical or business reports: title page, contents, tables, charts and callout boxes. | `article` + `meowtex` |
-| [`thesis`](templates/thesis/main.tex) | Bachelor's, master's or PhD thesis: front matter, bilingual abstract, chapters, bibliography, appendices. | `report` + `meowtex` |
-| [`apa`](templates/apa/main.tex) | Academic paper with **APA 7 formatting and citations** (student title page, double spacing, APA headings). | `article` + `meowtex` |
-| [`ieee-article`](templates/ieee-article/main.tex) | Conference paper with the **official IEEEtran class** and IEEE references. | `IEEEtran` |
-| [`acm-article`](templates/acm-article/main.tex) | ACM proceedings paper with the **official acmart class** (sigconf; review and anonymous options). | `acmart` |
-| [`lncs-paper`](templates/lncs-paper/main.tex) | Springer LNCS / LNAI / CCIS proceedings paper with the **official llncs class**. | `llncs` |
-| [`elsevier-article`](templates/elsevier-article/main.tex) | Elsevier journal article with the **official elsarticle class** (preprint or journal layouts). | `elsarticle` |
-| [`neurips-paper`](templates/neurips-paper/main.tex) | NeurIPS paper: uses the year's official style file, or a marked stand-in until you add it. | `neurips_YYYY` / `meowtex-mlconf` |
-| [`article-2col`](templates/article-2col/main.tex) | Generic two-column journal or conference article with a full-width abstract and wide figures. | `article` + `meowtex` |
-| [`lab-report`](templates/lab-report/main.tex) | Lab report: objective, method, data table, plot with a least-squares fit, uncertainty and conclusions. | `article` + `meowtex-charts` |
-| [`book`](templates/book/main.tex) | Two-sided book: title, copyright and dedication pages, parts, chapters, appendix; running heads by page side. | `book` + `meowtex` |
+| [`report`](skills/meowtex/templates/report/main.tex) | Technical or business reports: title page, contents, tables, charts and callout boxes. | `article` + `meowtex` |
+| [`thesis`](skills/meowtex/templates/thesis/main.tex) | Bachelor's, master's or PhD thesis: front matter, bilingual abstract, chapters, bibliography, appendices. | `report` + `meowtex` |
+| [`apa`](skills/meowtex/templates/apa/main.tex) | Academic paper with **APA 7 formatting and citations** (student title page, double spacing, APA headings). | `article` + `meowtex` |
+| [`ieee-article`](skills/meowtex/templates/ieee-article/main.tex) | Conference paper with the **official IEEEtran class** and IEEE references. | `IEEEtran` |
+| [`acm-article`](skills/meowtex/templates/acm-article/main.tex) | ACM proceedings paper with the **official acmart class** (sigconf; review and anonymous options). | `acmart` |
+| [`lncs-paper`](skills/meowtex/templates/lncs-paper/main.tex) | Springer LNCS / LNAI / CCIS proceedings paper with the **official llncs class**. | `llncs` |
+| [`elsevier-article`](skills/meowtex/templates/elsevier-article/main.tex) | Elsevier journal article with the **official elsarticle class** (preprint or journal layouts). | `elsarticle` |
+| [`neurips-paper`](skills/meowtex/templates/neurips-paper/main.tex) | NeurIPS paper: uses the year's official style file, or a marked stand-in until you add it. | `neurips_YYYY` / `meowtex-mlconf` |
+| [`article-2col`](skills/meowtex/templates/article-2col/main.tex) | Generic two-column journal or conference article with a full-width abstract and wide figures. | `article` + `meowtex` |
+| [`lab-report`](skills/meowtex/templates/lab-report/main.tex) | Lab report: objective, method, data table, plot with a least-squares fit, uncertainty and conclusions. | `article` + `meowtex-charts` |
+| [`book`](skills/meowtex/templates/book/main.tex) | Two-sided book: title, copyright and dedication pages, parts, chapters, appendix; running heads by page side. | `book` + `meowtex` |
 
 <table>
   <tr>
@@ -77,12 +78,12 @@ Templates grouped by what they are for. Every one compiles as is and takes the s
 
 | Template | Use it for | Based on |
 |---|---|---|
-| [`exam`](templates/exam/main.tex) | Exam with a points table and an **answer key built from the same file**. | `exam` + `meowtex-exam` |
-| [`homework`](templates/homework/main.tex) | Homework or problem set with worked solutions. | `article` + `meowtex-math` |
-| [`notes`](templates/notes/main.tex) | Lecture notes with a wide margin for side notes, theorems, code and pseudocode. | `article` + `meowtex` |
-| [`cheatsheet`](templates/cheatsheet/main.tex) | Formula sheet in three landscape columns with titled blocks. | `meowtex-cheatsheet` |
-| [`cheatsheet-exam`](templates/cheatsheet-exam/main.tex) | Dense exam crib sheet: 7 pt type, three balanced columns. | `meowtex-cheatsheet` with `dense` |
-| [`refcard`](templates/refcard/main.tex) | Command reference card (e.g. Git) with key/description tables. | `meowtex-cheatsheet` |
+| [`exam`](skills/meowtex/templates/exam/main.tex) | Exam with a points table and an **answer key built from the same file**. | `exam` + `meowtex-exam` |
+| [`homework`](skills/meowtex/templates/homework/main.tex) | Homework or problem set with worked solutions. | `article` + `meowtex-math` |
+| [`notes`](skills/meowtex/templates/notes/main.tex) | Lecture notes with a wide margin for side notes, theorems, code and pseudocode. | `article` + `meowtex` |
+| [`cheatsheet`](skills/meowtex/templates/cheatsheet/main.tex) | Formula sheet in three landscape columns with titled blocks. | `meowtex-cheatsheet` |
+| [`cheatsheet-exam`](skills/meowtex/templates/cheatsheet-exam/main.tex) | Dense exam crib sheet: 7 pt type, three balanced columns. | `meowtex-cheatsheet` with `dense` |
+| [`refcard`](skills/meowtex/templates/refcard/main.tex) | Command reference card (e.g. Git) with key/description tables. | `meowtex-cheatsheet` |
 
 <table>
   <tr>
@@ -102,14 +103,14 @@ Templates grouped by what they are for. Every one compiles as is and takes the s
 
 | Template | Use it for | Based on |
 |---|---|---|
-| [`cv`](templates/cv/main.tex) | One-page CV, clean and easy to read. | `article` + `meowtex-cv` |
-| [`cv-ats`](templates/cv-ats/main.tex) | **ATS-friendly** CV, reverse chronological, for experienced profiles. | `meowtex-cv` with `ats` |
-| [`cv-ats-junior`](templates/cv-ats-junior/main.tex) | ATS-friendly CV for recent graduates: education and projects first. | `meowtex-cv` with `ats` |
-| [`cv-ats-en`](templates/cv-ats-en/main.tex) | US résumé, letter paper, hybrid format (skills first). | `meowtex-cv` with `ats` |
-| [`cv-executive`](templates/cv-executive/main.tex) | Executive CV: summary, selected achievements with figures, scope of each role and board seats. | `meowtex-cv` with `ats` |
-| [`cv-technical`](templates/cv-technical/main.tex) | Technical CV: skills grouped by area and selected projects before the experience. | `meowtex-cv` with `ats` |
-| [`cv-academic`](templates/cv-academic/main.tex) | Academic CV: publications with your name in bold, grants, teaching, supervision and talks. | `meowtex-cv` |
-| [`cover-letter`](templates/cover-letter/main.tex) | Job application letter with the same header and palette as the CVs. | `meowtex-letter` with `letterhead=cv` |
+| [`cv`](skills/meowtex/templates/cv/main.tex) | One-page CV, clean and easy to read. | `article` + `meowtex-cv` |
+| [`cv-ats`](skills/meowtex/templates/cv-ats/main.tex) | **ATS-friendly** CV, reverse chronological, for experienced profiles. | `meowtex-cv` with `ats` |
+| [`cv-ats-junior`](skills/meowtex/templates/cv-ats-junior/main.tex) | ATS-friendly CV for recent graduates: education and projects first. | `meowtex-cv` with `ats` |
+| [`cv-ats-en`](skills/meowtex/templates/cv-ats-en/main.tex) | US résumé, letter paper, hybrid format (skills first). | `meowtex-cv` with `ats` |
+| [`cv-executive`](skills/meowtex/templates/cv-executive/main.tex) | Executive CV: summary, selected achievements with figures, scope of each role and board seats. | `meowtex-cv` with `ats` |
+| [`cv-technical`](skills/meowtex/templates/cv-technical/main.tex) | Technical CV: skills grouped by area and selected projects before the experience. | `meowtex-cv` with `ats` |
+| [`cv-academic`](skills/meowtex/templates/cv-academic/main.tex) | Academic CV: publications with your name in bold, grants, teaching, supervision and talks. | `meowtex-cv` |
+| [`cover-letter`](skills/meowtex/templates/cover-letter/main.tex) | Job application letter with the same header and palette as the CVs. | `meowtex-letter` with `letterhead=cv` |
 
 <table>
   <tr>
@@ -130,11 +131,11 @@ Templates grouped by what they are for. Every one compiles as is and takes the s
 
 | Template | Use it for | Based on |
 |---|---|---|
-| [`letter`](templates/letter/main.tex) | Formal letter with letterhead, date, subject, signature and enclosures. | `article` + `meowtex-letter` |
-| [`invoice`](templates/invoice/main.tex) | Invoice or quote (`quote`) with **line amounts, tax, withholding and total computed by LaTeX**. | `meowtex-invoice` |
-| [`one-pager`](templates/one-pager/main.tex) | One-page project or product sheet: title band, key figures sidebar and a chart. | `article` + `meowtex` |
-| [`form`](templates/form/main.tex) | **Fillable PDF form** (registration, request, survey), or its paper version. | `meowtex-forms` |
-| [`certificate`](templates/certificate/main.tex) | Certificate of attendance or completion, ready for a **mail merge** from a list of people. | `meowtex-dynamic` |
+| [`letter`](skills/meowtex/templates/letter/main.tex) | Formal letter with letterhead, date, subject, signature and enclosures. | `article` + `meowtex-letter` |
+| [`invoice`](skills/meowtex/templates/invoice/main.tex) | Invoice or quote (`quote`) with **line amounts, tax, withholding and total computed by LaTeX**. | `meowtex-invoice` |
+| [`one-pager`](skills/meowtex/templates/one-pager/main.tex) | One-page project or product sheet: title band, key figures sidebar and a chart. | `article` + `meowtex` |
+| [`form`](skills/meowtex/templates/form/main.tex) | **Fillable PDF form** (registration, request, survey), or its paper version. | `meowtex-forms` |
+| [`certificate`](skills/meowtex/templates/certificate/main.tex) | Certificate of attendance or completion, ready for a **mail merge** from a list of people. | `meowtex-dynamic` |
 
 <table>
   <tr>
@@ -152,9 +153,9 @@ Templates grouped by what they are for. Every one compiles as is and takes the s
 
 | Template | Use it for | Based on |
 |---|---|---|
-| [`presentation`](templates/presentation/main.tex) | 16:9 slides with a sober Beamer theme. | `beamer` + `meowtex` theme |
-| [`poster`](templates/poster/main.tex) | Two-column A0 scientific poster. | `tikzposter` + `meowtex-poster` |
-| [`poster-landscape`](templates/poster-landscape/main.tex) | Three-column A0 landscape poster (or any board size). | `tikzposter` + `meowtex-poster` |
+| [`presentation`](skills/meowtex/templates/presentation/main.tex) | 16:9 slides with a sober Beamer theme. | `beamer` + `meowtex` theme |
+| [`poster`](skills/meowtex/templates/poster/main.tex) | Two-column A0 scientific poster. | `tikzposter` + `meowtex-poster` |
+| [`poster-landscape`](skills/meowtex/templates/poster-landscape/main.tex) | Three-column A0 landscape poster (or any board size). | `tikzposter` + `meowtex-poster` |
 
 <table>
   <tr>
@@ -169,12 +170,15 @@ Templates grouped by what they are for. Every one compiles as is and takes the s
 
 PDFs of every template and example are built on each push: open the latest
 **Build and test** run and download the `meowtex-pdf` artifact. To regenerate
-these previews, run `scripts/previews.sh`.
+these previews, run `scripts/previews.sh` from the top of the repository.
 
 ## Getting started
 
+The toolkit is the folder `skills/meowtex/`. The commands in this README
+are run from there.
+
 ```bash
-git clone https://github.com/meoowly/meowtex.git && cd meowtex
+git clone https://github.com/meoowly/meowtex.git && cd meowtex/skills/meowtex
 
 python3 scripts/preferences.py ask                 # once: language, palette, font, paper…
 scripts/new.sh report ~/documents/my-report       # copy a template with your preferences
@@ -184,7 +188,7 @@ python3 scripts/compile.py ~/documents/my-report     # compile (folder or .tex)
 Your preferences are the base for every new document: language, font,
 palette, paper size, citation style and LaTeX engine. Change one at any time
 (`scripts/preferences.py set color=wine`), or ask for something else in a
-single document. As a Claude skill, meowTeX asks for them the first time you
+single document. As a skill, meowTeX asks for them the first time you
 use it. A `meowtex.json` in a project folder (`set … --project DIR`)
 overrides them for that project.
 
@@ -297,13 +301,13 @@ python3 scripts/check_ats.py my-cv.pdf --job posting.txt
 
 <img src="docs/img/features/diagrams.webp" width="420" alt="Flowchart of a linear search">
 
-Full gallery in [`examples/diagrams/`](examples/diagrams/main.tex).
+Full gallery in [`examples/diagrams/`](skills/meowtex/examples/diagrams/main.tex).
 
 Diagrams that already exist in **Mermaid, Graphviz or PlantUML** are included
 as they are: `\externaldiagram{flow.mmd}` (also `.dot` and `.puml`), and the
 compiler builds the PDF with `scripts/diagram.py` when the source changes, in
 Latin Modern and the document's colour. Gallery in
-[`examples/external-diagrams/`](examples/external-diagrams/main.tex).
+[`examples/external-diagrams/`](skills/meowtex/examples/external-diagrams/main.tex).
 
 <img src="docs/img/features/external-diagrams.webp" width="300" alt="Mermaid sequence diagram in a document">
 
@@ -347,7 +351,7 @@ language: "while … do / end while", "mientras … hacer", "pour tout … faire
 
 <img src="docs/img/features/pseudocode.webp" width="420" alt="Euclid's algorithm in pseudocode">
 
-Full gallery in [`examples/code/`](examples/code/main.tex).
+Full gallery in [`examples/code/`](skills/meowtex/examples/code/main.tex).
 
 ## Teaching and academic documents
 
@@ -418,7 +422,7 @@ python3 scripts/chart.py sales.csv --type bars --ylabel "k€" -o chart.tex
 </table>
 
 Every chart above comes from the files in
-[`examples/charts/data`](examples/charts/data); `examples/charts/generate.sh`
+[`examples/charts/data`](skills/meowtex/examples/charts/data); `examples/charts/generate.sh`
 lists the exact commands.
 
 ## Dynamic documents
@@ -472,7 +476,7 @@ stay out of the process list.
 ## From scans and handwriting to LaTeX
 
 For scanned PDFs, photos or handwritten notes, `scripts/transcribe.py`
-prepares the pages for Claude to read and transcribe in small batches, with
+prepares the pages for the assistant to read and transcribe in small batches, with
 profiles for general text, handwritten notes, maths, business documents and
 legal texts. Doubtful readings are marked (`\doubtful`, `\unreadable`) instead
 of guessed, counted at the end of the working version and removed in the
@@ -486,7 +490,7 @@ python3 scripts/compile.py notes-latex/main.tex --define clean --name final
 
 ## Summaries and cheat sheets from long PDFs
 
-`scripts/source.py` lets Claude work from a 500-page book without reading
+`scripts/source.py` lets the assistant work from a 500-page book without reading
 all of it: it shows the outline and page count first, gives the default
 length for each kind of output (cheat sheet, executive summary, study
 summary, full notes, slides), extracts plain text only for the pages
@@ -531,7 +535,7 @@ example for a thesis abstract.
 
 <img src="docs/img/features/languages.webp" alt="The same report in French, Russian and Arabic">
 
-[`examples/languages/`](examples/languages/) has the same report in eight
+[`examples/languages/`](skills/meowtex/examples/languages/) has the same report in eight
 languages. For non-Latin scripts, pick a font that covers them
 (`font={DejaVu Serif}`, `font={Noto Naskh Arabic}`…).
 
@@ -618,11 +622,11 @@ python3 scripts/bib.py coverage main.tex
 
 - **Options:** `compact` (2 cm margins), `marginnotes` (wide margin for notes), `sans`.
 
-Every option and command is documented in [`docs/reference.md`](docs/reference.md).
+Every option and command is documented in [`docs/reference.md`](skills/meowtex/docs/reference.md).
 
 ## Why meowTeX
 
-A skill is paid for in context, so meowTeX keeps what Claude loads small
+A skill is paid for in context, so meowTeX keeps what the assistant loads small
 (tokens estimated as bytes ÷ 4):
 
 | Loaded | Tokens |
@@ -638,20 +642,27 @@ A skill is paid for in context, so meowTeX keeps what Claude loads small
 - **Python scripts that use only the standard library.** Most answer with
   one line of JSON instead of long instructions.
 - **A CI that compiles every template** on each change.
+- **One skill for every assistant.** It follows the open
+  [Agent Skills](https://agentskills.io) format, and the same folder is
+  installed for Claude, Codex, Gemini CLI and the rest.
 
-## Install as a Claude skill
+## Install as a skill
 
-In Claude Code (the repository is a plugin marketplace):
+meowTeX is one [Agent Skill](https://agentskills.io), the folder
+[`skills/meowtex/`](skills/meowtex/), and every assistant takes that same
+folder:
 
-```bash
-/plugin marketplace add meoowly/meowtex
-/plugin install meowtex@meowtex
-```
+| Assistant | Install |
+|---|---|
+| Claude Code | `/plugin marketplace add meoowly/meowtex`, then `/plugin install meowtex@meowtex` |
+| claude.ai, Claude desktop app | upload [`meowtex.zip`](https://github.com/meoowly/meowtex/releases/latest/download/meowtex.zip) under **Customize → Skills** |
+| Codex (CLI, IDE extension, ChatGPT desktop app) | `codex plugin marketplace add meoowly/meowtex`, then `codex plugin add meowtex@meowtex` |
+| Gemini CLI | `gemini extensions install https://github.com/meoowly/meowtex` |
+| Cursor, GitHub Copilot, OpenCode and others | `npx skills add meoowly/meowtex` |
+| Anything else that reads Agent Skills | unzip [`meowtex.zip`](https://github.com/meoowly/meowtex/releases/latest/download/meowtex.zip) in its skills folder, usually `~/.agents/skills/` |
 
-For claude.ai or the desktop app, download [`meowtex.zip`](https://github.com/meoowly/meowtex/releases/latest/download/meowtex.zip) from the
-latest release (or build it with `scripts/package.sh`) and upload it under
-**Customize → Skills**. Other
-options and details are in [docs/install.md](docs/install.md).
+Other ways for each one, updates and what was tested are in
+[docs/install.md](docs/install.md).
 
 ## Requirements
 
@@ -677,18 +688,18 @@ installs it with apt.
 
 On macOS, [MacTeX](https://tug.org/mactex/); on Windows, [TeX Live](https://tug.org/texlive/) or [MiKTeX](https://miktex.org/).
 
-## As a Claude skill
+## As a skill
 
-[`SKILL.md`](SKILL.md) is a router: depending on the request (a CV, a thesis,
+[`SKILL.md`](skills/meowtex/SKILL.md) is a router: depending on the request (a CV, a thesis,
 an exam, converting a Word file, fixing a `.tex` that does not compile…) it
-tells Claude which workflow to follow, which template to use and which guide
-from [`guides/`](guides/) to read. The guides (CVs and ATS, citation styles,
+tells the assistant which workflow to follow, which template to use and which guide
+from [`guides/`](skills/meowtex/guides/) to read. The guides (CVs and ATS, citation styles,
 long documents, errors, tables, diagrams, maths, code, exams, posters,
 presentations, languages, conversion, dynamic documents, PDF tools, scanned
 documents, proofreading, venues, fragments and Overleaf) are only loaded when needed, so the
 skill stays light.
 
-To install it, see [Install as a Claude skill](#install-as-a-claude-skill).
+To install it, see [Install as a skill](#install-as-a-skill).
 
 Example requests: *"Make me a CV in English from this text"*, *"Turn these
 notes into an APA paper"*, *"Prepare an IEEE paper with these results"*,
@@ -698,46 +709,58 @@ notes into an APA paper"*, *"Prepare an IEEE paper with these results"*,
 
 ```
 meowtex/
-├── SKILL.md                 instructions for Claude (workflow router)
-├── guides/                  topic guides Claude reads on demand
-├── scripts/
-│   ├── compile.py           compilation engine
-│   ├── new.sh               new document from a template
-│   ├── check_ats.py         checks whether a CV PDF is ATS-readable
-│   ├── matrices.py          Gauss, inverse and determinant steps in LaTeX
-│   ├── convert.py           Markdown or Word → LaTeX (with or without pandoc)
-│   ├── review.py            lint, citation check and statistics
-│   ├── doi.py               .bib entries from DOIs
-│   ├── qa.py                page-by-page visual check (overflow, overlaps, images)
-│   ├── snippet.py           fragments for your own .tex: check, packages needed, body only
-│   ├── venue.py             move a paper to another venue (IEEE, ACM, LNCS, Elsevier, NeurIPS)
-│   ├── bib.py               Zotero / CSL-JSON / RIS import, citation coverage
-│   ├── table.py             CSV, Excel or JSON → booktabs table
-│   ├── chart.py             CSV, Excel or JSON → pgfplots chart
-│   ├── merge.py             mail merge: one PDF per data row
-│   ├── diff.py              PDF with the changes between two versions
-│   ├── pdf.py               merge, extract, compress, protect, stamp, PDF/A
-│   ├── transcribe.py        scans and handwriting: pages, batches, progress
-│   ├── source.py            long source PDFs: outline, length, text by pages, chunks
-│   ├── diagram.py           Mermaid, Graphviz and PlantUML → PDF
-│   ├── build.sh             builds every template into build/
-│   └── test.sh              test suite (used by CI)
-├── tex/                     packages: meowtex, meowtex-language, meowtex-citations,
-│                            meowtex-cv, meowtex-diagrams, meowtex-math, meowtex-code,
-│                            meowtex-exam, meowtex-letter, meowtex-poster,
-│                            meowtex-charts, meowtex-cheatsheet, meowtex-invoice,
-│                            meowtex-dynamic, meowtex-forms, meowtex-transcription,
-│                            meowtex-base, meowtex-mlconf and the Beamer theme
-├── templates/               report, thesis, book, apa, ieee-article, acm-article,
-│                            lncs-paper, elsevier-article, neurips-paper, article-2col,
-│                            lab-report, cv, cv-ats*, cv-academic, cover-letter, letter,
-│                            invoice, one-pager, presentation, poster, exam, homework,
-│                            notes, cheatsheet, cheatsheet-exam, refcard, certificate,
-│                            form
-├── examples/                galleries: languages, diagrams, external diagrams, maths, code,
-│                            charts, conversion
-├── tests/                   broken documents and sample data for the test suite
-└── docs/                    reference, roadmap and screenshots
+├── skills/meowtex/              the skill: what every assistant installs
+│   ├── SKILL.md                 instructions for the assistant (workflow router)
+│   ├── guides/                  topic guides the assistant reads on demand
+│   ├── scripts/
+│   │   ├── compile.py           compilation engine
+│   │   ├── new.sh               new document from a template
+│   │   ├── check_ats.py         checks whether a CV PDF is ATS-readable
+│   │   ├── matrices.py          Gauss, inverse and determinant steps in LaTeX
+│   │   ├── convert.py           Markdown or Word → LaTeX (with or without pandoc)
+│   │   ├── review.py            lint, citation check and statistics
+│   │   ├── doi.py               .bib entries from DOIs
+│   │   ├── qa.py                page-by-page visual check (overflow, overlaps, images)
+│   │   ├── snippet.py           fragments for your own .tex: check, packages needed, body only
+│   │   ├── venue.py             move a paper to another venue (IEEE, ACM, LNCS, Elsevier, NeurIPS)
+│   │   ├── bib.py               Zotero / CSL-JSON / RIS import, citation coverage
+│   │   ├── table.py             CSV, Excel or JSON → booktabs table
+│   │   ├── chart.py             CSV, Excel or JSON → pgfplots chart
+│   │   ├── merge.py             mail merge: one PDF per data row
+│   │   ├── diff.py              PDF with the changes between two versions
+│   │   ├── pdf.py               merge, extract, compress, protect, stamp, PDF/A
+│   │   ├── transcribe.py        scans and handwriting: pages, batches, progress
+│   │   ├── source.py            long source PDFs: outline, length, text by pages, chunks
+│   │   ├── diagram.py           Mermaid, Graphviz and PlantUML → PDF
+│   │   └── doctor.py            what is missing on this machine, and how to install it
+│   ├── tex/                     packages: meowtex, meowtex-language, meowtex-citations,
+│   │                            meowtex-cv, meowtex-diagrams, meowtex-math, meowtex-code,
+│   │                            meowtex-exam, meowtex-letter, meowtex-poster,
+│   │                            meowtex-charts, meowtex-cheatsheet, meowtex-invoice,
+│   │                            meowtex-dynamic, meowtex-forms, meowtex-transcription,
+│   │                            meowtex-base, meowtex-mlconf and the Beamer theme
+│   ├── templates/               report, thesis, book, apa, ieee-article, acm-article,
+│   │                            lncs-paper, elsevier-article, neurips-paper, article-2col,
+│   │                            lab-report, cv, cv-ats*, cv-academic, cover-letter, letter,
+│   │                            invoice, one-pager, presentation, poster, exam, homework,
+│   │                            notes, cheatsheet, cheatsheet-exam, refcard, certificate,
+│   │                            form
+│   ├── examples/                galleries: languages, diagrams, external diagrams, maths, code,
+│   │                            charts, conversion
+│   ├── docs/reference.md        every option and command of the packages
+│   └── agents/openai.yaml       name and blurb for Codex's skill list
+├── scripts/                     for the repository, not part of the skill
+│   ├── test.sh                  test suite (used by CI)
+│   ├── build.sh                 builds every template into build/
+│   ├── previews.sh              regenerates the README images
+│   ├── package.sh               meowtex.zip and the Gemini CLI extension archives
+│   ├── assistants.sh            installs the skill with each assistant's tools and checks it
+│   └── release.py               prepares a new version
+├── tests/                       broken documents and sample data for the test suite
+├── docs/                        install guide, roadmap and screenshots
+├── .claude-plugin/              Claude Code plugin and marketplace (also read by Codex)
+├── plugin.json                  Agent Plugins manifest (Codex and others)
+└── gemini-extension.json        Gemini CLI extension
 ```
 
 ## Contributing
