@@ -50,26 +50,26 @@ Templates grouped by what they are for. Every one compiles as is and takes the s
 
 <table>
   <tr>
-    <td align="center"><img src="docs/img/academic/report.png" width="170" alt="Report title page"><br><sub>report</sub></td>
-    <td align="center"><img src="docs/img/academic/report-inside.png" width="170" alt="Report inner page"><br><sub>report (inner page)</sub></td>
-    <td align="center"><img src="docs/img/academic/thesis.png" width="170" alt="Thesis title page"><br><sub>thesis</sub></td>
-    <td align="center"><img src="docs/img/academic/thesis-chapter.png" width="170" alt="Thesis chapter"><br><sub>thesis (chapter)</sub></td>
+    <td align="center"><img src="docs/img/academic/report.webp" width="170" alt="Report title page"><br><sub>report</sub></td>
+    <td align="center"><img src="docs/img/academic/report-inside.webp" width="170" alt="Report inner page"><br><sub>report (inner page)</sub></td>
+    <td align="center"><img src="docs/img/academic/thesis.webp" width="170" alt="Thesis title page"><br><sub>thesis</sub></td>
+    <td align="center"><img src="docs/img/academic/thesis-chapter.webp" width="170" alt="Thesis chapter"><br><sub>thesis (chapter)</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/img/academic/apa.png" width="170" alt="APA paper"><br><sub>apa</sub></td>
-    <td align="center"><img src="docs/img/academic/ieee-article.png" width="170" alt="IEEE paper"><br><sub>ieee-article</sub></td>
-    <td align="center"><img src="docs/img/academic/article-2col.png" width="170" alt="Two-column article"><br><sub>article-2col</sub></td>
-    <td align="center"><img src="docs/img/academic/lab-report.png" width="170" alt="Lab report"><br><sub>lab-report</sub></td>
+    <td align="center"><img src="docs/img/academic/apa.webp" width="170" alt="APA paper"><br><sub>apa</sub></td>
+    <td align="center"><img src="docs/img/academic/ieee-article.webp" width="170" alt="IEEE paper"><br><sub>ieee-article</sub></td>
+    <td align="center"><img src="docs/img/academic/article-2col.webp" width="170" alt="Two-column article"><br><sub>article-2col</sub></td>
+    <td align="center"><img src="docs/img/academic/lab-report.webp" width="170" alt="Lab report"><br><sub>lab-report</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/img/academic/book.png" width="170" alt="Book title page"><br><sub>book</sub></td>
-    <td align="center"><img src="docs/img/academic/book-chapter.png" width="170" alt="Book chapter"><br><sub>book (chapter)</sub></td>
-    <td align="center"><img src="docs/img/academic/acm-article.png" width="170" alt="ACM paper"><br><sub>acm-article</sub></td>
-    <td align="center"><img src="docs/img/academic/lncs-paper.png" width="170" alt="LNCS paper"><br><sub>lncs-paper</sub></td>
+    <td align="center"><img src="docs/img/academic/book.webp" width="170" alt="Book title page"><br><sub>book</sub></td>
+    <td align="center"><img src="docs/img/academic/book-chapter.webp" width="170" alt="Book chapter"><br><sub>book (chapter)</sub></td>
+    <td align="center"><img src="docs/img/academic/acm-article.webp" width="170" alt="ACM paper"><br><sub>acm-article</sub></td>
+    <td align="center"><img src="docs/img/academic/lncs-paper.webp" width="170" alt="LNCS paper"><br><sub>lncs-paper</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/img/academic/elsevier-article.png" width="170" alt="Elsevier article"><br><sub>elsevier-article</sub></td>
-    <td align="center"><img src="docs/img/academic/neurips-paper.png" width="170" alt="NeurIPS paper"><br><sub>neurips-paper</sub></td>
+    <td align="center"><img src="docs/img/academic/elsevier-article.webp" width="170" alt="Elsevier article"><br><sub>elsevier-article</sub></td>
+    <td align="center"><img src="docs/img/academic/neurips-paper.webp" width="170" alt="NeurIPS paper"><br><sub>neurips-paper</sub></td>
   </tr>
 </table>
 
@@ -86,15 +86,15 @@ Templates grouped by what they are for. Every one compiles as is and takes the s
 
 <table>
   <tr>
-    <td align="center"><img src="docs/img/teaching/exam.png" width="170" alt="Exam"><br><sub>exam</sub></td>
-    <td align="center"><img src="docs/img/teaching/exam-solutions.png" width="170" alt="Exam answer key"><br><sub>exam (answer key)</sub></td>
-    <td align="center"><img src="docs/img/teaching/homework.png" width="170" alt="Homework"><br><sub>homework</sub></td>
-    <td align="center"><img src="docs/img/teaching/notes.png" width="170" alt="Lecture notes"><br><sub>notes</sub></td>
+    <td align="center"><img src="docs/img/teaching/exam.webp" width="170" alt="Exam"><br><sub>exam</sub></td>
+    <td align="center"><img src="docs/img/teaching/exam-solutions.webp" width="170" alt="Exam answer key"><br><sub>exam (answer key)</sub></td>
+    <td align="center"><img src="docs/img/teaching/homework.webp" width="170" alt="Homework"><br><sub>homework</sub></td>
+    <td align="center"><img src="docs/img/teaching/notes.webp" width="170" alt="Lecture notes"><br><sub>notes</sub></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><img src="docs/img/teaching/cheatsheet.png" width="340" alt="Formula cheat sheet"><br><sub>cheatsheet</sub></td>
-    <td align="center"><img src="docs/img/teaching/cheatsheet-exam.png" width="170" alt="Exam crib sheet"><br><sub>cheatsheet-exam</sub></td>
-    <td align="center"><img src="docs/img/teaching/refcard.png" width="170" alt="Reference card"><br><sub>refcard</sub></td>
+    <td colspan="2" align="center"><img src="docs/img/teaching/cheatsheet.webp" width="340" alt="Formula cheat sheet"><br><sub>cheatsheet</sub></td>
+    <td align="center"><img src="docs/img/teaching/cheatsheet-exam.webp" width="170" alt="Exam crib sheet"><br><sub>cheatsheet-exam</sub></td>
+    <td align="center"><img src="docs/img/teaching/refcard.webp" width="170" alt="Reference card"><br><sub>refcard</sub></td>
   </tr>
 </table>
 
@@ -113,16 +113,16 @@ Templates grouped by what they are for. Every one compiles as is and takes the s
 
 <table>
   <tr>
-    <td align="center"><img src="docs/img/career/cv.png" width="170" alt="CV"><br><sub>cv</sub></td>
-    <td align="center"><img src="docs/img/career/cv-ats.png" width="170" alt="ATS-friendly CV"><br><sub>cv-ats</sub></td>
-    <td align="center"><img src="docs/img/career/cv-ats-junior.png" width="170" alt="ATS-friendly CV for graduates"><br><sub>cv-ats-junior</sub></td>
-    <td align="center"><img src="docs/img/career/cv-ats-en.png" width="170" alt="US résumé"><br><sub>cv-ats-en</sub></td>
+    <td align="center"><img src="docs/img/career/cv.webp" width="170" alt="CV"><br><sub>cv</sub></td>
+    <td align="center"><img src="docs/img/career/cv-ats.webp" width="170" alt="ATS-friendly CV"><br><sub>cv-ats</sub></td>
+    <td align="center"><img src="docs/img/career/cv-ats-junior.webp" width="170" alt="ATS-friendly CV for graduates"><br><sub>cv-ats-junior</sub></td>
+    <td align="center"><img src="docs/img/career/cv-ats-en.webp" width="170" alt="US résumé"><br><sub>cv-ats-en</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/img/career/cv-academic.png" width="170" alt="Academic CV"><br><sub>cv-academic</sub></td>
-    <td align="center"><img src="docs/img/career/cover-letter.png" width="170" alt="Cover letter"><br><sub>cover-letter</sub></td>
-    <td align="center"><img src="docs/img/career/cv-executive.png" width="170" alt="Executive CV"><br><sub>cv-executive</sub></td>
-    <td align="center"><img src="docs/img/career/cv-technical.png" width="170" alt="Technical CV"><br><sub>cv-technical</sub></td>
+    <td align="center"><img src="docs/img/career/cv-academic.webp" width="170" alt="Academic CV"><br><sub>cv-academic</sub></td>
+    <td align="center"><img src="docs/img/career/cover-letter.webp" width="170" alt="Cover letter"><br><sub>cover-letter</sub></td>
+    <td align="center"><img src="docs/img/career/cv-executive.webp" width="170" alt="Executive CV"><br><sub>cv-executive</sub></td>
+    <td align="center"><img src="docs/img/career/cv-technical.webp" width="170" alt="Technical CV"><br><sub>cv-technical</sub></td>
   </tr>
 </table>
 
@@ -138,13 +138,13 @@ Templates grouped by what they are for. Every one compiles as is and takes the s
 
 <table>
   <tr>
-    <td align="center"><img src="docs/img/business/letter.png" width="170" alt="Formal letter"><br><sub>letter</sub></td>
-    <td align="center"><img src="docs/img/business/invoice.png" width="170" alt="Invoice"><br><sub>invoice</sub></td>
-    <td align="center"><img src="docs/img/business/one-pager.png" width="170" alt="One-pager"><br><sub>one-pager</sub></td>
-    <td align="center"><img src="docs/img/business/form.png" width="170" alt="Fillable form"><br><sub>form</sub></td>
+    <td align="center"><img src="docs/img/business/letter.webp" width="170" alt="Formal letter"><br><sub>letter</sub></td>
+    <td align="center"><img src="docs/img/business/invoice.webp" width="170" alt="Invoice"><br><sub>invoice</sub></td>
+    <td align="center"><img src="docs/img/business/one-pager.webp" width="170" alt="One-pager"><br><sub>one-pager</sub></td>
+    <td align="center"><img src="docs/img/business/form.webp" width="170" alt="Fillable form"><br><sub>form</sub></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><img src="docs/img/business/certificate.png" width="340" alt="Certificate"><br><sub>certificate</sub></td>
+    <td colspan="2" align="center"><img src="docs/img/business/certificate.webp" width="340" alt="Certificate"><br><sub>certificate</sub></td>
   </tr>
 </table>
 
@@ -158,12 +158,12 @@ Templates grouped by what they are for. Every one compiles as is and takes the s
 
 <table>
   <tr>
-    <td colspan="2" align="center"><img src="docs/img/presentations/presentation.png" width="340" alt="Presentation title slide"><br><sub>presentation</sub></td>
-    <td colspan="2" align="center"><img src="docs/img/presentations/presentation-blocks.png" width="340" alt="Slide with blocks"><br><sub>presentation (blocks)</sub></td>
+    <td colspan="2" align="center"><img src="docs/img/presentations/presentation.webp" width="340" alt="Presentation title slide"><br><sub>presentation</sub></td>
+    <td colspan="2" align="center"><img src="docs/img/presentations/presentation-blocks.webp" width="340" alt="Slide with blocks"><br><sub>presentation (blocks)</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/img/presentations/poster.png" width="170" alt="Scientific poster"><br><sub>poster</sub></td>
-    <td colspan="2" align="center"><img src="docs/img/presentations/poster-landscape.png" width="340" alt="Landscape poster"><br><sub>poster-landscape</sub></td>
+    <td align="center"><img src="docs/img/presentations/poster.webp" width="170" alt="Scientific poster"><br><sub>poster</sub></td>
+    <td colspan="2" align="center"><img src="docs/img/presentations/poster-landscape.webp" width="340" alt="Landscape poster"><br><sub>poster-landscape</sub></td>
   </tr>
 </table>
 
@@ -280,7 +280,7 @@ the CV with a job posting and lists the missing keywords.
 python3 scripts/check_ats.py my-cv.pdf --job posting.txt
 ```
 
-<img src="docs/img/career/cv-ats.png" width="260" alt="ATS-friendly CV">
+<img src="docs/img/career/cv-ats.webp" width="260" alt="ATS-friendly CV">
 
 ## Diagrams
 
@@ -295,7 +295,7 @@ python3 scripts/check_ats.py my-cv.pdf --job posting.txt
 - **Trees:** `\tree{[Root [Child] [Child]]}` for hierarchies and `\binarytree` for data structures.
 - **Automata:** `\state[initial, final]`, `\transition` and `\stateloop`.
 
-<img src="docs/img/features/diagrams.png" width="420" alt="Flowchart of a linear search">
+<img src="docs/img/features/diagrams.webp" width="420" alt="Flowchart of a linear search">
 
 Full gallery in [`examples/diagrams/`](examples/diagrams/main.tex).
 
@@ -305,7 +305,7 @@ compiler builds the PDF with `scripts/diagram.py` when the source changes, in
 Latin Modern and the document's colour. Gallery in
 [`examples/external-diagrams/`](examples/external-diagrams/main.tex).
 
-<img src="docs/img/features/external-diagrams.png" width="300" alt="Mermaid sequence diagram in a document">
+<img src="docs/img/features/external-diagrams.webp" width="300" alt="Mermaid sequence diagram in a document">
 
 ## Mathematics
 
@@ -324,7 +324,7 @@ determinant, so the working has no arithmetic slips.
 python3 scripts/matrices.py gauss-jordan "2 1 -1 8; -3 -1 2 -11; -2 1 2 -3" --augmented 1 --language en
 ```
 
-<img src="docs/img/features/math.png" width="420" alt="Step-by-step Gauss-Jordan reduction">
+<img src="docs/img/features/math.webp" width="420" alt="Step-by-step Gauss-Jordan reduction">
 
 ## Code and pseudocode
 
@@ -339,13 +339,13 @@ Pygments or `--shell-escape`, so it compiles anywhere:
 - `terminal` for shell sessions, `codeoutput` for program output and `\inlinecode{...}` inline.
 - Besides the `listings` languages: JavaScript, TypeScript, Go, Rust, Kotlin, Swift, JSON and YAML.
 
-<img src="docs/img/features/code.png" width="420" alt="Binary search in Python with numbered callouts">
+<img src="docs/img/features/code.webp" width="420" alt="Binary search in Python with numbered callouts">
 
 **Pseudocode** uses the familiar `algpseudocode` syntax (`\If`, `\For`,
 `\While`, `\Function`, `\Return`…), but the keywords come out in the document
 language: "while … do / end while", "mientras … hacer", "pour tout … faire"…
 
-<img src="docs/img/features/pseudocode.png" width="420" alt="Euclid's algorithm in pseudocode">
+<img src="docs/img/features/pseudocode.webp" width="420" alt="Euclid's algorithm in pseudocode">
 
 Full gallery in [`examples/code/`](examples/code/main.tex).
 
@@ -392,28 +392,28 @@ python3 scripts/chart.py sales.csv --type bars --ylabel "k€" -o chart.tex
 
 <table>
   <tr>
-    <td align="center"><img src="docs/img/charts/bars.png" width="200" alt="Grouped bars"><br><sub>Grouped bars · <code>bars</code></sub></td>
-    <td align="center"><img src="docs/img/charts/stacked.png" width="200" alt="Stacked bars"><br><sub>Stacked bars · <code>stacked</code></sub></td>
-    <td align="center"><img src="docs/img/charts/hbars.png" width="200" alt="Horizontal bars"><br><sub>Horizontal bars · <code>bars-h</code></sub></td>
-    <td align="center"><img src="docs/img/charts/combo.png" width="200" alt="Bars + line"><br><sub>Bars + line · <code>combo</code></sub></td>
+    <td align="center"><img src="docs/img/charts/bars.webp" width="200" alt="Grouped bars"><br><sub>Grouped bars · <code>bars</code></sub></td>
+    <td align="center"><img src="docs/img/charts/stacked.webp" width="200" alt="Stacked bars"><br><sub>Stacked bars · <code>stacked</code></sub></td>
+    <td align="center"><img src="docs/img/charts/hbars.webp" width="200" alt="Horizontal bars"><br><sub>Horizontal bars · <code>bars-h</code></sub></td>
+    <td align="center"><img src="docs/img/charts/combo.webp" width="200" alt="Bars + line"><br><sub>Bars + line · <code>combo</code></sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/img/charts/lines.png" width="200" alt="Lines"><br><sub>Lines · <code>lines</code></sub></td>
-    <td align="center"><img src="docs/img/charts/area.png" width="200" alt="Stacked areas"><br><sub>Stacked areas · <code>area</code></sub></td>
-    <td align="center"><img src="docs/img/charts/steps.png" width="200" alt="Steps"><br><sub>Steps · <code>steps</code></sub></td>
-    <td align="center"><img src="docs/img/charts/errors.png" width="200" alt="Error bars"><br><sub>Error bars · <code>lines --error</code></sub></td>
+    <td align="center"><img src="docs/img/charts/lines.webp" width="200" alt="Lines"><br><sub>Lines · <code>lines</code></sub></td>
+    <td align="center"><img src="docs/img/charts/area.webp" width="200" alt="Stacked areas"><br><sub>Stacked areas · <code>area</code></sub></td>
+    <td align="center"><img src="docs/img/charts/steps.webp" width="200" alt="Steps"><br><sub>Steps · <code>steps</code></sub></td>
+    <td align="center"><img src="docs/img/charts/errors.webp" width="200" alt="Error bars"><br><sub>Error bars · <code>lines --error</code></sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/img/charts/histogram.png" width="200" alt="Histogram"><br><sub>Histogram · <code>histogram</code></sub></td>
-    <td align="center"><img src="docs/img/charts/boxplot.png" width="200" alt="Box plot"><br><sub>Box plot · <code>boxplot</code></sub></td>
-    <td align="center"><img src="docs/img/charts/scatter.png" width="200" alt="Scatter"><br><sub>Scatter · <code>scatter</code></sub></td>
-    <td align="center"><img src="docs/img/charts/bubble.png" width="200" alt="Bubbles"><br><sub>Bubbles · <code>bubble</code></sub></td>
+    <td align="center"><img src="docs/img/charts/histogram.webp" width="200" alt="Histogram"><br><sub>Histogram · <code>histogram</code></sub></td>
+    <td align="center"><img src="docs/img/charts/boxplot.webp" width="200" alt="Box plot"><br><sub>Box plot · <code>boxplot</code></sub></td>
+    <td align="center"><img src="docs/img/charts/scatter.webp" width="200" alt="Scatter"><br><sub>Scatter · <code>scatter</code></sub></td>
+    <td align="center"><img src="docs/img/charts/bubble.webp" width="200" alt="Bubbles"><br><sub>Bubbles · <code>bubble</code></sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/img/charts/heatmap.png" width="200" alt="Heat map"><br><sub>Heat map · <code>heatmap</code></sub></td>
-    <td align="center"><img src="docs/img/charts/pie.png" width="200" alt="Pie"><br><sub>Pie · <code>pie</code></sub></td>
-    <td align="center"><img src="docs/img/charts/donut.png" width="200" alt="Donut"><br><sub>Donut · <code>donut</code></sub></td>
-    <td align="center"><img src="docs/img/charts/radar.png" width="200" alt="Radar"><br><sub>Radar · <code>radar</code></sub></td>
+    <td align="center"><img src="docs/img/charts/heatmap.webp" width="200" alt="Heat map"><br><sub>Heat map · <code>heatmap</code></sub></td>
+    <td align="center"><img src="docs/img/charts/pie.webp" width="200" alt="Pie"><br><sub>Pie · <code>pie</code></sub></td>
+    <td align="center"><img src="docs/img/charts/donut.webp" width="200" alt="Donut"><br><sub>Donut · <code>donut</code></sub></td>
+    <td align="center"><img src="docs/img/charts/radar.webp" width="200" alt="Radar"><br><sub>Radar · <code>radar</code></sub></td>
   </tr>
 </table>
 
@@ -529,7 +529,7 @@ Every template accepts `language=`: `es`, `en`, `en-gb`, `pt`, `pt-br`, `fr`,
 exam and letter labels). `secondary=en/fr` mixes languages in one document, for
 example for a thesis abstract.
 
-<img src="docs/img/features/languages.png" alt="The same report in French, Russian and Arabic">
+<img src="docs/img/features/languages.webp" alt="The same report in French, Russian and Arabic">
 
 [`examples/languages/`](examples/languages/) has the same report in eight
 languages. For non-Latin scripts, pick a font that covers them
@@ -611,8 +611,8 @@ python3 scripts/bib.py coverage main.tex
 
 <table>
   <tr>
-    <td align="center"><img src="docs/img/features/palettes.png" width="400" alt="Two-tone palettes"></td>
-    <td align="center" valign="top"><img src="docs/img/features/palettes-shades.png" width="400" alt="Palettes in shades of one hue"></td>
+    <td align="center"><img src="docs/img/features/palettes.webp" width="400" alt="Two-tone palettes"></td>
+    <td align="center" valign="top"><img src="docs/img/features/palettes-shades.webp" width="400" alt="Palettes in shades of one hue"></td>
   </tr>
 </table>
 
