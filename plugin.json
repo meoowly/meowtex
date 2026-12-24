@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "meowtex",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Sober, professional LaTeX documents: CVs, theses, papers for APA, IEEE, ACM, Springer, Elsevier and NeurIPS, slides, posters, exams and letters, with their own build, review and visual checks.",
   "author": {
     "name": "meoowly"
