@@ -33,10 +33,22 @@ you deliver. Always make the answer key.
 \end{parts}
 ```
 
+- Points are whole or half: `\question[1.5]` (also `[0.5]`, `[1,5]`). Other
+  decimals stop the build: scale the exam instead (10 points → 100).
+- Give points to a question or to its parts, never both: they are added up.
+- `\bonusquestion[1]`: extra points, shown apart in `\scoretable`.
+- Short options on one line: `oneparchoices` (or `oneparcheckboxes`).
 - Several right answers: `checkboxes` instead of `choices`.
 - `solutionorlines[height]`: lines to answer on (student) or the solution
   (teacher). `solution[height]` leaves blank space; `solutionorbox`, a box.
 - The space left must be realistic for the expected answer.
+
+### Header
+
+`\studentfields` prints name, ID and group. Other fields:
+`\studentfields[name, Student number, group, date]` (known keys are
+translated, anything else is printed as written). `\scoretable` adds the
+grading table and wraps it when there are many questions.
 
 ### Quality
 
@@ -52,8 +64,9 @@ python3 <skill>/scripts/compile.py exam/main.tex --name exam
 python3 <skill>/scripts/compile.py exam/main.tex --define solutions --name exam-solutions
 ```
 
-Check in the header that the total matches what was asked for and that the
-answer key shows "SOLUTIONS" and every answer.
+Run `review.py` first: it reports points counted twice and choices with no
+`\CorrectChoice`. Check in the header that the total matches what was asked
+for and that the answer key shows "SOLUTIONS" and every answer.
 
 ## Homework
 

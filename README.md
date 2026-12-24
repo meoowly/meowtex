@@ -521,7 +521,7 @@ language is detected from the text (`--language` to set it).
 
 ## Languages
 
-Every template accepts `language=`: `es`, `en`, `en-gb`, `pt`, `pt-br`, `fr`,
+Every template accepts `language=`: `es`, `es-mx` (Mexico: decimal point), `en`, `en-gb`, `pt`, `pt-br`, `fr`,
 `de`, `it`, `ca`, `gl`, `eu`, `nl`, `pl`, `ru`, `uk`, `el`, `ar`, `he`, or any
 `babel` language name. meowTeX adjusts hyphenation, names ("Table",
 "Contents", "References"…), dates, quotes, the **decimal comma or point** of

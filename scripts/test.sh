@@ -69,6 +69,27 @@ else
   fail "exam-solutions"
 fi
 
+echo "== Exams: half points, bonus question, long score table, field labels"
+EP="$OUT/exam-points"; mkdir -p "$EP"
+sed 's/language=en\]/language=es]/' "$ROOT/tests/exam/points.tex" > "$EP/points-es.tex"
+sed 's/language=en\]/language=es-mx]/' "$ROOT/tests/exam/points.tex" > "$EP/points-mx.tex"
+if "$PY" "$C" "$ROOT/tests/exam/points.tex" --output "$EP" --quiet \
+   && "$PY" "$C" "$EP/points-es.tex" --quiet && "$PY" "$C" "$EP/points-mx.tex" --quiet \
+   && "$PY" - "$EP" <<'PY'
+import subprocess, sys
+def text(name):
+    return subprocess.run(["pdftotext", "-layout", f"{sys.argv[1]}/{name}.pdf", "-"],
+                          capture_output=True, text=True).stdout
+t = text("points")
+assert "Total: 50 points" in t and "(1.5 points)" in t and t.count("(0.5 points)") == 3, t[:500]
+assert "Student number:" in t and "Group:" in t and "(1 point, bonus)" in t
+assert t.count("Question:") == 3 and "Bonus:" in t, "the score table must wrap and show the bonus row"
+assert "(1,5 puntos)" in text("points-es")                      # Spain: decimal comma
+mx = text("points-mx")
+assert "(1.5 puntos)" in mx and "Nombre:" in mx, mx[:500]       # Mexico: decimal point
+PY
+then ok "points, labels and score table (en, es, es-mx)"; else fail "exam points"; fi
+
 echo "== Invoice: amounts computed by LaTeX"
 if pdftotext -layout "$OUT/invoice.pdf" - | grep -q "£2,315.88" \
    && pdftotext -layout "$OUT/invoice.pdf" - | grep -q "£385.98"; then ok "totals and VAT"; else fail "invoice totals"; fi
@@ -77,6 +98,10 @@ FX="$OUT/invoice-es"; mkdir -p "$FX"
 sed 's/language=en-gb, currency=GBP/language=es, currency=EUR, quote/' "$ROOT/templates/invoice/main.tex" > "$FX/main.tex"
 if "$PY" "$C" "$FX/main.tex" --quiet && pdftotext -layout "$FX/main.pdf" - | grep -q "PRESUPUESTO" \
    && pdftotext -layout "$FX/main.pdf" - | grep -q '2 315,88 €'; then ok "quote in Spanish and euros"; else fail "quote in Spanish"; fi
+
+sed 's/language=en-gb, currency=GBP/language=es-mx, currency=MXN/' "$ROOT/templates/invoice/main.tex" > "$FX/mx.tex"
+if "$PY" "$C" "$FX/mx.tex" --quiet && pdftotext -layout "$FX/mx.pdf" - | grep -q 'Folio' \
+   && pdftotext -layout "$FX/mx.pdf" - | grep -q '\$2,315.88'; then ok "Mexican format: \$ first, decimal point"; else fail "invoice es-mx"; fi
 
 echo "== Watermark and landscape pages"
 MA="$OUT/watermark"; mkdir -p "$MA"
@@ -160,6 +185,10 @@ cases=(
   "missing-package|nonexistent.sty|"
   "unclosed-brace|closing brace } is missing|"
   "unicode-cjk|cannot typeset character|pdflatex"
+  "exam-points|whole and half points|"
+  "missing-image|Image 'missing-figure.png' not found|"
+  "plain-frame|is not fragile|"
+  "missing-booktabs|usepackage{booktabs}|"
 )
 for case_ in "${cases[@]}"; do
   IFS='|' read -r n expected engine <<<"$case_"
@@ -203,6 +232,46 @@ for m in "${engines[@]}"; do
     fi
   done
 done
+
+# Real-world input: metadata, typed numbers and captions, images that are
+# missing, lists with code, a Word file with merged cells and nested lists.
+TC="$ROOT/tests/convert"
+for m in "${engines[@]}"; do
+  dest="$OUT/conversion/$m-real"; rm -rf "$dest"; mkdir -p "$dest"
+  if "$PY" "$CV" "$TC/report.md" -o "$dest/report.tex" --engine "$m" --json >"$dest/report.json" \
+     && "$PY" "$CV" "$TC/proposal.docx" -o "$dest/proposal.tex" --engine "$m" --json >"$dest/proposal.json" \
+     && "$PY" "$C" "$dest/report.tex" --quiet && "$PY" "$C" "$dest/proposal.tex" --quiet \
+     && "$PY" - "$dest" <<'PY'
+import json, re, sys
+d = sys.argv[1]
+r = open(f"{d}/report.tex", encoding="utf-8").read()
+assert "\\title{Quarterly report: cloud migration (Q4 2026)}" in r and "\\author{Ana Smith \\and Joseph Miller}" in r
+assert "\\year=2026 \\month=12 \\day=15" in r, "ISO date"
+assert "\\section{Summary}" in r and "\\subsection{Scope}" in r and "\\section{Results by service}" in r, "headings"
+assert "\\caption{Latency before and after the migration.}" in r and "\\caption{The logo of the migration project.}" in r
+assert "Table 1:" not in r and "Figure 1:" not in r, "typed captions must not stay as text"
+assert "\\mtxmissingimage{" in r and "img/logo.png" in r and "Users" in r and "\\begin{description}" in r
+assert re.search(r"\\begin\{code\}\{SQL\}", r) and "Payroll moves next year." in r
+w = json.load(open(f"{d}/report.json"))["warnings"]
+assert len(w) == 1 and "architecture.png" in w[0], w
+p = open(f"{d}/proposal.tex", encoding="utf-8").read()
+assert "\\title{Proposal: reading programme}" in p and "\\author{Ana Smith}" in p and "\\section{Goals}" in p
+assert "\\caption{Budget by year}" in p and "\\caption{Logo of the programme}" in p and "\\multicolumn{2}" in p
+assert p.count("\\begin{itemize}") >= 2 and "\\begin{enumerate}" in p
+PY
+  then ok "report.md and proposal.docx ($m)"; else fail "real-world conversion ($m)"; fi
+done
+if command -v pandoc >/dev/null; then
+  dest="$OUT/conversion/page"; rm -rf "$dest"; mkdir -p "$dest"
+  if "$PY" "$CV" "$TC/page.html" -o "$dest/page.tex" --json >"$dest/page.json" \
+     && grep -q '"kept": "<article>' "$dest/page.json" \
+     && "$PY" "$CV" "$TC/page.html" -o "$dest/whole.tex" --whole-page --json >/dev/null \
+     && grep -q '\\title{Opening hours change in January}' "$dest/page.tex" \
+     && grep -q 'section{Why the change}' "$dest/page.tex" \
+     && ! grep -q 'Subscribe\|Cookie\|Most read\|Catalogue' "$dest/page.tex" \
+     && grep -q 'Cookie' "$dest/whole.tex" && "$PY" "$C" "$dest/page.tex" --quiet; then
+    ok "web page: only the article is kept"; else fail "web page conversion"; fi
+fi
 
 echo "== Tables and charts from data (scripts/table.py, scripts/chart.py)"
 DT="$ROOT/examples/charts/data"
@@ -330,6 +399,13 @@ for c in percent ampersand underscore undefined_ref citation_without_entry dupli
 done
 if [[ -z "$missing" ]]; then ok "finds the 22 test problems"; else fail "not found:$missing"; fi
 if "$PY" "$RV" "$ROOT/tests/review/problems.tex" >/dev/null; then fail "exit code with errors"; else ok "exits with 1 on errors"; fi
+# Exams (points counted twice, no right answer, % that eats a brace) and slides with code
+if [[ "$("$PY" "$RV" "$ROOT/tests/review/exam.tex" --json | "$PY" -c \
+  'import json,sys; print(sorted((p["code"], p["line"]) for p in json.load(sys.stdin)["problems"]))')" \
+     == "[('exam_no_correct', 12), ('exam_points_twice', 6), ('percent', 16), ('percent', 17)]" \
+   && "$("$PY" "$RV" "$ROOT/tests/review/slides.tex" --json | "$PY" -c \
+  'import json,sys; print([(p["code"], p["line"]) for p in json.load(sys.stdin)["problems"]])')" \
+     == "[('frame_not_fragile', 5)]" ]]; then ok "exam and Beamer checks"; else fail "exam and Beamer checks"; fi
 # No false errors on our own templates and galleries
 clean=1
 for f in "$ROOT"/templates/*/main.tex "$ROOT"/examples/*/main.tex; do
@@ -1000,10 +1076,27 @@ if grep -n "python3 scripts/" "$ROOT/SKILL.md" "$ROOT"/guides/*.md; then
 size="$(wc -c < "$ROOT/SKILL.md")"
 if [[ "$size" -le 16000 ]]; then ok "SKILL.md within budget ($size bytes)"; else fail "SKILL.md too long ($size > 16000 bytes)"; fi
 
+echo "== Characters typed directly, code in slides"
+UD="$OUT/unicode"; rm -rf "$UD"; mkdir -p "$UD"
+if "$PY" "$C" "$ROOT/tests/unicode/symbols.tex" --output "$UD" --json >"$UD/symbols.json" \
+   && "$PY" - "$UD" <<'PY'
+import json, subprocess, sys
+d = json.load(open(f"{sys.argv[1]}/symbols.json"))
+assert d["ok"] and d["engine"] == "pdflatex", d
+w = [x["text"] for x in d.get("warnings", []) if x["type"] == "glyph"]
+assert len(w) == 1 and "1 characters" in w[0], d.get("warnings")      # only the emoji is missing
+t = subprocess.run(["pdftotext", f"{sys.argv[1]}/symbols.pdf", "-"], capture_output=True, text=True).stdout
+for x in ("≤", "≥", "→", "×", "°", "α", "✓", "✗", "Ana Smith, Joseph Miller", "100% safe"):
+    assert x in t, (x, t)
+PY
+then ok "symbols with pdfLaTeX; a missing glyph is a warning"; else fail "unicode symbols"; fi
+sed 's/{frame}{Plain frame}/{frame}[fragile]{Plain frame}/' "$ROOT/tests/review/slides.tex" > "$UD/slides.tex"
+if "$PY" "$C" "$UD/slides.tex" --quiet; then ok "listings in fragile frames"; else fail "listings in Beamer"; fi
+
 echo "== Automatic engine detection"
 out="$("$PY" "$C" "$ROOT/tests/errors/unicode-cjk.tex" --json 2>/dev/null)"
 if [[ "$out" == *"\"engine\": \"xelatex\""* ]]; then ok "CJK -> xelatex"; else fail "CJK -> xelatex"; fi
 
-rm -rf "$ROOT"/tests/errors/.meowtex-aux "$ROOT"/tests/errors/*.pdf
+rm -rf "$ROOT"/tests/{errors,exam,unicode}/.meowtex-aux "$ROOT"/tests/errors/*.pdf
 echo
 if [[ $failures -eq 0 ]]; then echo "All tests passed."; else echo "$failures tests failed."; exit 1; fi

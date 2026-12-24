@@ -560,7 +560,7 @@ Markdown y Word, ecuaciones incluidas. El idioma se detecta del texto
 
 ## Idiomas
 
-Todas las plantillas aceptan `language=`: `es`, `en`, `en-gb`, `pt`, `pt-br`,
+Todas las plantillas aceptan `language=`: `es`, `es-mx` (México: punto decimal), `en`, `en-gb`, `pt`, `pt-br`,
 `fr`, `de`, `it`, `ca`, `gl`, `eu`, `nl`, `pl`, `ru`, `uk`, `el`, `ar`, `he`, o
 cualquier nombre de idioma de `babel`. meowTeX ajusta la separación silábica,
 los nombres («Tabla», «Índice», «Referencias»…), las fechas, las comillas, la

@@ -1,0 +1,20 @@
+% Characters typed directly: they must compile with pdfLaTeX, and one with
+% no glyph is reported as a warning instead of stopping the build.
+\documentclass[11pt]{article}
+\usepackage[language=es]{meowtex}
+\usepackage{meowtex-code}
+\title{Symbols}
+\author{Ana Smith \and Joseph Miller}
+\date{15 March 2026}
+\begin{document}
+\compactheader
+
+Text: 5 ≤ 7, 3 ≥ 2, 1 ≠ 2, a → b, 2 × 3, 90°, ½, α β π, ✓ done, ✗ failed,
+−5, non breaking space, zero​width space and a rocket 🚀.
+
+\begin{code}{Python}
+def ratio(a, b):
+    # b ≠ 0 → 100% safe, α ≤ β ✓
+    return a / b * 100
+\end{code}
+\end{document}

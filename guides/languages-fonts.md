@@ -5,8 +5,12 @@
 `language=` in `meowtex`, `meowtex-cv`, `meowtex-language`, `meowtex-exam`,
 `meowtex-letter` or `meowtex-poster`:
 
-`es, en, en-gb, en-us, pt, pt-br, fr, de, it, ca, gl, eu, nl, pl, ru, uk, el, ar, he`
+`es, es-mx, en, en-gb, en-us, pt, pt-br, fr, de, it, ca, gl, eu, nl, pl, ru, uk, el, ar, he`
 (or any babel name).
+
+`es-mx` is Spanish as written in Mexico and most of Latin America: decimal
+point (`1,250.50`), `$` before the amount in invoices, "Matrícula" in exams.
+Use it when the person writes from Mexico or uses that number format.
 
 It changes: hyphenation, dates (`\today`), "Figure/Table/Contents", theorem
 names, pseudocode, exam and letter labels, the decimal separator of `\num`
@@ -42,6 +46,10 @@ Arabic with `{Noto Naskh Arabic}` or `{DejaVu Sans}`; Hebrew with
 `{Noto Serif Hebrew}`; Chinese, Japanese and Korean with
 `{Noto Serif CJK SC}` (or JP/KR). If empty boxes appear, the `glyph` warning
 of `compile.py` says so: change the font.
+
+Common symbols typed directly (≤ ≥ ≠ → × ° α β π ✓ ✗ ½ …) work with
+pdfLaTeX. A character with no glyph (most emoji) no longer stops the build:
+it is left out of the PDF and the `glyph` warning lists it, so replace it.
 
 ## Right to left
 

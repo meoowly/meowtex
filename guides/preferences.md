@@ -16,7 +16,7 @@ the person's language:
 
 | Key | Question | Options (recommended first) |
 |---|---|---|
-| `language` | Language of the documents | the language they write to you in; `en`, `es`, `pt`, `fr`, `de`… |
+| `language` | Language of the documents | the language they write to you in; `en`, `es`, `es-mx` (Mexico and Latin America: decimal point), `pt`, `fr`, `de`… |
 | `color` | Colour palette | `blue`; two-tone: `ocean`, `slate`, `teal`, `green`, `burgundy`, `earth`, `navy-gold`, `gray`; single hue: `blues`, `greens`, `wine` (crimson and wine), `plum` |
 | `font` | Font | `lmodern` (Latin Modern), `termes` (Times-like), `pagella` (Palatino-like), `heros` (sans serif) |
 | `paper` | Paper | `a4`; `letter` in the US, Canada, Mexico and the Philippines |

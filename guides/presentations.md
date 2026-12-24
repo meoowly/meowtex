@@ -25,7 +25,8 @@
 
 - Blocks: `block`, `alertblock`, `exampleblock`.
 - Reveal in steps: `\pause` or `\item<2->`; sparingly.
-- Code: `\begin{frame}[fragile]` and `\usepackage{meowtex-code}`.
+- Code: `\begin{frame}[fragile]` and `\usepackage{meowtex-code}`. Without
+  `[fragile]` the frame does not compile (`review.py` reports it).
 - Diagrams: `meowtex-diagrams` works the same as in a document.
 - Palette: `\usetheme[color=NAME]{meowtex}` with any of the 13 palettes
   (`blue`, `slate`, `teal`, `wine`, `blues`…; list in `docs/reference.md`).

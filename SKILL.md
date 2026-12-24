@@ -13,7 +13,7 @@ engine. `<skill>` is this skill's folder (${CLAUDE_SKILL_DIR}).
 1. **Language:** write in the language the person asks for or, if they do
    not say, in the one they write to you in. Pass it with `language=` so that
    dates, "Figure", "Theorem", "Question", pseudocode and numbers adapt on
-   their own.
+   their own (`es-mx` for Spanish from Mexico and Latin America: decimal point).
 2. **Real data:** use only what you are given. Never invent experience,
    figures or bibliographic references. If something essential is missing,
    ask; if it is secondary, leave it out.
@@ -66,7 +66,7 @@ to every document.
 | Maths, theorems, step-by-step matrices | inside any workflow | `guides/math.md` |
 | Code, pseudocode, algorithms | inside any workflow | `guides/code.md` |
 | Document in Russian, Arabic, Chinese… or in several languages | inside any workflow | `guides/languages-fonts.md` |
-| Turn a `.md`, `.docx`, `.odt` or `.html` file into LaTeX | **guide** (`convert.py`) | `guides/conversion.md` |
+| Turn a `.md`, `.docx`, `.odt` or `.html` file or a saved web page into LaTeX | **guide** (`convert.py`) | `guides/conversion.md` |
 | Turn a scanned PDF, photos or handwritten notes into LaTeX | **guide** | `guides/scanned-documents.md` |
 | "It doesn't compile", "fix this .tex" | [Debug](#workflow-debug) | `guides/errors.md` |
 | "Check it", "how many words is it", before delivering | [Compile and review](#compile-and-review) | `guides/errors.md` |

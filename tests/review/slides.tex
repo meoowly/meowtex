@@ -1,0 +1,15 @@
+% review.py fixture: a frame with code needs [fragile].
+\documentclass{beamer}
+\usepackage{meowtex-code}
+\begin{document}
+\begin{frame}{Plain frame}
+\begin{lstlisting}
+x = 1
+\end{lstlisting}
+\end{frame}
+\begin{frame}[fragile]{Fragile frame}
+\begin{lstlisting}
+x = 2
+\end{lstlisting}
+\end{frame}
+\end{document}

@@ -32,7 +32,7 @@
 
 | Option | Values | Default |
 |---|---|---|
-| `language` | `en` `en-gb` `en-us` `es` `pt` `pt-br` `fr` `de` `it` `ca` `gl` `eu` `nl` `pl` `ru` `uk` `el` `ar` `he` or a babel name | `en` |
+| `language` | `en` `en-gb` `en-us` `es` `es-mx` `pt` `pt-br` `fr` `de` `it` `ca` `gl` `eu` `nl` `pl` `ru` `uk` `el` `ar` `he` or a babel name | `en` |
 | `secondary` | secondary languages separated by `/` (`es/fr`) | — |
 | `font` | `lmodern` (Latin Modern) `termes` (Times-like) `pagella` `heros` or a system family (XeLaTeX/LuaLaTeX only) | `lmodern` (`termes` with `format=apa`) |
 | `sans` | sans-serif body text | no |
@@ -342,14 +342,16 @@ header.
 |---|---|
 | `\institution`, `\course`, `\title`, `\date`, `\duration` | Header data. |
 | `\examheader` | Title block with duration and total points. |
-| `\studentfields[name,id,group]` | Line for name, ID and group. |
+| `\studentfields[name,id,group]` | Line for name, ID and group. Unknown keys are printed as written: `[name, Student number]`. |
 | `instructions` | Box with a list of instructions (`\item`). |
-| `\scoretable` | Table of points per question. |
+| `\scoretable` | Table of points per question; it adds a bonus row when there are bonus questions and wraps when there are many questions. |
 
 Everything in the `exam` class still works: `\question[2]`, `parts`/`\part`,
 `choices`/`checkboxes` with `\CorrectChoice`, `\fillin[answer]`,
 `solution`, `solutionorlines`, `solutionorbox`, `\bonusquestion`.
-Strings translated for es, en, en-gb, pt, pt-br, fr, de, it, ca, gl;
+Points may be whole or half, with a point or a comma: `\question[1.5]`,
+`\part[0,5]`.
+Strings translated for es, es-mx, en, en-gb, pt, pt-br, fr, de, it, ca, gl;
 others with `\mtxdefineexam{language}{...}` (see the package).
 
 ## `meowtex-letter`
