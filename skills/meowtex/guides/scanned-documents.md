@@ -3,7 +3,8 @@
 For handwritten notes, photos of a whiteboard, scanned PDFs or paper
 documents that have to become LaTeX. You read the images; the scripts
 prepare the pages, split the work into batches and keep track of what is
-left.
+left. If you cannot view images, say so instead of transcribing: these
+files have no text to extract.
 
 ## 1. Prepare
 

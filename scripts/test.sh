@@ -2,8 +2,9 @@
 # meowTeX · test suite: templates, examples, languages and error diagnostics.
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SK="$ROOT/skills/meowtex"   # the skill itself; everything else is the repository around it
 PY="${PYTHON:-python3}"
-C="$ROOT/scripts/compile.py"
+C="$SK/scripts/compile.py"
 OUT="${MEOW_OUT:-$ROOT/build}"
 failures=0
 # Tests never read the user's saved preferences
@@ -30,7 +31,7 @@ batch_end() {
 }
 
 echo "== Templates"
-for d in "$ROOT"/templates/*/; do
+for d in "$SK"/templates/*/; do
   n="$(basename "$d")"
   job "$n" "$PY" "$C" "$d/main.tex" --output "$OUT" --name "$n" --quiet
 done
@@ -42,9 +43,9 @@ if MEOW_OUT="$OUT/build-sh" "$ROOT/scripts/build.sh" letter exam --quiet >/dev/n
    && ! "$ROOT/scripts/build.sh" nosuch >/dev/null 2>&1; then ok "build.sh"; else fail "build.sh"; fi
 
 echo "== Beamer speaker notes (--define notes / notesonly)"
-if "$PY" "$C" "$ROOT/templates/presentation/main.tex" --output "$OUT" --name talk-notes \
+if "$PY" "$C" "$SK/templates/presentation/main.tex" --output "$OUT" --name talk-notes \
      --define notes --quiet \
-   && "$PY" "$C" "$ROOT/templates/presentation/main.tex" --output "$OUT" --name talk-notesonly \
+   && "$PY" "$C" "$SK/templates/presentation/main.tex" --output "$OUT" --name talk-notesonly \
      --define notesonly --quiet \
    && "$PY" - "$OUT" <<'PY'
 import subprocess, sys
@@ -60,7 +61,7 @@ PY
 then ok "speaker notes side by side and alone"; else fail "speaker notes"; fi
 
 echo "== Exam answer key (--define solutions)"
-if "$PY" "$C" "$ROOT/templates/exam/main.tex" --output "$OUT" --name exam-solutions \
+if "$PY" "$C" "$SK/templates/exam/main.tex" --output "$OUT" --name exam-solutions \
      --define solutions --quiet \
    && pdftotext "$OUT/exam-solutions.pdf" - | grep -q "ANSWER KEY" \
    && ! pdftotext "$OUT/exam.pdf" - | grep -q "ANSWER KEY"; then
@@ -95,11 +96,11 @@ if pdftotext -layout "$OUT/invoice.pdf" - | grep -q "£2,315.88" \
    && pdftotext -layout "$OUT/invoice.pdf" - | grep -q "£385.98"; then ok "totals and VAT"; else fail "invoice totals"; fi
 # Localisation: another language and currency change the words and the number format.
 FX="$OUT/invoice-es"; mkdir -p "$FX"
-sed 's/language=en-gb, currency=GBP/language=es, currency=EUR, quote/' "$ROOT/templates/invoice/main.tex" > "$FX/main.tex"
+sed 's/language=en-gb, currency=GBP/language=es, currency=EUR, quote/' "$SK/templates/invoice/main.tex" > "$FX/main.tex"
 if "$PY" "$C" "$FX/main.tex" --quiet && pdftotext -layout "$FX/main.pdf" - | grep -q "PRESUPUESTO" \
    && pdftotext -layout "$FX/main.pdf" - | grep -q '2 315,88 €'; then ok "quote in Spanish and euros"; else fail "quote in Spanish"; fi
 
-sed 's/language=en-gb, currency=GBP/language=es-mx, currency=MXN/' "$ROOT/templates/invoice/main.tex" > "$FX/mx.tex"
+sed 's/language=en-gb, currency=GBP/language=es-mx, currency=MXN/' "$SK/templates/invoice/main.tex" > "$FX/mx.tex"
 if "$PY" "$C" "$FX/mx.tex" --quiet && pdftotext -layout "$FX/mx.pdf" - | grep -q 'Folio' \
    && pdftotext -layout "$FX/mx.pdf" - | grep -q '\$2,315.88'; then ok "Mexican format: \$ first, decimal point"; else fail "invoice es-mx"; fi
 
@@ -165,13 +166,13 @@ if "$PY" "$C" "$LP/main.tex" --preview --preview-pages all --json | grep -q 'mai
   ok "--preview-pages all"; else fail "--preview-pages all"; fi
 
 echo "== Examples by language"
-for f in "$ROOT"/examples/languages/*.tex; do
+for f in "$SK"/examples/languages/*.tex; do
   job "$(basename "$f" .tex)" "$PY" "$C" "$f" --output "$OUT/languages" --quiet
 done
 batch_end
 
 echo "== Example galleries"
-for f in "$ROOT"/examples/*/main.tex; do
+for f in "$SK"/examples/*/main.tex; do
   n="$(basename "$(dirname "$f")")"
   job "$n" "$PY" "$C" "$f" --output "$OUT/examples" --name "$n" --quiet
 done
@@ -199,24 +200,24 @@ done
 
 echo "== ATS check"
 for n in cv-ats cv-ats-junior cv-ats-en; do
-  if "$PY" "$ROOT/scripts/check_ats.py" "$OUT/$n.pdf" --minimum 90 >/dev/null; then ok "$n >= 90"; else fail "$n >= 90"; fi
+  if "$PY" "$SK/scripts/check_ats.py" "$OUT/$n.pdf" --minimum 90 >/dev/null; then ok "$n >= 90"; else fail "$n >= 90"; fi
 done
 # A report is not a CV: the checker must flag it.
-if "$PY" "$ROOT/scripts/check_ats.py" "$OUT/report.pdf" --minimum 70 >/dev/null; then fail "report < 70"; else ok "report < 70"; fi
+if "$PY" "$SK/scripts/check_ats.py" "$OUT/report.pdf" --minimum 70 >/dev/null; then fail "report < 70"; else ok "report < 70"; fi
 # JSON lists only problems; passed checks are counted (--all lists them).
-if "$PY" "$ROOT/scripts/check_ats.py" "$OUT/cv-ats.pdf" --json | grep -q '"results": \[\], "passed": [1-9]' \
-   && "$PY" "$ROOT/scripts/check_ats.py" "$OUT/cv-ats.pdf" --json --all | grep -q '"level": "ok"'; then
+if "$PY" "$SK/scripts/check_ats.py" "$OUT/cv-ats.pdf" --json | grep -q '"results": \[\], "passed": [1-9]' \
+   && "$PY" "$SK/scripts/check_ats.py" "$OUT/cv-ats.pdf" --json --all | grep -q '"level": "ok"'; then
   ok "JSON: problems only"; else fail "check_ats JSON"; fi
 
 echo "== Matrix workings (scripts/matrices.py)"
-M="$ROOT/scripts/matrices.py"
+M="$SK/scripts/matrices.py"
 [[ "$("$PY" "$M" determinant "0 2 3; 4 5 6; 7 8 10")" == *"= -5"* ]] && ok "determinant = -5" || fail "determinant"
 [[ "$("$PY" "$M" inverse "1 2; 3 4")" == *'A^{-1} = \mat{-2 & 1 \\ \frac{3}{2} & -\frac{1}{2}}'* ]] && ok "inverse 2x2" || fail "inverse 2x2"
 [[ "$("$PY" "$M" gauss-jordan "2 1 -1 8; -3 -1 2 -11; -2 1 2 -3" --augmented 1)" == *"0 & 0 & 1 & -1}"* ]] && ok "Gauss-Jordan" || fail "Gauss-Jordan"
 
 echo "== Markdown/Word -> LaTeX conversion (scripts/convert.py)"
-CV="$ROOT/scripts/convert.py"
-EX="$ROOT/examples/conversion"
+CV="$SK/scripts/convert.py"
+EX="$SK/examples/conversion"
 engines=(builtin)
 command -v pandoc >/dev/null && engines+=(pandoc)
 for m in "${engines[@]}"; do
@@ -274,15 +275,15 @@ if command -v pandoc >/dev/null; then
 fi
 
 echo "== Tables and charts from data (scripts/table.py, scripts/chart.py)"
-DT="$ROOT/examples/charts/data"
+DT="$SK/examples/charts/data"
 GR="$OUT/charts"; mkdir -p "$GR"
 # --info describes any size of file in a few hundred bytes.
 BIG="$GR/big.csv"; { echo "region;sales"; for i in $(seq 1 3000); do echo "R$((i % 5));$i,5"; done; } > "$BIG"
-info="$("$PY" "$ROOT/scripts/table.py" "$BIG" --info)"
+info="$("$PY" "$SK/scripts/table.py" "$BIG" --info)"
 if [[ ${#info} -lt 800 ]] && [[ "$info" == *'"rows": 3000'* ]] && [[ "$info" == *'"distinct": 5'* ]] \
    && [[ "$info" == *'"max": "3000.5", "decimal_comma": true'* ]]; then ok "table.py --info (${#info} bytes for 3000 rows)"; else fail "table.py --info"; fi
 # Number parsing: both decimal conventions, currency, percentages, accounting negatives
-if "$PY" - "$ROOT/scripts" <<'PYEOF'
+if "$PY" - "$SK/scripts" <<'PYEOF'
 import sys; sys.path.insert(0, sys.argv[1])
 from data import number, column_comma
 assert number("1.234,5") == 1234.5 and number("1,234.5") == 1234.5
@@ -292,7 +293,7 @@ assert column_comma(["1.240,5", "980,0"]) is True and column_comma(["410.5"]) is
 assert number("abc") is None
 PYEOF
 then ok "numbers 1.234,5 / 1,234.5"; else fail "numbers"; fi
-out="$("$PY" "$ROOT/scripts/table.py" "$DT/sales.csv" --total)"
+out="$("$PY" "$SK/scripts/table.py" "$DT/sales.csv" --total)"
 if [[ "$out" == *"S[table-format=4.1]"* && "$out" == *"4198.3"* && "$out" == *"Islands \& Coast"* ]]; then
   ok "CSV table with thousands separators and total"; else fail "CSV table"; echo "$out"; fi
 cases=(
@@ -322,52 +323,52 @@ for case_ in "${cases[@]}"; do
   IFS='|' read -r script data options <<<"$case_"
   i=$((i+1)); f="$GR/$script-$i.tex"
   # shellcheck disable=SC2086
-  if "$PY" "$ROOT/scripts/$script.py" "$DT/$data" $options --document -o "$f" \
+  if "$PY" "$SK/scripts/$script.py" "$DT/$data" $options --document -o "$f" \
      && "$PY" "$C" "$f" --quiet; then ok "$script $data $options"; else fail "$script $data $options"; fi
 done
-if ! "$PY" "$ROOT/scripts/chart.py" "$DT/share.csv" --type scatter >/dev/null 2>&1; then
+if ! "$PY" "$SK/scripts/chart.py" "$DT/share.csv" --type scatter >/dev/null 2>&1; then
   ok "scatter without numeric x -> clear error"; else fail "scatter without numeric x"; fi
 # Box plot statistics: quartiles by linear interpolation, 1.5 IQR outliers
-out="$(printf 'v\n1\n2\n3\n4\n5\n6\n7\n8\n40\n' | "$PY" "$ROOT/scripts/chart.py" - --type boxplot)"
+out="$(printf 'v\n1\n2\n3\n4\n5\n6\n7\n8\n40\n' | "$PY" "$SK/scripts/chart.py" - --type boxplot)"
 if [[ "$out" == *"lower quartile=3,"* && "$out" == *"median=5,"* && "$out" == *"upper quartile=7,"* \
       && "$out" == *"upper whisker=8"* && "$out" == *"{40"* ]]; then
   ok "box plot quartiles and outliers"; else fail "box plot statistics"; echo "$out"; fi
-out="$("$PY" "$ROOT/scripts/chart.py" "$DT/grades.csv" --type histogram --bins 5 --y "Group A")"
+out="$("$PY" "$SK/scripts/chart.py" "$DT/grades.csv" --type histogram --bins 5 --y "Group A")"
 if [[ "$out" == *"(4,10)"* && "$out" == *"(10,3)"* ]]; then ok "histogram bins"; else fail "histogram bins"; echo "$out"; fi
 
 # Long category names stay inside the margin (pgfplots does not count them in width=)
 printf 'Stage,Ours,Theirs\nDescription loaded in every conversation,0.2,0.9\nSkill file when it starts,3.6,8.5\nAverage guide read on demand,0.8,5\n' > "$GR/long.csv"
 for t in "bars-h --labels" heatmap; do
   # shellcheck disable=SC2086
-  "$PY" "$ROOT/scripts/chart.py" "$GR/long.csv" --type $t --document -o "$GR/long-${t%% *}.tex"
+  "$PY" "$SK/scripts/chart.py" "$GR/long.csv" --type $t --document -o "$GR/long-${t%% *}.tex"
   if r="$("$PY" "$C" "$GR/long-${t%% *}.tex" --json)" && [[ "$r" == *'"ok": true'* && "$r" != *overfull* ]]; then
     ok "$t with long names fits the margin"; else fail "$t with long names: $r"; fi
 done
-out="$("$PY" "$ROOT/scripts/chart.py" "$DT/skills.csv" --type radar --max 5)"
+out="$("$PY" "$SK/scripts/chart.py" "$DT/skills.csv" --type radar --max 5)"
 if [[ "$out" == *"{1}};"* && "$out" == *"{4}};"* && "$out" != *"1.25"* ]]; then
   ok "radar 0-5 scale rings at whole numbers"; else fail "radar rings"; fi
 # Bubbles on the same spot: the names go to different sides
-out="$(printf 'Name,x,y,s\nAlpha,2,3,4\nBeta,2,3,3\nGamma,2.2,3,3\n' | "$PY" "$ROOT/scripts/chart.py" - --type bubble --size s)"
+out="$(printf 'Name,x,y,s\nAlpha,2,3,4\nBeta,2,3,3\nGamma,2.2,3,3\n' | "$PY" "$SK/scripts/chart.py" - --type bubble --size s)"
 if [[ "$(grep -o 'anchor=[a-z]*' <<<"$out" | sort -u | wc -l)" -ge 2 ]]; then
   ok "bubble names do not pile up"; else fail "bubble names"; echo "$out"; fi
 
 # Few categories: the outer bars must not be cut at the edges
 for t in bars bars-h stacked combo; do
   axis=x; [[ $t == bars-h ]] && axis=y
-  out="$(printf 'r,a,b,c\nN,1,2,3\nS,2,3,4\n' | "$PY" "$ROOT/scripts/chart.py" - --type $t)"
+  out="$(printf 'r,a,b,c\nN,1,2,3\nS,2,3,4\n' | "$PY" "$SK/scripts/chart.py" - --type $t)"
   if [[ "$out" == *"enlarge $axis limits={abs=0.5}"* ]]; then ok "$t: whole outer bars"; else fail "$t: outer bars cut"; fi
 done
 
 echo "== Preferences (scripts/preferences.py, scripts/new.sh)"
-PF="$ROOT/scripts/preferences.py"
+PF="$SK/scripts/preferences.py"
 if [[ "$("$PY" "$PF" show --json | "$PY" -c 'import json,sys; d=json.load(sys.stdin); print(d["configured"], d["preferences"]["color"])')" == "False blue" ]]; then
   ok "defaults without a preferences file"; else fail "defaults"; fi
 if "$PY" "$PF" set color=wine paper=letter citations=ieee font=termes >/dev/null \
    && ! "$PY" "$PF" set color=pink >/dev/null 2>&1 && ! "$PY" "$PF" set colour=wine >/dev/null 2>&1; then
   ok "set validates keys and palette names"; else fail "set"; fi
 NP="$PREFS_DIR/new"; rm -rf "$NP"
-"$ROOT/scripts/new.sh" report "$NP/report" >/dev/null && "$ROOT/scripts/new.sh" apa "$NP/apa" >/dev/null \
-  && "$ROOT/scripts/new.sh" cv-ats-en "$NP/cv" >/dev/null
+"$SK/scripts/new.sh" report "$NP/report" >/dev/null && "$SK/scripts/new.sh" apa "$NP/apa" >/dev/null \
+  && "$SK/scripts/new.sh" cv-ats-en "$NP/cv" >/dev/null
 r="$(grep -h 'usepackage\[' "$NP/report/main.tex" | head -1)"
 a="$(grep -h 'usepackage\[' "$NP/apa/main.tex" | head -1)"
 c="$(grep -h 'usepackage\[' "$NP/cv/main.tex" | head -1)"
@@ -377,7 +378,7 @@ if [[ "$r" == *"color=wine"* && "$r" == *"paper=letter"* && "$r" == *"font=terme
 if "$PY" "$C" "$NP/report/main.tex" --quiet && pdfinfo "$NP/report/main.pdf" | grep -q "612 x 792"; then
   ok "report with preferences compiles on letter paper"; else fail "report with preferences"; fi
 for d in certificate exam; do  # their class sets the paper
-  "$ROOT/scripts/new.sh" $d "$NP/$d" >/dev/null
+  "$SK/scripts/new.sh" $d "$NP/$d" >/dev/null
   if "$PY" "$C" "$NP/$d/main.tex" --quiet && pdfinfo "$NP/$d/main.pdf" | grep -Eq "612 x 792|792 x 612"; then
     ok "$d follows the paper preference"; else fail "$d ignores the paper preference"; fi
 done
@@ -387,7 +388,7 @@ if [[ "$("$PY" "$PF" show --json --dir "$NP/report" | "$PY" -c 'import json,sys;
 "$PY" "$PF" reset >/dev/null
 
 echo "== Document review (scripts/review.py)"
-RV="$ROOT/scripts/review.py"
+RV="$SK/scripts/review.py"
 codes="$("$PY" "$RV" "$ROOT/tests/review/problems.tex" --json | "$PY" -c \
   'import json,sys; print(" ".join(sorted({p["code"] for p in json.load(sys.stdin)["problems"]})))')"
 missing=""
@@ -408,13 +409,13 @@ if [[ "$("$PY" "$RV" "$ROOT/tests/review/exam.tex" --json | "$PY" -c \
      == "[('frame_not_fragile', 5)]" ]]; then ok "exam and Beamer checks"; else fail "exam and Beamer checks"; fi
 # No false errors on our own templates and galleries
 clean=1
-for f in "$ROOT"/templates/*/main.tex "$ROOT"/examples/*/main.tex; do
+for f in "$SK"/templates/*/main.tex "$SK"/examples/*/main.tex; do
   if ! "$PY" "$RV" "$f" --level error >/dev/null; then
     clean=0; fail "false error in ${f#$ROOT/}"; "$PY" "$RV" "$f" --level error | head -5
   fi
 done
 [[ $clean -eq 1 ]] && ok "templates and examples without errors"
-words="$("$PY" "$RV" "$ROOT/templates/report/main.tex" --json | "$PY" -c 'import json,sys; print(json.load(sys.stdin)["statistics"]["words"])')"
+words="$("$PY" "$RV" "$SK/templates/report/main.tex" --json | "$PY" -c 'import json,sys; print(json.load(sys.stdin)["statistics"]["words"])')"
 if [[ "$words" -gt 100 ]]; then ok "word count ($words)"; else fail "word count ($words)"; fi
 # Short JSON for agents: one line, relative paths, --level, sections only with --statistics.
 if "$PY" - "$RV" "$ROOT/tests/review/problems.tex" <<'PYEOF'
@@ -446,12 +447,12 @@ acr = " ".join(p["message"] for p in d["problems"] if p["code"].startswith("acro
 assert "LLM" not in acr and "PDF" not in acr and "“II”" not in acr, acr  # spelt out, known, roman
 PYEOF
 then ok "--final: draft, anonymity, TODO, ??, limits, acronyms, unmentioned figures"; else fail "review --final"; fi
-"$ROOT/scripts/new.sh" thesis "$FN/thesis" --defaults >/dev/null
+"$SK/scripts/new.sh" thesis "$FN/thesis" --defaults >/dev/null
 if "$PY" "$RV" "$FN/thesis/main.tex" --final --level warning --json | grep -q '"ready": true'; then
   ok "--final: the thesis template is ready"; else fail "--final on the thesis template"; fi
 
 echo "== Spelling and grammar (scripts/grammar.py, with a stand-in LanguageTool server)"
-if "$PY" - "$ROOT/scripts/grammar.py" "$ROOT/tests/grammar/sample.tex" <<'PYEOF'
+if "$PY" - "$SK/scripts/grammar.py" "$ROOT/tests/grammar/sample.tex" <<'PYEOF'
 import json, re, subprocess, sys, threading, urllib.parse
 from http.server import HTTPServer, BaseHTTPRequestHandler
 seen = []
@@ -485,18 +486,18 @@ assert lang == "en-US" and "\\" not in text and "teh2020" not in text and "comme
 assert any(it.get("interpretAs") == "%" for it in items) and any(it.get("interpretAs") == "1" for it in items)
 PYEOF
 then ok "only the prose is checked, findings point to the right line"; else fail "grammar.py"; fi
-if "$PY" "$ROOT/scripts/grammar.py" "$ROOT/tests/grammar/sample.tex" --server http://127.0.0.1:9 >/dev/null 2>&1; [[ $? -eq 3 ]]; then
+if "$PY" "$SK/scripts/grammar.py" "$ROOT/tests/grammar/sample.tex" --server http://127.0.0.1:9 >/dev/null 2>&1; [[ $? -eq 3 ]]; then
   ok "no server: exit 3 with instructions"; else fail "grammar.py without a server"; fi
 
 echo "== References from DOIs (scripts/doi.py, offline)"
-DO="$ROOT/scripts/doi.py"
+DO="$SK/scripts/doi.py"
 out="$("$PY" "$DO" --csl "$ROOT/tests/doi/article.csl.json" --csl "$ROOT/tests/doi/proceedings.crossref.json")"
 if [[ "$out" == *"@article{lecun2015deep,"* && "$out" == *"pages        = {436--444}"* \
       && "$out" == *"@inproceedings{he2016deep,"* && "$out" == *"date      = {2016-06}"* ]]; then
   ok "CSL-JSON and Crossref -> biblatex"; else fail "CSL-JSON and Crossref"; echo "$out"; fi
 out="$("$PY" "$DO" --csl "$ROOT/tests/doi/article.csl.json" --format bibtex)"
 if [[ "$out" == *"journal = {Nature}"* && "$out" == *"month   = may,"* ]]; then ok "bibtex format"; else fail "bibtex format"; echo "$out"; fi
-if "$PY" - "$ROOT/scripts" <<'PYEOF'
+if "$PY" - "$SK/scripts" <<'PYEOF'
 import sys; sys.path.insert(0, sys.argv[1])
 from doi import normalize_doi, protect, markup
 assert normalize_doi("https://doi.org/10.1000/xyz123") == "10.1000/xyz123"
@@ -524,7 +525,7 @@ if [[ "$(grep -c '^@' "$BD/refs.bib")" -eq 2 ]] && "$PY" "$C" "$BD/main.tex" --q
 
 # Looked-up DOIs are cached: a cached DOI needs no network (none in the tests).
 DC="$(mktemp -d)"
-MEOWTEX_CACHE="$DC" "$PY" - "$ROOT/scripts" "$ROOT/tests/doi/article.csl.json" <<'PYEOF'
+MEOWTEX_CACHE="$DC" "$PY" - "$SK/scripts" "$ROOT/tests/doi/article.csl.json" <<'PYEOF'
 import sys; sys.path.insert(0, sys.argv[1]); import doi
 f = doi.cache_file("10.9999/meowtex.cache"); f.parent.mkdir(parents=True)
 f.write_text(open(sys.argv[2]).read())
@@ -534,7 +535,7 @@ if MEOWTEX_CACHE="$DC" "$PY" "$DO" 10.9999/MEOWTEX.cache --json 2>/dev/null | gr
 rm -rf "$DC"
 
 echo "== Reference managers and citation coverage (scripts/bib.py)"
-BB="$ROOT/scripts/bib.py"; BI="$OUT/bib"; rm -rf "$BI"; mkdir -p "$BI"
+BB="$SK/scripts/bib.py"; BI="$OUT/bib"; rm -rf "$BI"; mkdir -p "$BI"
 cp "$ROOT/tests/bib/existing.bib" "$BI/references.bib"
 if "$PY" "$BB" import "$ROOT"/tests/bib/{zotero.json,library.bib,refs.ris} --bib "$BI/references.bib" --json >"$BI/import.json" \
    && "$PY" - "$BI" <<'PY'
@@ -603,11 +604,11 @@ assert d["concentrated"]["key"] == "taylor2018" and d["years"]["oldest"] == 1970
 assert [s["section"] for s in d["sections_without_citations"]] == ["Background"]
 PY
 then ok "coverage: missing, unused, same work twice, fields, sections, concentration, age"; else fail "bib.py coverage"; cat "$BI/coverage.json"; fi
-if "$PY" "$BB" coverage "$ROOT/templates/thesis/main.tex" >/dev/null; then
+if "$PY" "$BB" coverage "$SK/templates/thesis/main.tex" >/dev/null; then
   ok "coverage: the thesis template is clean"; else fail "coverage on the thesis template"; fi
 
 echo "== Visual check page by page (scripts/qa.py)"
-QA="$ROOT/scripts/qa.py"; QD="$OUT/qa"; rm -rf "$QD"; mkdir -p "$QD"
+QA="$SK/scripts/qa.py"; QD="$OUT/qa"; rm -rf "$QD"; mkdir -p "$QD"
 cp "$ROOT"/tests/qa/{sample.tex,small.png} "$QD/"
 "$PY" "$QA" "$QD/sample.tex" --render "$QD/img" --json >"$QD/qa.json"; rc=$?
 if [[ $rc -eq 1 ]] && "$PY" - "$QD/qa.json" <<'PY'
@@ -624,7 +625,7 @@ PY
 then ok "off the page, overlaps, overfull with page and lines, low-res image, gaps, stranded heading"
 else fail "qa.py fixture"; cat "$QD/qa.json"; fi
 qa_dirty=""
-for f in "$ROOT"/templates/*/main.tex; do
+for f in "$SK"/templates/*/main.tex; do
   n="$(basename "$(dirname "$f")")"
   [[ -f "$OUT/$n.pdf" ]] || continue
   "$PY" "$QA" "$OUT/$n.pdf" >/dev/null || qa_dirty+=" $n"
@@ -635,9 +636,9 @@ done
 if [[ -z "$qa_dirty" ]]; then ok "templates and galleries: no errors or warnings"; else fail "qa.py flags:$qa_dirty"; fi
 
 echo "== Venue templates and moving a paper between venues (scripts/venue.py)"
-VN="$ROOT/scripts/venue.py"; VD="$OUT/venue"; rm -rf "$VD"; mkdir -p "$VD"
+VN="$SK/scripts/venue.py"; VD="$OUT/venue"; rm -rf "$VD"; mkdir -p "$VD"
 for s in ieee-article acm-article lncs-paper elsevier-article neurips-paper article-2col; do
-  cp -r "$ROOT/templates/$s" "$VD/$s"; rm -rf "$VD/$s/.meowtex-aux" "$VD/$s"/*.pdf
+  cp -r "$SK/templates/$s" "$VD/$s"; rm -rf "$VD/$s/.meowtex-aux" "$VD/$s"/*.pdf
 done
 venue_bad=""
 for pair in ieee-article:lncs lncs-paper:acm acm-article:neurips neurips-paper:elsevier \
@@ -671,7 +672,7 @@ if { "$PY" "$RV" "$VD/neurips-paper/main.tex" --final --json || true; } | grep -
   ok "--final refuses the NeurIPS stand-in style"; else fail "--final and the stand-in style"; fi
 
 echo "== Fragments for someone else's document (scripts/snippet.py)"
-SN="$ROOT/scripts/snippet.py"; SD="$OUT/snippet"; rm -rf "$SD"; mkdir -p "$SD"
+SN="$SK/scripts/snippet.py"; SD="$OUT/snippet"; rm -rf "$SD"; mkdir -p "$SD"
 cp -r "$ROOT/tests/snippet/." "$SD/"
 if "$PY" "$SN" check "$SD/table.tex" --render "$SD/table.png" --json >"$SD/alone.json" \
    && grep -q '"needs": \["booktabs", "siunitx"\], "ok": true' "$SD/alone.json" && [[ -s "$SD/table.png" ]]; then
@@ -685,36 +686,87 @@ if [[ $rc -eq 1 ]] && grep -q '"missing": \["siunitx"\]' "$SD/theirs.json" \
 if [[ $rc1 -eq 1 && $rc2 -eq 1 ]] && grep -q '"file": "broken.tex", "line": 5' "$SD/broken.json" \
    && grep -q 'keyresult' "$SD/meowtex.json" && grep -q '"environment flowchart", "package": "meowtex-diagrams"' "$SD/meowtex.json"; then
   ok "check: errors at the fragment's lines, meowTeX-only commands named"; else fail "snippet errors"; cat "$SD/broken.json" "$SD/meowtex.json"; fi
-if "$PY" "$SN" extract "$ROOT/templates/report/main.tex" -o "$SD/body.tex" >/dev/null \
+if "$PY" "$SN" extract "$SK/templates/report/main.tex" -o "$SD/body.tex" >/dev/null \
    && head -1 "$SD/body.tex" | grep -q '^\\section{' && ! grep -q 'mtxtitlepage\|\\maketitle\|documentclass' "$SD/body.tex"; then
   ok "extract: the body of a document, without title page or preamble"; else fail "snippet extract"; head -3 "$SD/body.tex"; fi
 
-echo "== Packaging as a Claude skill (scripts/package.sh, .claude-plugin)"
+echo "== Packaging for every assistant (scripts/package.sh and the manifests)"
 PK="$OUT/package"; rm -rf "$PK"; mkdir -p "$PK"
-if "$ROOT/scripts/package.sh" "$PK" >/dev/null && "$PY" - "$PK/meowtex.zip" "$ROOT" <<'PY'
-import json, re, sys, zipfile
-names = zipfile.ZipFile(sys.argv[1]).namelist()
-root = sys.argv[2]
-assert all(n.startswith("meowtex/") for n in names) and "meowtex/SKILL.md" in names
-assert not any(n.startswith(("meowtex/tests/", "meowtex/docs/img/")) or n.endswith(("/test.sh", "/release.py")) for n in names)
-for need in ("scripts/compile.py", "tex/meowtex.sty", "templates/report/main.tex", "guides/venues.md",
-             "docs/reference.md", "LICENSE"):
+if "$ROOT/scripts/package.sh" "$PK" >/dev/null && "$PY" - "$PK" "$ROOT" <<'PY'
+import subprocess, sys, tarfile, zipfile
+out, root = sys.argv[1:3]
+tracked = subprocess.run(["git", "-C", root, "ls-files", "--", "skills/meowtex"],
+                         capture_output=True, text=True, check=True).stdout.split("\n")
+tracked = sorted(t[len("skills/"):] for t in tracked if t)
+# The skill zip is the skill folder and nothing else.
+names = sorted(zipfile.ZipFile(f"{out}/meowtex.zip").namelist())
+assert names == tracked, sorted(set(names) ^ set(tracked))[:5]
+for need in ("SKILL.md", "LICENSE", "scripts/compile.py", "tex/meowtex.sty", "templates/report/main.tex",
+             "guides/venues.md", "docs/reference.md", "agents/openai.yaml"):
     assert "meowtex/" + need in names, need
-skill = open(f"{root}/SKILL.md").read()
-name = re.search(r"^name: *(\S+)", skill, re.M).group(1)
-desc = re.search(r"^description: *(.+)", skill, re.M).group(1)
-plugin = json.load(open(f"{root}/.claude-plugin/plugin.json"))
+assert not any(n.endswith(("/test.sh", "/release.py", "/package.sh")) for n in names)
+# The Gemini CLI extension: manifest at the top, the skill under skills/,
+# and the same files for the three platforms.
+extension = sorted(["LICENSE", "gemini-extension.json"] + ["skills/" + t for t in tracked])
+assert sorted(zipfile.ZipFile(f"{out}/win32.meowtex.zip").namelist()) == extension
+for platform in ("linux", "darwin"):
+    with tarfile.open(f"{out}/{platform}.meowtex.tar.gz") as t:
+        assert sorted(t.getnames()) == extension, platform
+PY
+then ok "skill zip and Gemini CLI extension archives hold the skill folder"; else fail "packaging"; fi
+if "$PY" - "$ROOT" <<'PY'
+import json, os, re, struct, sys
+root = sys.argv[1]
+skill = open(f"{root}/skills/meowtex/SKILL.md", encoding="utf-8").read()
+front = re.match(r"---\n(.*?)\n---\n", skill, re.S).group(1)
+keys = re.findall(r"^([A-Za-z-]+):", front, re.M)
+name = re.search(r"^name: *(\S+)", front, re.M).group(1)
+desc = re.search(r"^description: *(.+)", front, re.M).group(1)
+# Agent Skills: the name is the folder's, the description has a limit, and
+# Codex's validator takes these keys only and no angle brackets.
+assert name == "meowtex" and os.path.isdir(f"{root}/skills/{name}")
+assert len(desc) <= 1024 and "<" not in desc and ">" not in desc, "description"
+assert set(keys) <= {"name", "description", "license", "allowed-tools", "metadata"}, keys
+assert open(f"{root}/LICENSE").read() == open(f"{root}/skills/meowtex/LICENSE").read(), "LICENSE copy"
+
+claude = json.load(open(f"{root}/.claude-plugin/plugin.json"))
 market = json.load(open(f"{root}/.claude-plugin/marketplace.json"))
-assert name == plugin["name"] == market["plugins"][0]["name"] == "meowtex" and len(desc) <= 1024
+portable = json.load(open(f"{root}/plugin.json"))
+gemini = json.load(open(f"{root}/gemini-extension.json"))
+assert claude["name"] == portable["name"] == gemini["name"] == market["plugins"][0]["name"] == name
+assert claude["version"] == portable["version"] == gemini["version"], "versions differ"
+assert claude["description"] == portable["description"] == gemini["description"], "descriptions differ"
 assert market["plugins"][0]["source"] == "./" and market["owner"]["name"]
-import os, struct
+# Codex 0.180 refuses a manifest whose $schema it does not know (1.1.0).
+assert portable["$schema"] == "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
+interface = portable["extensions"]["com.openai"]["interface"]
+prompts = interface["defaultPrompt"]
+assert 1 <= len(prompts) <= 3 and all(len(p) <= 128 for p in prompts), "defaultPrompt"
+for key in ("composerIcon", "logo"):
+    assert interface[key].startswith("./") and os.path.isfile(f"{root}/{interface[key]}"), key
+assert interface["websiteURL"].startswith("https://")
+
+meta = open(f"{root}/skills/meowtex/agents/openai.yaml", encoding="utf-8").read()
+short = re.search(r'^  short_description: "(.*)"$', meta, re.M).group(1)
+prompt = re.search(r'^  default_prompt: "(.*)"$', meta, re.M).group(1)
+assert 25 <= len(short) <= 64 and "$meowtex" in prompt, "agents/openai.yaml"
+assert short == interface["shortDescription"]
+
 icon = f"{root}/.claude-plugin/icon.png"
 head = open(icon, "rb").read(24)
 w, h = struct.unpack(">II", head[16:24])
 assert head[:8] == b"\x89PNG\r\n\x1a\n" and w == h and 512 <= w <= 2048, "icon"
 assert os.path.getsize(icon) < 2 * 1024 * 1024, "icon size"
 PY
-then ok "zip for claude.ai, plugin manifests and icon agree"; else fail "packaging"; fi
+then ok "SKILL.md, Claude, Codex and Gemini manifests and the icon agree"; else fail "manifests"; fi
+# assistants.sh installs with the real tools and needs the network, so it is
+# run by hand; here only that it still parses.
+if bash -n "$ROOT/scripts/assistants.sh"; then ok "assistants.sh parses"; else fail "assistants.sh"; fi
+# One assistant's name in the skill makes the others doubt that it is for
+# them: only the line of SKILL.md that names Claude Code's folder variable may.
+named="$({ grep -rIil "claude\|codex\|gemini\|chatgpt" "$SK" || true; } | sed "s|^$SK/||" | tr '\n' ' ')"
+if [[ "$named" == "SKILL.md " && "$(grep -ci "claude\|codex\|gemini\|chatgpt" "$SK/SKILL.md")" -eq 1 ]]; then
+  ok "the skill is written for any assistant"; else fail "an assistant is named in: $named"; fi
 if "$PY" - "$ROOT" <<'PY'
 import os, re, sys
 root = sys.argv[1]
@@ -730,6 +782,8 @@ echo "== Publishing a version (scripts/release.py)"
 RL="$ROOT/scripts/release.py"; RT="$OUT/release"; rm -rf "$RT"; mkdir -p "$RT/.claude-plugin"
 if "$PY" "$RL" --check >/dev/null; then ok "the current version has its notes"; else fail "release notes of the current version"; fi
 printf '{\n  "name": "x",\n  "version": "1.2.3"\n}\n' >"$RT/.claude-plugin/plugin.json"
+printf '{\n  "$schema": "https://example.org/1.0.0/x.json",\n  "name": "x",\n  "version": "1.2.3"\n}\n' >"$RT/plugin.json"
+cp "$RT/.claude-plugin/plugin.json" "$RT/gemini-extension.json"
 rgit() { git -C "$RT" -c user.name=t -c user.email=t@example.com -c commit.gpgsign=false -c tag.gpgsign=false "$@"; }
 rgit init -q && rgit add -A && rgit commit -qm "First" && rgit tag v1.2.3
 "$PY" "$RL" patch --root "$RT" >/dev/null 2>&1; rc1=$?   # nothing new to publish
@@ -737,11 +791,13 @@ rgit commit -q --allow-empty -m "Add a thing"
 "$PY" "$RL" 1.2.3 --root "$RT" >/dev/null 2>&1; rc2=$?   # not newer
 if [[ $rc1 -eq 1 && $rc2 -eq 1 ]] && "$PY" "$RL" minor --root "$RT" >/dev/null \
    && [[ "$(cat "$RT/.claude-plugin/plugin.json")" == $'{\n  "name": "x",\n  "version": "1.3.0"\n}' ]] \
+   && grep -q '"version": "1.3.0"' "$RT/plugin.json" && grep -q '1.0.0/x.json' "$RT/plugin.json" \
+   && grep -q '"version": "1.3.0"' "$RT/gemini-extension.json" \
    && grep -qx -- '- Add a thing' "$RT/.github/releases/v1.3.0.md" \
    && ! "$PY" "$RL" --check --root "$RT" >/dev/null 2>&1 \
    && sed -i.bak 1d "$RT/.github/releases/v1.3.0.md" \
    && "$PY" "$RL" --check --root "$RT" >/dev/null; then
-  ok "sets the version, drafts the notes and refuses a draft"; else fail "release.py"; fi
+  ok "sets the version in the three manifests, drafts the notes and refuses a draft"; else fail "release.py"; fi
 
 echo "== Dynamic documents: fields and conditionals (meowtex-dynamic)"
 DY="$OUT/dynamic"; mkdir -p "$DY"
@@ -764,7 +820,7 @@ if ! "$PY" "$C" "$ROOT/tests/dynamic/strict.tex" --output "$DY" --quiet >/dev/nu
   ok "strict: an empty field stops the build"; else fail "strict"; fi
 
 echo "== Mail merge (scripts/merge.py)"
-M="$ROOT/scripts/merge.py"; CE="$ROOT/templates/certificate"
+M="$SK/scripts/merge.py"; CE="$SK/templates/certificate"
 rm -rf "$DY/merge"
 if "$PY" "$M" "$CE/main.tex" "$CE/participants.csv" -o "$DY/merge" --name "cert-{code}" >/dev/null \
    && [[ "$(ls "$DY"/merge/cert-*.pdf | wc -l)" -eq 4 ]] \
@@ -810,13 +866,13 @@ PYEOF
 }
 if [[ "$(form_fields "$OUT/form.pdf")" == "1 9 7 1" ]]; then ok "text fields, check boxes, radio buttons and drop-down"
 else fail "form fields: $(form_fields "$OUT/form.pdf")"; fi
-if "$PY" "$C" "$ROOT/templates/form/main.tex" --output "$OUT" --name form-paper --define printable --quiet \
+if "$PY" "$C" "$SK/templates/form/main.tex" --output "$OUT" --name form-paper --define printable --quiet \
    && [[ "$(form_fields "$OUT/form-paper.pdf")" == "0 0 0 0" ]]; then ok "printable version without fields"
 else fail "form-paper"; fi
 
 echo "== Diff PDF (scripts/diff.py)"
 if command -v latexdiff >/dev/null; then
-  if "$PY" "$ROOT/scripts/diff.py" "$ROOT/tests/diff/v1.tex" "$ROOT/tests/diff/v2.tex" \
+  if "$PY" "$SK/scripts/diff.py" "$ROOT/tests/diff/v1.tex" "$ROOT/tests/diff/v2.tex" \
        -o "$DY/diff.pdf" --json > "$DY/diff.json" \
      && grep -q '"added": [1-9]' "$DY/diff.json" && grep -q '"deleted": [1-9]' "$DY/diff.json" \
      && [[ ! -e "$ROOT/tests/diff/v2-diff.tex" ]]; then ok "changes marked"; else fail "diff.py"; fi
@@ -828,18 +884,18 @@ echo "== PDF/A and tagged PDF (compile.py --pdfa --tagged)"
 PA="$OUT/pdf"; mkdir -p "$PA"
 xmp() { qpdf --qdf --object-streams=disable "$1" - 2>/dev/null | grep -a -c "pdfaid:part>2<\|pdfaid:part=.2." ; }
 if command -v qpdf >/dev/null; then
-  if "$PY" "$C" "$ROOT/templates/report/main.tex" --output "$PA" --name report-pdfa --pdfa --json > "$PA/pdfa.json" \
+  if "$PY" "$C" "$SK/templates/report/main.tex" --output "$PA" --name report-pdfa --pdfa --json > "$PA/pdfa.json" \
      && grep -q '"pdfa": "2b"' "$PA/pdfa.json" && ! grep -q '"warnings"' "$PA/pdfa.json" \
      && [[ "$(xmp "$PA/report-pdfa.pdf")" -ge 1 ]]; then ok "PDF/A-2b from LaTeX"; else fail "--pdfa"; fi
 else echo "  - qpdf is not installed; PDF/A check skipped"; fi
-if "$PY" "$C" "$ROOT/templates/cv/main.tex" --output "$PA" --name cv-tagged --tagged --quiet \
+if "$PY" "$C" "$SK/templates/cv/main.tex" --output "$PA" --name cv-tagged --tagged --quiet \
    && pdfinfo "$PA/cv-tagged.pdf" | grep -q "^Tagged: *yes"; then ok "tagged PDF"; else fail "--tagged"; fi
-out="$("$PY" "$C" "$ROOT/templates/exam/main.tex" --output "$PA" --name exam-tagged --tagged 2>&1)"
+out="$("$PY" "$C" "$SK/templates/exam/main.tex" --output "$PA" --name exam-tagged --tagged 2>&1)"
 if [[ "$out" == *"--tagged"*"tcolorbox"* ]] || pdfinfo "$PA/exam-tagged.pdf" 2>/dev/null | grep -q "^Tagged: *yes"; then
   ok "unsupported tagging: explained"; else fail "tagging error not explained"; fi
 
 echo "== PDF operations (scripts/pdf.py)"
-PD="$ROOT/scripts/pdf.py"
+PD="$SK/scripts/pdf.py"
 pages() { pdfinfo "$1" 2>/dev/null | awk '/^Pages/{print $2}'; }
 if "$PY" "$PD" info "$OUT/thesis.pdf" --json | grep -q '"pages": [1-9]' \
    && ! "$PY" "$PD" info "$OUT/thesis.pdf" --json | grep -q '"message"'; then ok "info: JSON without repeated text"; else fail "info JSON"; fi
@@ -894,7 +950,7 @@ else
 fi
 
 echo "== Scans and handwriting to LaTeX (scripts/transcribe.py)"
-TR="$ROOT/scripts/transcribe.py"; TD="$OUT/transcribe"; rm -rf "$TD"; mkdir -p "$TD"
+TR="$SK/scripts/transcribe.py"; TD="$OUT/transcribe"; rm -rf "$TD"; mkdir -p "$TD"
 pdftoppm -r 80 -f 1 -l 1 -png -singlefile "$OUT/homework.pdf" "$TD/photo"
 if "$PY" "$TR" prepare "$TD/photo.png" --profile notes -o "$TD/photo" --json > "$TD/f.json" \
    && grep -q '"batches": 1' "$TD/f.json" && grep -q '"with_text": 0' "$TD/f.json" \
@@ -920,11 +976,11 @@ if "$PY" "$C" "$TD/rep/main.tex" --quiet \
    && "$PY" "$C" "$TD/rep/main.tex" --define clean --name final --quiet \
    && ! pdftotext "$TD/rep/final.pdf" - | grep -q "Still to check\|Margin note"; then
   ok "working version with summary, and clean version"; else fail "build the transcription"; fi
-if "$PY" "$ROOT/scripts/review.py" "$TD/rep/main.tex" --json | grep -q '"transcription_mark"'; then
+if "$PY" "$SK/scripts/review.py" "$TD/rep/main.tex" --json | grep -q '"transcription_mark"'; then
   ok "review.py reports unresolved marks"; else fail "review.py marks"; fi
 
 echo "== Mermaid, Graphviz and PlantUML diagrams (scripts/diagram.py)"
-DG="$ROOT/scripts/diagram.py"; DX="$ROOT/examples/external-diagrams"; DD="$OUT/diagrams"; rm -rf "$DD"; mkdir -p "$DD"
+DG="$SK/scripts/diagram.py"; DX="$SK/examples/external-diagrams"; DD="$OUT/diagrams"; rm -rf "$DD"; mkdir -p "$DD"
 if command -v dot >/dev/null; then
   "$PY" "$DG" "$DX/modules.dot" -o "$DD/modules.pdf" >/dev/null \
     && pdffonts "$DD/modules.pdf" | grep -q "LMRoman" && pdftotext "$DD/modules.pdf" - | grep -q "REST API" \
@@ -961,7 +1017,7 @@ if command -v dot >/dev/null; then
 fi
 
 echo "== Reading long source PDFs (scripts/source.py)"
-SO="$ROOT/scripts/source.py"; SD="$OUT/source"; rm -rf "$SD"; mkdir -p "$SD"
+SO="$SK/scripts/source.py"; SD="$OUT/source"; rm -rf "$SD"; mkdir -p "$SD"
 export MEOWTEX_CACHE="$SD/cache"
 # Bookmarks: parts and chapters of the book template, with page ranges and cost.
 if "$PY" "$SO" outline "$OUT/book.pdf" --json > "$SD/o.json" \
@@ -1035,8 +1091,8 @@ unset MEOWTEX_CACHE
 
 echo "== Export for Overleaf (scripts/export.py)"
 EX="$OUT/export"; rm -rf "$EX"; mkdir -p "$EX"
-"$ROOT/scripts/new.sh" thesis "$EX/thesis" --defaults >/dev/null
-out="$("$PY" "$ROOT/scripts/export.py" "$EX/thesis/main.tex" --json)"
+"$SK/scripts/new.sh" thesis "$EX/thesis" --defaults >/dev/null
+out="$("$PY" "$SK/scripts/export.py" "$EX/thesis/main.tex" --json)"
 if [[ "$out" == *'"overleaf_compiler": "pdfLaTeX"'* ]] && unzip -q "$EX/thesis/main-overleaf.zip" -d "$EX/unzipped" \
    && [[ -f "$EX/unzipped/meowtex.sty" && -f "$EX/unzipped/references.bib" && ! -e "$EX/unzipped/.meowtex-aux" ]] \
    && [[ ! -f "$EX/unzipped/meowtex-cv.sty" ]]; then ok "zip with the packages used and the .bib only"; else fail "export zip: $out"; fi
@@ -1044,17 +1100,17 @@ if [[ "$out" == *'"overleaf_compiler": "pdfLaTeX"'* ]] && unzip -q "$EX/thesis/m
 if ( cd "$EX/unzipped" && env -u TEXINPUTS pdflatex -interaction=nonstopmode main.tex >/dev/null \
      && biber main >/dev/null && env -u TEXINPUTS pdflatex -interaction=nonstopmode main.tex >/dev/null ) \
    && [[ -s "$EX/unzipped/main.pdf" ]]; then ok "exported thesis compiles on its own"; else fail "exported thesis compile"; fi
-"$ROOT/scripts/new.sh" cv-ats "$EX/cv" --defaults >/dev/null
-if "$PY" "$ROOT/scripts/export.py" "$EX/cv/main.tex" --dir "$EX/cv-dir" --json | grep -q '"dir"' \
-   && [[ -f "$EX/cv-dir/meowtex-cv.sty" ]] && ! "$PY" "$ROOT/scripts/export.py" "$EX/cv/main.tex" --dir "$EX/cv-dir" >/dev/null 2>&1; then
+"$SK/scripts/new.sh" cv-ats "$EX/cv" --defaults >/dev/null
+if "$PY" "$SK/scripts/export.py" "$EX/cv/main.tex" --dir "$EX/cv-dir" --json | grep -q '"dir"' \
+   && [[ -f "$EX/cv-dir/meowtex-cv.sty" ]] && ! "$PY" "$SK/scripts/export.py" "$EX/cv/main.tex" --dir "$EX/cv-dir" >/dev/null 2>&1; then
   ok "--dir, and it refuses a folder that is not empty"; else fail "export --dir"; fi
-"$ROOT/scripts/new.sh" exam "$EX/exam" --defaults >/dev/null
-if "$PY" "$ROOT/scripts/export.py" "$EX/exam/main.tex" --define solutions >/dev/null \
+"$SK/scripts/new.sh" exam "$EX/exam" --defaults >/dev/null
+if "$PY" "$SK/scripts/export.py" "$EX/exam/main.tex" --define solutions >/dev/null \
    && unzip -p "$EX/exam/main-solutions-overleaf.zip" main.tex | head -1 | grep -q 'def\\solutions{}'; then
   ok "--define variant written into the main file"; else fail "export --define"; fi
 
 echo "== Dependencies (scripts/doctor.py)"
-DR="$ROOT/scripts/doctor.py"
+DR="$SK/scripts/doctor.py"
 if "$PY" "$DR" --json | grep -q '"ok": true'; then ok "core and citations installed"; else fail "doctor: $("$PY" "$DR")"; fi
 NOTEX="$(mktemp -d)"; ln -s "$(command -v "$PY")" "$NOTEX/python3"
 out="$(PATH="$NOTEX" python3 "$DR" --json)"
@@ -1065,15 +1121,15 @@ if "$PY" "$DR" --for nope >/dev/null 2>&1; [[ $? -eq 2 ]]; then ok "unknown work
 
 echo "== Skill: the guides cited in SKILL.md exist"
 missing=""
-for g in $(grep -o "guides/[a-z0-9-]*\.md" "$ROOT/SKILL.md" | sort -u); do
-  [[ -f "$ROOT/$g" ]] || missing="$missing $g"
+for g in $(grep -o "guides/[a-z0-9-]*\.md" "$SK/SKILL.md" | sort -u); do
+  [[ -f "$SK/$g" ]] || missing="$missing $g"
 done
 if [[ -z "$missing" ]]; then ok "guides"; else fail "missing:$missing"; fi
 # The person's folder is the working directory, so a bare scripts/ path fails.
-if grep -n "python3 scripts/" "$ROOT/SKILL.md" "$ROOT"/guides/*.md; then
+if grep -n "python3 scripts/" "$SK/SKILL.md" "$SK"/guides/*.md; then
   fail "commands without <skill>/"; else ok "commands start with <skill>/"; fi
 # The skill is read on every use: keep it short (details live in the guides).
-size="$(wc -c < "$ROOT/SKILL.md")"
+size="$(wc -c < "$SK/SKILL.md")"
 if [[ "$size" -le 16000 ]]; then ok "SKILL.md within budget ($size bytes)"; else fail "SKILL.md too long ($size > 16000 bytes)"; fi
 
 echo "== Characters typed directly, code in slides"

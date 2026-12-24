@@ -8,7 +8,9 @@ Usage:
   scripts/release.py 1.2.0            # that exact version
   scripts/release.py --check          # is the current version ready to publish?
 
-It sets the version in .claude-plugin/plugin.json and drafts
+It sets the version in the three manifests (.claude-plugin/plugin.json for
+Claude Code, plugin.json for Codex and other Agent Plugins clients,
+gemini-extension.json for Gemini CLI) and drafts
 .github/releases/v<version>.md with the commits since the last version.
 Rewrite the draft for the people who use meowTeX and delete its first line:
 --check, which test.sh runs, fails while that line is there.
@@ -25,6 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DRAFT = "<!-- DRAFT: rewrite these notes for users, then delete this line. -->"
+OTHER_MANIFESTS = ("plugin.json", "gemini-extension.json")
 VERSION = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
 
 
@@ -97,9 +100,13 @@ def main():
     if not subjects:
         die(f"there are no commits since v{current}")
 
-    # Only the version changes, so that the file keeps its layout.
-    plugin.write_text(
-        re.sub(r'("version"\s*:\s*")[^"]*', rf"\g<1>{version}", text, count=1), encoding="utf-8")
+    # Only the version changes, so that each file keeps its layout. The
+    # other manifests follow Claude Code's, which the Release workflow reads.
+    for manifest in [plugin] + [args.root / name for name in OTHER_MANIFESTS]:
+        if manifest.is_file():
+            manifest.write_text(
+                re.sub(r'("version"\s*:\s*")[^"]*', rf"\g<1>{version}",
+                       manifest.read_text(encoding="utf-8"), count=1), encoding="utf-8")
     releases.mkdir(parents=True, exist_ok=True)
     notes.write_text("\n".join([DRAFT, ""] + [f"- {s}" for s in subjects]) + "\n", encoding="utf-8")
     print(f"meowTeX: {current} -> {version}")

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """meowTeX · from scanned, photographed or handwritten pages to LaTeX.
 
-Prepares the work so that Claude (or a person) can transcribe the pages in
+Prepares the work so that the assistant (or a person) can transcribe the pages in
 small batches, looking at each page image, and keeps track of what is left.
 
   scripts/transcribe.py prepare notes.pdf --profile math
@@ -56,7 +56,7 @@ UI = {"not_found": "{x} does not exist.",
      "no_manifest": "{x} has no manifest.json: prepare it with 'transcribe.py prepare'."}
 
 # Per profile: default batch size, extra packages, document class and the
-# rules repeated at the top of every batch file (read by Claude, in English).
+# rules repeated at the top of every batch file (read by the assistant, in English).
 PROFILES = {
     "general": {
         "batch": 5, "doc_class": "article", "packages": [],

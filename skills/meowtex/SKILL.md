@@ -1,12 +1,14 @@
 ---
 name: meowtex
 description: Creates, converts, compiles and reviews professional LaTeX documents in any language - ATS-friendly CVs and résumés, reports, theses (TFG/TFM), papers for APA, IEEE, ACM, Springer, Elsevier or NeurIPS, slides, posters, exams with answer keys, homework, lecture notes and formal letters - with citation styles (APA, IEEE, Vancouver, Chicago, ISO 690, Harvard), diagrams, step-by-step maths, code and pseudocode. Turns long PDFs and books into summaries, study notes, cheat sheets or slides reading only what is needed. Converts Markdown and Word to LaTeX and explains compilation errors. Use it when someone asks for a PDF, CV, currículum, resume, report, informe, thesis, tesis, paper, slides, poster, exam, examen, letter, carta, "a LaTeX document" / "un documento en LaTeX", to compile a .tex file or to summarise a PDF or book ("resumen", "chuleta", "cheat sheet").
+license: MIT
 ---
 
 # meowTeX
 
 Sober, professional LaTeX documents, compiled with meowTeX's own build
-engine. `<skill>` is this skill's folder (${CLAUDE_SKILL_DIR}).
+engine. `<skill>` is the folder that holds this file; `guides/`, `scripts/`
+and the other paths below start there (Claude Code: ${CLAUDE_SKILL_DIR}).
 
 ## Principles
 
@@ -21,7 +23,8 @@ engine. `<skill>` is this skill's folder (${CLAUDE_SKILL_DIR}).
    `convert.py`, do matrix arithmetic with `matrices.py`, check CVs with
    `check_ats.py`.
 4. **Look at the result:** generate the preview and check it before
-   delivering.
+   delivering. If you cannot view images, `qa.py` (below) checks the
+   layout as text.
 5. **Style:** Latin Modern by default, sober palettes, no ornaments. Do not
    change the font unless a style guide or the person asks for it.
 6. **Spend little:** structure before content, text before images, only the

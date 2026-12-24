@@ -1,18 +1,27 @@
 #!/usr/bin/env bash
-# meowTeX · packages the skill for Claude.
+# meowTeX · packages the skill for the assistants that take an archive.
 #
 # Usage:
-#   scripts/package.sh            # dist/meowtex.zip, to upload in claude.ai (Customize > Skills)
-#   scripts/package.sh DIR        # the same zip in DIR
+#   scripts/package.sh            # archives in dist/
+#   scripts/package.sh DIR        # the same archives in DIR
 #
-# The zip holds one folder, meowtex/, with SKILL.md at its top, and only
-# what the skill uses: scripts, tex, templates, guides, examples and
-# docs/reference.md. Tests, README images and the developer scripts stay
-# out. Only files tracked by git are packed, as they are in the working
-# tree, so commit or stage new files first.
+# It writes:
+#   meowtex.zip             the skill: one folder, meowtex/, with SKILL.md at
+#                           its top. claude.ai takes it under Customize >
+#                           Skills; any assistant that reads Agent Skills
+#                           takes it unzipped in its skills folder
+#                           (~/.agents/skills/, ~/.claude/skills/...).
+#   linux.meowtex.tar.gz    the Gemini CLI extension: gemini-extension.json,
+#   darwin.meowtex.tar.gz   LICENSE and skills/meowtex/. `gemini extensions
+#   win32.meowtex.zip       install` picks the release asset named after the
+#                           platform; the three hold the same files.
 #
-# Claude Code does not need the zip: the repository is itself a plugin
-# marketplace (.claude-plugin/), see docs/install.md.
+# Only the tracked files of skills/meowtex/ are packed, as they are in the
+# working tree, so commit or stage new files first.
+#
+# Assistants that install from the repository (Claude Code and Codex
+# plugins, `npx skills add`, `gemini skills install`) need no archive: see
+# docs/install.md.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -23,30 +32,53 @@ STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 
 cd "$ROOT"
-git ls-files -z -- SKILL.md LICENSE scripts tex templates guides examples docs/reference.md \
-  | grep -zv -e '^scripts/test\.sh$' -e '^scripts/previews\.sh$' -e '^scripts/package\.sh$' \
-      -e '^scripts/release\.py$' \
-  | while IFS= read -r -d '' f; do
-      [[ -f "$f" ]] || continue
-      mkdir -p "$STAGE/meowtex/$(dirname "$f")"
-      cp -p "$f" "$STAGE/meowtex/$f"
-    done
-
-name="$(sed -n 's/^name: *//p' SKILL.md | head -1)"
+name="$(sed -n 's/^name: *//p' skills/meowtex/SKILL.md | head -1)"
 if [[ "$name" != "meowtex" ]]; then
   echo "meowTeX: SKILL.md must be named meowtex (found \"$name\")" >&2; exit 1
 fi
-rm -f "$OUT/meowtex.zip"
-(cd "$STAGE" && python3 - "$OUT/meowtex.zip" <<'PY'
-import os, sys, zipfile
-with zipfile.ZipFile(sys.argv[1], "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-    for base, dirs, files in os.walk("meowtex"):
+
+# skill/meowtex/...: the skill alone. extension/...: the same skill inside
+# a Gemini CLI extension.
+mkdir -p "$STAGE/skill" "$STAGE/extension/skills"
+git ls-files -z -- skills/meowtex \
+  | while IFS= read -r -d '' f; do
+      [[ -f "$f" ]] || continue
+      mkdir -p "$STAGE/extension/$(dirname "$f")"
+      cp -p "$f" "$STAGE/extension/$f"
+    done
+cp -Rp "$STAGE/extension/skills/meowtex" "$STAGE/skill/meowtex"
+cp -p gemini-extension.json LICENSE "$STAGE/extension/"
+
+rm -f "$OUT"/meowtex.zip "$OUT"/{linux,darwin}.meowtex.tar.gz "$OUT"/win32.meowtex.zip
+python3 - "$STAGE" "$OUT" <<'PY'
+import os, sys, tarfile, zipfile
+
+stage, out = sys.argv[1:3]
+
+def files(top):
+    for base, dirs, names in os.walk(top):
         dirs.sort()
-        for f in sorted(files):
-            p = os.path.join(base, f)
-            z.write(p, p)
+        for n in sorted(names):
+            path = os.path.join(base, n)
+            yield path, os.path.relpath(path, top).replace(os.sep, "/")
+
+def zipped(top, target):
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for path, name in files(top):
+            z.write(path, name)
+
+def tarred(top, target):
+    with tarfile.open(target, "w:gz") as t:
+        for path, name in files(top):
+            t.add(path, name)
+
+zipped(os.path.join(stage, "skill"), os.path.join(out, "meowtex.zip"))
+extension = os.path.join(stage, "extension")
+zipped(extension, os.path.join(out, "win32.meowtex.zip"))
+for platform in ("linux", "darwin"):
+    tarred(extension, os.path.join(out, f"{platform}.meowtex.tar.gz"))
 PY
-)
 count="$(python3 -c 'import sys,zipfile; print(len(zipfile.ZipFile(sys.argv[1]).namelist()))' "$OUT/meowtex.zip")"
 size="$(du -h "$OUT/meowtex.zip" | cut -f1)"
 echo "meowTeX: $OUT/meowtex.zip ($count files, $size)"
+echo "meowTeX: Gemini CLI extension in $OUT/{linux,darwin}.meowtex.tar.gz and win32.meowtex.zip"

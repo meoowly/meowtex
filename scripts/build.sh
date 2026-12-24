@@ -12,6 +12,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SK="$ROOT/skills/meowtex"
 OUT="${MEOW_OUT:-$ROOT/build}"
 PY="${PYTHON:-python3}"
 
@@ -20,7 +21,7 @@ for a in "$@"; do
   if [[ "$a" == --* ]]; then options+=("$a"); else templates+=("$a"); fi
 done
 if [[ ${#templates[@]} -eq 0 ]]; then
-  for d in "$ROOT"/templates/*/; do templates+=("$(basename "$d")"); done
+  for d in "$SK"/templates/*/; do templates+=("$(basename "$d")"); done
 fi
 
 JOBS="${MEOW_JOBS:-$(nproc 2>/dev/null || echo 2)}"
@@ -29,13 +30,13 @@ names=()
 build() {  # build NAME COMPILE-ARGS...: in the background, output to $LOGS/NAME
   local name="$1"; shift
   names+=("$name")
-  ( "$PY" "$ROOT/scripts/compile.py" "$@" >"$LOGS/$name.log" 2>&1; echo $? >"$LOGS/$name.rc" ) &
+  ( "$PY" "$SK/scripts/compile.py" "$@" >"$LOGS/$name.log" 2>&1; echo $? >"$LOGS/$name.rc" ) &
   while (( $(jobs -rp | wc -l) >= JOBS )); do wait -n; done
 }
 
 failures=()
 for p in "${templates[@]}"; do
-  tex="$ROOT/templates/$p/main.tex"
+  tex="$SK/templates/$p/main.tex"
   if [[ ! -f "$tex" ]]; then
     echo "meowTeX: template '$p' does not exist" >&2; failures+=("$p"); continue
   fi
