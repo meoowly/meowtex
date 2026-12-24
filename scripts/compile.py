@@ -81,6 +81,42 @@ UI = {
 # Error catalogue: log pattern -> explanation and fix.
 # Named groups in the pattern can be used as {placeholders} in the texts.
 # ---------------------------------------------------------------------------
+# Commands people use without loading their package: command -> package.
+PACKAGE_OF = {
+    "toprule": "booktabs", "midrule": "booktabs", "bottomrule": "booktabs", "cmidrule": "booktabs",
+    "includegraphics": "graphicx", "rotatebox": "graphicx", "scalebox": "graphicx", "resizebox": "graphicx",
+    "multirow": "multirow", "rowcolor": "colortbl", "cellcolor": "colortbl", "textcolor": "xcolor",
+    "color": "xcolor", "definecolor": "xcolor", "href": "hyperref", "url": "hyperref",
+    "SI": "siunitx", "si": "siunitx", "qty": "siunitx", "num": "siunitx", "unit": "siunitx",
+    "text": "amsmath", "dfrac": "amsmath", "tfrac": "amsmath", "eqref": "amsmath", "boldsymbol": "amsmath",
+    "mathbb": "amssymb", "mathfrak": "amssymb", "therefore": "amssymb", "checkmark": "amssymb",
+    "euro": "eurosym", "ding": "pifont", "lstinline": "listings", "lstinputlisting": "listings",
+    "subcaption": "subcaption", "subcaptionbox": "subcaption", "FloatBarrier": "placeins",
+    "setlist": "enumitem", "geometry": "geometry", "captionsetup": "caption", "pagecolor": "xcolor",
+    "tikz": "tikz", "draw": "tikz", "node": "tikz", "tcbox": "tcolorbox", "newtcolorbox": "tcolorbox",
+    "sout": "ulem", "uline": "ulem", "hl": "soul", "st": "soul", "cancel": "cancel",
+    "bm": "bm", "mathscr": "mathrsfs", "nicefrac": "nicefrac", "xspace": "xspace", "lipsum": "lipsum",
+    "makecell": "makecell", "thead": "makecell", "longtable": "longtable", "endhead": "longtable",
+    "columncolor": "colortbl", "arraybackslash": "array", "newcolumntype": "array", "pdfpages": "pdfpages",
+    "includepdf": "pdfpages", "blindtext": "blindtext", "ce": "mhchem", "mathds": "dsfont",
+    "printbibliography": "biblatex", "addbibresource": "biblatex", "parencite": "biblatex", "textcite": "biblatex",
+    "citep": "natbib", "citet": "natbib", "celsius": "siunitx", "degree": "gensymb", "textdegree": "textcomp",
+    "onehalfspacing": "setspace", "doublespacing": "setspace", "setstretch": "setspace",
+    "fancyhf": "fancyhdr", "fancyhead": "fancyhdr", "fancyfoot": "fancyhdr",
+}
+
+# Environments people use without loading their package: environment -> package.
+PACKAGE_OF_ENV = {
+    "lstlisting": "meowtex-code (or listings)", "algorithmic": "meowtex-code (or algpseudocode)",
+    "algorithm": "meowtex-code (or algorithm)", "minted": "minted", "tikzpicture": "tikz", "axis": "pgfplots",
+    "align": "amsmath", "align*": "amsmath", "gather": "amsmath", "gather*": "amsmath", "cases": "amsmath",
+    "pmatrix": "amsmath", "bmatrix": "amsmath", "split": "amsmath", "multline": "amsmath", "equation*": "amsmath",
+    "tabularx": "tabularx", "longtable": "longtable", "multicols": "multicol", "subfigure": "subcaption",
+    "subtable": "subcaption", "wrapfigure": "wrapfig", "tcolorbox": "tcolorbox", "proof": "amsthm",
+    "landscape": "pdflscape", "sidewaystable": "rotating", "sidewaysfigure": "rotating", "comment": "comment",
+    "spacing": "setspace", "adjustwidth": "changepage", "forest": "forest", "circuitikz": "circuitikz",
+}
+
 ERRORS = [
     (r"Undefined control sequence",
      ("Unknown command{cmd}.",
@@ -88,6 +124,9 @@ ERRORS = [
     (r"Missing \$ inserted",
      ("A math symbol was used outside math mode.",
       "Wrap the expression in $...$, or escape it if it is text: \\_ \\^{} \\&.")),
+    (r"File `(?P<file>[^']+\.(?:png|jpe?g|pdf|eps|svg|gif|webp|bmp|tiff?))' not found",
+     ("Image '{file}' not found.",
+      "Check the name and the path, which is relative to the main .tex file. pdfLaTeX reads PNG, JPG and PDF only.")),
     (r"File `(?P<file>[^']+)' not found",
      ("File '{file}' not found.",
       "If it is a package, install it (tlmgr install {base} or your system's texlive-* package). If it is yours, check the path and name.")),
@@ -136,6 +175,12 @@ ERRORS = [
     (r"pdf_link_user:nnn|PDF/A: Push button with JavaScript",
      ("Fillable forms are not compatible with --pdfa or --tagged in this TeX Live version.",
       "Build the form without --pdfa, or the paper version (--define printable) with --pdfa.")),
+    (r"Invalid UTF-8 byte sequence[^\n]*lst@EC|\.listing:\d+:[^\n]*Invalid UTF-8",
+     ("A code listing has a character that listings cannot read under pdfLaTeX (it is at the end of the context line).",
+      "Replace that character in the code, or compile with LuaLaTeX (add '% !TEX program = lualatex' as the first line).")),
+    (r"Points '(?P<pts>[^']*)' are not whole or half points",
+     ("The exam class only adds up whole and half points, and {pts} is neither.",
+      "Round it to a whole or half point, drop the points of the parts and say in the question what each one is worth, or multiply every score by the same factor.")),
     (r"needs XeLaTeX or LuaLaTeX",
      ("The chosen language only works with a Unicode engine.",
       "Add '% !TEX program = xelatex' as the first line.")),
@@ -145,7 +190,7 @@ WARNINGS = {
     "ref": "{n} undefined cross-references ({eg}). Check \\label and \\ref.",
     "citation": "{n} undefined citations ({eg}). Check the keys in the .bib file.",
     "overfull": "{n} lines overflow the margin (worst: {pt} pt at line {line}).",
-    "glyph": "The font lacks {n} characters ({eg}). Choose a font that covers that script (e.g. font={{Noto Serif}}).",
+    "glyph": "The font lacks {n} characters ({eg}): they are missing from the PDF. Replace them or choose a font that covers that script (e.g. font={{Noto Serif}}).",
     "hyphenation": "No hyphenation patterns for: {eg}. Install the language package (e.g. texlive-lang-{ex0}).",
 }
 
@@ -253,7 +298,7 @@ class Result:
 
 
 # meowTeX language= codes -> BCP 47 tags for the PDF /Lang entry.
-LANG_PDF = {"es": "es-ES", "en": "en-US", "en-gb": "en-GB", "en-us": "en-US", "pt": "pt-PT",
+LANG_PDF = {"es": "es-ES", "es-mx": "es-MX", "en": "en-US", "en-gb": "en-GB", "en-us": "en-US", "pt": "pt-PT",
             "pt-br": "pt-BR", "fr": "fr-FR", "de": "de-DE", "it": "it-IT", "ca": "ca-ES",
             "gl": "gl-ES", "eu": "eu-ES", "nl": "nl-NL", "ru": "ru-RU", "ar": "ar", "he": "he",
             "zh": "zh-CN", "ja": "ja-JP", "ko": "ko-KR", "pl": "pl-PL", "el": "el-GR"}
@@ -659,11 +704,29 @@ def last_lines(text: str, key: str) -> str:
 # ---------------------------------------------------------------------------
 # Log analysis
 # ---------------------------------------------------------------------------
+FRAME = re.compile(r"\\begin\{frame\}(?P<opt>(?:<[^>]*>)?(?:\[[^\]]*\])?)(?P<body>.*?)\\end\{frame\}", re.S)
+VERBATIM = re.compile(r"\\begin\{(lstlisting|verbatim\*?|Verbatim|minted)\}|\\(?:verb|lstinline|mintinline)\b")
+
+
+def fragile_frame(tex: Path) -> int | None:
+    """Line of the first Beamer frame that holds code but is not [fragile]."""
+    try:
+        src = tex.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    if not re.search(r"\\documentclass(?:\[[^\]]*\])?\{beamer\}", src):
+        return None
+    for m in FRAME.finditer(src):
+        if "fragile" not in m.group("opt") and VERBATIM.search(m.group("body")):
+            return src.count("\n", 0, m.start()) + 1
+    return None
+
+
 def parse_errors(log: str, doc: str = "") -> list[dict]:
     errors = []
     lines = log.splitlines()
     for i, l in enumerate(lines):
-        m = re.match(r"^(?P<file>[^:\s][^:]*\.(?:tex|sty|cls|bbl|aux|ldf|def)):(?P<line>\d+): (?P<msg>.*)", l)
+        m = re.match(r"^(?P<file>[^:\s][^:]*\.\w{2,8}):(?P<line>\d+): (?P<msg>.*)", l)
         m2 = None if m else re.match(r"^! (?P<msg>.*)", l)
         if not (m or m2):
             continue
@@ -696,11 +759,17 @@ def parse_errors(log: str, doc: str = "") -> list[dict]:
                 d = {k: (v or "") for k, v in mp.groupdict().items()}
                 cmd = re.search(r"(\\[A-Za-z@]+)\s*$", context)
                 d["cmd"] = f" {cmd.group(1)}" if cmd else ""
+                package = PACKAGE_OF.get(cmd.group(1)[1:]) if cmd else ""
+                if d.get("env") and "undefined" in pattern:
+                    package = PACKAGE_OF_ENV.get(d["env"], "")
                 d["base"] = Path(d.get("file", "")).stem
                 d["font_txt"] = f" «{d['font']}»" if d.get("font") else ""
                 exp, sol = texts
                 err["explanation"] = fill(exp, d)
                 err["solution"] = fill(sol, d)
+                if package and ("Undefined control" in pattern or "undefined" in pattern):
+                    err["solution"] = (f"It comes from the {package} package: add \\usepackage{{{package.split(' ')[0]}}}"
+                                       " to the preamble.")
                 break
         if not any(e["message"] == err["message"] and e["line"] == err["line"] for e in errors):
             errors.append(err)
@@ -727,7 +796,7 @@ def parse_warnings(log: str, threshold_pt: float) -> list[dict]:
         warnings.append({"type": "overfull", "text": fmt("overfull", n=len(over), pt=f"{worst[0]:.1f}", line=worst[1])})
     # Characters "typeset" in \nullfont (e.g. stray text inside a TikZ
     # picture) are invisible, so they are not reported.
-    glyphs = sorted(set(re.findall(r"Missing character: There is no (\S+) in font (?!nullfont)", log)))
+    glyphs = sorted(set(re.findall(r"Missing character: There is no (\S+)(?: \(U\+[0-9A-F]+\))? in font (?!nullfont)", log)))
     if glyphs:
         warnings.append({"type": "glyph", "text": fmt("glyph", n=len(glyphs), eg=" ".join(glyphs[:6]))})
     no_hyphenation = sorted(set(re.findall(r"No hyphenation patterns were (?:preloaded|loaded) for\s+\(babel\)\s+the language `(\w+)'", log)))
@@ -916,7 +985,7 @@ def main(argv=None) -> int:
             ok = comp.compile(engine, reason, r)
             log = comp.log_text()
         elif engine == "pdflatex" and args.engine == "auto" and \
-                re.search(r"Unicode character .* not set up for use with LaTeX", log) and shutil.which("xelatex"):
+                re.search(r"Unicode character [^\n]*\n?[^\n]*not set up for use with LaTeX", log) and shutil.which("xelatex"):
             r.retries.append(t("r_unicode"))
             comp.say(t("retry", reason=t("r_unicode")))
             shutil.rmtree(comp.aux, ignore_errors=True)
@@ -948,6 +1017,18 @@ def main(argv=None) -> int:
             comp.save_stamp(r.engine, r.reason)
     else:
         r.errors = r.errors or parse_errors(log, tex.name)
+        line = fragile_frame(tex)
+        if line and r.errors:
+            # Code in a plain frame fails with a different cryptic message every time
+            r.errors[0].update(explanation=f"The frame that starts on line {line} holds code but is not fragile.",
+                               solution="Write \\begin{frame}[fragile] on frames with listings or \\verb.")
+        if not r.errors:
+            # Never fail silently: the end of the log says what stopped the run
+            tail = [l.strip() for l in log.splitlines() if l.strip()
+                    and not l.startswith(("Here is how much", " ")) and "stack positions" not in l]
+            r.errors = [{"file": tex.name, "line": None, "message": " | ".join(tail[-4:])[-500:],
+                         "context": "", "explanation": "The build stopped without a LaTeX error line.",
+                         "solution": "Read the end of the log file for the cause."}]
         r.warnings = diagram_warnings
 
     # Report

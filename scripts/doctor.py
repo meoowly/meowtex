@@ -49,6 +49,7 @@ CHECKS = {
         ("ACM fonts: Libertine", "tex:libertine.sty", "texlive-fonts-extra", "tlmgr install libertine"),
         ("ACM fonts: Inconsolata", "tex:zi4.sty", "texlive-fonts-extra", "tlmgr install inconsolata"),
         ("ACM fonts: newtx", "tex:newtxmath.sty", "texlive-fonts-extra", "tlmgr install newtx"),
+        ("ACM: binhex (page totals)", "tex:binhex.tex", "texlive-plain-generic", "tlmgr install kastrup"),
     ],
     "languages": [
         ("xelatex", "bin:xelatex", "texlive-xetex", "tlmgr install xetex"),
@@ -138,7 +139,17 @@ def main(argv=None) -> int:
         if os.geteuid() != 0:
             cmd = ["sudo", "-n", *cmd]
         env = dict(os.environ, DEBIAN_FRONTEND="noninteractive")
-        p = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, env=env)
+
+        def apt(command):
+            return subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                                  text=True, env=env)
+
+        p = apt(cmd)
+        if p.returncode and ("Unable to locate package" in p.stderr
+                             or "has no installation candidate" in p.stderr):
+            # Fresh containers ship without package lists: refresh them once and retry.
+            apt([*cmd[:cmd.index("apt-get") + 1], "update", "-qq"])
+            p = apt(cmd)
         res["installed"] = p.returncode == 0
         if p.returncode:
             res["install_error"] = p.stderr.strip()[-400:]
@@ -154,6 +165,8 @@ def main(argv=None) -> int:
         for what, m in missing.items():
             where = m["package"] if debian and m["package"] else m["other"]
             print(f"  ✗ {what} ({', '.join(m['for'])}): {where}")
+        if res.get("install_error"):
+            print(f"Install failed: {res['install_error']}")
         if res.get("install"):
             print(f"Install: {res['install']}")
         if res.get("without_tex"):

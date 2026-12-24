@@ -88,6 +88,9 @@ M = {
     "transcription_mark": "Unresolved \\{x}: check it against the original before the final version.",
     "long_sentence": "Sentence of {n} words: consider splitting it.",
     "missing_file": "\\input{{{x}}}: file not found.",
+    "exam_points_twice": "\\{x} has points and so do its parts: both are added to the total. Give the points to the parts only.",
+    "frame_not_fragile": "Frame with code ({x}) without [fragile]: it will not compile. Write \\begin{{frame}}[fragile].",
+    "exam_no_correct": "{x} without \\CorrectChoice: the answer key will not show the answer.",
     # --final (before the document leaves the authors)
     "final_build": "The document does not compile: fix it before the final check.",
     "final_undefined": "The PDF prints “??” or “[?]”: {x}.",
@@ -204,12 +207,26 @@ def parse(f: SourceFile, problems: list[Problem]) -> None:
             fin = t.find("\n", i)
             fin = n if fin < 0 else fin
             put(i, fin, "c")
-            if i > 0 and t[i - 1].isdigit() and math is None and i >= f.body_start \
+            if i > 0 and math is None and i >= f.body_start \
                     and not any(e in CODE for e in stack):
-                k = i - 1
-                while k > 0 and (t[k - 1].isdigit() or t[k - 1] in ".,"):
+                # "50%", "50 %" (the norm in Spanish or French) and any % that
+                # hides the brace closing a group opened on the same line.
+                k = i
+                while k > 0 and t[k - 1] in " \t":
                     k -= 1
-                prob("error", "percent", i, x=t[k:i])
+                start = t.rfind("\n", 0, i) + 1
+                before = re.sub(r"\\.", "", t[start:i])
+                after = re.sub(r"\\.", "", t[i + 1:fin])
+                hidden = (before.count("{") > before.count("}")
+                          and after.count("}") > after.count("{"))
+                if k > 0 and t[k - 1].isdigit() and (k == i or hidden or re.match(
+                        r"\s+[^\W\d]", t[i + 1:fin])):
+                    j = k - 1
+                    while j > 0 and (t[j - 1].isdigit() or t[j - 1] in ".,"):
+                        j -= 1
+                    prob("error", "percent", i, x=t[j:k])
+                elif hidden:
+                    prob("error", "percent", i, x=t[max(start, k - 12):k].strip())
             i = fin
             continue
         if c == "\\":
@@ -470,6 +487,44 @@ def without_ignored(problems: list[Problem], sources: list[SourceFile]) -> list[
     return [p for p in problems if (p.file, p.line) not in ignore]
 
 
+EXAM_ITEM = re.compile(r"\\(?:bonus)?(titledquestion|question|part|subpart|subsubpart)(?![A-Za-z@])"
+                       r"(?:\s*\{[^{}]*\})?\s*(\[[^\]]*\])?")
+EXAM_LEVEL = {"titledquestion": 0, "question": 0, "part": 1, "subpart": 2, "subsubpart": 3}
+EXAM_CHOICES = re.compile(r"\\begin\{((?:onepar)?(?:choices|checkboxes))\}(.*?)\\end\{\1\}", re.S)
+
+
+FRAME = re.compile(r"\\begin\{frame\}(?P<opt>(?:<[^>]*>)?(?:\[[^\]]*\])?)(?P<body>.*?)\\end\{frame\}", re.S)
+FRAME_CODE = re.compile(r"\\begin\{(lstlisting|verbatim\*?|Verbatim|minted)\}|\\(verb|lstinline|mintinline)\b")
+
+
+def frame_checks(f: SourceFile, text: str, prob) -> None:
+    """Beamer: a frame with code needs [fragile]."""
+    for m in FRAME.finditer(text):
+        code = FRAME_CODE.search(m.group("body"))
+        if code and "fragile" not in m.group("opt") and f.mask[m.start()] != "c":
+            prob("error", "frame_not_fragile", f, m.start(), x=code.group(1) or "\\" + code.group(2))
+
+
+def exam_checks(f: SourceFile, text: str, prob) -> None:
+    """exam class: scores counted twice and choices with no marked answer."""
+    stack: list[list] = []  # [level, position, name, has points, reported]
+    for m in EXAM_ITEM.finditer(text):
+        if m.start() < f.body_start or f.mask[m.start()] in "cv":
+            continue
+        level = EXAM_LEVEL[m.group(1)]
+        while stack and stack[-1][0] >= level:
+            stack.pop()
+        if m.group(2):
+            for parent in stack:
+                if parent[3] and not parent[4]:
+                    parent[4] = True
+                    prob("warning", "exam_points_twice", f, parent[1], x=parent[2])
+        stack.append([level, m.start(), m.group(1), bool(m.group(2)), False])
+    for m in EXAM_CHOICES.finditer(text):
+        if f.mask[m.start()] not in "cv" and not re.search(r"\\[Cc]orrect[Cc]hoice\b", m.group(2)):
+            prob("warning", "exam_no_correct", f, m.start(), x=m.group(1))
+
+
 def review(primary: Path, packages: bool = True) -> dict:
     problems: list[Problem] = []
     sources = load(primary, problems, set())
@@ -495,6 +550,10 @@ def review(primary: Path, packages: bool = True) -> dict:
         uncommented = "".join(" " if k == "c" else ch for ch, k in zip(t, f.mask))
         if f is sources[0]:
             preamble_txt = uncommented[:f.body_start]
+        if re.search(r"\\documentclass(?:\[[^\]]*\])?\{exam\}", preamble_txt):
+            exam_checks(f, uncommented, prob)
+        if "\\begin{frame}" in uncommented:
+            frame_checks(f, uncommented, prob)
         # labels, refs and citations (anywhere except comments/verbatim)
         # \label anywhere but in comments (code listings use (*@\label{..}@*)),
         # plus the label argument of meowTeX's algo environment
@@ -555,7 +614,11 @@ def review(primary: Path, packages: bool = True) -> dict:
             prob("warning", "tilde", f, pos, x=mt.group(1), cmd=mt.group(3))
         # Straight double quotes around words
         for mt in re.finditer(r'(?<![\w"])"[^"\n]{1,80}?"(?![\w"])', body):
-            prob("warning", "quotes", f, from_pos + mt.start())
+            pos = from_pos + mt.start()
+            # Quotes inside \texttt{...} are code, not prose
+            if re.search(r"\\(?:texttt|code)\{[^}\n]*$", t[t.rfind("\n", 0, pos) + 1:pos]):
+                continue
+            prob("warning", "quotes", f, pos)
         # \\ used to separate paragraphs
         for mt in re.finditer(r"\\\\[ \t]*(?:%[^\n]*)?\n[ \t]*\n", t[from_pos:]):
             pos = from_pos + mt.start()

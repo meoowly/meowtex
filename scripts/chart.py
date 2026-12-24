@@ -231,7 +231,7 @@ def histogram(header_row, columns, iys, commas, args) -> list[str]:
     edges = [start + k * width for k in range(nb + 1)]
     options = common_options(args)
     if not args.ylabel:
-        options.append("ylabel={" + FREQUENCY.get(args.language, FREQUENCY["en"]) + "}")
+        options.append("ylabel={" + FREQUENCY.get(args.language.split("-")[0], FREQUENCY["en"]) + "}")
     if nb <= 12:
         options.append("xtick=data")
     options.append("x tick label style={/pgf/number format/1000 sep={}}")

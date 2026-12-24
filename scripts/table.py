@@ -153,7 +153,7 @@ def main(argv=None) -> int:
             if numeric[i]:
                 parts.append(format(math.fsum(v for v in values[i] if v is not None), decs[i]))
             else:
-                parts.append(r"\textbf{" + TOTAL.get(args.language, "Total") + "}" if i == 0 else "")
+                parts.append(r"\textbf{" + TOTAL.get(args.language.split("-")[0], "Total") + "}" if i == 0 else "")
         total = " & ".join(parts) + r" \\"
 
     caption = None
