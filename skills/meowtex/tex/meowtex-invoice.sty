@@ -1,0 +1,269 @@
+% meowtex-invoice.sty — invoices and quotes with the totals computed by LaTeX.
+%
+% Usage:  \documentclass[11pt]{article}
+%         \usepackage[language=en, currency=EUR]{meowtex-invoice}
+%
+% Options:
+%   currency=EUR|USD|GBP|MXN|ARS|COP|CLP|BRL|CHF|...   currency (default EUR);
+%                         any other code is printed as is (e.g. currency=PEN)
+%   symbol=TEXT          currency symbol, overrides currency
+%   quote           a quote instead of an invoice (title and labels)
+%   color=..., paper=a4|letter, language=..., font=...
+%
+% Data:
+%   \issuer{Name}{Address and tax ID, lines separated by \\}
+%   \issuercontact{email | phone | web}
+%   \client{Name}{Address and tax ID}
+%   \invoicenumber{2026-031}  \invoicedate{17/12/2026}  \duedate{16/01/2027}
+%   \tax{IVA}{21}        tax added to the subtotal (omit for none)
+%   \withholding{IRPF}{15}      withholding subtracted (Spain, freelancers)
+%   \payment{Bank transfer to ...}   \notes{Any other text}
+% Lines (numbers with a decimal point; LaTeX formats them for the language):
+%   \begin{lineitems}
+%     \lineitem{Description}{quantity}{unit price}
+%     \lineitem[h]{Consulting}{12}{60}        optional unit
+%   \end{lineitems}           prints the table and the totals
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{meowtex-invoice}[2026/12/17 v0.7 meowTeX: invoices]
+
+\RequirePackage{kvoptions}
+\SetupKeyvalOptions{family=mtxinv, prefix=mtxinv@}
+\DeclareStringOption[EUR]{currency}
+\DeclareStringOption[]{symbol}
+\DeclareStringOption[blue]{color}
+\DeclareStringOption[a4]{paper}
+\DeclareBoolOption{quote}
+\DeclareDefaultOption{\PassOptionsToPackage{\CurrentOption}{meowtex-language}}
+\ProcessKeyvalOptions*
+
+\RequirePackage{meowtex-base}
+\mtxpalette{\mtxinv@color}
+\RequirePackage{meowtex-language}
+\RequirePackage{microtype}
+\def\mtxinv@letter{letter}
+\ifx\mtxinv@paper\mtxinv@letter
+  \RequirePackage[letterpaper, margin=2cm]{geometry}
+\else
+  \RequirePackage[a4paper, margin=2cm]{geometry}
+\fi
+\RequirePackage{tabularx}
+\RequirePackage{array}
+\RequirePackage{booktabs}
+\RequirePackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=mtxPrimary, linkcolor=mtxPrimary, pdfcreator={meowTeX}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+% ---------------------------------------------------------------
+% Strings
+% ---------------------------------------------------------------
+\ExplSyntaxOn
+\prop_new:N \g_mtxinv_strings_prop
+\cs_new_protected:Npn \__mtxinv_set:nnn #1 #2 #3
+  { \prop_gput:Nnn \g_mtxinv_strings_prop { #1 / #2 } { #3 } }
+\cs_new_protected:Npn \mtxdefineinvoice #1 #2
+  { \keyval_parse:nnn { \use_none:n } { \__mtxinv_set:nnn {#1} } { #2 } }
+\cs_new:Npn \mtxinvoicestring #1
+  {
+    \prop_if_in:NeTF \g_mtxinv_strings_prop { \languagename / #1 }
+      { \prop_item:Ne \g_mtxinv_strings_prop { \languagename / #1 } }
+      { \prop_item:Nn \g_mtxinv_strings_prop { english / #1 } }
+  }
+\ExplSyntaxOff
+
+\mtxdefineinvoice{spanish}{invoice=Factura, quote=Presupuesto, number=N.º,
+  date=Fecha, due=Vencimiento, validuntil=Válido hasta, client=Facturar a,
+  clientquote=Para, item=Concepto, quantity=Cantidad, price=Precio,
+  amount=Importe, subtotal=Base imponible, total=Total, payment=Forma de pago, notes=Notas}
+\mtxdefineinvoice{english}{invoice=Invoice, quote=Quote, number=No.,
+  date=Date, due=Due date, validuntil=Valid until, client=Bill to,
+  clientquote=Prepared for, item=Description, quantity=Qty, price=Unit price,
+  amount=Amount, subtotal=Subtotal, total=Total, payment=Payment, notes=Notes}
+\mtxdefineinvoice{american}{invoice=Invoice, quote=Quote, number=No.,
+  date=Date, due=Due date, validuntil=Valid until, client=Bill to,
+  clientquote=Prepared for, item=Description, quantity=Qty, price=Unit price,
+  amount=Amount, subtotal=Subtotal, total=Total, payment=Payment, notes=Notes}
+\mtxdefineinvoice{british}{invoice=Invoice, quote=Quote, number=No.,
+  date=Date, due=Due date, validuntil=Valid until, client=Bill to,
+  clientquote=Prepared for, item=Description, quantity=Qty, price=Unit price,
+  amount=Amount, subtotal=Subtotal, total=Total, payment=Payment, notes=Notes}
+\mtxdefineinvoice{portuguese}{invoice=Fatura, quote=Orçamento, number=N.º,
+  date=Data, due=Vencimento, validuntil=Válido até, client=Faturar a,
+  clientquote=Para, item=Descrição, quantity=Qtd., price=Preço unit.,
+  amount=Valor, subtotal=Subtotal, total=Total, payment=Pagamento, notes=Observações}
+\mtxdefineinvoice{brazilian}{invoice=Fatura, quote=Orçamento, number=N.º,
+  date=Data, due=Vencimento, validuntil=Válido até, client=Faturar para,
+  clientquote=Para, item=Descrição, quantity=Qtd., price=Preço unit.,
+  amount=Valor, subtotal=Subtotal, total=Total, payment=Pagamento, notes=Observações}
+\mtxdefineinvoice{french}{invoice=Facture, quote=Devis, number=N°,
+  date=Date, due=Échéance, validuntil=Valable jusqu'au, client=Facturé à,
+  clientquote=Pour, item=Désignation, quantity=Qté, price=Prix unitaire,
+  amount=Montant, subtotal=Total HT, total=Total TTC, payment=Règlement, notes=Notes}
+\mtxdefineinvoice{ngerman}{invoice=Rechnung, quote=Angebot, number=Nr.,
+  date=Datum, due=Fällig am, validuntil=Gültig bis, client=Rechnungsempfänger,
+  clientquote=Für, item=Beschreibung, quantity=Menge, price=Einzelpreis,
+  amount=Betrag, subtotal=Nettobetrag, total=Gesamtbetrag, payment=Zahlung, notes=Hinweise}
+\mtxdefineinvoice{italian}{invoice=Fattura, quote=Preventivo, number=N.,
+  date=Data, due=Scadenza, validuntil=Valido fino al, client=Intestata a,
+  clientquote=Per, item=Descrizione, quantity=Q.tà, price=Prezzo unitario,
+  amount=Importo, subtotal=Imponibile, total=Totale, payment=Pagamento, notes=Note}
+\mtxdefineinvoice{catalan}{invoice=Factura, quote=Pressupost, number=Núm.,
+  date=Data, due=Venciment, validuntil=Vàlid fins al, client=Facturar a,
+  clientquote=Per a, item=Concepte, quantity=Quantitat, price=Preu,
+  amount=Import, subtotal=Base imposable, total=Total, payment=Forma de pagament, notes=Notes}
+\mtxdefineinvoice{galician}{invoice=Factura, quote=Orzamento, number=N.º,
+  date=Data, due=Vencemento, validuntil=Válido ata, client=Facturar a,
+  clientquote=Para, item=Concepto, quantity=Cantidade, price=Prezo,
+  amount=Importe, subtotal=Base impoñible, total=Total, payment=Forma de pagamento, notes=Notas}
+
+% ---------------------------------------------------------------
+% Currency
+% ---------------------------------------------------------------
+\edef\mtxinv@code{\mtxinv@currency}
+\def\mtxinv@sym{\mtxinv@currency}
+\def\mtxinv@defsymbol#1#2{\def\mtxinv@tmp{#1}\ifx\mtxinv@code\mtxinv@tmp\def\mtxinv@sym{#2}\fi}
+\mtxinv@defsymbol{EUR}{\texteuro}
+\mtxinv@defsymbol{USD}{US\$}
+\mtxinv@defsymbol{GBP}{\textsterling}
+\mtxinv@defsymbol{CHF}{CHF}
+\mtxinv@defsymbol{MXN}{MX\$}
+\mtxinv@defsymbol{ARS}{AR\$}
+\mtxinv@defsymbol{COP}{COL\$}
+\mtxinv@defsymbol{CLP}{CLP\$}
+\mtxinv@defsymbol{BRL}{R\$}
+\mtxinv@defsymbol{JPY}{\textyen}
+% In Mexico the peso is written $1,250.00, and "Subtotal" heads the net amount
+\ifmtx@mexico
+  \mtxinv@defsymbol{MXN}{\$}
+  \mtxdefineinvoice{spanish}{subtotal=Subtotal, number=Folio}
+\fi
+\ifx\mtxinv@symbol\@empty\else\let\mtxinv@sym\mtxinv@symbol\fi
+% Symbol before the amount in English and in Mexico, after it (with a space)
+% elsewhere. A negative amount keeps its sign in front of the symbol.
+\newcommand{\mtxinv@symfirst}[2]{%
+  \ifnum\fpeval{sign(#2)}<0 \ensuremath{-}\mtxinv@sym#1\mtxinv@amount{\fpeval{abs(#2)}}%
+  \else\mtxinv@sym#1\mtxinv@amount{#2}\fi}
+\newcommand{\money}[1]{%
+  \edef\mtx@tmplanguage{\detokenize\expandafter{\languagename}}%
+  \def\mtx@tmpa{english}\def\mtx@tmpb{american}\def\mtx@tmpc{british}%
+  \edef\mtx@tmpa{\detokenize\expandafter{\mtx@tmpa}}%
+  \edef\mtx@tmpb{\detokenize\expandafter{\mtx@tmpb}}%
+  \edef\mtx@tmpc{\detokenize\expandafter{\mtx@tmpc}}%
+  \ifmtx@mexico\mtxinv@symfirst{}{#1}%
+  \else\ifx\mtx@tmplanguage\mtx@tmpa\mtxinv@symfirst{\,}{#1}%
+  \else\ifx\mtx@tmplanguage\mtx@tmpb\mtxinv@symfirst{}{#1}%
+  \else\ifx\mtx@tmplanguage\mtx@tmpc\mtxinv@symfirst{}{#1}%
+  \else\mtxinv@amount{#1}\,\mtxinv@sym\fi\fi\fi\fi}
+\newcommand{\mtxinv@amount}[1]{\num[round-mode=places, round-precision=2,
+  group-minimum-digits=4]{#1}}
+
+% ---------------------------------------------------------------
+% Data
+% ---------------------------------------------------------------
+\def\mtxinv@issuer{}\def\mtxinv@issuerinfo{}\def\mtxinv@contact{}
+\def\mtxinv@client{}\def\mtxinv@clientinfo{}
+\def\mtxinv@number{}\def\mtxinv@date{\today}\def\mtxinv@due{}
+\def\mtxinv@payment{}\def\mtxinv@notes{}
+\def\mtxinv@taxname{}\def\mtxinv@taxrate{0}
+\def\mtxinv@whname{}\def\mtxinv@whrate{0}
+\newcommand{\issuer}[2]{\def\mtxinv@issuer{#1}\def\mtxinv@issuerinfo{#2}}
+\newcommand{\issuercontact}[1]{\def\mtxinv@contact{#1}}
+\newcommand{\client}[2]{\def\mtxinv@client{#1}\def\mtxinv@clientinfo{#2}}
+\newcommand{\invoicenumber}[1]{\def\mtxinv@number{#1}}
+\providecommand{\invoicedate}{}\renewcommand{\invoicedate}[1]{\def\mtxinv@date{#1}}
+\newcommand{\duedate}[1]{\def\mtxinv@due{#1}}
+\newcommand{\tax}[2]{\def\mtxinv@taxname{#1}\def\mtxinv@taxrate{#2}}
+\newcommand{\withholding}[2]{\def\mtxinv@whname{#1}\def\mtxinv@whrate{#2}}
+\newcommand{\payment}[1]{\def\mtxinv@payment{#1}}
+\newcommand{\notes}[1]{\def\mtxinv@notes{#1}}
+
+% ---------------------------------------------------------------
+% Header (printed at the start of the document)
+% ---------------------------------------------------------------
+\newcommand{\mtxinv@title}{\ifmtxinv@quote\mtxinvoicestring{quote}\else\mtxinvoicestring{invoice}\fi}
+\newcommand{\mtxinv@header}{%
+  \begin{tabularx}{\linewidth}{@{}X r@{}}
+    \leavevmode{\LARGE\bfseries\color{mtxText}\mtxinv@issuer} &
+      {\LARGE\color{mtxPrimary}\MakeUppercase{\mtxinv@title}} \\[6pt]
+    \begin{minipage}[t]{0.55\linewidth}\small\color{mtxGray}\mtxinv@issuerinfo
+      \ifx\mtxinv@contact\@empty\else\\ \mtxinv@contact\fi\end{minipage} &
+    \small\begin{tabular}[t]{@{}r@{\quad}l@{}}
+      \color{mtxGray}\mtxinvoicestring{number} & \textbf{\mtxinv@number} \\
+      \color{mtxGray}\mtxinvoicestring{date} & \mtxinv@date \\
+      \ifx\mtxinv@due\@empty\else
+        \color{mtxGray}\ifmtxinv@quote\mtxinvoicestring{validuntil}\else\mtxinvoicestring{due}\fi
+          & \mtxinv@due \\\fi
+    \end{tabular}
+  \end{tabularx}\par
+  \vspace{10pt}{\color{mtxRule}\hrule height 0.6pt}\vspace{12pt}
+  {\footnotesize\scshape\color{mtxPrimary}%
+    \ifmtxinv@quote\mtxinvoicestring{clientquote}\else\mtxinvoicestring{client}\fi}\par\smallskip
+  {\bfseries\mtxinv@client}\par
+  {\small\mtxinv@clientinfo}\par
+  \vspace{18pt}}
+\AtBeginDocument{\mtxinv@header}
+
+% ---------------------------------------------------------------
+% Lines and totals
+% ---------------------------------------------------------------
+\ExplSyntaxOn
+\fp_new:N \g_mtxinv_base_fp
+\fp_new:N \g_mtxinv_line_fp
+\NewDocumentCommand \lineitem { O{} m m m }
+  {
+    \fp_gset:Nn \g_mtxinv_line_fp { \mtxinv_cent:n { (#3) * (#4) } }
+    \fp_gadd:Nn \g_mtxinv_base_fp { \g_mtxinv_line_fp }
+    #2 & \num{#3} \tl_if_blank:nF {#1} { \c_space_tl #1 } & \money{#4}
+       & \money{ \fp_use:N \g_mtxinv_line_fp } \\
+  }
+% Commercial rounding to cents: halves away from zero (l3fp rounds ties to even)
+\cs_new:Npn \mtxinv_cent:n #1 { round( (#1) + sign(#1) * 1e-9 , 2) }
+\NewDocumentEnvironment { lineitems } { }
+  {
+    \fp_gzero:N \g_mtxinv_base_fp
+    \par\noindent
+    \renewcommand{\arraystretch}{1.35}
+    \begin{tabular*}{\linewidth}{@{} >{\raggedright\arraybackslash}p{0.5\linewidth} @{\extracolsep{\fill}} r r r @{}}
+      \toprule
+      \leavevmode\color{mtxPrimary}\bfseries \mtxinvoicestring{item} &
+      \color{mtxPrimary}\bfseries \mtxinvoicestring{quantity} &
+      \color{mtxPrimary}\bfseries \mtxinvoicestring{price} &
+      \color{mtxPrimary}\bfseries \mtxinvoicestring{amount} \\
+      \midrule
+  }
+  {
+      \bottomrule
+    \end{tabular*}
+    \par\vspace{6pt}
+    \mtxinv_totals:
+  }
+\cs_new_protected:Npn \mtxinv_totals:
+  {
+    \tl_set:Ne \l_tmpa_tl { \fp_eval:n { \mtxinv_cent:n { \g_mtxinv_base_fp * (\mtxinv@taxrate) / 100 } } }
+    \tl_set:Ne \l_tmpb_tl { \fp_eval:n { \mtxinv_cent:n { \g_mtxinv_base_fp * (\mtxinv@whrate) / 100 } } }
+    \hfill
+    \begin{tabular}{@{} l r @{}}
+      \mtxinvoicestring{subtotal} & \money{ \fp_use:N \g_mtxinv_base_fp } \\
+      \tl_if_empty:NF \mtxinv@taxname
+        { \mtxinv@taxname \c_space_tl (\num{\mtxinv@taxrate}\,\%) & \money{ \l_tmpa_tl } \\ }
+      \tl_if_empty:NF \mtxinv@whname
+        { \mtxinv@whname \c_space_tl (\num{\mtxinv@whrate}\,\%) & $-$\money{ \l_tmpb_tl } \\ }
+      \midrule
+      \color{mtxPrimary}\large\bfseries \mtxinvoicestring{total} &
+      \color{mtxPrimary}\large\bfseries
+        \money{ \fp_eval:n { round(\g_mtxinv_base_fp + \l_tmpa_tl - \l_tmpb_tl, 2) } } \\
+    \end{tabular}\par
+  }
+\ExplSyntaxOff
+
+% Payment and notes at the end
+\AtEndDocument{%
+  \par\vspace{24pt}%
+  \ifx\mtxinv@payment\@empty\else
+    {\footnotesize\scshape\color{mtxPrimary}\mtxinvoicestring{payment}}\par\smallskip
+    {\small\mtxinv@payment}\par\medskip\fi
+  \ifx\mtxinv@notes\@empty\else
+    {\footnotesize\scshape\color{mtxPrimary}\mtxinvoicestring{notes}}\par\smallskip
+    {\small\color{mtxGray}\mtxinv@notes}\par\fi}
+
+\endinput

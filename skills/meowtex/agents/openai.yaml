@@ -1,0 +1,5 @@
+interface:
+  display_name: "meowTeX"
+  short_description: "Professional LaTeX documents, built and checked"
+  brand_color: "#14628F"
+  default_prompt: "Use $meowtex to write my CV in LaTeX from these notes."

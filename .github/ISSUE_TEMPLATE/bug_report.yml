@@ -27,7 +27,7 @@ body:
     id: environment
     attributes:
       label: Environment
-      description: Operating system, TeX distribution and year, and where it ran (Claude Code, claude.ai, by hand).
+      description: Operating system, TeX distribution and year, and where it ran (Claude Code, claude.ai, Codex, Gemini CLI, by hand).
       placeholder: macOS 15, TeX Live 2025, Claude Code
     validations:
       required: true

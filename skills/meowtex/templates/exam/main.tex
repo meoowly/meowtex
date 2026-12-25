@@ -1,0 +1,90 @@
+% =============================================================
+%  meowTeX · EXAM template (exam class) with answer key
+%  Student version:  scripts/compile.py templates/exam/main.tex
+%  Answer key:       scripts/compile.py templates/exam/main.tex \
+%                      --define solutions --name main-solutions
+%  (or add the `solutions` option below)
+%
+%  Language: language=en | en-gb | es | es-mx | pt | fr | de | it | ca | gl
+%  Question types: \question[points], parts, choices/checkboxes with
+%  \CorrectChoice, \fillin[answer], solution / solutionorlines.
+%  Points are whole or half (\question[1.5]). \bonusquestion[1] is extra:
+%  its points are not added to the total.
+% =============================================================
+\documentclass[11pt,a4paper]{exam}
+\usepackage[language=en]{meowtex-exam}
+\usepackage{meowtex-code}
+
+\institution{University of Example · Faculty of Science}
+\course{Linear algebra and programming}
+\title{Midterm exam}
+\date{15 March 2026}
+\duration{90 minutes}
+
+\begin{document}
+
+\examheader
+\studentfields
+
+\begin{instructions}
+  \item Answer in the space provided; anything written outside it will not be marked.
+  \item Calculators are not allowed. Justify every answer.
+  \item Multiple-choice questions have only one correct answer.
+\end{instructions}
+
+\scoretable
+
+\begin{questions}
+
+\question[2] What is the determinant of
+$A = \begin{bmatrix} 2 & 1 \\ 4 & 3 \end{bmatrix}$?
+\begin{choices}
+  \choice $-2$
+  \CorrectChoice $2$
+  \choice $10$
+  \choice $0$
+\end{choices}
+
+\question[2] Tick the true statements.
+\begin{checkboxes}
+  \CorrectChoice If $\det A \neq 0$, $A$ is invertible.
+  \choice Every square matrix is diagonalisable.
+  \CorrectChoice $\det(AB) = \det A \cdot \det B$.
+\end{checkboxes}
+
+\question[1] The trace of the identity matrix of order $n$ is \fillin[$n$][3cm].
+
+\question Let $f(x) = x^3 - 3x$.
+\begin{parts}
+  \part[1] Find $f'(x)$.
+  \begin{solutionorlines}[1.5cm]
+    $f'(x) = 3x^2 - 3$.
+  \end{solutionorlines}
+  \part[2] Find the local extrema of $f$.
+  \begin{solutionorlines}[3cm]
+    $f'(x) = 0 \iff x = \pm 1$. Since $f''(x) = 6x$, there is a maximum
+    at $x = -1$ ($f(-1) = 2$) and a minimum at $x = 1$ ($f(1) = -2$).
+  \end{solutionorlines}
+\end{parts}
+
+\question[1] What does the following program print? Justify your answer.
+\begin{code}[nonumbers]{python}
+x = [1, 2, 3]
+y = x
+y.append(4)
+print(len(x))
+\end{code}
+\begin{solutionorlines}[2cm]
+  It prints \texttt{4}: \texttt{y} and \texttt{x} refer to the same list, so
+  \texttt{append} changes both.
+\end{solutionorlines}
+
+\question[1] Prove that if $A^2 = A$ and $A$ is invertible, then
+$A = I$.
+\begin{solution}[3cm]
+  Multiplying $A^2 = A$ on the left by $A^{-1}$ gives $A = I$.
+\end{solution}
+
+\end{questions}
+
+\end{document}

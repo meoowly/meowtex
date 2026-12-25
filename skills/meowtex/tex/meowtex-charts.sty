@@ -1,0 +1,154 @@
+% meowtex-charts.sty — pgfplots charts in the meowTeX style: palette
+% colours, light grid, borderless legend and numbers formatted for the
+% document language (decimal comma where the language uses it).
+%
+% Usage:  \usepackage{meowtex-charts}
+%   \begin{tikzpicture}
+%     \begin{axis}[mtx/bars, symbolic x coords={A,B,C}, xtick=data]
+%       \addplot coordinates {(A,3) (B,5) (C,2)};
+%     \end{axis}
+%   \end{tikzpicture}
+%
+% Styles: mtx (base: applied by every style below), mtx/bars,
+%   mtx/bars-h, mtx/stacked, mtx/lines, mtx/steps, mtx/scatter,
+%   mtx/bubble, mtx/area, mtx/combo, mtx/histogram, mtx/boxplot,
+%   mtx/heatmap; mtx/errors adds error bars to any plot
+% Colours cycle through mtxPrimary, mtxAccent and mtxSeries3-6, all set by
+% the palette: color=wine or color=blues give charts in one family of hues.
+% scripts/chart.py writes complete charts from CSV/Excel/JSON, including
+% the ones drawn directly in TikZ (pie, donut, radar).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{meowtex-charts}[2026/12/17 v0.6 meowTeX: charts]
+
+\RequirePackage{meowtex-base}
+\RequirePackage{pgfplots}
+\RequirePackage{pgfplotstable}  % tables, linear regression
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{statistics}  % box plots
+\usetikzlibrary{patterns}
+
+% Series colours mtxSeries3-6 come from the palette (meowtex-base)
+
+\pgfplotscreateplotcyclelist{mtx-lines}{%
+  {mtxPrimary, line width=1.4pt, mark=*, mark size=1.6pt},
+  {mtxAccent, line width=1.4pt, mark=square*, mark size=1.5pt, dashed},
+  {mtxSeries3, line width=1.4pt, mark=triangle*, mark size=1.8pt},
+  {mtxSeries4, line width=1.4pt, mark=diamond*, mark size=1.8pt, dotted},
+  {mtxSeries5, line width=1.4pt, mark=pentagon*, mark size=1.6pt},
+  {mtxSeries6, line width=1.4pt, mark=o, mark size=1.6pt, dashdotted}}
+\pgfplotscreateplotcyclelist{mtx-fill}{%
+  {fill=mtxPrimary, draw=mtxPrimary!80!black},
+  {fill=mtxAccent!70, draw=mtxAccent!80!black},
+  {fill=mtxSeries3, draw=mtxSeries3!70!black},
+  {fill=mtxSeries4, draw=mtxSeries4!70!black},
+  {fill=mtxSeries5, draw=mtxSeries5!70!black},
+  {fill=mtxSeries6, draw=mtxSeries6!70!black}}
+\pgfplotscreateplotcyclelist{mtx-area}{%
+  {fill=mtxPrimary!75, draw=mtxPrimary},
+  {fill=mtxAccent!45, draw=mtxAccent},
+  {fill=mtxSeries3!60, draw=mtxSeries3!80!black},
+  {fill=mtxSeries4!60, draw=mtxSeries4!80!black},
+  {fill=mtxSeries5!60, draw=mtxSeries5!80!black},
+  {fill=mtxSeries6!60, draw=mtxSeries6!80!black}}
+\pgfplotscreateplotcyclelist{mtx-points}{%
+  {mtxPrimary, only marks, mark=*, mark size=1.8pt, fill opacity=0.8},
+  {mtxAccent, only marks, mark=square*, mark size=1.7pt, fill opacity=0.8},
+  {mtxSeries3, only marks, mark=triangle*, mark size=2pt},
+  {mtxSeries4, only marks, mark=diamond*, mark size=2pt},
+  {mtxSeries5, only marks, mark=pentagon*, mark size=1.8pt},
+  {mtxSeries6, only marks, mark=o, mark size=1.8pt}}
+
+\pgfplotsset{
+  mtx/.style={
+    width=0.85\linewidth, height=0.5\linewidth,
+    axis lines*=left, axis line style={mtxGray},
+    tick style={mtxGray}, tick label style={font=\small, text=mtxText},
+    label style={font=\small, text=mtxText},
+    title style={font=\small\bfseries, text=mtxText},
+    ymajorgrids, grid style={mtxRule!70, line width=0.3pt},
+    legend style={draw=none, fill=none, font=\small, text=mtxText,
+      /tikz/every odd column/.append style={column sep=0.3em}},
+    legend cell align=left, enlarge x limits=0.04,
+    scaled ticks=false,
+    every node near coord/.append style={font=\scriptsize, text=mtxText},
+    error bars/error bar style={mtxText!75, line width=0.6pt},
+    error bars/error mark options={rotate=90, mtxText!75, mark size=2.5pt,
+      line width=0.6pt},
+  },
+  mtx/legend below/.style={legend style={at={(0.5,-0.15)}, anchor=north,
+    legend columns=-1, /tikz/every even column/.append style={column sep=0.8em}}},
+  mtx/bars/.style={mtx, ybar, bar width=10pt, cycle list name=mtx-fill,
+    enlarge x limits=0.15, ymin=0, xtick=data,
+    legend style={at={(0.5,-0.15)}, anchor=north, legend columns=-1,
+      /tikz/every even column/.append style={column sep=0.8em}}},
+  % ybar and area style install their own cycle lists: ours goes after them
+  mtx/stacked/.style={mtx, ybar stacked, bar width=14pt, cycle list name=mtx-fill,
+    enlarge x limits=0.15, ymin=0, xtick=data,
+    legend style={at={(0.5,-0.15)}, anchor=north, legend columns=-1,
+      /tikz/every even column/.append style={column sep=0.8em}}},
+  mtx/bars-h/.style={mtx, xbar, bar width=8pt, cycle list name=mtx-fill,
+    enlarge y limits=0.15, xmin=0, ytick=data, ymajorgrids=false, xmajorgrids,
+    axis lines*=left, y dir=reverse,
+    legend style={at={(0.5,-0.15)}, anchor=north, legend columns=-1,
+      /tikz/every even column/.append style={column sep=0.8em}}},
+  mtx/lines/.style={mtx, cycle list name=mtx-lines,
+    legend pos=north west},
+  mtx/scatter/.style={mtx, cycle list name=mtx-points, xmajorgrids,
+    legend pos=north west},
+  mtx/area/.style={mtx, stack plots=y, area style, cycle list name=mtx-area,
+    enlarge x limits=false, ymin=0,
+    legend style={at={(0.5,-0.15)}, anchor=north, legend columns=-1,
+      /tikz/every even column/.append style={column sep=0.8em}}},
+  % Step lines (rates, prices, levels that change at given moments)
+  mtx/steps/.style={mtx, cycle list name=mtx-lines, const plot, no markers,
+    legend pos=north west},
+  % Bubbles: give each point its own "mark size" (chart.py scales them)
+  mtx/bubble/.style={mtx, xmajorgrids, enlargelimits=0.12},
+  % Bars and lines on the same axis: \addplot[mtx/bar] then lines
+  mtx/combo/.style={mtx, mtx/legend below, enlarge x limits=0.15, ymin=0,
+    xtick=data, cycle list name=mtx-lines},
+  mtx/bar/.style={ybar, bar width=14pt, fill=mtxPrimary!85,
+    draw=mtxPrimary!80!black, mark=none, line width=0.4pt, solid, area legend},
+  % Histogram from bin edges: \addplot coordinates {(edge,count) ...};
+  % the last count is repeated for the closing edge.
+  mtx/histogram/.style={mtx, ybar interval=0.92, cycle list name=mtx-fill,
+    ymin=0, enlarge x limits=false, x tick label as interval=false, mtx/legend below},
+  mtx/box/.style={draw=#1!85!black, fill=#1!30, line width=0.7pt,
+    mark=*, mark size=1.3pt, mark options={fill=#1, draw=#1!85!black},
+    boxplot/every median/.style={draw=#1!85!black, line width=1.6pt}},
+  mtx/boxplot/.style={mtx, boxplot/draw direction=y, boxplot/box extend=0.45,
+    enlarge x limits=0.12, xmajorgrids=false},
+  % Heat map of a table: matrix plot* with a palette colour map
+  mtx/heatmap/.style={mtx, enlargelimits=false, ymajorgrids=false,
+    axis lines=box, axis line style={mtxRule}, tick style={draw=none},
+    y dir=reverse, axis on top,
+    colormap={mtx}{color=(mtxBackground) color=(mtxAccent!55)
+      color=(mtxPrimary)},
+    colorbar, colorbar style={width=0.25cm, axis line style={mtxRule},
+      tick style={draw=none}, tick label style={font=\scriptsize,
+      text=mtxText}, ymajorgrids=false}},
+  % Error bars: \addplot+[mtx/errors] coordinates {(x,y) +- (0,e) ...};
+  mtx/errors/.style={error bars/.cd, y dir=both, y explicit},
+}
+
+% Decimal comma for languages that use it (checked when the document starts,
+% so it follows the language chosen in meowtex-language).
+\def\mtx@g@comma{,spanish,catalan,galician,basque,portuguese,brazilian,french,%
+  ngerman,german,italian,dutch,polish,russian,ukrainian,greek,}
+\AtBeginDocument{%
+  \@ifundefined{languagename}{}{%
+    % babel stores \languagename with "other" catcodes: compare detokenized
+    \edef\mtx@g@tmp{\noexpand\in@{,\detokenize\expandafter{\languagename},}%
+      {\detokenize\expandafter{\mtx@g@comma}}}\mtx@g@tmp
+    % es-mx is Spanish with a decimal point (meowtex-language knows)
+    \ifcsname ifmtx@decimalcomma\endcsname\expandafter\@firstofone\else\expandafter\@gobble\fi
+      {\ifmtx@decimalcomma\else\in@false\fi}%
+    \ifin@
+      \pgfkeys{/pgf/number format/.cd, use comma, 1000 sep={\,},
+        min exponent for 1000 sep=4}%
+    \else
+      \pgfkeys{/pgf/number format/.cd, use period, 1000 sep={,},
+        min exponent for 1000 sep=4}%
+    \fi}}
+
+\endinput

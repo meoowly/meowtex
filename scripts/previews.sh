@@ -18,6 +18,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SK="$ROOT/skills/meowtex"
 IMG="$ROOT/docs/img"
 
 for tool in "pdftoppm poppler-utils" "cwebp webp" "convert imagemagick"; do
@@ -97,7 +98,7 @@ done
 # One page per chart: the preview package crops every tikzpicture.
 charts=(bars stacked hbars combo lines area steps errors histogram boxplot
         scatter bubble heatmap pie donut radar)
-src="$ROOT/examples/charts/generated"
+src="$SK/examples/charts/generated"
 CT="$WORK/charts"; mkdir -p "$CT"
 {
   echo '\documentclass[11pt]{article}'
@@ -110,7 +111,7 @@ CT="$WORK/charts"; mkdir -p "$CT"
   for c in "${charts[@]}"; do echo "\\input{$src/$c}"; done
   echo '\end{document}'
 } >"$CT/charts.tex"
-if python3 "$ROOT/scripts/compile.py" "$CT/charts.tex" --output "$CT" --quiet; then
+if python3 "$SK/scripts/compile.py" "$CT/charts.tex" --output "$CT" --quiet; then
   for k in "${!charts[@]}"; do
     render "$CT/charts.pdf" $((k + 1)) 1600 "charts/${charts[$k]}" || failures+=("${charts[$k]}")
   done
@@ -130,11 +131,11 @@ features=(
 )
 for entry in "${features[@]}"; do
   read -r name example env nth <<<"$entry"
-  dir="$ROOT/examples/$example"; tmp="$dir/preview.tex"
+  dir="$SK/examples/$example"; tmp="$dir/preview.tex"
   sed "s/^\\\\begin{document}/\\\\usepackage[active,tightpage]{preview}\\\\PreviewEnvironment{$env}\\\\setlength\\\\PreviewBorder{6pt}\\n\\\\begin{document}/" \
     "$dir/main.tex" >"$tmp"
   FT="$WORK/$name"
-  if python3 "$ROOT/scripts/compile.py" "$tmp" --output "$FT" --name feature --quiet; then
+  if python3 "$SK/scripts/compile.py" "$tmp" --output "$FT" --name feature --quiet; then
     render "$FT/feature.pdf" "$nth" 1680 "features/$name" || failures+=("$name")
   else
     failures+=("$name")
@@ -144,7 +145,7 @@ done
 
 # Palette sheets (two pages), trimmed
 PT="$WORK/palettes"
-if python3 "$ROOT/scripts/compile.py" "$ROOT/examples/palettes/main.tex" --output "$PT" --name palettes --quiet; then
+if python3 "$SK/scripts/compile.py" "$SK/examples/palettes/main.tex" --output "$PT" --name palettes --quiet; then
   for page in 1 2; do
     name="palettes"; [[ $page == 2 ]] && name="palettes-shades"
     { pdftoppm -f $page -l $page -r 250 -png -singlefile "$PT/palettes.pdf" "$PT/p$page" &&
@@ -158,7 +159,7 @@ fi
 # The same report in three languages: the top of each first page, side by side
 LT="$WORK/languages"; strips=()
 for lang in fr ru ar; do
-  if python3 "$ROOT/scripts/compile.py" "$ROOT/examples/languages/$lang.tex" --output "$LT" --quiet &&
+  if python3 "$SK/scripts/compile.py" "$SK/examples/languages/$lang.tex" --output "$LT" --quiet &&
      pdftoppm -f 1 -l 1 -png -singlefile -scale-to-x 1000 -scale-to-y -1 "$LT/$lang.pdf" "$LT/$lang"; then
     strips+=("$LT/$lang.png")
   fi

@@ -25,7 +25,7 @@ Thumbs.db
 __pycache__/
 
 # Generated from .mmd/.dot/.puml sources by scripts/diagram.py
-examples/external-diagrams/*.pdf
+skills/meowtex/examples/external-diagrams/*.pdf
 
-# Packaged skill
+# Packaged skill and extension
 dist/

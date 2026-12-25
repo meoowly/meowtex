@@ -1,0 +1,34 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "meowtex",
+  "version": "1.1.0",
+  "description": "Sober, professional LaTeX documents: CVs, theses, papers for APA, IEEE, ACM, Springer, Elsevier and NeurIPS, slides, posters, exams and letters, with their own build, review and visual checks.",
+  "author": {
+    "name": "meoowly"
+  },
+  "homepage": "https://github.com/meoowly/meowtex",
+  "repository": "https://github.com/meoowly/meowtex",
+  "license": "MIT",
+  "keywords": ["latex", "pdf", "cv", "thesis", "paper", "beamer", "bibliography"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "meowTeX",
+        "shortDescription": "Professional LaTeX documents, built and checked",
+        "longDescription": "Writes, converts, compiles and reviews LaTeX documents in any language: ATS-friendly CVs, reports, theses, papers for APA, IEEE, ACM, Springer, Elsevier and NeurIPS, slides, posters, exams and letters. It compiles with its own build engine, explains errors, checks the layout of every page and reads long PDFs cheaply to summarise them.",
+        "developerName": "meoowly",
+        "category": "Productivity",
+        "capabilities": ["Interactive", "Write"],
+        "websiteURL": "https://github.com/meoowly/meowtex",
+        "defaultPrompt": [
+          "Write my CV in LaTeX from these notes",
+          "Turn this Word file into a LaTeX report",
+          "Make a cheat sheet from this PDF"
+        ],
+        "brandColor": "#14628F",
+        "composerIcon": "./.claude-plugin/icon.png",
+        "logo": "./.claude-plugin/icon.png"
+      }
+    }
+  }
+}

@@ -1,0 +1,310 @@
+% meowtex.sty — meowTeX document style (reports, articles, theses).
+%
+% Usage:  \usepackage[<options>]{meowtex}
+%
+% Own options:
+%   color=NAME   palette (default: blue; the list is in meowtex-base.sty)
+%   citations=apa|ieee|vancouver|chicago|iso690|harvard|numeric
+%                                   enables biblatex with that style
+%   format=standard|apa            page format; "apa" applies APA 7
+%                                   (Times 12 pt, double spacing, 2.54 cm
+%                                   margins, 1.27 cm indent, APA headings)
+%   paper=a4|letter|a5|legal       paper size (default: a4; letter with
+%                                   format=apa)
+%   compact                        2 cm margins
+%   marginnotes                          wide right margin for \margintext (notes)
+%   watermark=TEXT                diagonal watermark on every page
+%                                   (e.g. BORRADOR, CONFIDENCIAL); see \watermark
+% Language and font options (passed on to meowtex-language):
+%   language=en|es|pt|fr|de|it|ca|...  secondary=en/fr  font=lmodern|termes|pagella|...  sans
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{meowtex}[2026/12/17 v0.2 meowTeX: document style]
+
+\RequirePackage{kvoptions}
+\SetupKeyvalOptions{family=mtx, prefix=mtx@}
+\DeclareStringOption[blue]{color}
+\DeclareStringOption[]{citations}
+\DeclareStringOption[standard]{format}
+\DeclareStringOption[]{paper}
+\DeclareBoolOption{compact}
+\DeclareBoolOption{marginnotes}
+\DeclareStringOption[]{watermark}
+\DeclareDefaultOption{\PassOptionsToPackage{\CurrentOption}{meowtex-language}}
+\ProcessKeyvalOptions*
+
+\def\mtx@apa{apa}
+\newif\ifmtx@apa
+\ifx\mtx@format\mtx@apa\mtx@apatrue\fi
+% APA uses Times by default (can be changed with font=...)
+\ifmtx@apa\PassOptionsToPackage{font=termes}{meowtex-language}\fi
+
+\RequirePackage{meowtex-base}
+\mtxpalette{\mtx@color}
+\RequirePackage{meowtex-language}
+\RequirePackage{microtype}
+
+% ---------------------------------------------------------------
+% Page layout
+% ---------------------------------------------------------------
+\ifmtx@apa
+  \RequirePackage[letterpaper,margin=2.54cm,headheight=15pt]{geometry}
+  \RequirePackage[doublespacing]{setspace}
+  \setlength{\parindent}{1.27cm}
+  \setlength{\parskip}{0pt}
+\else\ifmtx@marginnotes
+  \RequirePackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.2cm,right=5.4cm,
+    marginparwidth=4cm,marginparsep=0.6cm,headheight=15pt]{geometry}
+\else\ifmtx@compact
+  \RequirePackage[a4paper,margin=2cm,headheight=15pt]{geometry}
+\else
+  \RequirePackage[a4paper,top=2.8cm,bottom=2.6cm,left=3cm,right=2.6cm,headheight=15pt]{geometry}
+\fi\fi
+  \RequirePackage{setspace}
+  \setlength{\parskip}{0.35em}
+\fi
+% paper=letter|a5|legal changes the size and keeps the margins
+\ifx\mtx@paper\@empty\else
+  \edef\mtx@tmp{\noexpand\geometry{\mtx@paper paper}}\mtx@tmp
+\fi
+
+% ---------------------------------------------------------------
+% Commonly used packages
+% ---------------------------------------------------------------
+\RequirePackage{amsmath}
+\ifPDFTeX\RequirePackage{amssymb}\fi  % unicode-math covers it under XeLaTeX/LuaLaTeX
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}
+\RequirePackage{tabularx}
+\RequirePackage{enumitem}
+\RequirePackage{caption}
+\ifmtx@apa
+  % APA: bold "Table 1" label and italic title on separate lines, above the float.
+  \captionsetup{labelfont=bf, textfont=it, labelsep=newline, justification=raggedright,
+    singlelinecheck=false, font={normalsize,doublespacing}}
+  \captionsetup[figure]{position=top}
+\else
+  \captionsetup{font=small, labelfont={bf,color=mtxPrimary}, labelsep=period}
+\fi
+% Code listings and pseudocode (code, terminal, codeoutput, algo, ...)
+\RequirePackage{meowtex-code}
+\setlist{itemsep=0.15em, topsep=0.3em}
+\setlist[itemize,1]{label=\textbullet}
+\setlist[itemize,2]{label=\textendash}
+\RequirePackage{tikz}
+
+% ---------------------------------------------------------------
+% Section headings
+% ---------------------------------------------------------------
+\RequirePackage{titlesec}
+\ifmtx@apa
+  % APA 7 heading levels
+  \setcounter{secnumdepth}{0}
+  \titleformat{\section}{\normalfont\normalsize\bfseries\filcenter}{}{0pt}{}
+  \titleformat{\subsection}{\normalfont\normalsize\bfseries}{}{0pt}{}
+  \titleformat{\subsubsection}{\normalfont\normalsize\bfseries\itshape}{}{0pt}{}
+  \titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries}{}{0pt}{}[.]
+  \titleformat{\subparagraph}[runin]{\normalfont\normalsize\bfseries\itshape}{}{0pt}{}[.]
+  \titlespacing*{\section}{0pt}{0pt}{0pt}
+  \titlespacing*{\subsection}{0pt}{0pt}{0pt}
+  \titlespacing*{\subsubsection}{0pt}{0pt}{0pt}
+  \titlespacing*{\paragraph}{\parindent}{0pt}{0.5em}
+  \titlespacing*{\subparagraph}{\parindent}{0pt}{0.5em}
+\else
+  \@ifundefined{chapter}{}{%
+    \titleformat{\chapter}[display]
+      {\normalfont\bfseries\color{mtxText}}
+      {\color{mtxPrimary}\large\scshape\MakeLowercase{\chaptertitlename}~\thechapter}
+      {0.4em}{\huge}[\vspace{0.4em}{\color{mtxRule}\titlerule[0.6pt]}]
+    \titlespacing*{\chapter}{0pt}{0pt}{2.2em}
+  }
+  \titleformat{\section}
+    {\normalfont\Large\bfseries\color{mtxPrimary}}{\thesection}{0.8em}{}
+  \titleformat{\subsection}
+    {\normalfont\large\bfseries\color{mtxText}}{\thesubsection}{0.8em}{}
+  \titleformat{\subsubsection}
+    {\normalfont\normalsize\bfseries\itshape\color{mtxText}}{\thesubsubsection}{0.8em}{}
+\fi
+
+% ---------------------------------------------------------------
+% Headers and footers
+% ---------------------------------------------------------------
+\RequirePackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\def\mtx@shorttitle{}
+\newcommand{\shorttitle}[1]{\def\mtx@shorttitle{#1}}
+% Keep a copy of the title (\@title errors if unset and \maketitle clears it)
+\def\mtx@doctitle{}
+\let\mtx@title@orig\title
+\renewcommand{\title}[1]{\mtx@title@orig{#1}\def\mtx@doctitle{#1}}
+\AtBeginDocument{\ifx\mtx@shorttitle\@empty\let\mtx@shorttitle\mtx@doctitle\fi}
+\ifmtx@apa
+  % APA student paper: page number only, top right
+  \renewcommand{\headrulewidth}{0pt}
+  \fancyhead[R]{\thepage}
+  \fancypagestyle{plain}{\fancyhf{}\fancyhead[R]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\else
+  \renewcommand{\headrulewidth}{0.4pt}
+  \renewcommand{\headrule}{{\color{mtxRule}\hrule width\headwidth height\headrulewidth}}
+  \if@twoside
+    % Books: page number outside, chapter on the left page, section on the right
+    \fancyhead[LE,RO]{\small\color{mtxGray}\thepage}
+    \fancyhead[RE]{\small\color{mtxGray}\nouppercase{\leftmark}}
+    \fancyhead[LO]{\small\color{mtxGray}\nouppercase{\rightmark}}
+  \else
+  \@ifundefined{chapter}
+    {\fancyhead[L]{\small\color{mtxGray}\mtx@shorttitle}}
+    {\fancyhead[L]{\small\color{mtxGray}\nouppercase{\leftmark}}}
+  \fancyhead[R]{\small\color{mtxGray}\thepage}
+  \fi
+  \fancypagestyle{plain}{%
+    \fancyhf{}\renewcommand{\headrulewidth}{0pt}%
+    \fancyfoot[C]{\small\color{mtxGray}\thepage}}
+\fi
+
+% Chapter marks: "Chapter 2. Title" in the main matter, just the title in
+% the front and back matter (fancyhdr's default always adds the number)
+\@ifundefined{chapter}{}{%
+  \AtBeginDocument{%
+    \renewcommand{\chaptermark}[1]{\markboth{%
+      \ifnum\c@secnumdepth>\m@ne
+        \@ifundefined{if@mainmatter}{\@chapapp\ \thechapter.\ }%
+          {\if@mainmatter\@chapapp\ \thechapter.\ \fi}%
+      \fi #1}{}}}}
+% Blank left pages before a chapter carry no header or page number
+\if@twoside
+  \renewcommand{\cleardoublepage}{\clearpage\ifodd\c@page\else
+    \hbox{}\thispagestyle{empty}\newpage\if@twocolumn\hbox{}\newpage\fi\fi}
+\fi
+
+% ---------------------------------------------------------------
+% Boxes: note, warning, tip (title translated to the active language)
+% ---------------------------------------------------------------
+\RequirePackage[skins,breakable]{tcolorbox}
+\newcommand{\mtx@box}[3]{%
+  \newtcolorbox{#1}[1][\mtxstring{#2}]{enhanced, breakable,
+    colback=#3!4!white, colframe=#3, boxrule=0pt, leftrule=2pt, arc=0pt,
+    left=8pt, right=8pt, top=5pt, bottom=5pt,
+    fonttitle=\bfseries\small, coltitle=#3, attach title to upper={.\ },
+    title=##1}}
+\mtx@box{note}{note}{mtxPrimary}
+\mtx@box{warning}{warning}{mtxAccent}
+\mtx@box{tip}{tip}{mtxGray}
+
+% ---------------------------------------------------------------
+% Watermark and landscape pages
+% ---------------------------------------------------------------
+% \watermark{TEXT} sets (or, empty, removes) the watermark from the
+% current page on; the option watermark=TEXT sets it for the whole document.
+\RequirePackage{eso-pic}
+\def\mtx@mark{}
+\newcommand{\watermark}[1]{\gdef\mtx@mark{#1}}
+\AddToShipoutPictureBG{%
+  \ifx\mtx@mark\@empty\else
+    \AtPageCenter{\makebox[0pt]{\rotatebox{50}{%
+      \fontsize{80}{80}\selectfont\bfseries\sffamily\color{mtxGray!22}\mtx@mark}}}%
+  \fi}
+\ifx\mtx@watermark\@empty\else\watermark{\mtx@watermark}\fi
+% \begin{landscapepage} ... \end{landscapepage}: landscape pages (wide tables and
+% figures) that PDF viewers show rotated.
+\RequirePackage{pdflscape}
+\newenvironment{landscapepage}{\begin{landscape}}{\end{landscape}}
+
+% ---------------------------------------------------------------
+% Metadata and title page
+% ---------------------------------------------------------------
+\def\mtx@subtitle{}
+\def\mtx@institution{}
+\def\mtx@extra{}
+\newcommand{\subtitle}[1]{\def\mtx@subtitle{#1}}
+\newcommand{\institution}[1]{\def\mtx@institution{#1}}
+% Extra title-page lines (course, supervisor, version...)
+\newcommand{\titlepageinfo}[1]{\def\mtx@extra{#1}}
+
+% Compact header for homework, notes and short documents: title and
+% \subtitle on the left, \author and \date on the right.
+% Several authors: \author{A \and B}. Outside \maketitle there is no table
+% for \and to split, so the headers below join the names themselves.
+\newcommand{\mtx@andcomma}{\def\and{\unskip, \ignorespaces}}
+\newcommand{\compactheader}{\par\thispagestyle{plain}\begingroup\parindent=0pt\mtx@andcomma
+  \ifx\mtx@institution\@empty\else
+    {\small\scshape\color{mtxGray}\mtx@institution}\par\smallskip\fi
+  \begin{tabularx}{\linewidth}{@{}X r@{}}
+    \leavevmode{\Large\bfseries\color{mtxPrimary}\mtx@doctitle} & {\small\@author}\\[2pt]
+    \ifx\mtx@subtitle\@empty\else{\large\mtx@subtitle}\fi & {\small\color{mtxGray}\@date}\\
+  \end{tabularx}\par
+  \vspace{4pt}{\color{mtxRule}\hrule height 0.6pt}\vspace{14pt}\endgroup}
+
+% Margin note (best with the `marginnotes` option)
+\newcommand{\margintext}[1]{\marginpar{\raggedright\footnotesize\color{mtxGray}#1}}
+
+\newcommand{\mtxtitlepage}{\ifmtx@apa\mtx@titlepageapa\else\mtx@titlepage\fi}
+
+% APA 7 student title page: it carries page number 1.
+\newcommand{\mtx@titlepageapa}{%
+  \begingroup
+    \setlength{\parindent}{0pt}\centering\mtx@andcomma
+    \vspace*{0.22\textheight}
+    {\bfseries\@title\par}
+    \ifx\mtx@subtitle\@empty\else{\bfseries\mtx@subtitle\par}\fi
+    \vspace{\baselineskip}
+    \@author\par
+    \ifx\mtx@institution\@empty\else\mtx@institution\par\fi
+    \ifx\mtx@extra\@empty\else\mtx@extra\par\fi
+    \@date\par
+  \endgroup
+  \clearpage
+}
+
+\newcommand{\mtx@titlepage}{%
+  \hypersetup{pageanchor=false}%
+  \begin{titlepage}
+    \setlength{\parindent}{0pt}%
+    \centering
+    \ifx\mtx@institution\@empty\else
+      {\large\scshape\color{mtxGray}\mtx@institution\par}
+    \fi
+    \vspace*{\fill}
+    {\color{mtxPrimary}\rule{\linewidth}{1pt}\par}
+    \vspace{1.2em}
+    {\Huge\bfseries\color{mtxText}\@title\par}
+    \ifx\mtx@subtitle\@empty\else
+      \vspace{0.8em}{\Large\color{mtxPrimary}\mtx@subtitle\par}
+    \fi
+    \vspace{1.2em}
+    {\color{mtxPrimary}\rule{\linewidth}{1pt}\par}
+    \vspace{3em}
+    {\Large\def\and{\par\vspace{0.3em}}\@author\par}
+    \ifx\mtx@extra\@empty\else
+      \vspace{1.5em}{\color{mtxGray}\mtx@extra\par}
+    \fi
+    \vspace*{\fill}
+    {\large\color{mtxGray}\@date\par}
+  \end{titlepage}
+  \hypersetup{pageanchor=true}%
+}
+\let\meowtitlepage\mtxtitlepage
+
+% Centred title at the start of the text (APA repeats it on the first page)
+\newcommand{\mtxtitle}{\begin{center}\bfseries\@title\end{center}}
+
+% Abstract keywords: \keywords{a, b, c}
+\newcommand{\keywords}[1]{\par\medskip\noindent\textit{\mtxstring{keywords}:} #1\par}
+
+% ---------------------------------------------------------------
+% Citations
+% ---------------------------------------------------------------
+\ifx\mtx@citations\@empty\else
+  \edef\mtx@tmp{\noexpand\RequirePackage[style=\mtx@citations]{meowtex-citations}}\mtx@tmp
+\fi
+
+% ---------------------------------------------------------------
+% Links (loaded last)
+% ---------------------------------------------------------------
+\RequirePackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=mtxPrimary, urlcolor=mtxAccent,
+  citecolor=mtxPrimary, pdfcreator={meowTeX}}
+\ifmtx@apa\hypersetup{linkcolor=mtxText, citecolor=mtxText, urlcolor=mtxText}\fi
+\AtBeginDocument{\ifx\mtx@doctitle\@empty\else\hypersetup{pdftitle={\mtx@doctitle}}\fi}
+
+\endinput
