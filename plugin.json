@@ -14,12 +14,14 @@
     "com.openai": {
       "interface": {
         "displayName": "meowTeX",
-        "shortDescription": "Professional LaTeX documents, built and checked",
+        "shortDescription": "Professional LaTeX documents",
         "longDescription": "Writes, converts, compiles and reviews LaTeX documents in any language: ATS-friendly CVs, reports, theses, papers for APA, IEEE, ACM, Springer, Elsevier and NeurIPS, slides, posters, exams and letters. It compiles with its own build engine, explains errors, checks the layout of every page and reads long PDFs cheaply to summarise them.",
         "developerName": "meoowly",
         "category": "Productivity",
         "capabilities": ["Interactive", "Write"],
         "websiteURL": "https://github.com/meoowly/meowtex",
+        "supportURL": "https://github.com/meoowly/meowtex/issues",
+        "privacyPolicyURL": "https://github.com/meoowly/meowtex/blob/main/PRIVACY.md",
         "defaultPrompt": [
           "Write my CV in LaTeX from these notes",
           "Turn this Word file into a LaTeX report",

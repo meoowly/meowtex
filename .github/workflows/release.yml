@@ -9,8 +9,9 @@ name: Release
 # A tag pushed by hand, or a release created by hand on GitHub with a new
 # tag, also works: the release is published, or gets the archives added.
 #
-# Every release carries the four archives: meowtex.zip is the skill, and the
-# three named after a platform are the Gemini CLI extension. `gemini
+# Every release carries the five archives: meowtex.zip is the skill, the three
+# named after a platform are the Gemini CLI extension, and openai.meowtex.zip
+# is uploaded by hand to OpenAI's plugin directory. `gemini
 # extensions install` takes a release's only asset for the extension when
 # there is just one, so meowtex.zip must never be published alone.
 
@@ -80,7 +81,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
         run: |
-          assets=(dist/meowtex.zip dist/linux.meowtex.tar.gz dist/darwin.meowtex.tar.gz dist/win32.meowtex.zip)
+          assets=(dist/meowtex.zip dist/linux.meowtex.tar.gz dist/darwin.meowtex.tar.gz dist/win32.meowtex.zip dist/openai.meowtex.zip)
           # A release made by hand on GitHub only gets the archives.
           if [[ "$GITHUB_EVENT_NAME" == push ]] && gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${assets[@]}" --clobber

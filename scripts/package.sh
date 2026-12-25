@@ -15,6 +15,9 @@
 #   darwin.meowtex.tar.gz   LICENSE and skills/meowtex/. `gemini extensions
 #   win32.meowtex.zip       install` picks the release asset named after the
 #                           platform; the three hold the same files.
+#   openai.meowtex.zip      the plugin for OpenAI's directory (ChatGPT and
+#                           Codex), uploaded by hand in its portal:
+#                           plugin.json, its icon, LICENSE and skills/meowtex/.
 #
 # Only the tracked files of skills/meowtex/ are packed, as they are in the
 # working tree, so commit or stage new files first.
@@ -39,7 +42,7 @@ fi
 
 # skill/meowtex/...: the skill alone. extension/...: the same skill inside
 # a Gemini CLI extension.
-mkdir -p "$STAGE/skill" "$STAGE/extension/skills"
+mkdir -p "$STAGE/skill" "$STAGE/extension/skills" "$STAGE/openai/.claude-plugin"
 git ls-files -z -- skills/meowtex \
   | while IFS= read -r -d '' f; do
       [[ -f "$f" ]] || continue
@@ -48,8 +51,11 @@ git ls-files -z -- skills/meowtex \
     done
 cp -Rp "$STAGE/extension/skills/meowtex" "$STAGE/skill/meowtex"
 cp -p gemini-extension.json LICENSE "$STAGE/extension/"
+cp -Rp "$STAGE/extension/skills" "$STAGE/openai/skills"
+cp -p plugin.json LICENSE "$STAGE/openai/"
+cp -p .claude-plugin/icon.png "$STAGE/openai/.claude-plugin/"   # where plugin.json points
 
-rm -f "$OUT"/meowtex.zip "$OUT"/{linux,darwin}.meowtex.tar.gz "$OUT"/win32.meowtex.zip
+rm -f "$OUT"/meowtex.zip "$OUT"/{linux,darwin}.meowtex.tar.gz "$OUT"/{win32,openai}.meowtex.zip
 python3 - "$STAGE" "$OUT" <<'PY'
 import os, sys, tarfile, zipfile
 
@@ -73,6 +79,7 @@ def tarred(top, target):
             t.add(path, name)
 
 zipped(os.path.join(stage, "skill"), os.path.join(out, "meowtex.zip"))
+zipped(os.path.join(stage, "openai"), os.path.join(out, "openai.meowtex.zip"))
 extension = os.path.join(stage, "extension")
 zipped(extension, os.path.join(out, "win32.meowtex.zip"))
 for platform in ("linux", "darwin"):
@@ -82,3 +89,4 @@ count="$(python3 -c 'import sys,zipfile; print(len(zipfile.ZipFile(sys.argv[1]).
 size="$(du -h "$OUT/meowtex.zip" | cut -f1)"
 echo "meowTeX: $OUT/meowtex.zip ($count files, $size)"
 echo "meowTeX: Gemini CLI extension in $OUT/{linux,darwin}.meowtex.tar.gz and win32.meowtex.zip"
+echo "meowTeX: plugin for the OpenAI directory in $OUT/openai.meowtex.zip"

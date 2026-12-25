@@ -7,7 +7,7 @@
   scripts/diagram.py flow.mmd --format png    # also svg
 
 Sources by extension:
-  .mmd .mermaid      Mermaid (mermaid-cli 'mmdc', or npx @mermaid-js/mermaid-cli)
+  .mmd .mermaid      Mermaid (mermaid-cli 'mmdc', or npx, a fixed version)
   .dot .gv           Graphviz ('dot'; a layout= attribute in the file picks
                      neato, fdp, circo...)
   .puml .plantuml .pu  PlantUML ('plantuml', SVG converted with rsvg-convert)
@@ -46,6 +46,8 @@ BACKGROUND, LINE, TEXT = "#F4F6F8", "#5F6368", "#1A1A1A"
 FONT = "Latin Modern Roman"
 # Pango reads a trailing "Roman" as a style; the comma marks it as a family.
 FONT_PANGO = FONT + ","
+# What npx runs when mmdc is not installed: always an exact version.
+MERMAID = "@mermaid-js/mermaid-cli@11.17.1"
 
 TYPES = {".mmd": "mermaid", ".mermaid": "mermaid", ".dot": "graphviz", ".gv": "graphviz",
          ".puml": "plantuml", ".plantuml": "plantuml", ".pu": "plantuml"}
@@ -93,7 +95,7 @@ def mermaid(source: Path, output: Path, format: str, color: str | None, ui: dict
     elif local.exists():
         base = [str(local)]
     elif shutil.which("npx"):
-        base = ["npx", "--yes", "@mermaid-js/mermaid-cli"]
+        base = ["npx", "--yes", MERMAID]
     else:
         raise Failure(ui["missing_mermaid"])
     with tempfile.TemporaryDirectory() as tmp:
