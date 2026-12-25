@@ -350,14 +350,27 @@ def password(a, ui) -> str:
     return c
 
 
+def generated_password() -> str:
+    # One in 64 tokens starts with "-", which qpdf would read as an option.
+    while True:
+        token = secrets.token_urlsafe(12)
+        if not token.startswith("-"):
+            return token
+
+
 def cmd_protect(a, ui, h, res):
     h.require("qpdf")
     user = password(a, ui)
     restricts = a.no_print or a.no_copy or a.no_modify
     # With restrictions, the owner password must differ from the user one,
     # otherwise opening the file with it lifts every restriction.
-    owner = a.owner_password or (secrets.token_urlsafe(12) if restricts else user)
-    options = ["--encrypt", user, owner, "256"]
+    owner = a.owner_password or (generated_password() if restricts else user)
+    if user.startswith("-") or owner.startswith("-"):
+        # qpdf reads a positional password that starts with "-" as an option;
+        # the named form needs qpdf 11.7 or later.
+        options = ["--encrypt", f"--user-password={user}", f"--owner-password={owner}", "--bits=256"]
+    else:
+        options = ["--encrypt", user, owner, "256"]
     if a.no_print:
         options.append("--print=none")
     if a.no_copy:

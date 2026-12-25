@@ -918,6 +918,17 @@ if command -v qpdf >/dev/null && command -v gs >/dev/null; then
      && MEOW_PDF_PASSWORD=test123 "$PY" "$PD" unprotect "$PA/protected.pdf" -o "$PA/opened.pdf" >/dev/null \
      && pdftotext "$PA/opened.pdf" - | grep -q "2,315.88"; then ok "unprotect (wrong password rejected)"; else fail "unprotect"; fi
   if ! "$PY" "$PD" compress "$PA/protected.pdf" -o "$PA/x.pdf" >/dev/null 2>&1; then ok "password-protected PDF rejected"; else fail "password-protected PDF accepted"; fi
+  # qpdf reads a password that starts with "-" as an option: one generated
+  # owner password in 64 did, and the build failed at random.
+  if MEOW_PDF_PASSWORD=-dash1 "$PY" "$PD" protect "$OUT/invoice.pdf" --owner-password=-own2 --no-copy -o "$PA/dash.pdf" >/dev/null \
+     && MEOW_PDF_PASSWORD=-dash1 "$PY" "$PD" unprotect "$PA/dash.pdf" -o "$PA/dash-opened.pdf" >/dev/null \
+     && "$PY" - "$SK/scripts" <<'PYEOF'
+import sys
+sys.path.insert(0, sys.argv[1])
+from pdf import generated_password
+assert not any(generated_password().startswith("-") for _ in range(5000))
+PYEOF
+  then ok "passwords that start with a dash"; else fail "passwords that start with a dash"; fi
   # pdftotext skips diagonal text, so the check uses a horizontal stamp.
   "$PY" "$PD" stamp "$OUT/report.pdf" --text "DRAFT" --angle 0 -o "$PA/stamped.pdf" >/dev/null \
     && pdftotext -f 2 -l 2 "$PA/stamped.pdf" - | grep -q "DRAFT" && ok "stamp" || fail "stamp"
