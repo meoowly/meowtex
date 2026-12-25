@@ -688,6 +688,24 @@ installs it with apt.
 
 On macOS, [MacTeX](https://tug.org/mactex/); on Windows, [TeX Live](https://tug.org/texlive/) or [MiKTeX](https://miktex.org/).
 
+## What it runs and what it sends
+
+meowTeX runs its own Python and shell scripts, TeX, and the PDF and diagram
+tools listed above, on the machine where the assistant works. It has no
+server, account or telemetry. It uses the network only for:
+
+- **References by DOI:** `doi.py` sends the DOI to doi.org, or to
+  api.crossref.org if that fails.
+- **Web pictures** linked in a document you convert: `convert.py` downloads them.
+- **Grammar on the public LanguageTool server:** only with `grammar.py
+  --public`, which sends the text and needs your consent. By default it uses
+  a server on your own machine.
+- **Tools that are missing:** `doctor.py --install` installs system
+  packages, and `diagram.py` gets a fixed version of mermaid-cli from npm if
+  `mmdc` is not installed.
+
+The details are in [PRIVACY.md](PRIVACY.md).
+
 ## As a skill
 
 [`SKILL.md`](skills/meowtex/SKILL.md) is a router: depending on the request (a CV, a thesis,
@@ -753,7 +771,7 @@ meowtex/
 │   ├── test.sh                  test suite (used by CI)
 │   ├── build.sh                 builds every template into build/
 │   ├── previews.sh              regenerates the README images
-│   ├── package.sh               meowtex.zip and the Gemini CLI extension archives
+│   ├── package.sh               meowtex.zip, the Gemini CLI extension and the OpenAI zip
 │   ├── assistants.sh            installs the skill with each assistant's tools and checks it
 │   └── release.py               prepares a new version
 ├── tests/                       broken documents and sample data for the test suite

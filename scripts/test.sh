@@ -712,8 +712,11 @@ assert sorted(zipfile.ZipFile(f"{out}/win32.meowtex.zip").namelist()) == extensi
 for platform in ("linux", "darwin"):
     with tarfile.open(f"{out}/{platform}.meowtex.tar.gz") as t:
         assert sorted(t.getnames()) == extension, platform
+# The plugin for OpenAI's directory: plugin.json at the top, and its icon.
+plugin = sorted(["LICENSE", "plugin.json", ".claude-plugin/icon.png"] + ["skills/" + t for t in tracked])
+assert sorted(zipfile.ZipFile(f"{out}/openai.meowtex.zip").namelist()) == plugin
 PY
-then ok "skill zip and Gemini CLI extension archives hold the skill folder"; else fail "packaging"; fi
+then ok "skill zip, Gemini CLI extension and OpenAI plugin hold the skill folder"; else fail "packaging"; fi
 if "$PY" - "$ROOT" <<'PY'
 import json, os, re, struct, sys
 root = sys.argv[1]
@@ -744,7 +747,10 @@ prompts = interface["defaultPrompt"]
 assert 1 <= len(prompts) <= 3 and all(len(p) <= 128 for p in prompts), "defaultPrompt"
 for key in ("composerIcon", "logo"):
     assert interface[key].startswith("./") and os.path.isfile(f"{root}/{interface[key]}"), key
-assert interface["websiteURL"].startswith("https://")
+# OpenAI's directory: at most 30 characters each, and public links.
+assert len(interface["displayName"]) <= 30 and len(interface["shortDescription"]) <= 30, "30 characters"
+for key in ("websiteURL", "supportURL", "privacyPolicyURL"):
+    assert interface[key].startswith("https://"), key
 
 meta = open(f"{root}/skills/meowtex/agents/openai.yaml", encoding="utf-8").read()
 short = re.search(r'^  short_description: "(.*)"$', meta, re.M).group(1)
@@ -761,6 +767,10 @@ PY
 then ok "SKILL.md, Claude, Codex and Gemini manifests and the icon agree"; else fail "manifests"; fi
 # assistants.sh installs with the real tools and needs the network, so it is
 # run by hand; here only that it still parses.
+# Anthropic's directory refuses a package launcher without an exact version.
+if grep -qE '^MERMAID = "@mermaid-js/mermaid-cli@[0-9]+\.[0-9]+\.[0-9]+"' "$SK/scripts/diagram.py" \
+   && ! grep -rnE '"(npx|uvx|bunx)"' "$SK/scripts" | grep -v 'which(\|MERMAID'; then
+  ok "npx runs an exact version"; else fail "unpinned package launcher"; fi
 if bash -n "$ROOT/scripts/assistants.sh"; then ok "assistants.sh parses"; else fail "assistants.sh"; fi
 # One assistant's name in the skill makes the others doubt that it is for
 # them: only the line of SKILL.md that names Claude Code's folder variable may.

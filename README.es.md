@@ -727,6 +727,25 @@ y Graphviz, PlantUML y mermaid-cli, para los diagramas externos.
 
 En macOS, [MacTeX](https://tug.org/mactex/); en Windows, [TeX Live](https://tug.org/texlive/) o [MiKTeX](https://miktex.org/).
 
+## Qué ejecuta y qué envía
+
+meowTeX ejecuta sus propios scripts de Python y shell, TeX y las herramientas
+de PDF y diagramas de la lista anterior, en la máquina donde trabaja el
+asistente. No tiene servidor, cuentas ni telemetría. Solo usa la red para:
+
+- **Referencias por DOI:** `doi.py` envía el DOI a doi.org o, si falla, a
+  api.crossref.org.
+- **Imágenes de la web** enlazadas en un documento que conviertes:
+  `convert.py` las descarga.
+- **Gramática en el servidor público de LanguageTool:** solo con `grammar.py
+  --public`, que envía el texto y necesita tu consentimiento. Por defecto usa
+  un servidor en tu propia máquina.
+- **Herramientas que faltan:** `doctor.py --install` instala paquetes del
+  sistema, y `diagram.py` descarga de npm una versión fija de mermaid-cli si
+  `mmdc` no está instalado.
+
+El detalle está en [PRIVACY.md](PRIVACY.md) (en inglés).
+
 ## Como *skill*
 
 [`SKILL.md`](skills/meowtex/SKILL.md) es un enrutador: según lo que pidas (un CV, una tesis,
@@ -797,7 +816,7 @@ meowtex/
 │   ├── test.sh                  batería de pruebas (la usa la CI)
 │   ├── build.sh                 compila todas las plantillas en build/
 │   ├── previews.sh              regenera las imágenes del README
-│   ├── package.sh               meowtex.zip y los archivos de la extensión de Gemini CLI
+│   ├── package.sh               meowtex.zip, la extensión de Gemini CLI y el zip para OpenAI
 │   ├── assistants.sh            instala la skill con las herramientas de cada asistente y lo comprueba
 │   └── release.py               prepara una versión nueva
 ├── tests/                       documentos rotos y datos de muestra para las pruebas

@@ -241,7 +241,7 @@ diagram.py SOURCE... [-o OUTPUT] [--format pdf|png|svg] [--color PALETTE|#RRGGBB
            [--no-style] [--json]
 ```
 
-Mermaid with `mmdc` (or `npx @mermaid-js/mermaid-cli`) and Chrome/Chromium
+Mermaid with `mmdc` (or `npx`, which gets a fixed version of mermaid-cli) and Chrome/Chromium
 (`PUPPETEER_EXECUTABLE_PATH` if it is not found); Graphviz with `dot`
 (honours `layout=`); PlantUML with `plantuml` and `rsvg-convert` for the PDF.
 Attributes written in the source take precedence over the meowTeX style.

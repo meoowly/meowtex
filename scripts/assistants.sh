@@ -62,7 +62,8 @@ if want codex; then
     ok "plugin: the model is told about meowtex:meowtex"; else fail "codex plugin"; fi
   cdx plugin remove meowtex@meowtex >/dev/null
   mkdir -p "$H/.agents/skills" && cp -R "$SKILL" "$H/.agents/skills/meowtex"
-  if cdx debug prompt-input hi | grep -q -- '- meowtex: .*meowtex/SKILL.md'; then
+  # Codex adds the plugin's name because this home is inside the repository.
+  if cdx debug prompt-input hi | grep -qE -- '- (meowtex:)?meowtex: .*meowtex/SKILL.md'; then
     ok "~/.agents/skills: the model is told about meowtex"; else fail "codex personal skill"; fi
 fi
 

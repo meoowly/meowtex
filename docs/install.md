@@ -191,14 +191,23 @@ if another assistant trips on an instruction.
 Each one is a step for the maintainer, done once:
 
 - **Anthropic's plugin directory:** submit the repository from the
-  developer portal.
+  developer portal ([claude.ai/directory/manage](https://claude.ai/directory/manage)),
+  as a **Plugin bundle** that follows `main`. It scans every commit that
+  reaches `main` and refuses a package launcher (`npx`, `uvx`) without an
+  exact version, and anything sent to a service that the README does not
+  mention: keep "What it runs and what it sends" and `PRIVACY.md` up to
+  date.
 - **Gemini CLI's extension gallery:** add the topic `gemini-cli-extension`
   to the repository (**About → Topics**). The gallery finds public
   repositories with that topic, a `gemini-extension.json` at the top and a
   tagged release, and lists them within a day or two.
 - **OpenAI's plugin directory** (ChatGPT and Codex): submit the plugin from
-  OpenAI's submission portal. The name, description, prompts and icon it
-  shows come from `extensions.com.openai.interface` in `plugin.json`.
+  OpenAI's submission portal (**Skills only**), uploading
+  `openai.meowtex.zip` from the latest release. The name, description,
+  prompts, links and icon it shows come from
+  `extensions.com.openai.interface` in `plugin.json`; the directory allows 30
+  characters for the short description. Each new version is a new upload
+  and another review.
 - **skills.sh:** it lists a repository once people install it with `npx
   skills add`; there is nothing to submit.
 
@@ -267,6 +276,6 @@ Nobody tags or uploads anything by hand:
 3. Merge the pull request into `main`.
 
 Once "Build and test" passes on `main`, the Release workflow tags the merged
-commit, builds the archives (`meowtex.zip` and the three for Gemini CLI)
-and publishes the release. A merge that leaves
+commit, builds the archives (`meowtex.zip`, the three for Gemini CLI and
+`openai.meowtex.zip`) and publishes the release. A merge that leaves
 the version as it is publishes nothing.
